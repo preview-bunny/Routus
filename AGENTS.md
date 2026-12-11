@@ -1,0 +1,118 @@
+# Routus 구현 작업 규칙
+
+## 이번 구현의 기준
+
+- 작업에 필요한 구현 명세, 디자인 시안, 기획 자료는 [문서 목차](docs/README.md)에서 찾는다.
+- 화면 구성, 전환 동작, 구현 범위는 [docs/specs/screens.md](docs/specs/screens.md)를 기준으로 한다. [HTML 시안](docs/design/app-preview.html)은 화면 구성과 시각 스타일을 참고할 때 사용한다. 내용이 다르면 `docs/specs/screens.md`의 구현 범위를 적용한다.
+- 로그인, 회원가입, 계정 연동은 후속 범위다. 이번 구현에서는 시안에 로그인 화면이 있어도 앱 실행과 AI 추천 진입을 로그인 없이 진행한다. [로그인 범위](docs/specs/screens.md#후속-항목--로그인)
+
+## 전역 규칙
+
+### 언어
+
+- 답변과 설명은 한국어로 작성한다.
+
+### 자료 조사
+
+- 자료 조사는 반드시 공식 출처(공식 문서, 공식 저장소, 공식 블로그 등)에서 한다.
+- 출처가 불분명한 자료는 사용하지 않는다.
+
+### 용어 설명
+
+- 전문 용어를 사용할 경우 이해하기 쉬운 설명을 함께 포함한다.
+
+### 커밋 컨벤션
+
+- 커밋 제목이나 본문에 AI 관련 문구(예: AI 생성 문구, AI 도구 이름, `Co-authored-by: AI` 등)를 추가하지 않는다.
+- 커밋 컨벤션은 개발자들이 자주 사용하는 Conventional Commits 형식을 따른다.
+  - 형식: `<type>(<scope>): <subject>` (scope는 선택)
+  - type 예시: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`
+- 커밋 제목은 영어로 작성한다. (예: `feat: add user login`)
+- 커밋 본문은 한글로 작성하고, 작업한 내용을 목록(`-`)으로 나열한다. (예: `- 로그인 화면 추가`)
+
+#### 커밋 메시지 예시
+
+```
+feat(auth): add login API
+
+- 로그인 API 엔드포인트 추가
+- JWT 토큰 발급 로직 구현
+- 로그인 실패 시 에러 응답 처리
+```
+
+### 보안
+
+- 키 파일, 인증서 등 보안과 관련된 파일에는 절대 접근하지 않는다.
+- 접근이 필요한 경우 반드시 사용자의 허가를 요청하고, 허가를 받은 뒤에만 접근한다.
+
+## Swift 코드 컨벤션
+
+Routus 프로젝트의 Swift 코드를 작성하거나 수정할 때 StyleShare Swift Style Guide를 따른다. 가이드에서 다루지 않는 API와 이름 표기는 Swift API Design Guidelines를 따른다. [StyleShare Swift Style Guide](https://github.com/StyleShare/swift-style-guide) · [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/)
+
+- 들여쓰기에는 공백 2칸을 사용한다. 한 줄은 최대 99자로 작성하고, 빈 줄에는 공백을 넣지 않는다. 파일 끝에는 줄바꿈을 둔다.
+- `import`는 시스템 프레임워크를 먼저, 외부 라이브러리를 다음에 둔다. 두 그룹은 빈 줄로 구분하고 각 그룹 안에서 알파벳순으로 정렬한다.
+- 클래스·구조체·열거형·프로토콜 이름은 `UpperCamelCase`, 함수·변수·상수·열거형 케이스는 `lowerCamelCase`를 사용한다. 약어는 이름의 시작에서 소문자(`urlString`), 중간이나 끝에서 대문자(`placeID`)로 쓴다.
+- 클래스와 구조체 내부에서 인스턴스 멤버를 참조할 때 `self`를 명시한다. 하위 클래스를 두지 않는 클래스는 `final`로 선언하고, 프로토콜을 채택할 때 관련 메서드를 `extension`에 모은다.
+- 배열과 딕셔너리는 `[Element]`, `[Key: Value]` 형식을 사용한다. 문서화 주석은 `///`, 관련 코드 구분은 `// MARK:`를 사용한다.
+- 가이드의 외부 라이브러리는 사용 예시로 참고한다. 프로젝트 의존성 추가는 팀에서 별도로 결정한다.
+
+## UIKit과 스토리보드
+
+- iOS 화면은 UIKit으로 구현하고 레이아웃과 화면 구성은 Xcode의 스토리보드에서 관리한다. 모달, 화면 이동, 복귀 상태는 [화면 구현 문서](docs/specs/screens.md)를 따른다.
+- 독립적으로 작업하는 화면은 기능 단위로 `.storyboard` 파일을 나누는 것을 기본으로 한다. 메인 지도와 빠른 검색 조건, 지역 선택, 장소 상세는 각각 `MainMap.storyboard`, `QuickSearchConditions.storyboard`, `RegionSelection.storyboard`, `PlaceDetail.storyboard`처럼 구분할 수 있다. 검색 결과, 지도만 보기, 길찾기 모드는 메인 지도 안의 상태로 구현한다.
+- 스토리보드 사이의 고정된 화면 전환은 **Storyboard Reference**를 사용한다. 대상 화면에 `Storyboard ID`를 지정하고, 참조에 대상 스토리보드와 해당 ID를 설정한 뒤 세그웨이(화면 전환)를 연결한다. [Apple Developer — 스토리보드 분리와 연결](https://developer.apple.com/documentation/technotes/tn3123-refactoring-your-storyboard)
+- 선택한 장소 전달이나 하단 시트 높이 설정이 필요한 전환은 아래 [MVVM-C 화면 전환 규칙](#화면-전환)을 따른다.
+
+## 앱 아키텍처 — MVVM-C
+
+화면 표시와 입력 처리, 화면 상태와 동작, 화면 전환, 외부 데이터 조회의 책임을 분리한다. 첫 구현은 메인 지도 탐색 흐름을 담당하는 Coordinator 하나로 시작한다. [Coordinator 패턴 원문](https://khanlou.com/2015/01/the-coordinator/)
+
+| 구성 요소 | 맡는 일 |
+| --- | --- |
+| **ViewController** | 스토리보드에 연결된 UIKit 화면을 관리한다. 버튼·지도·목록에서 받은 입력을 전달하고, ViewModel이 내보낸 상태를 검색창, 목록, 마커, 경로에 표시한다. 지도 SDK의 뷰와 제스처는 화면 쪽에서 다룬다. |
+| **ViewModel** | 화면에 보여줄 상태와 사용자 행동에 따른 상태 변경을 관리한다. 메인 지도 ViewModel은 기준 지역, 검색어와 조건, 검색 중·성공·0건·실패, 재시도에 사용할 입력, 지도만 보기, 길찾기 상태와 복귀 정보를 관리한다. 서비스로부터 받은 응답을 현재 상태에 반영한다. UIKit 화면 객체와 지도 SDK 객체 없이 동작하도록 Swift 값 타입으로 상태를 표현한다. |
+| **Coordinator** | 대상 화면을 준비하고 필요한 데이터와 ViewModel을 전달한다. 팝업·시트 표시와 닫기, 장소 상세로 이동, 길찾기 시작 시 기존 메인 지도로 복귀하는 화면 전환을 담당한다. 지도에 무엇을 다시 표시할지는 복귀 시점에 메인 지도 ViewModel의 상태를 적용한다. |
+| **서비스** | 위치 확인, 지역 검색, 장소 검색, 도보 경로 조회처럼 운영체제나 외부 데이터에 접근하는 작업을 맡는다. 결과와 실패를 앱에서 사용하는 데이터 타입으로 반환한다. ViewModel에 필요한 서비스를 전달하는 방식으로 구성해 실제 제공자 연동 전에도 샘플 데이터로 동작을 확인할 수 있게 한다. |
+
+### 화면 전환
+
+- **Storyboard Reference**는 대상 화면과 전환 방식이 미리 정해진 스토리보드 간 고정 연결에 사용한다. 예를 들어 앱 진입 화면에서 메인 지도 화면을 고정으로 연결할 때 사용할 수 있다. [Apple Developer — 스토리보드 참조](https://developer.apple.com/documentation/technotes/tn3123-refactoring-your-storyboard)
+- **Coordinator**는 실행 시점에 화면에 값을 넘기거나 표시 방식과 복귀 순서를 정해야 할 때 사용한다. `AI 추천`이나 `조건 수정`에서 현재 적용 조건을 전달해 전체 화면 추천 조건 입력을 연다. 조건을 적용하면 기존 메인 지도로 돌아오고, 메인 지도 ViewModel의 결과 상태에 따라 추천 목록 시트를 표시한다. 지역 선택 시트는 UIKit 코드에서 높이를 설정해 표시한다. 장소 상세에는 선택한 장소를 전달해 네비게이션으로 열고, 길찾기를 시작할 때는 기존 메인 지도로 복귀한다. 필요한 화면은 `UIStoryboard`에서 불러온다. [Apple Developer — UIKit 화면 표시와 전환](https://developer.apple.com/documentation/uikit/showing-and-hiding-view-controllers)
+- 각 전환은 스토리보드 세그웨이와 Coordinator 중 하나가 실행한다. 검색 결과 표시, 지도만 보기, 길찾기 시작·종료 이후의 지도 갱신은 메인 지도 ViewModel의 상태 변경으로 처리한다. 복귀할 때는 [화면 구현 문서](docs/specs/screens.md)에 정리된 검색 결과, 지도 중심과 확대 정도, 목록의 표시 여부와 스크롤 위치를 복원한다.
+
+### 기능별 폴더 배치 예시
+
+기능별로 폴더를 나누고, 같은 기능의 스토리보드와 관련 Swift 파일을 함께 둔다. 아래는 배치 예시이며, 꺾쇠 안의 항목은 기능과 파일의 역할을 나타낸다.
+
+```text
+앱 소스/
+├── App/
+│   └── <앱 시작과 서비스 연결을 담당하는 Swift 코드>
+├── Features/
+│   └── <기능>/
+│       ├── <해당 기능의 화면 전환을 담당하는 Coordinator Swift 코드>
+│       └── <관련 화면 작업 단위>/
+│           ├── <화면을 구성하는 스토리보드>
+│           └── <ViewController, ViewModel, 화면 상태 Swift 코드>
+├── Services/
+│   └── <위치 확인, 검색, 경로 조회 등 서비스 Swift 코드>
+└── Shared/
+    └── <여러 기능에서 사용하는 공통 모델 Swift 코드>
+```
+
+## Git 브랜치 전략
+
+GitHub Flow의 작업 브랜치와 PR 리뷰 절차를 `develop`을 중심으로 적용한다. PR(Pull Request)은 코드 변경을 검토하고 대상 브랜치에 병합하기 위한 요청이다. [GitHub Flow 공식 문서](https://docs.github.com/en/get-started/using-github/github-flow)
+
+| 브랜치 | 역할 |
+| --- | --- |
+| `main` | 저장소 기본 브랜치이자 배포 기준이다. 배포할 때 검증된 `develop`을 PR로 반영한다. |
+| `develop` | 개발 통합 브랜치다. 새 작업 브랜치를 여기서 만들고, 리뷰와 필요한 검증을 마친 변경을 PR로 병합한다. |
+| 작업 브랜치 | 최신 `develop`에서 작업 단위로 분기한다. 이름은 `feat/region-selector`, `fix/search-retry`, `docs/screen-flow`처럼 작업 내용을 드러낸다. |
+
+1. 최신 `develop`에서 작업 브랜치를 만들고 변경 사항을 커밋한다.
+2. `develop`을 대상으로 PR을 열고 리뷰와 필요한 검증을 진행한다.
+3. 검증이 끝나면 작업 브랜치를 `develop`에 병합하고 해당 작업 브랜치를 정리한다.
+4. 배포할 변경이 준비되면 `develop`에서 `main`으로 PR을 열고 확인 후 병합한다.
+
+작업 PR과 배포 PR은 모두 GitHub의 기본 **Create a merge commit** 방식으로 병합한다. 이 방식은 개별 작업 커밋을 보존하고 병합을 기록하는 커밋을 추가한다. 작업 커밋과 병합 커밋 메시지에는 위의 커밋 컨벤션을 적용한다. [GitHub 병합 방식 공식 문서](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
