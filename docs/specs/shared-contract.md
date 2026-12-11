@@ -1,0 +1,89 @@
+# Routus 공통 구현 계약
+
+아래 형식은 5개 담당자 스펙이 공유하는 구현안입니다. 백엔드와 ①이 공통 자료형·서비스 선언과 샘플을 먼저 검토용 PR로 전달합니다. 공개 선언을 바꿀 때는 호출하는 담당자와 합의하고 이 문서·샘플·관련 호출부를 함께 갱신합니다.
+
+## Swift 이름과 함수
+
+```swift
+protocol PlaceSearchService {
+  func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse
+}
+
+protocol LocationService {
+  func currentCoordinate() async throws -> Coordinate
+}
+
+protocol WalkingRouteService {
+  func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute
+}
+
+@MainActor
+protocol FavoritesStore {
+  func loadFavorites() throws -> [FavoritePlace]
+  func save(_ place: Place, recommendation: Recommendation?) throws
+}
+```
+
+- Swift는 기존 저장소 규칙을 적용합니다. 타입과 스토리보드 ID는 `UpperCamelCase`, 함수·속성·JSON 키는 `lowerCamelCase`를 사용합니다. Swift는 약어를 `placeID`, `imageURL`로 쓰고 JSON의 `imageUrl`은 응답을 Swift로 변환하는 곳에서 매핑합니다. `Place.id`는 검색 모드나 화면이 바뀌어도 같은 장소를 가리키는 안정적인 문자열입니다.
+
+- `MainMapViewModel`의 화면 입력은 `submitSearch(_ request: PlaceSearchRequest)`, `retrySearch()`, `selectRegion(_ region: SearchRegion)`, `retryWalkingRoute()`, `endWalkingRoute()`를 사용합니다. UIKit 작업 및 화면 상태 전달은 메인 실행 흐름에서 처리합니다. `MainMapCoordinator`는 `openPlace(_ place: Place, mode: PlaceSearchMode)`와 `startWalkingRoute(to place: Place)`로 전환을 처리합니다. 즐겨찾기에서 여는 일반 상세에는 `.keyword`를 전달합니다.
+
+- 스토리보드에서 생성한 뒤 화면을 구성할 때는 `MainMapCoordinator`가 해당 ViewModel과 입력 값을 전달합니다. `MainMapViewModel`은 SDK에 의존하지 않는 값으로 검색·경로·복귀 상태를 한 곳에서 관리합니다.
+
+## Swift 데이터
+
+| 타입 | 필드 또는 케이스 |
+| --- | --- |
+| `Coordinate` | `latitude: Double`, `longitude: Double`. 위도·경도 순서. |
+| `SearchRegion` | `id: String`, `name: String`, `center: Coordinate`. 수동 지역 선택과 기준 위치 상태에 사용. |
+| `PlaceSearchRequest` | `.keyword(center: Coordinate, keyword: String, filters: SearchFilters)`, `.conditions(center: Coordinate, keyword: String?, filters: SearchFilters)`, `.nearby(center: Coordinate)`. |
+| `PlaceSearchMode` | `.keyword`, `.conditions`, `.nearby`. |
+| `SearchFilters` | `maxDistanceMeters: Int?`, `maxBudgetKRWPerPerson: Int?`. 추가 필터는 1일 차에 자료형과 의미를 합의. |
+| `PlaceSearchResponse` | `places: [Place]`. 서버 순서를 유지. |
+| `Place` | `id: String`, `name: String`, `category: String`, `coordinate: Coordinate`, `distanceMeters: Int?`, `details: PlaceDetails?`, `recommendation: Recommendation?`. |
+| `PlaceDetails` | `address: String?`, `summary: String?`, `imageURL: URL?`, `rating: Double?`, `reviewCount: Int?`, `openingHoursText: String?`, `priceKRWPerPerson: Int?`. |
+| `Recommendation` | `activityName: String`, `reason: String`, `estimatedDurationSeconds: Int?`, `estimatedCostKRWPerPerson: Int?`. |
+| `FavoritePlace` | `place: Place`, `recommendation: Recommendation?`. 저장할 활동은 별도 필드의 값을 사용. |
+| `WalkingRoute` | `coordinates: [Coordinate]`, `distanceMeters: Int`, `expectedTravelTimeSeconds: Int`. |
+
+## 검색과 경로 상태
+
+- 검색 상태는 `SearchState.idle`, `.loading(request:)`, `.results(mode:places:)`, `.empty(mode:)`, `.failed(request:previousResults:)`를 기준으로 합니다. `request`는 `PlaceSearchRequest`, `mode`는 `PlaceSearchMode`, `places`는 `[Place]`, `previousResults`는 같은 지역의 이전 `[Place]?`입니다. 지도와 시트는 같은 배열을 사용합니다. 위치 확보 실패는 검색 요청 전 안내로 표시합니다. 최신 요청만 반영하며 재시도는 실패한 요청 값을 사용합니다.
+
+- `WalkingRouteState`는 `.idle`, `.loading(origin:destination:)`, `.loaded(origin:destination:route:)`, `.failed(origin:destination:)`를 사용합니다. `origin`은 `Coordinate`, `destination`은 `Place`, `route`는 `WalkingRoute`입니다. 안내 종료 시 늦게 도착한 응답을 무시하고 `MapBrowsingSnapshot`으로 복귀합니다. 스냅샷에는 적용 지역·검색 입력, 표시 중이던 결과와 순서, 지도 중심·확대, 탐색 요소 표시 여부, 시트 열림 여부와 스크롤 위치를 보관합니다.
+
+## HTTP 요청과 응답
+
+`POST /places/search`의 공통 키는 `mode`와 `center.latitude/longitude`입니다. `keyword` 모드는 문자열 `keyword`와 적용된 `filters`를 전송합니다. `conditions`에는 `filters`와 입력된 경우만 `keyword`를 보냅니다. `nearby`에는 `mode`와 현재 좌표인 `center`만 보냅니다. 아래 값은 화면과 서버 샘플을 맞추기 위한 예입니다.
+
+```json
+{
+  "mode": "conditions",
+  "center": {"latitude": 37.544, "longitude": 127.055},
+  "filters": {"maxDistanceMeters": 500, "maxBudgetKRWPerPerson": 20000}
+}
+```
+
+```json
+{
+  "places": [
+    {
+      "id": "sample-cafe-01", "name": "리프 카페", "category": "카페",
+      "latitude": 37.545, "longitude": 127.056, "distanceMeters": 142,
+      "recommendation": {"activityName": "커피 마시며 쉬기", "reason": "이동 거리가 짧아요."}
+    }
+  ]
+}
+```
+
+- 응답은 기존 초안대로 상위 좌표 키를 사용하고 Swift 변환 시 `coordinate`에 모읍니다. 선택 정보는 JSON 키가 없거나 `null`일 수 있습니다. `details`와 `recommendation`의 키는 Swift 필드 이름을 따르며 URL 키는 `imageUrl`을 사용합니다.
+
+- 성공 0건은 `200`과 `{"places":[]}`입니다. 잘못된 요청은 `400`, 일반 서버 오류는 `5xx`, OpenAI 처리 실패는 `502` 또는 시간 초과 시 `504`로 전달하는 안입니다. 오류 본문은 `{"error":{"code":"recommendation_unavailable","message":"추천 결과를 불러오지 못했어요."}}` 형태를 사용합니다. 앱은 통신 실패·응답 해석 실패·HTTP 오류를 검색 실패 상태로 연결합니다.
+
+## 담당자별 스펙
+
+- [백엔드·iOS 네트워크 작업 스펙](backend-ios-network.md)
+- [① 메인 지도·앱 통합 작업 스펙](main-map-integration.md)
+- [② 검색·지역 선택·공통 결과 시트 작업 스펙](search-region-results.md)
+- [③ 추천·즐겨찾기 작업 스펙](recommendations-favorites.md)
+- [④ 장소 상세·도보 길찾기 작업 스펙](place-detail-walking-route.md)
