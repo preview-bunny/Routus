@@ -8,6 +8,7 @@
 
 - [화면 동작 및 완료 기준](specs/screens.md)은 화면 전환, 탭 바, 검색·추천 시트, 길찾기 복귀를 구현할 때 기준으로 삼는다.
 - [구현 설계](specs/implementation-spec.html)에는 iOS 구조, 서버 연동 초안, 작업 분담과 일정을 정리한다.
+- [담당자별 작업 스펙과 공통 구현 계약](specs/shared-contract.md)에서 담당자별 구현 작업, 선행 작업, 완료 기준과 공통 API·Swift 타입을 확인한다.
 - [저장소 작업 규칙](../AGENTS.md)에서 Swift 스타일, 스토리보드 배치, Git 협업 규칙을 확인한다.
 
 ## 디자인

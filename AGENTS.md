@@ -6,6 +6,17 @@
 - 화면 구성, 전환 동작, 구현 범위는 [docs/specs/screens.md](docs/specs/screens.md)를 기준으로 한다. [HTML 시안](docs/design/app-preview.html)은 화면 구성과 시각 스타일을 참고할 때 사용한다. 내용이 다르면 `docs/specs/screens.md`의 구현 범위를 적용한다.
 - 로그인, 회원가입, 계정 연동은 후속 범위다. 이번 구현에서는 시안에 로그인 화면이 있어도 앱 실행과 AI 추천 진입을 로그인 없이 진행한다. [로그인 범위](docs/specs/screens.md#후속-항목--로그인)
 
+### 공통 계약과 담당자별 작업 스펙
+
+작업에 착수할 때 공통 구현 계약과 해당 담당 스펙을 함께 확인한다. 공통 구현 계약에는 Swift 함수와 데이터 타입, HTTP 요청·응답 형식을 정리한다. 담당 스펙에는 작업별 선행 작업, 구현 내용, 완료 기준을 정리한다.
+
+- [공통 구현 계약](docs/specs/shared-contract.md)
+- [백엔드·iOS 네트워크 작업 스펙](docs/specs/backend-ios-network.md)
+- [① 메인 지도·앱 통합 작업 스펙](docs/specs/main-map-integration.md)
+- [② 검색·지역 선택·공통 결과 시트 작업 스펙](docs/specs/search-region-results.md)
+- [③ 추천·즐겨찾기 작업 스펙](docs/specs/recommendations-favorites.md)
+- [④ 장소 상세·도보 길찾기 작업 스펙](docs/specs/place-detail-walking-route.md)
+
 ## 전역 규칙
 
 ### 언어
