@@ -2,25 +2,17 @@ import UIKit
 
 final class WalkingDirectionsViewController: UIViewController {
   @IBOutlet private weak var addressCard: UIView!
-  @IBOutlet private weak var destinationNameLabel: UILabel!
   @IBOutlet private weak var destinationAddressLabel: UILabel!
   @IBOutlet private weak var mapView: WalkingDirectionsPreviewMapView!
-  @IBOutlet private weak var mapNoteLabel: UILabel!
   @IBOutlet private weak var routePanel: UIView!
-  @IBOutlet private weak var routeContent: UIStackView!
-  @IBOutlet private weak var routeSummaryLabel: UILabel!
-  @IBOutlet private weak var stepsLabel: UILabel!
   @IBOutlet private weak var standaloneBackControl: UIView!
   @IBOutlet private weak var standaloneBackHeight: NSLayoutConstraint!
-  @IBOutlet private weak var locateButton: UIButton!
   @IBOutlet private weak var zoomInButton: UIButton!
   @IBOutlet private weak var zoomOutButton: UIButton!
-  @IBOutlet private weak var sheetButton: UIButton!
   @IBOutlet private weak var previewButton: UIButton!
   @IBOutlet private weak var startButton: UIButton!
 
-  // 장소 상세의 이름과 주소 라벨 태그입니다.
-  private let placeNameTag = 6101
+  // 장소 상세에 표시된 주소 라벨의 태그입니다.
   private let addressTag = 6102
 
   override func awakeFromNib() {
@@ -31,7 +23,7 @@ final class WalkingDirectionsViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     self.styleScreen()
-    self.renderExampleRoute()
+    self.mapView.showsRoute = true
     self.renderZoomButtons()
   }
 
@@ -46,9 +38,7 @@ final class WalkingDirectionsViewController: UIViewController {
 
   private func renderDestination() {
     let detailView = self.sourcePlaceDetail?.viewIfLoaded
-    let nameLabel = detailView?.viewWithTag(self.placeNameTag) as? UILabel
     let addressLabel = detailView?.viewWithTag(self.addressTag) as? UILabel
-    self.destinationNameLabel.text = nameLabel?.text ?? "선택한 장소"
     let address = addressLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
     let availableAddress = address.flatMap { $0.isEmpty ? nil : $0 }
     self.destinationAddressLabel.text = availableAddress ?? "주소 정보 없음"
@@ -71,12 +61,6 @@ final class WalkingDirectionsViewController: UIViewController {
     self.routePanel.layer.cornerRadius = 24
     self.routePanel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
 
-    self.mapNoteLabel.backgroundColor = DirectionsPalette.surface.withAlphaComponent(0.92)
-    self.mapNoteLabel.layer.cornerRadius = 8
-    self.mapNoteLabel.clipsToBounds = true
-    self.routeSummaryLabel.accessibilityTraits.insert(.header)
-
-    self.setIcon("location", title: "내 위치 확인", on: self.locateButton, tint: .systemBlue)
     self.setIcon("plus", title: "예시 지도 확대", on: self.zoomInButton)
     self.setIcon("minus", title: "예시 지도 축소", on: self.zoomOutButton)
 
@@ -86,15 +70,17 @@ final class WalkingDirectionsViewController: UIViewController {
     start.baseForegroundColor = .white
     start.cornerStyle = .large
     self.startButton.configuration = start
-    self.renderSheetButton()
+
+    var preview = UIButton.Configuration.bordered()
+    preview.title = "미리보기"
+    preview.cornerStyle = .large
+    preview.baseForegroundColor = DirectionsPalette.textGreen
+    preview.background.strokeColor = DirectionsPalette.textGreen
+    preview.background.strokeWidth = 1
+    self.previewButton.configuration = preview
   }
 
-  private func setIcon(
-    _ symbol: String,
-    title: String,
-    on button: UIButton,
-    tint: UIColor = .label
-  ) {
+  private func setIcon(_ symbol: String, title: String, on button: UIButton) {
     var configuration = UIButton.Configuration.filled()
     configuration.image = UIImage(systemName: symbol)
     configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
@@ -102,36 +88,10 @@ final class WalkingDirectionsViewController: UIViewController {
       weight: .semibold
     )
     configuration.baseBackgroundColor = DirectionsPalette.surface
-    configuration.baseForegroundColor = tint
+    configuration.baseForegroundColor = .label
     configuration.cornerStyle = .medium
     button.configuration = configuration
     button.accessibilityLabel = title
-  }
-
-  private func renderSheetButton() {
-    let collapsed = self.routeContent.isHidden
-    var configuration = UIButton.Configuration.plain()
-    configuration.title = collapsed ? "경로 안내 펼치기" : "경로 안내 접기"
-    configuration.image = UIImage(systemName: collapsed ? "chevron.up" : "chevron.down")
-    configuration.imagePlacement = .top
-    configuration.imagePadding = 3
-    configuration.baseForegroundColor = .secondaryLabel
-    self.sheetButton.configuration = configuration
-    self.sheetButton.accessibilityValue = collapsed ? "접힘" : "펼쳐짐"
-  }
-
-  private func renderExampleRoute() {
-    self.routeSummaryLabel.text = "예시 약 5분 · 300m"
-    self.stepsLabel.isHidden = false
-    self.mapView.showsRoute = true
-
-    var configuration = UIButton.Configuration.bordered()
-    configuration.title = "미리보기"
-    configuration.cornerStyle = .large
-    configuration.baseForegroundColor = DirectionsPalette.textGreen
-    configuration.background.strokeColor = DirectionsPalette.textGreen
-    configuration.background.strokeWidth = 1
-    self.previewButton.configuration = configuration
   }
 
   private func renderZoomButtons() {
@@ -141,11 +101,6 @@ final class WalkingDirectionsViewController: UIViewController {
 
   @IBAction private func goBack() {
     self.dismiss(animated: true)
-  }
-
-  @IBAction private func toggleSheet() {
-    self.routeContent.isHidden.toggle()
-    self.renderSheetButton()
   }
 
   @IBAction private func showPreviewUnavailable() {
