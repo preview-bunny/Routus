@@ -1,324 +1,319 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="directions-vc">
-    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506" />
-        <capability name="Safe area layout guides" minToolsVersion="9.0" />
-        <capability name="System colors in document resources" minToolsVersion="11.0" />
-        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
+        <!--Walking Directions View Controller-->
         <scene sceneID="directions-scene">
             <objects>
-                <viewController id="directions-vc" storyboardIdentifier="WalkingDirections" customClass="WalkingDirectionsViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" id="walking-root" contentMode="scaleToFill">
-                        <rect key="frame" x="0" y="0" width="393" height="852" />
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                <viewController storyboardIdentifier="WalkingDirections" modalPresentationStyle="fullScreen" id="directions-vc" customClass="WalkingDirectionsViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="walking-root">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <view id="walking-map" translatesAutoresizingMaskIntoConstraints="NO" customClass="WalkingDirectionsPreviewMapView" customModule="Routus" customModuleProvider="target" userInteractionEnabled="NO">
-                                <rect key="frame" x="0" y="0" width="393" height="852" />
-                                <color key="backgroundColor" red="0.92" green="0.90" blue="0.83" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="walking-map" customClass="WalkingDirectionsPreviewMapView" customModule="Routus" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                <color key="backgroundColor" red="0.92000000000000004" green="0.90000000000000002" blue="0.82999999999999996" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                             </view>
-                            <view id="walking-back-circle" clipsSubviews="YES" translatesAutoresizingMaskIntoConstraints="NO">
-                                <rect key="frame" x="14" y="67" width="44" height="44" />
-                                <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="walking-back-circle">
+                                <rect key="frame" x="14" y="67" width="44" height="44"/>
                                 <subviews>
-                                    <button id="walking-back" buttonType="system" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
-                                        <rect key="frame" x="0" y="0" width="44" height="44" />
-                                        <color key="tintColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                        <state key="normal" image="chevron.left" catalog="system" />
-                                        <accessibility key="accessibilityConfiguration" label="뒤로" />
+                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-back">
+                                        <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                        <accessibility key="accessibilityConfiguration" label="뒤로"/>
+                                        <color key="tintColor" red="0.089999999999999997" green="0.089999999999999997" blue="0.089999999999999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <state key="normal" image="chevron.left" catalog="system"/>
                                         <connections>
-                                            <action selector="goBack" destination="directions-vc" eventType="touchUpInside" id="walking-back-action" />
+                                            <action selector="goBack" destination="directions-vc" eventType="touchUpInside" id="walking-back-action"/>
                                         </connections>
-                                        <constraints>
-                                            <constraint id="walking-back-width" constant="44" firstAttribute="width" />
-                                            <constraint id="walking-back-height" constant="44" firstAttribute="height" />
-                                        </constraints>
                                     </button>
                                 </subviews>
+                                <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
-                                    <constraint id="back-circle-top" firstItem="walking-back" firstAttribute="top" secondItem="walking-back-circle" secondAttribute="top" />
-                                    <constraint id="back-circle-leading" firstItem="walking-back" firstAttribute="leading" secondItem="walking-back-circle" secondAttribute="leading" />
-                                    <constraint id="back-circle-bottom" firstItem="walking-back" firstAttribute="bottom" secondItem="walking-back-circle" secondAttribute="bottom" />
-                                    <constraint id="back-circle-trailing" firstItem="walking-back" firstAttribute="trailing" secondItem="walking-back-circle" secondAttribute="trailing" />
+                                    <constraint firstAttribute="height" constant="44" id="standalone-back-height"/>
+                                    <constraint firstAttribute="width" constant="44" id="standalone-back-width"/>
+                                    <constraint firstItem="walking-back" firstAttribute="bottom" secondItem="walking-back-circle" secondAttribute="bottom" id="standalone-button-bottom"/>
+                                    <constraint firstItem="walking-back" firstAttribute="leading" secondItem="walking-back-circle" secondAttribute="leading" id="standalone-button-leading"/>
+                                    <constraint firstItem="walking-back" firstAttribute="top" secondItem="walking-back-circle" secondAttribute="top" id="standalone-button-top"/>
+                                    <constraint firstItem="walking-back" firstAttribute="trailing" secondItem="walking-back-circle" secondAttribute="trailing" id="standalone-button-trailing"/>
                                 </constraints>
                                 <userDefinedRuntimeAttributes>
                                     <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
-                                        <real key="value" value="22" />
+                                        <real key="value" value="22"/>
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
                             </view>
-                            <view id="walking-address-card" translatesAutoresizingMaskIntoConstraints="NO">
-                                <rect key="frame" x="14" y="119" width="365" height="85" />
-                                <color key="backgroundColor" systemColor="systemBackgroundColor" />
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="walking-address-card">
+                                <rect key="frame" x="14" y="119" width="365" height="81"/>
                                 <subviews>
-                                    <stackView id="address-stack" translatesAutoresizingMaskIntoConstraints="NO" spacing="9" axis="vertical">
-                                        <rect key="frame" x="13" y="13" width="339" height="59" />
+                                    <stackView contentMode="scaleToFill" axis="vertical" spacing="9" translatesAutoresizingMaskIntoConstraints="NO" id="address-stack">
+                                        <rect key="frame" x="13" y="13" width="339" height="55"/>
                                         <subviews>
-                                            <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="0" width="339" height="20" />
+                                            <stackView contentMode="scaleToFill" alignment="center" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="origin-row">
+                                                <rect key="frame" x="0.0" y="0.0" width="339" height="18"/>
                                                 <subviews>
-                                                    <label id="origin-heading" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="출발 주소" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="251">
-                                                        <rect key="frame" x="0" y="0" width="65" height="20" />
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="textColor" systemColor="labelColor" />
-                                                        <nil key="highlightedColor" />
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" text="출발 주소" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="origin-heading">
+                                                        <rect key="frame" x="0.0" y="0.0" width="65" height="18"/>
                                                         <constraints>
-                                                            <constraint id="origin-heading-width" constant="65" firstAttribute="width" />
+                                                            <constraint firstAttribute="width" constant="65" id="origin-heading-width"/>
                                                         </constraints>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                        <nil key="highlightedColor"/>
                                                     </label>
-                                                    <label id="origin-title" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="현재 위치" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
-                                                        <rect key="frame" x="72" y="0" width="267" height="20" />
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="textColor" systemColor="labelColor" />
-                                                        <nil key="highlightedColor" />
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="현재 위치" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="origin-title">
+                                                        <rect key="frame" x="72" y="0.0" width="267" height="18"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                        <nil key="highlightedColor"/>
                                                     </label>
                                                 </subviews>
                                             </stackView>
-                                            <view id="destination-divider" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="29" width="339" height="1" />
-                                                <color key="backgroundColor" systemColor="separatorColor" />
+                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="destination-divider">
+                                                <rect key="frame" x="0.0" y="27" width="339" height="1"/>
+                                                <color key="backgroundColor" systemColor="separatorColor"/>
                                                 <constraints>
-                                                    <constraint id="destination-divider-height" constant="1" firstAttribute="height" />
+                                                    <constraint firstAttribute="height" constant="1" id="destination-divider-height"/>
                                                 </constraints>
                                             </view>
-                                            <stackView id="destination-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="39" width="339" height="20" />
+                                            <stackView contentMode="scaleToFill" alignment="center" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="destination-row">
+                                                <rect key="frame" x="0.0" y="37" width="339" height="18"/>
                                                 <subviews>
-                                                    <label id="destination-heading" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="도착 주소" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="251">
-                                                        <rect key="frame" x="0" y="0" width="65" height="20" />
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="textColor" systemColor="labelColor" />
-                                                        <nil key="highlightedColor" />
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" text="도착 주소" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="destination-heading">
+                                                        <rect key="frame" x="0.0" y="0.0" width="65" height="18"/>
                                                         <constraints>
-                                                            <constraint id="destination-heading-width" constant="65" firstAttribute="width" />
+                                                            <constraint firstAttribute="width" constant="65" id="destination-heading-width"/>
                                                         </constraints>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                        <nil key="highlightedColor"/>
                                                     </label>
-                                                    <label id="destination-address" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="주소 정보 없음" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
-                                                        <rect key="frame" x="72" y="0" width="267" height="20" />
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="textColor" systemColor="labelColor" />
-                                                        <nil key="highlightedColor" />
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="주소 정보 없음" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="destination-address">
+                                                        <rect key="frame" x="72" y="0.0" width="267" height="18"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                        <nil key="highlightedColor"/>
                                                     </label>
                                                 </subviews>
                                             </stackView>
                                         </subviews>
                                     </stackView>
                                 </subviews>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <constraints>
-                                    <constraint id="address-content-top" constant="13" firstItem="address-stack" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" />
-                                    <constraint id="address-content-leading" constant="13" firstItem="address-stack" firstAttribute="leading" secondItem="walking-address-card" secondAttribute="leading" />
-                                    <constraint id="address-content-bottom" constant="-13" firstItem="address-stack" firstAttribute="bottom" secondItem="walking-address-card" secondAttribute="bottom" />
-                                    <constraint id="address-content-trailing" constant="-13" firstItem="address-stack" firstAttribute="trailing" secondItem="walking-address-card" secondAttribute="trailing" />
+                                    <constraint firstItem="address-stack" firstAttribute="bottom" secondItem="walking-address-card" secondAttribute="bottom" constant="-13" id="address-content-bottom"/>
+                                    <constraint firstItem="address-stack" firstAttribute="leading" secondItem="walking-address-card" secondAttribute="leading" constant="13" id="address-content-leading"/>
+                                    <constraint firstItem="address-stack" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" constant="13" id="address-content-top"/>
+                                    <constraint firstItem="address-stack" firstAttribute="trailing" secondItem="walking-address-card" secondAttribute="trailing" constant="-13" id="address-content-trailing"/>
                                 </constraints>
                             </view>
-                            <label id="walking-map-note" hidden="YES" userInteractionEnabled="NO">
-                                <rect key="frame" x="0" y="0" width="0" height="0" />
+                            <label hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" lineBreakMode="tailTruncation" id="walking-map-note">
+                                <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
                             </label>
-                            <stackView id="walking-controls" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" axis="vertical">
-                                <rect key="frame" x="333" y="541" width="44" height="148" />
+                            <stackView contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="walking-controls">
+                                <rect key="frame" x="334" y="585" width="44" height="148"/>
                                 <subviews>
-                                    <view id="walking-locate-circle" clipsSubviews="YES" translatesAutoresizingMaskIntoConstraints="NO">
-                                        <rect key="frame" x="0" y="0" width="44" height="44" />
-                                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                    <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="walking-locate-circle">
+                                        <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
                                         <subviews>
-                                            <button id="walking-locate" buttonType="system" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="0" width="44" height="44" />
-                                                <color key="tintColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                                <state key="normal" image="scope" catalog="system" />
-                                                <accessibility key="accessibilityConfiguration" label="내 위치 확인" />
+                                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-locate">
+                                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                                <accessibility key="accessibilityConfiguration" label="내 위치 확인"/>
+                                                <color key="tintColor" red="0.089999999999999997" green="0.089999999999999997" blue="0.089999999999999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <state key="normal" image="scope" catalog="system"/>
                                                 <connections>
-                                                    <action selector="locate" destination="directions-vc" eventType="touchUpInside" id="walking-locate-action" />
+                                                    <action selector="locate" destination="directions-vc" eventType="touchUpInside" id="walking-locate-action"/>
                                                 </connections>
                                             </button>
-                                            <imageView id="walking-locate-center" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="circle.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="20" y="20" width="4" height="4" />
-                                                <color key="tintColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="circle.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="walking-locate-center">
+                                                <rect key="frame" x="20" y="20.333333333333332" width="4" height="3.3333333333333464"/>
+                                                <color key="tintColor" red="0.089999999999999997" green="0.089999999999999997" blue="0.089999999999999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                 <constraints>
-                                                    <constraint id="locate-center-width" constant="4" firstAttribute="width" />
-                                                    <constraint id="locate-center-height" constant="4" firstAttribute="height" />
+                                                    <constraint firstAttribute="height" constant="4" id="locate-center-height"/>
+                                                    <constraint firstAttribute="width" constant="4" id="locate-center-width"/>
                                                 </constraints>
                                             </imageView>
                                         </subviews>
+                                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <constraints>
-                                            <constraint id="locate-circle-height" constant="44" firstAttribute="height" />
-                                            <constraint id="locate-circle-top" firstItem="walking-locate" firstAttribute="top" secondItem="walking-locate-circle" secondAttribute="top" />
-                                            <constraint id="locate-circle-leading" firstItem="walking-locate" firstAttribute="leading" secondItem="walking-locate-circle" secondAttribute="leading" />
-                                            <constraint id="locate-circle-bottom" firstItem="walking-locate" firstAttribute="bottom" secondItem="walking-locate-circle" secondAttribute="bottom" />
-                                            <constraint id="locate-circle-trailing" firstItem="walking-locate" firstAttribute="trailing" secondItem="walking-locate-circle" secondAttribute="trailing" />
-                                            <constraint id="locate-center-x" firstItem="walking-locate-center" firstAttribute="centerX" secondItem="walking-locate-circle" secondAttribute="centerX" />
-                                            <constraint id="locate-center-y" firstItem="walking-locate-center" firstAttribute="centerY" secondItem="walking-locate-circle" secondAttribute="centerY" />
+                                            <constraint firstItem="walking-locate-center" firstAttribute="centerX" secondItem="walking-locate-circle" secondAttribute="centerX" id="locate-center-x"/>
+                                            <constraint firstItem="walking-locate-center" firstAttribute="centerY" secondItem="walking-locate-circle" secondAttribute="centerY" id="locate-center-y"/>
+                                            <constraint firstItem="walking-locate" firstAttribute="bottom" secondItem="walking-locate-circle" secondAttribute="bottom" id="locate-circle-bottom"/>
+                                            <constraint firstAttribute="height" constant="44" id="locate-circle-height"/>
+                                            <constraint firstItem="walking-locate" firstAttribute="leading" secondItem="walking-locate-circle" secondAttribute="leading" id="locate-circle-leading"/>
+                                            <constraint firstItem="walking-locate" firstAttribute="top" secondItem="walking-locate-circle" secondAttribute="top" id="locate-circle-top"/>
+                                            <constraint firstItem="walking-locate" firstAttribute="trailing" secondItem="walking-locate-circle" secondAttribute="trailing" id="locate-circle-trailing"/>
                                         </constraints>
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
-                                                <real key="value" value="22" />
+                                                <real key="value" value="22"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </view>
-                                    <button id="walking-zoom-in" buttonType="system" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
-                                        <rect key="frame" x="0" y="52" width="44" height="44" />
-                                        <connections>
-                                            <action selector="zoomIn" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-in-action" />
-                                        </connections>
+                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-zoom-in">
+                                        <rect key="frame" x="0.0" y="52" width="44" height="44"/>
                                         <constraints>
-                                            <constraint id="walking-zoom-in-height" constant="44" firstAttribute="height" />
+                                            <constraint firstAttribute="height" constant="44" id="walking-zoom-in-height"/>
                                         </constraints>
+                                        <connections>
+                                            <action selector="zoomIn" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-in-action"/>
+                                        </connections>
                                     </button>
-                                    <button id="walking-zoom-out" buttonType="system" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
-                                        <rect key="frame" x="0" y="104" width="44" height="44" />
-                                        <connections>
-                                            <action selector="zoomOut" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-out-action" />
-                                        </connections>
+                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-zoom-out">
+                                        <rect key="frame" x="0.0" y="104" width="44" height="44"/>
                                         <constraints>
-                                            <constraint id="walking-zoom-out-height" constant="44" firstAttribute="height" />
+                                            <constraint firstAttribute="height" constant="44" id="walking-zoom-out-height"/>
                                         </constraints>
+                                        <connections>
+                                            <action selector="zoomOut" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-out-action"/>
+                                        </connections>
                                     </button>
                                 </subviews>
                                 <constraints>
-                                    <constraint id="walking-controls-width" constant="44" firstAttribute="width" />
+                                    <constraint firstAttribute="width" constant="44" id="walking-controls-width"/>
                                 </constraints>
                             </stackView>
-                            <view id="walking-panel" translatesAutoresizingMaskIntoConstraints="NO">
-                                <rect key="frame" x="0" y="701" width="393" height="151" />
-                                <color key="backgroundColor" systemColor="systemBackgroundColor" />
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="walking-panel">
+                                <rect key="frame" x="0.0" y="745" width="393" height="107"/>
                                 <subviews>
-                                    <stackView id="route-content" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" axis="vertical">
-                                        <rect key="frame" x="15" y="15" width="363" height="101" />
+                                    <stackView contentMode="scaleToFill" axis="vertical" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="route-content">
+                                        <rect key="frame" x="15" y="15" width="363" height="46"/>
                                         <subviews>
-                                            <label id="route-summary" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="추천 도보 경로" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="0" width="363" height="27" />
-                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
-                                                <color key="textColor" systemColor="labelColor" />
-                                                <nil key="highlightedColor" />
-                                            </label>
-                                            <label id="route-status" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="출발 위치를 확인한 뒤 안내할 수 있어요." numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="34" width="363" height="20" />
-                                                <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
-                                                <color key="textColor" systemColor="secondaryLabelColor" />
-                                                <nil key="highlightedColor" />
-                                            </label>
-                                            <label id="route-steps" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="1. 예시 출발 지점에서 이동&#10;2. 교차로에서 오른쪽 골목으로 진입&#10;3. 예시 도착 지점" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" hidden="YES">
-                                                <rect key="frame" x="0" y="61" width="363" height="58" />
-                                                <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
-                                                <color key="textColor" systemColor="secondaryLabelColor" />
-                                                <nil key="highlightedColor" />
-                                            </label>
-                                            <stackView id="route-buttons" translatesAutoresizingMaskIntoConstraints="NO" spacing="9" distribution="fillEqually">
-                                                <rect key="frame" x="0" y="61" width="363" height="46" />
+                                            <stackView contentMode="scaleToFill" distribution="fillEqually" spacing="9" translatesAutoresizingMaskIntoConstraints="NO" id="route-buttons">
+                                                <rect key="frame" x="0.0" y="0.0" width="363" height="46"/>
                                                 <subviews>
-                                                    <button id="walking-preview" buttonType="system" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
-                                                        <rect key="frame" x="0" y="0" width="177" height="46" />
-                                                        <connections>
-                                                            <action selector="togglePreview" destination="directions-vc" eventType="touchUpInside" id="walking-preview-action" />
-                                                        </connections>
+                                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-preview">
+                                                        <rect key="frame" x="0.0" y="0.0" width="177" height="46"/>
                                                         <constraints>
-                                                            <constraint id="walking-preview-height" constant="46" relation="greaterThanOrEqual" firstAttribute="height" />
+                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="46" id="walking-preview-height"/>
                                                         </constraints>
+                                                        <connections>
+                                                            <action selector="showPreviewUnavailable" destination="directions-vc" eventType="touchUpInside" id="walking-preview-action"/>
+                                                        </connections>
                                                     </button>
-                                                    <button id="walking-start" buttonType="system" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
-                                                        <rect key="frame" x="186" y="0" width="177" height="46" />
-                                                        <connections>
-                                                            <action selector="startDirections" destination="directions-vc" eventType="touchUpInside" id="walking-start-action" />
-                                                        </connections>
+                                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-start">
+                                                        <rect key="frame" x="186" y="0.0" width="177" height="46"/>
                                                         <constraints>
-                                                            <constraint id="walking-start-height" constant="46" relation="greaterThanOrEqual" firstAttribute="height" />
+                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="46" id="walking-start-height"/>
                                                         </constraints>
+                                                        <connections>
+                                                            <action selector="startDirections" destination="directions-vc" eventType="touchUpInside" id="walking-start-action"/>
+                                                        </connections>
                                                     </button>
                                                 </subviews>
                                             </stackView>
                                         </subviews>
                                     </stackView>
                                 </subviews>
+                                <viewLayoutGuide key="safeArea" id="panel-safe"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <constraints>
-                                    <constraint id="route-content-top" constant="15" firstItem="route-content" firstAttribute="top" secondItem="walking-panel" secondAttribute="top" />
-                                    <constraint id="route-content-leading" constant="15" firstItem="route-content" firstAttribute="leading" secondItem="walking-panel" secondAttribute="leading" />
-                                    <constraint id="route-content-trailing" constant="-15" firstItem="route-content" firstAttribute="trailing" secondItem="walking-panel" secondAttribute="trailing" />
-                                    <constraint id="route-content-bottom" constant="-12" firstItem="route-content" firstAttribute="bottom" secondItem="panel-safe" secondAttribute="bottom" />
+                                    <constraint firstItem="route-content" firstAttribute="bottom" secondItem="panel-safe" secondAttribute="bottom" constant="-12" id="route-content-bottom"/>
+                                    <constraint firstItem="route-content" firstAttribute="leading" secondItem="walking-panel" secondAttribute="leading" constant="15" id="route-content-leading"/>
+                                    <constraint firstItem="route-content" firstAttribute="top" secondItem="walking-panel" secondAttribute="top" constant="15" id="route-content-top"/>
+                                    <constraint firstItem="route-content" firstAttribute="trailing" secondItem="walking-panel" secondAttribute="trailing" constant="-15" id="route-content-trailing"/>
                                 </constraints>
-                                <viewLayoutGuide key="safeArea" id="panel-safe" />
                             </view>
-                            <label id="destination-title" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="선택한 장소" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" hidden="YES">
-                                <rect key="frame" x="0" y="0" width="0" height="0" />
-                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
-                                <color key="textColor" systemColor="labelColor" />
-                                <nil key="highlightedColor" />
+                            <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="선택한 장소" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" id="destination-title">
+                                <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                <nil key="highlightedColor"/>
                             </label>
-                            <button id="walking-back-style-outlet" buttonType="system" hidden="YES">
-                                <rect key="frame" x="0" y="0" width="0" height="0" />
+                            <button hidden="YES" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" id="walking-locate-style-outlet">
+                                <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                             </button>
-                            <button id="walking-locate-style-outlet" buttonType="system" hidden="YES">
-                                <rect key="frame" x="0" y="0" width="0" height="0" />
-                            </button>
-                            <button id="walking-toggle" buttonType="system" contentMode="scaleToFill" hidden="YES">
-                                <rect key="frame" x="0" y="0" width="0" height="0" />
-                                <connections>
-                                    <action selector="toggleSheet" destination="directions-vc" eventType="touchUpInside" id="walking-toggle-action" />
-                                </connections>
+                            <button hidden="YES" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" id="walking-toggle">
+                                <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <constraints>
-                                    <constraint id="walking-toggle-height" constant="44" relation="greaterThanOrEqual" firstAttribute="height" />
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="walking-toggle-height"/>
                                 </constraints>
+                                <connections>
+                                    <action selector="toggleSheet" destination="directions-vc" eventType="touchUpInside" id="walking-toggle-action"/>
+                                </connections>
                             </button>
+                            <view hidden="YES" contentMode="scaleToFill" id="route-text-outlets">
+                                <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" id="route-summary">
+                                        <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" id="route-steps">
+                                        <rect key="frame" x="0.0" y="384" width="239" height="616"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </view>
                         </subviews>
+                        <viewLayoutGuide key="safeArea" id="walking-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
-                            <constraint id="map-top" firstItem="walking-map" firstAttribute="top" secondItem="walking-root" secondAttribute="top" />
-                            <constraint id="map-leading" firstItem="walking-map" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" />
-                            <constraint id="map-bottom" firstItem="walking-map" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" />
-                            <constraint id="map-trailing" firstItem="walking-map" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" />
-                            <constraint id="card-top" constant="8" firstItem="walking-address-card" firstAttribute="top" secondItem="walking-back-circle" secondAttribute="bottom" />
-                            <constraint id="card-leading" constant="14" firstItem="walking-address-card" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
-                            <constraint id="card-trailing" constant="-14" firstItem="walking-address-card" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
-                            <constraint id="controls-bottom" constant="-12" firstItem="walking-controls" firstAttribute="bottom" secondItem="walking-panel" secondAttribute="top" />
-                            <constraint id="controls-trailing" constant="-15" firstItem="walking-controls" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
-                            <constraint id="controls-space" relation="greaterThanOrEqual" constant="8" priority="750" firstItem="walking-controls" firstAttribute="top" secondItem="walking-address-card" secondAttribute="bottom" />
-                            <constraint id="panel-outer-leading" firstItem="walking-panel" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" constant="0" />
-                            <constraint id="panel-outer-trailing" firstItem="walking-panel" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" constant="0" />
-                            <constraint id="panel-outer-bottom" firstItem="walking-panel" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" constant="0" />
-                            <constraint id="back-top" constant="8" firstItem="walking-back-circle" firstAttribute="top" secondItem="walking-safe" secondAttribute="top" />
-                            <constraint id="back-leading" constant="14" firstItem="walking-back-circle" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
+                            <constraint firstItem="walking-back-circle" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" constant="14" id="back-leading"/>
+                            <constraint firstItem="walking-back-circle" firstAttribute="top" secondItem="walking-safe" secondAttribute="top" constant="8" id="back-top"/>
+                            <constraint firstItem="walking-address-card" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" constant="14" id="card-leading"/>
+                            <constraint firstItem="walking-address-card" firstAttribute="top" secondItem="walking-back-circle" secondAttribute="bottom" constant="8" id="card-top"/>
+                            <constraint firstItem="walking-address-card" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" constant="-14" id="card-trailing"/>
+                            <constraint firstItem="walking-controls" firstAttribute="bottom" secondItem="walking-panel" secondAttribute="top" constant="-12" id="controls-bottom"/>
+                            <constraint firstItem="walking-controls" firstAttribute="top" relation="greaterThanOrEqual" secondItem="walking-address-card" secondAttribute="bottom" priority="750" constant="8" id="controls-space"/>
+                            <constraint firstItem="walking-controls" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" constant="-15" id="controls-trailing"/>
+                            <constraint firstItem="walking-map" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" id="map-bottom"/>
+                            <constraint firstItem="walking-map" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" id="map-leading"/>
+                            <constraint firstItem="walking-map" firstAttribute="top" secondItem="walking-root" secondAttribute="top" id="map-top"/>
+                            <constraint firstItem="walking-map" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" id="map-trailing"/>
+                            <constraint firstItem="walking-panel" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" id="panel-outer-bottom"/>
+                            <constraint firstItem="walking-panel" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" id="panel-outer-leading"/>
+                            <constraint firstItem="walking-panel" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" id="panel-outer-trailing"/>
                         </constraints>
-                        <viewLayoutGuide key="safeArea" id="walking-safe" />
-                        <color key="backgroundColor" systemColor="systemBackgroundColor" />
                     </view>
                     <connections>
-                        <outlet property="addressCard" destination="walking-address-card" id="out-walking-address-card" />
-                        <outlet property="destinationNameLabel" destination="destination-title" id="out-destination-title" />
-                        <outlet property="destinationAddressLabel" destination="destination-address" id="out-destination-address" />
-                        <outlet property="mapView" destination="walking-map" id="out-walking-map" />
-                        <outlet property="mapNoteLabel" destination="walking-map-note" id="out-walking-map-note" />
-                        <outlet property="routePanel" destination="walking-panel" id="out-walking-panel" />
-                        <outlet property="routeContent" destination="route-content" id="out-route-content" />
-                        <outlet property="routeSummaryLabel" destination="route-summary" id="out-route-summary" />
-                        <outlet property="stepsLabel" destination="route-steps" id="out-route-steps" />
-                        <outlet property="backButton" destination="walking-back-style-outlet" id="out-walking-back" />
-                        <outlet property="locateButton" destination="walking-locate-style-outlet" id="out-walking-locate" />
-                        <outlet property="zoomInButton" destination="walking-zoom-in" id="out-walking-zoom-in" />
-                        <outlet property="zoomOutButton" destination="walking-zoom-out" id="out-walking-zoom-out" />
-                        <outlet property="sheetButton" destination="walking-toggle" id="out-walking-toggle" />
-                        <outlet property="previewButton" destination="walking-preview" id="out-walking-preview" />
-                        <outlet property="startButton" destination="walking-start" id="out-walking-start" />
+                        <outlet property="addressCard" destination="walking-address-card" id="out-walking-address-card"/>
+                        <outlet property="destinationAddressLabel" destination="destination-address" id="out-destination-address"/>
+                        <outlet property="destinationNameLabel" destination="destination-title" id="out-destination-title"/>
+                        <outlet property="locateButton" destination="walking-locate-style-outlet" id="out-walking-locate"/>
+                        <outlet property="mapNoteLabel" destination="walking-map-note" id="out-walking-map-note"/>
+                        <outlet property="mapView" destination="walking-map" id="out-walking-map"/>
+                        <outlet property="previewButton" destination="walking-preview" id="out-walking-preview"/>
+                        <outlet property="routeContent" destination="route-content" id="out-route-content"/>
+                        <outlet property="routePanel" destination="walking-panel" id="out-walking-panel"/>
+                        <outlet property="routeSummaryLabel" destination="route-summary" id="out-route-summary"/>
+                        <outlet property="sheetButton" destination="walking-toggle" id="out-walking-toggle"/>
+                        <outlet property="standaloneBackControl" destination="walking-back-circle" id="out-standalone-back-control"/>
+                        <outlet property="standaloneBackHeight" destination="standalone-back-height" id="out-standalone-back-height"/>
+                        <outlet property="startButton" destination="walking-start" id="out-walking-start"/>
+                        <outlet property="stepsLabel" destination="route-steps" id="out-route-steps"/>
+                        <outlet property="zoomInButton" destination="walking-zoom-in" id="out-walking-zoom-in"/>
+                        <outlet property="zoomOutButton" destination="walking-zoom-out" id="out-walking-zoom-out"/>
                     </connections>
                 </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="walking-first-responder" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder" />
+                <placeholder placeholderIdentifier="IBFirstResponder" id="walking-first-responder" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="0" y="0" />
+            <point key="canvasLocation" x="-0.76335877862595414" y="0.0"/>
         </scene>
     </scenes>
     <resources>
-        <image name="chevron.left" catalog="system" width="128" height="128" />
-        <image name="circle.fill" catalog="system" width="128" height="128" />
-        <image name="scope" catalog="system" width="128" height="128" />
-        <systemColor name="labelColor">
-            <color red="0" green="0" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-        </systemColor>
+        <image name="chevron.left" catalog="system" width="93" height="128"/>
+        <image name="circle.fill" catalog="system" width="128" height="128"/>
+        <image name="scope" catalog="system" width="128" height="128"/>
         <systemColor name="secondaryLabelColor">
-            <color red="0.24" green="0.24" blue="0.26" alpha="0.6" colorSpace="custom" customColorSpace="sRGB" />
+            <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="separatorColor">
-            <color red="0.24" green="0.24" blue="0.26" alpha="0.29" colorSpace="custom" customColorSpace="sRGB" />
+            <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.12" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemBackgroundColor">
-            <color red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
     </resources>
 </document>
