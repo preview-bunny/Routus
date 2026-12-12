@@ -39,7 +39,7 @@
                                                             <stackView id="detail-heading" translatesAutoresizingMaskIntoConstraints="NO" spacing="6" axis="vertical">
                                                                 <rect key="frame" x="0" y="0" width="349" height="66" />
                                                                 <subviews>
-                                                                    <label id="detail-name" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="유리온실 카페" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                    <label id="detail-name" tag="6101" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="유리온실 카페" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
                                                                         <rect key="frame" x="0" y="0" width="349" height="36" />
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1" />
                                                                         <color key="textColor" systemColor="labelColor" />
@@ -105,7 +105,7 @@
                                                                                     <constraint id="address-icon-height" constant="18" firstAttribute="height" />
                                                                                 </constraints>
                                                                             </imageView>
-                                                                            <label id="detail-address" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="서울 성동구 성수동1가" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                            <label id="detail-address" tag="6102" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="서울 성동구 성수동1가" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
                                                                                 <rect key="frame" x="28" y="0" width="321" height="21" />
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                                                 <color key="textColor" systemColor="labelColor" />
@@ -208,7 +208,7 @@
                                                                 <rect key="frame" x="0" y="374" width="349" height="52" />
                                                                 <state key="normal" title="길찾기" />
                                                                 <connections>
-                                                                    <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-route-action" />
+                                                                    <segue destination="directions-reference" kind="custom" identifier="ShowWalkingDirections" customClass="WalkingDirectionsSegue" customModule="Routus" customModuleProvider="target" id="detail-route-segue" />
                                                                 </connections>
                                                                 <constraints>
                                                                     <constraint id="route-min-height" relation="greaterThanOrEqual" constant="52" firstAttribute="height" />
@@ -312,6 +312,12 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Eif-a0-LHa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder" />
             </objects>
             <point key="canvasLocation" x="0" y="0" />
+        </scene>
+        <scene sceneID="directions-reference-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="WalkingDirections" referencedIdentifier="WalkingDirections" id="directions-reference" sceneMemberID="viewController" />
+                <placeholder placeholderIdentifier="IBFirstResponder" id="directions-first-responder" sceneMemberID="firstResponder" />
+            </objects>
         </scene>
     </scenes>
     <resources>
