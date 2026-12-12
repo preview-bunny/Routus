@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Y6W-OH-hqX">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+    </dependencies>
+    <scenes>
+        <scene sceneID="s0d-6b-0kx">
+            <objects>
+                <viewController id="Y6W-OH-hqX" storyboardIdentifier="PlaceDetail" customClass="PlaceDetailViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="detail-root" contentMode="scaleToFill">
+                        <rect key="frame" x="0" y="0" width="393" height="852" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                        <subviews>
+                            <scrollView id="detail-scroll" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
+                                <rect key="frame" x="0" y="0" width="393" height="818" />
+                                <subviews>
+                                    <view id="detail-content" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="0" y="0" width="393" height="744" />
+                                        <subviews>
+                                            <imageView id="detail-photo" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="PlaceDetailRest" translatesAutoresizingMaskIntoConstraints="NO">
+                                                <rect key="frame" x="0" y="0" width="393" height="279" />
+                                                <accessibility key="accessibilityConfiguration">
+                                                    <accessibilityTraits key="traits" image="YES" />
+                                                </accessibility>
+                                            </imageView>
+                                            <view id="detail-fade" userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO">
+                                                <rect key="frame" x="0" y="0" width="393" height="279" />
+                                            </view>
+                                            <view id="detail-paper" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO">
+                                                <rect key="frame" x="0" y="252" width="393" height="492" />
+                                                <subviews>
+                                                    <stackView id="detail-body" translatesAutoresizingMaskIntoConstraints="NO" spacing="15" axis="vertical">
+                                                        <rect key="frame" x="22" y="22" width="349" height="448" />
+                                                        <subviews>
+                                                            <stackView id="detail-heading" translatesAutoresizingMaskIntoConstraints="NO" spacing="6" axis="vertical">
+                                                                <rect key="frame" x="0" y="0" width="349" height="66" />
+                                                                <subviews>
+                                                                    <label id="detail-name" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="유리온실 카페" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                        <rect key="frame" x="0" y="0" width="349" height="36" />
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1" />
+                                                                        <color key="textColor" systemColor="labelColor" />
+                                                                        <nil key="highlightedColor" />
+                                                                    </label>
+                                                                    <stackView id="detail-meta" translatesAutoresizingMaskIntoConstraints="NO" spacing="6" alignment="center">
+                                                                        <rect key="frame" x="0" y="42" width="349" height="21" />
+                                                                        <subviews>
+                                                                            <imageView id="rating-star" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="star.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="0" y="2" width="17" height="17" />
+                                                                                <color key="tintColor" systemColor="systemOrangeColor" />
+                                                                                <constraints>
+                                                                                    <constraint id="rating-star-width" constant="17" firstAttribute="width" />
+                                                                                    <constraint id="rating-star-height" constant="17" firstAttribute="height" />
+                                                                                </constraints>
+                                                                            </imageView>
+                                                                            <label id="detail-rating" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="4.7 (리뷰 132개)" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="253">
+                                                                                <rect key="frame" x="23" y="0" width="98" height="21" />
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                                <color key="textColor" systemColor="labelColor" />
+                                                                                <nil key="highlightedColor" />
+                                                                            </label>
+                                                                            <label id="detail-category" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="·  카페" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="252">
+                                                                                <rect key="frame" x="127" y="0" width="48" height="21" />
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                                <color key="textColor" systemColor="secondaryLabelColor" />
+                                                                                <nil key="highlightedColor" />
+                                                                            </label>
+                                                                            <view id="meta-spacer" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="181" y="0" width="168" height="21" />
+                                                                                <constraints>
+                                                                                    <constraint id="meta-spacer-width" relation="greaterThanOrEqual" constant="0" firstAttribute="width" />
+                                                                                </constraints>
+                                                                            </view>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                </subviews>
+                                                            </stackView>
+                                                            <label id="detail-summary" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                <rect key="frame" x="0" y="81" width="349" height="42" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody" />
+                                                                <color key="textColor" systemColor="labelColor" />
+                                                                <nil key="highlightedColor" />
+                                                            </label>
+                                                            <view id="detail-separator" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                <rect key="frame" x="0" y="138" width="349" height="1" />
+                                                                <color key="backgroundColor" systemColor="separatorColor" />
+                                                                <constraints>
+                                                                    <constraint id="separator-height" constant="1" firstAttribute="height" />
+                                                                </constraints>
+                                                            </view>
+                                                            <stackView id="detail-visit-info" translatesAutoresizingMaskIntoConstraints="NO" spacing="10" axis="vertical">
+                                                                <rect key="frame" x="0" y="154" width="349" height="82" />
+                                                                <subviews>
+                                                                    <stackView id="row-address" translatesAutoresizingMaskIntoConstraints="NO" spacing="10" alignment="center">
+                                                                        <rect key="frame" x="0" y="0" width="349" height="21" />
+                                                                        <subviews>
+                                                                            <imageView id="address-icon" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="mappin.and.ellipse" catalog="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="0" y="2" width="18" height="18" />
+                                                                                <color key="tintColor" systemColor="secondaryLabelColor" />
+                                                                                <constraints>
+                                                                                    <constraint id="address-icon-width" constant="18" firstAttribute="width" />
+                                                                                    <constraint id="address-icon-height" constant="18" firstAttribute="height" />
+                                                                                </constraints>
+                                                                            </imageView>
+                                                                            <label id="detail-address" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="서울 성동구 성수동1가" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="28" y="0" width="321" height="21" />
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                                <color key="textColor" systemColor="labelColor" />
+                                                                                <nil key="highlightedColor" />
+                                                                            </label>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                    <stackView id="row-hours" translatesAutoresizingMaskIntoConstraints="NO" spacing="10" alignment="center">
+                                                                        <rect key="frame" x="0" y="31" width="349" height="21" />
+                                                                        <subviews>
+                                                                            <imageView id="hours-icon" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="clock" catalog="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="0" y="2" width="18" height="18" />
+                                                                                <color key="tintColor" systemColor="secondaryLabelColor" />
+                                                                                <constraints>
+                                                                                    <constraint id="hours-icon-width" constant="18" firstAttribute="width" />
+                                                                                    <constraint id="hours-icon-height" constant="18" firstAttribute="height" />
+                                                                                </constraints>
+                                                                            </imageView>
+                                                                            <label id="detail-hours" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="매일 10:00–21:00" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="28" y="0" width="321" height="21" />
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                                <color key="textColor" systemColor="labelColor" />
+                                                                                <nil key="highlightedColor" />
+                                                                            </label>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                    <stackView id="row-price" translatesAutoresizingMaskIntoConstraints="NO" spacing="10" alignment="center">
+                                                                        <rect key="frame" x="0" y="62" width="349" height="21" />
+                                                                        <subviews>
+                                                                            <imageView id="price-icon" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="fork.knife" catalog="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="0" y="2" width="18" height="18" />
+                                                                                <color key="tintColor" systemColor="secondaryLabelColor" />
+                                                                                <constraints>
+                                                                                    <constraint id="price-icon-width" constant="18" firstAttribute="width" />
+                                                                                    <constraint id="price-icon-height" constant="18" firstAttribute="height" />
+                                                                                </constraints>
+                                                                            </imageView>
+                                                                            <label id="detail-price" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="1인 8,500원" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="28" y="0" width="321" height="21" />
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                                <color key="textColor" systemColor="labelColor" />
+                                                                                <nil key="highlightedColor" />
+                                                                            </label>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                    <stackView id="row-distance" translatesAutoresizingMaskIntoConstraints="NO" spacing="10" alignment="center" hidden="YES">
+                                                                        <rect key="frame" x="0" y="93" width="349" height="21" />
+                                                                        <subviews>
+                                                                            <imageView id="distance-icon" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="ruler" catalog="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="0" y="2" width="18" height="18" />
+                                                                                <color key="tintColor" systemColor="secondaryLabelColor" />
+                                                                                <constraints>
+                                                                                    <constraint id="distance-icon-width" constant="18" firstAttribute="width" />
+                                                                                    <constraint id="distance-icon-height" constant="18" firstAttribute="height" />
+                                                                                </constraints>
+                                                                            </imageView>
+                                                                            <label id="detail-distance" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="직선거리" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="28" y="0" width="321" height="21" />
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                                <color key="textColor" systemColor="labelColor" />
+                                                                                <nil key="highlightedColor" />
+                                                                            </label>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                </subviews>
+                                                            </stackView>
+                                                            <view id="detail-map" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                <rect key="frame" x="0" y="251" width="349" height="108" />
+                                                                <color key="backgroundColor" red="0.91" green="0.93" blue="0.85" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                                <subviews>
+                                                                    <stackView id="map-message" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
+                                                                        <rect key="frame" x="104" y="45" width="142" height="20" />
+                                                                        <subviews>
+                                                                            <imageView id="map-icon" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="map" catalog="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="0" y="0" width="21" height="20" />
+                                                                                <color key="tintColor" systemColor="secondaryLabelColor" />
+                                                                                <constraints>
+                                                                                    <constraint id="map-icon-width" constant="21" firstAttribute="width" />
+                                                                                    <constraint id="map-icon-height" constant="20" firstAttribute="height" />
+                                                                                </constraints>
+                                                                            </imageView>
+                                                                            <label id="map-message-label" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="위치 정보 없음" numberOfLines="0" lineBreakMode="wordWrap" textAlignment="natural" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                                <rect key="frame" x="28" y="0" width="114" height="20" />
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                                <color key="textColor" systemColor="secondaryLabelColor" />
+                                                                                <nil key="highlightedColor" />
+                                                                            </label>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                </subviews>
+                                                                <constraints>
+                                                                    <constraint id="map-message-center-x" firstItem="map-message" firstAttribute="centerX" secondItem="detail-map" secondAttribute="centerX" />
+                                                                    <constraint id="map-message-center-y" firstItem="map-message" firstAttribute="centerY" secondItem="detail-map" secondAttribute="centerY" />
+                                                                    <constraint id="map-message-left" relation="greaterThanOrEqual" constant="16" firstItem="map-message" firstAttribute="leading" secondItem="detail-map" secondAttribute="leading" />
+                                                                    <constraint id="map-message-right" relation="lessThanOrEqual" constant="-16" firstItem="map-message" firstAttribute="trailing" secondItem="detail-map" secondAttribute="trailing" />
+                                                                    <constraint id="map-height" constant="108" firstAttribute="height" />
+                                                                </constraints>
+                                                            </view>
+                                                            <button id="detail-route" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                                <rect key="frame" x="0" y="374" width="349" height="52" />
+                                                                <state key="normal" title="길찾기" />
+                                                                <connections>
+                                                                    <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-route-action" />
+                                                                </connections>
+                                                                <constraints>
+                                                                    <constraint id="route-min-height" relation="greaterThanOrEqual" constant="52" firstAttribute="height" />
+                                                                </constraints>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                </subviews>
+                                                <color key="backgroundColor" red="0.98" green="0.96" blue="0.91" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                <constraints>
+                                                    <constraint id="body-top" constant="22" firstItem="detail-body" firstAttribute="top" secondItem="detail-paper" secondAttribute="top" />
+                                                    <constraint id="body-leading" constant="22" firstItem="detail-body" firstAttribute="leading" secondItem="detail-paper" secondAttribute="leading" />
+                                                    <constraint id="body-bottom" constant="-26" firstItem="detail-body" firstAttribute="bottom" secondItem="detail-paper" secondAttribute="bottom" />
+                                                    <constraint id="body-trailing" constant="-22" firstItem="detail-body" firstAttribute="trailing" secondItem="detail-paper" secondAttribute="trailing" />
+                                                </constraints>
+                                            </view>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint id="detail-photo-leading" firstItem="detail-photo" firstAttribute="leading" secondItem="detail-content" secondAttribute="leading" />
+                                            <constraint id="detail-photo-trailing" firstItem="detail-photo" firstAttribute="trailing" secondItem="detail-content" secondAttribute="trailing" />
+                                            <constraint id="detail-paper-leading" firstItem="detail-paper" firstAttribute="leading" secondItem="detail-content" secondAttribute="leading" />
+                                            <constraint id="detail-paper-trailing" firstItem="detail-paper" firstAttribute="trailing" secondItem="detail-content" secondAttribute="trailing" />
+                                            <constraint id="hero-top" firstItem="detail-photo" firstAttribute="top" secondItem="detail-content" secondAttribute="top" />
+                                            <constraint id="hero-height" multiplier="0.71" firstItem="detail-photo" firstAttribute="height" secondItem="detail-photo" secondAttribute="width" />
+                                            <constraint id="fade-top" firstItem="detail-fade" firstAttribute="top" secondItem="detail-photo" secondAttribute="top" />
+                                            <constraint id="fade-leading" firstItem="detail-fade" firstAttribute="leading" secondItem="detail-photo" secondAttribute="leading" />
+                                            <constraint id="fade-bottom" firstItem="detail-fade" firstAttribute="bottom" secondItem="detail-photo" secondAttribute="bottom" />
+                                            <constraint id="fade-trailing" firstItem="detail-fade" firstAttribute="trailing" secondItem="detail-photo" secondAttribute="trailing" />
+                                            <constraint id="paper-overlap" constant="-26" firstItem="detail-paper" firstAttribute="top" secondItem="detail-photo" secondAttribute="bottom" />
+                                            <constraint id="paper-bottom" firstItem="detail-paper" firstAttribute="bottom" secondItem="detail-content" secondAttribute="bottom" />
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <constraints>
+                                    <constraint id="scroll-content-top" firstItem="detail-content" firstAttribute="top" secondItem="detail-content-guide" secondAttribute="top" />
+                                    <constraint id="scroll-content-leading" firstItem="detail-content" firstAttribute="leading" secondItem="detail-content-guide" secondAttribute="leading" />
+                                    <constraint id="scroll-content-bottom" firstItem="detail-content" firstAttribute="bottom" secondItem="detail-content-guide" secondAttribute="bottom" />
+                                    <constraint id="scroll-content-trailing" firstItem="detail-content" firstAttribute="trailing" secondItem="detail-content-guide" secondAttribute="trailing" />
+                                    <constraint id="scroll-fixed-width" firstItem="detail-content" firstAttribute="width" secondItem="detail-frame-guide" secondAttribute="width" />
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="detail-content-guide" />
+                                <viewLayoutGuide key="frameLayoutGuide" id="detail-frame-guide" />
+                            </scrollView>
+                            <button id="detail-back" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                <rect key="frame" x="16" y="67" width="44" height="44" />
+                                <state key="normal" image="chevron.left" catalog="system" />
+                                <connections>
+                                    <action selector="goBack" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-back-action" />
+                                </connections>
+                                <constraints>
+                                    <constraint id="detail-back-width" constant="44" firstAttribute="width" />
+                                    <constraint id="detail-back-height" constant="44" firstAttribute="height" />
+                                </constraints>
+                            </button>
+                            <button id="detail-favorite" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                <rect key="frame" x="333" y="67" width="44" height="44" />
+                                <state key="normal" image="heart" catalog="system" />
+                                <connections>
+                                    <action selector="saveFavorite" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-favorite-action" />
+                                </connections>
+                                <constraints>
+                                    <constraint id="detail-favorite-width" constant="44" firstAttribute="width" />
+                                    <constraint id="detail-favorite-height" constant="44" firstAttribute="height" />
+                                </constraints>
+                            </button>
+                        </subviews>
+                        <constraints>
+                            <constraint id="detail-back-top" constant="8" firstItem="detail-back" firstAttribute="top" secondItem="detail-safe-area" secondAttribute="top" />
+                            <constraint id="detail-back-leading" constant="16" firstItem="detail-back" firstAttribute="leading" secondItem="detail-safe-area" secondAttribute="leading" />
+                            <constraint id="detail-favorite-top" constant="8" firstItem="detail-favorite" firstAttribute="top" secondItem="detail-safe-area" secondAttribute="top" />
+                            <constraint id="detail-favorite-trailing" constant="-16" firstItem="detail-favorite" firstAttribute="trailing" secondItem="detail-safe-area" secondAttribute="trailing" />
+                            <constraint id="scroll-leading" firstItem="detail-scroll" firstAttribute="leading" secondItem="detail-root" secondAttribute="leading" />
+                            <constraint id="scroll-trailing" firstItem="detail-scroll" firstAttribute="trailing" secondItem="detail-root" secondAttribute="trailing" />
+                            <constraint id="scroll-top" firstItem="detail-scroll" firstAttribute="top" secondItem="detail-root" secondAttribute="top" />
+                            <constraint id="scroll-bottom" firstItem="detail-scroll" firstAttribute="bottom" secondItem="detail-safe-area" secondAttribute="bottom" />
+                        </constraints>
+                        <viewLayoutGuide key="safeArea" id="detail-safe-area" />
+                        <color key="backgroundColor" systemColor="systemBackgroundColor" />
+                    </view>
+                    <connections>
+                        <outlet id="outlet-detail-scroll" property="scrollView" destination="detail-scroll" />
+                        <outlet id="outlet-detail-photo" property="heroImageView" destination="detail-photo" />
+                        <outlet id="outlet-detail-fade" property="heroFadeView" destination="detail-fade" />
+                        <outlet id="outlet-detail-paper" property="paperView" destination="detail-paper" />
+                        <outlet id="outlet-detail-back" property="backButton" destination="detail-back" />
+                        <outlet id="outlet-detail-favorite" property="favoriteButton" destination="detail-favorite" />
+                        <outlet id="outlet-detail-route" property="routeButton" destination="detail-route" />
+                        <outlet id="outlet-detail-name" property="placeNameLabel" destination="detail-name" />
+                        <outlet id="outlet-detail-rating" property="ratingLabel" destination="detail-rating" />
+                        <outlet id="outlet-detail-category" property="categoryLabel" destination="detail-category" />
+                        <outlet id="outlet-detail-summary" property="summaryLabel" destination="detail-summary" />
+                        <outlet id="outlet-detail-address" property="addressLabel" destination="detail-address" />
+                        <outlet id="outlet-detail-hours" property="openingHoursLabel" destination="detail-hours" />
+                        <outlet id="outlet-detail-price" property="priceLabel" destination="detail-price" />
+                        <outlet id="outlet-row-distance" property="distanceRow" destination="row-distance" />
+                        <outlet id="outlet-detail-distance" property="distanceLabel" destination="detail-distance" />
+                        <outlet id="outlet-detail-map" property="mapContainer" destination="detail-map" />
+                        <outlet id="outlet-map-message" property="mapPlaceholder" destination="map-message" />
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Eif-a0-LHa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder" />
+            </objects>
+            <point key="canvasLocation" x="0" y="0" />
+        </scene>
+    </scenes>
+    <resources>
+        <image name="PlaceDetailRest" width="1536" height="1024" />
+        <image name="chevron.left" catalog="system" width="128" height="128" />
+        <image name="clock" catalog="system" width="128" height="128" />
+        <image name="fork.knife" catalog="system" width="128" height="128" />
+        <image name="heart" catalog="system" width="128" height="128" />
+        <image name="map" catalog="system" width="128" height="128" />
+        <image name="mappin.and.ellipse" catalog="system" width="128" height="128" />
+        <image name="ruler" catalog="system" width="128" height="128" />
+        <image name="star.fill" catalog="system" width="128" height="128" />
+        <systemColor name="labelColor">
+            <color red="0" green="0" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.24" green="0.24" blue="0.26" alpha="0.6" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="separatorColor">
+            <color red="0.24" green="0.24" blue="0.26" alpha="0.29" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="systemBackgroundColor">
+            <color red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="systemOrangeColor">
+            <color red="1" green="0.58" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+    </resources>
+</document>
