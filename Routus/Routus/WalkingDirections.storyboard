@@ -56,7 +56,7 @@
                                             <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="firstBaseline">
                                                 <rect key="frame" x="0" y="0" width="339" height="18" />
                                                 <subviews>
-                                                    <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="출발 주소" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
+                                                    <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="예시 경로 · 출발 주소" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
                                                         <rect key="frame" x="0" y="0" width="65" height="18" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />

@@ -12,9 +12,10 @@ final class WalkingDirectionsViewController: UIViewController {
   @IBOutlet private weak var previewButton: UIButton!
   @IBOutlet private weak var startButton: UIButton!
 
-  // 장소 상세에 표시된 주소 라벨의 태그입니다.
-  private let addressTag = 6102
+  /// 상세 화면에서 전달받은 예시 경로의 도착 주소입니다.
+  var destinationAddress: String?
 
+  /// 하단 탭을 숨긴 채 예시 경로를 엽니다.
   override func awakeFromNib() {
     super.awakeFromNib()
     self.hidesBottomBarWhenPushed = true
@@ -27,30 +28,19 @@ final class WalkingDirectionsViewController: UIViewController {
     self.renderZoomButtons()
   }
 
+  /// 화면이 나타날 때 도착 주소와 뒤로 가기 버튼을 갱신합니다.
+  ///
+  /// - Parameter animated: 전환 애니메이션 적용 여부입니다.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+    /// 내비게이션 바 대신 별도 닫기 버튼이 필요한지 나타냅니다.
     let isStandalone = self.navigationController == nil
     self.standaloneBackControl.isHidden = !isStandalone
     self.standaloneBackHeight.constant = isStandalone ? 44 : 0
     self.navigationController?.setNavigationBarHidden(false, animated: animated)
-    self.renderDestination()
-  }
-
-  private func renderDestination() {
-    let detailView = self.sourcePlaceDetail?.viewIfLoaded
-    let addressLabel = detailView?.viewWithTag(self.addressTag) as? UILabel
-    let address = addressLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
-    let availableAddress = address.flatMap { $0.isEmpty ? nil : $0 }
-    self.destinationAddressLabel.text = availableAddress ?? "주소 정보 없음"
-  }
-
-  private var sourcePlaceDetail: PlaceDetailViewController? {
-    if let stack = self.navigationController?.viewControllers,
-      let index = stack.firstIndex(where: { $0 === self }),
-      index > 0 {
-      return stack[index - 1] as? PlaceDetailViewController
-    }
-    return self.presentingViewController as? PlaceDetailViewController
+    /// 공백을 제외한 도착 주소입니다.
+    let address = self.destinationAddress?.trimmingCharacters(in: .whitespacesAndNewlines)
+    self.destinationAddressLabel.text = address.flatMap { $0.isEmpty ? nil : $0 } ?? "주소 정보 없음"
   }
 
   private func styleScreen() {

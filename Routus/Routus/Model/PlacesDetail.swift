@@ -28,25 +28,8 @@ struct PlaceDetail: Decodable {
     }
   }
 
-  struct Details: Decodable {
-    let address: String?
-    let summary: String?
-    let imageURL: URL?
-    let rating: Double?
-    let reviewCount: Int?
-    let openingHoursText: String?
-    let priceKRWPerPerson: Int?
-
-    private enum CodingKeys: String, CodingKey {
-      case address
-      case summary
-      case imageURL = "imageUrl"
-      case rating
-      case reviewCount
-      case openingHoursText
-      case priceKRWPerPerson
-    }
-  }
+  /// 검색 결과와 샘플에서 함께 사용하는 상세 정보입니다.
+  typealias Details = PlaceDetails
 
   let id: String
   let name: String

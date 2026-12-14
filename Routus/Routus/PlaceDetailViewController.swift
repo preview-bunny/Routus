@@ -130,7 +130,46 @@ final class PlaceDetailViewController: UIViewController {
     self.heroFade.frame = self.heroFadeView.bounds
   }
 
+  /// 검색 결과를 상세 화면에 표시하고 저장과 길찾기에 원본 장소를 전달합니다.
+  ///
+  /// - Parameters:
+  ///   - place: 검색 또는 즐겨찾기에서 선택한 장소입니다.
+  ///   - isFavorite: 이미 즐겨찾기에 저장한 장소인지 나타냅니다.
+  ///   - onSaveFavorite: 원본 장소를 저장하고 실패 시 오류를 던지는 함수입니다.
+  ///   - onStartWalkingRoute: 원본 장소까지 도보 길찾기를 요청하는 함수입니다.
+  func configure(
+    with place: Place,
+    isFavorite: Bool = false,
+    onSaveFavorite: @escaping (Place) throws -> Void,
+    onStartWalkingRoute: @escaping (Place) -> Void
+  ) {
+    /// 미니 지도 조회 전에도 선택한 장소의 좌표를 유지하는 상세 정보입니다.
+    let detail = PlaceDetail(
+      id: place.id,
+      name: place.name,
+      category: place.category,
+      purpose: nil,
+      details: place.details,
+      latitude: place.coordinate.latitude,
+      longitude: place.coordinate.longitude
+    )
+    self.configure(
+      with: PlaceDetailViewModel(
+        place: detail,
+        distanceMeters: place.distanceMeters,
+        isFavorite: isFavorite
+      ),
+      onSaveFavorite: { _ in try onSaveFavorite(place) },
+      onStartWalkingRoute: { _ in onStartWalkingRoute(place) }
+    )
+  }
+
   /// 지도나 즐겨찾기에서 선택한 장소와 화면 동작을 전달합니다.
+  ///
+  /// - Parameters:
+  ///   - viewModel: 상세 화면에 표시할 장소와 상태입니다.
+  ///   - onSaveFavorite: 장소를 저장하고 실패 시 오류를 던지는 함수입니다.
+  ///   - onStartWalkingRoute: 길찾기 요청을 처리하며 생략하면 예시 화면을 엽니다.
   func configure(
     with viewModel: PlaceDetailViewModel,
     onSaveFavorite: ((PlaceDetail) throws -> Void)? = nil,
@@ -294,6 +333,9 @@ final class PlaceDetailViewController: UIViewController {
     }.withRenderingMode(.alwaysOriginal)
   }
 
+  /// 이전 지도 요청을 취소하고 좌표 또는 주소로 미니 지도를 표시합니다.
+  ///
+  /// - Parameter viewModel: 지도 중심과 핀 이름을 결정하는 장소 정보입니다.
   private func renderMap(for viewModel: PlaceDetailViewModel) {
     self.mapTask?.cancel()
     self.mapPin.isHidden = true
@@ -301,8 +343,10 @@ final class PlaceDetailViewController: UIViewController {
     self.mapImageView.image = nil
     self.mapImageView.isHidden = true
     self.mapPlaceholder.isHidden = false
+    /// 좌표가 없을 때 검색할 주소입니다.
     let address = viewModel.place.details?.address?
       .trimmingCharacters(in: .whitespacesAndNewlines)
+    /// 검색 기준점과 구분되는 목적지 좌표입니다.
     var coordinate: Coordinate?
     if let point = viewModel.coordinate {
       coordinate = Coordinate(latitude: point.latitude, longitude: point.longitude)
@@ -316,20 +360,25 @@ final class PlaceDetailViewController: UIViewController {
     }
 
     self.mapMessageLabel.text = "카카오맵 불러오는 중…"
+    /// 지도 이미지를 요청할 서비스입니다.
     let mapService = self.mapService
+    /// 핀에 표시할 장소 이름입니다.
     let placeName = viewModel.place.name
     self.mapTask = Task { [weak self] in
       do {
+        /// 지도 이미지와 실제로 조회한 중심 좌표입니다.
         let result = try await mapService.mapImage(address: address, coordinate: coordinate)
         try Task.checkCancellation()
+        /// 응답 데이터에서 읽은 지도 이미지입니다.
         guard let image = UIImage(data: result.data) else {
           throw KakaoStaticMapService.MapError.invalidResponse
         }
         self?.viewModel?.place.latitude = result.center.latitude
         self?.viewModel?.place.longitude = result.center.longitude
         self?.viewModel?.place.isApproximateLocation = result.isApproximate
+        /// 동 중심을 사용한 경우 이를 명시한 지도 설명입니다.
         let caption = result.isApproximate ? "\(placeName) · 동 중심" : placeName
-        self?.mapNameLabel.text = "   \(placeName)   "
+        self?.mapNameLabel.text = "   \(caption)   "
         self?.mapCallout.isHidden = false
         self?.mapPin.isHidden = false
         self?.mapImageView.image = image
@@ -356,8 +405,16 @@ final class PlaceDetailViewController: UIViewController {
     self.mapCallout.isHidden = true
   }
 
-  @IBAction private func openMapDirections() {
-    self.performSegue(withIdentifier: "ShowWalkingDirections", sender: self.routeButton)
+  /// 예시 길찾기 화면에 선택한 장소의 주소를 전달합니다.
+  ///
+  /// - Parameters:
+  ///   - segue: 스토리보드에서 실행한 화면 전환입니다.
+  ///   - sender: 전환을 요청한 객체입니다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    /// 실제 길찾기가 연결되기 전 사용하는 미리보기 화면입니다.
+    let preview = segue.destination as? WalkingDirectionsViewController
+    preview?.destinationAddress = self.viewModel?.place.details?.address
   }
 
   private var canGoBack: Bool {
@@ -392,10 +449,13 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
+  /// 하단 버튼과 지도 핀에서 같은 경로를 요청하며 연결된 함수가 없으면 예시를 엽니다.
   @IBAction private func startWalkingRoute() {
+    /// 현재 상세 화면에서 선택한 목적지입니다.
     guard let place = self.viewModel?.place else { return }
+    /// 메인 지도에서 처리할 길찾기 요청입니다.
     guard let onStartWalkingRoute = self.onStartWalkingRoute else {
-      self.showMessage("지금은 도보 길찾기를 이용할 수 없어요.")
+      self.performSegue(withIdentifier: "ShowWalkingDirections", sender: self)
       return
     }
     onStartWalkingRoute(place)

@@ -214,7 +214,7 @@
                                                                                 <color key="tintColor" white="0.17" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                                 <state key="normal" image="arrow.turn.up.right" catalog="system"/>
                                                                                 <connections>
-                                                                                    <action selector="openMapDirections" destination="Y6W-OH-hqX" eventType="touchUpInside" id="pin-route-action"/>
+                                                                                    <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="pin-route-action"/>
                                                                                 </connections>
                                                                             </button>
                                                                             <button translatesAutoresizingMaskIntoConstraints="NO" id="pin-close">
@@ -278,7 +278,7 @@
                                                                 </constraints>
                                                                 <state key="normal" title="길찾기"/>
                                                                 <connections>
-                                                                    <segue destination="directions-reference" kind="show" identifier="ShowWalkingDirections" id="detail-route-segue"/>
+                                                                    <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-route-action"/>
                                                                 </connections>
                                                             </button>
                                                         </subviews>
@@ -356,6 +356,7 @@
                     </view>
                     <connections>
                         <outlet property="addressLabel" destination="detail-address" id="outlet-detail-address"/>
+                        <segue destination="directions-reference" kind="show" identifier="ShowWalkingDirections" id="detail-route-segue"/>
                         <outlet property="backButton" destination="detail-back" id="outlet-detail-back"/>
                         <outlet property="categoryLabel" destination="detail-category" id="outlet-detail-category"/>
                         <outlet property="distanceLabel" destination="detail-distance" id="outlet-detail-distance"/>
