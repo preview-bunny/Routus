@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="PvT-00-001">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="PvT-00-001">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
+        <!--Recommendation Favorites Preview-->
         <scene sceneID="PvT-00-002">
             <objects>
                 <tabBarController storyboardIdentifier="RecommendationFavoritesPreview" id="PvT-00-001" customClass="RecommendationFavoritesPreview" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
@@ -19,43 +24,49 @@
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PvT-00-004" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="-6056" y="753"/>
         </scene>
+        <!--지도-->
         <scene sceneID="PrM-00-002">
             <objects>
                 <viewController storyboardIdentifier="RecommendationPreviewMap" id="PrM-00-001" customClass="RecommendationPreviewMapViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="PrM-00-003">
-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <mapView mapType="standard" translatesAutoresizingMaskIntoConstraints="NO" id="PrM-00-004"/>
-                            <button translatesAutoresizingMaskIntoConstraints="NO" contentHorizontalAlignment="leading" buttonType="system" id="map-recommend">
-                                <buttonConfiguration key="configuration" style="filled" title="AI 추천 받기 ✨" subtitle="지금 내 상황에 맞는 활동을 찾아봐요" titleAlignment="leading" titlePadding="6" cornerStyle="large">
+                            <mapView contentMode="scaleToFill" mapType="standard" translatesAutoresizingMaskIntoConstraints="NO" id="PrM-00-004">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                            </mapView>
+                            <button contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="map-recommend">
+                                <rect key="frame" x="12" y="649" width="180.66666666666666" height="110"/>
+                                <buttonConfiguration key="configuration" style="filled" title="AI 추천 받기 ✨" subtitle="지금 내 상황에 맞는 활동을 찾아봐요" titlePadding="6" cornerStyle="large" titleAlignment="leading">
                                     <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
                                     <fontDescription key="subtitleFontDescription" style="UICTFontTextStyleFootnote"/>
+                                    <directionalEdgeInsets key="contentInsets" top="14" leading="16" bottom="32" trailing="14"/>
                                     <color key="baseForegroundColor" name="RoutusText"/>
                                     <color key="baseBackgroundColor" name="RecommendationEntryCard"/>
-                                    <directionalEdgeInsets key="contentInsets" top="14" leading="16" bottom="32" trailing="14"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="recommendationButtonDidTap:" destination="PrM-00-001" eventType="touchUpInside" id="recommend-tap"/>
                                 </connections>
                             </button>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="arrow.right" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="map-recommend-arrow">
+                                <rect key="frame" x="159" y="731.33333333333326" width="19.666666666666657" height="15.333333333333371"/>
                                 <color key="tintColor" name="RoutusText"/>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="map-safe"/>
                         <constraints>
-                            <constraint firstItem="map-recommend" firstAttribute="leading" secondItem="map-safe" secondAttribute="leading" constant="12" id="recommend-leading"/>
-                            <constraint firstItem="map-recommend" firstAttribute="trailing" secondItem="map-safe" secondAttribute="centerX" constant="-4" id="recommend-width"/>
-                            <constraint firstItem="map-safe" firstAttribute="bottom" secondItem="map-recommend" secondAttribute="bottom" constant="10" id="recommend-bottom"/>
-                            <constraint firstItem="map-recommend" firstAttribute="height" relation="greaterThanOrEqual" constant="110" id="recommend-height"/>
-                            <constraint firstItem="map-recommend" firstAttribute="trailing" secondItem="map-recommend-arrow" secondAttribute="trailing" constant="14" id="arrow-trailing"/>
-                            <constraint firstItem="map-recommend" firstAttribute="bottom" secondItem="map-recommend-arrow" secondAttribute="bottom" constant="10" id="arrow-bottom"/>
                             <constraint firstItem="PrM-00-004" firstAttribute="top" secondItem="PrM-00-003" secondAttribute="top" id="PrM-01-001"/>
                             <constraint firstItem="PrM-00-004" firstAttribute="leading" secondItem="PrM-00-003" secondAttribute="leading" id="PrM-01-002"/>
                             <constraint firstItem="PrM-00-004" firstAttribute="trailing" secondItem="PrM-00-003" secondAttribute="trailing" id="PrM-01-003"/>
                             <constraint firstItem="PrM-00-004" firstAttribute="bottom" secondItem="PrM-00-003" secondAttribute="bottom" id="PrM-01-004"/>
+                            <constraint firstItem="map-recommend" firstAttribute="bottom" secondItem="map-recommend-arrow" secondAttribute="bottom" constant="10" id="arrow-bottom"/>
+                            <constraint firstItem="map-recommend" firstAttribute="trailing" secondItem="map-recommend-arrow" secondAttribute="trailing" constant="14" id="arrow-trailing"/>
+                            <constraint firstItem="map-safe" firstAttribute="bottom" secondItem="map-recommend" secondAttribute="bottom" constant="10" id="recommend-bottom"/>
+                            <constraint firstItem="map-recommend" firstAttribute="height" relation="greaterThanOrEqual" constant="110" id="recommend-height"/>
+                            <constraint firstItem="map-recommend" firstAttribute="leading" secondItem="map-safe" secondAttribute="leading" constant="12" id="recommend-leading"/>
+                            <constraint firstItem="map-recommend" firstAttribute="trailing" secondItem="map-safe" secondAttribute="centerX" constant="-4" id="recommend-width"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="지도" id="PrM-00-005"/>
@@ -65,76 +76,97 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PrM-00-007" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="-7083" y="2335"/>
         </scene>
+        <!--마이페이지-->
         <scene sceneID="PrP-00-002">
             <objects>
                 <viewController storyboardIdentifier="RecommendationPreviewProfile" id="PrP-00-001" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="PrP-00-003">
-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="gaS-k8-90p"/>
                         <color key="backgroundColor" name="RoutusCanvas"/>
                     </view>
                     <navigationItem key="navigationItem" title="마이페이지" id="PrP-00-004"/>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PrP-00-005" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="-4015" y="1568"/>
         </scene>
+        <!--지도-->
         <scene sceneID="scene-map-nav">
             <objects>
                 <navigationController id="nav-map" sceneMemberID="viewController">
                     <tabBarItem key="tabBarItem" title="지도" image="map" catalog="system" id="item-map"/>
-                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-map"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-map">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                    </navigationBar>
                     <connections>
                         <segue destination="PrM-00-001" kind="relationship" relationship="rootViewController" id="root-map"/>
                     </connections>
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="responder-map" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="-7083" y="1568"/>
         </scene>
+        <!--즐겨찾기-->
         <scene sceneID="scene-saved-nav">
             <objects>
                 <navigationController id="nav-saved" sceneMemberID="viewController">
                     <tabBarItem key="tabBarItem" title="즐겨찾기" image="heart" catalog="system" id="item-saved"/>
-                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-saved"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-saved">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                    </navigationBar>
                     <connections>
                         <segue destination="favorites-ref" kind="relationship" relationship="rootViewController" id="root-saved"/>
                     </connections>
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="responder-saved" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="-6057" y="1568"/>
         </scene>
+        <!--마이페이지-->
         <scene sceneID="scene-profile-nav">
             <objects>
                 <navigationController id="nav-profile" sceneMemberID="viewController">
                     <tabBarItem key="tabBarItem" title="마이페이지" image="person.crop.circle" catalog="system" id="item-profile"/>
-                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-profile"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-profile">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                    </navigationBar>
                     <connections>
                         <segue destination="PrP-00-001" kind="relationship" relationship="rootViewController" id="root-profile"/>
                     </connections>
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="responder-profile" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="-4960" y="1568"/>
         </scene>
+        <!--Favorites-->
         <scene sceneID="scene-favorites-ref">
             <objects>
                 <viewControllerPlaceholder storyboardName="Favorites" referencedIdentifier="Favorites" id="favorites-ref" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="responder-favorites-ref" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="-5421" y="1568"/>
         </scene>
     </scenes>
     <resources>
-        <image name="map" catalog="system" width="24" height="24"/>
-        <image name="heart" catalog="system" width="24" height="24"/>
-        <image name="person.crop.circle" catalog="system" width="24" height="24"/>
-        <image name="arrow.right" catalog="system" width="128" height="96"/>
-        <namedColor name="RoutusCanvas">
-            <color red="0.980392" green="0.968627" blue="0.925490" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-        </namedColor>
+        <image name="arrow.right" catalog="system" width="128" height="99"/>
+        <image name="heart" catalog="system" width="128" height="111"/>
+        <image name="map" catalog="system" width="128" height="116"/>
+        <image name="person.crop.circle" catalog="system" width="128" height="128"/>
         <namedColor name="RecommendationEntryCard">
-            <color red="0.858824" green="0.901961" blue="0.776471" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.85882400000000003" green="0.90196100000000001" blue="0.77647100000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusCanvas">
+            <color red="0.98039215686274506" green="0.96862745098039216" blue="0.92549019607843142" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <namedColor name="RoutusText">
-            <color red="0.149020" green="0.160784" blue="0.113725" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.14901960784313725" green="0.16078431372549021" blue="0.11372549019607843" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
     </resources>
 </document>
