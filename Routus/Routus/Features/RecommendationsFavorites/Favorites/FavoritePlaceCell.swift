@@ -14,6 +14,7 @@ final class FavoritePlaceCell: UITableViewCell {
     super.awakeFromNib()
     self.backgroundColor = .clear
     self.photoView.layer.cornerRadius = 9
+    self.ratingLabel.textColor = .recommendationRating
   }
 
   override func prepareForReuse() {

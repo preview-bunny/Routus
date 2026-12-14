@@ -18,7 +18,15 @@ final class FavoritesViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     self.view.backgroundColor = .recommendationCanvas
-    self.editButton.tintColor = .recommendationTint
+    var edit = UIButton.Configuration.glass()
+    edit.baseForegroundColor = .recommendationTint
+    self.editButton.configuration = edit
+    var delete = UIButton.Configuration.prominentGlass()
+    delete.title = "삭제"
+    delete.image = UIImage(systemName: "trash")
+    delete.imagePadding = 6
+    delete.baseBackgroundColor = .systemRed
+    self.deleteButton.configuration = delete
     self.tableView.dataSource = self
     self.tableView.delegate = self
     self.categoryView.dataSource = self
@@ -45,6 +53,15 @@ final class FavoritesViewController: UIViewController {
   }
 
   @IBAction private func editButtonDidTap(_ sender: UIButton) {
+    guard self.viewModel != nil else { return }
+    if self.viewModel?.isEditing == false {
+      do {
+        try self.viewModel?.reload()
+      } catch {
+        self.showRoutusMessage("즐겨찾기를 불러오지 못했어요")
+        return
+      }
+    }
     self.viewModel?.toggleEditing()
     self.refreshViews()
   }
@@ -80,7 +97,9 @@ final class FavoritesViewController: UIViewController {
   private func refreshEditingControls() {
     let isEditing = self.viewModel?.isEditing ?? false
     let count = self.viewModel?.selectedIDs.count ?? 0
-    self.editButton.setTitle(isEditing ? "완료" : "편집", for: .normal)
+    let title = isEditing ? "완료" : "편집"
+    self.editButton.setTitle(title, for: .normal)
+    self.editButton.configuration?.title = title
     self.editButton.isEnabled = isEditing || (self.viewModel?.canEdit ?? false)
     self.editingBar.isHidden = !isEditing
     self.selectionLabel.text = "선택 \(count)개"

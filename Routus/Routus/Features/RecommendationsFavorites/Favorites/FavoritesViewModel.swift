@@ -26,7 +26,13 @@ struct FavoritesViewModel {
 
   mutating func reload() throws {
     self.favorites = try self.store.loadFavorites()
-    self.selectedIDs.formIntersection(self.favorites.map(\.place.id))
+    if !self.categories.contains(self.category) {
+      self.selectCategory(nil)
+    }
+    self.selectedIDs.formIntersection(self.visibleFavorites.map(\.place.id))
+    if self.visibleFavorites.isEmpty {
+      self.isEditing = false
+    }
   }
 
   mutating func selectCategory(_ category: String?) {
