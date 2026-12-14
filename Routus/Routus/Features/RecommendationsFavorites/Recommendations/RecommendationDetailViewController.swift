@@ -61,6 +61,9 @@ final class RecommendationDetailViewController: UIViewController {
   /// 실제 도보 경로를 받기 전에 샘플 선을 표시하는지 나타낸다.
   private var isSampleRoute = false
 
+  /// 즐겨찾기 변경 결과를 표시하는 안내다.
+  private let favoriteToast = FavoriteToast()
+
   /// 추천 상세 정보를 표시하고 사진과 경로를 불러온다.
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -81,7 +84,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.costLabel.text = viewModel.cost
     self.costRow.isHidden = viewModel.cost == nil
     self.walkingButton.isEnabled = self.onStartWalkingRoute != nil
-    self.refreshFavorite()
+    self.refreshFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
     self.showLocation(viewModel.place)
     if let origin = self.previewRouteOrigin {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
@@ -137,8 +140,10 @@ final class RecommendationDetailViewController: UIViewController {
   @IBAction private func favoriteButtonDidTap(_ sender: UIButton) {
     guard let viewModel = self.viewModel else { return }
     do {
-      try viewModel.toggleFavorite()
-      self.refreshFavorite()
+      /// 저장소에서 반환한 변경 후 저장 상태다.
+      let isSaved = try viewModel.toggleFavorite()
+      self.refreshFavorite(isSaved: isSaved)
+      self.favoriteToast.show(saved: isSaved, in: self.view)
     } catch {
       self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
     }
@@ -153,9 +158,9 @@ final class RecommendationDetailViewController: UIViewController {
   }
 
   /// 저장 여부에 따라 하트 이미지와 접근성 이름을 갱신한다.
-  private func refreshFavorite() {
-    /// 현재 장소가 즐겨찾기에 저장되어 있는지 나타낸다.
-    let isSaved = (try? self.viewModel?.isSaved()) ?? false
+  ///
+  /// - Parameter isSaved: 현재 장소가 즐겨찾기에 저장되어 있으면 참.
+  private func refreshFavorite(isSaved: Bool) {
     /// 저장 상태를 표현할 하트 이미지 이름이다.
     let symbol = isSaved ? "heart.fill" : "heart"
     self.favoriteButton.configuration?.image = UIImage(systemName: symbol)?

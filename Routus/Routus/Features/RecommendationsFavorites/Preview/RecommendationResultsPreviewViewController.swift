@@ -20,6 +20,9 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   /// 한 페이지에 표시하는 최대 장소 수다.
   private let pageSize = 3
 
+  /// 즐겨찾기 변경 결과를 표시하는 안내다.
+  private let favoriteToast = FavoriteToast()
+
   /// 현재 페이지에서 볼 수 있는 추천 장소들이다.
   private var visiblePlaces: [Place] {
     Array(self.places.dropFirst(self.pageStart).prefix(self.pageSize))
@@ -114,6 +117,7 @@ extension RecommendationResultsPreviewViewController: UITableViewDataSource {
             self.savedIDs.remove(place.id)
           }
           cell?.displayFavorite(saved)
+          self.favoriteToast.show(saved: saved, in: self.view)
         } catch {
           self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
         }

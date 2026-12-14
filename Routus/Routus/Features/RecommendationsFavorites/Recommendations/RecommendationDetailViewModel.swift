@@ -35,8 +35,9 @@ struct RecommendationDetailViewModel {
 
   /// 현재 장소의 저장 상태를 전환한다.
   ///
+  /// - Returns: 변경 후 즐겨찾기에 저장되어 있으면 참.
   /// - Throws: 기존 상태를 조회하거나 저장 또는 삭제하지 못하면 발생한다.
-  func toggleFavorite() throws {
+  func toggleFavorite() throws -> Bool {
     try self.store.toggleFavorite(self.place)
   }
 }
