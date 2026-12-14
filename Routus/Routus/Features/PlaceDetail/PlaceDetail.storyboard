@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21701" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="TbX-Up-vbN">
+<device id="retina6_12" orientation="portrait" appearance="light"/>
+<dependencies>
+<deployment identifier="iOS"/>
+<plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21679"/>
+<capability name="Safe area layout guides" minToolsVersion="9.0"/>
+<capability name="System colors in document resources" minToolsVersion="11.0"/>
+<capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+</dependencies>
+<scenes>
+<scene sceneID="tlQ-Fu-6dw">
+<objects>
+<viewController storyboardIdentifier="PlaceDetailViewController" id="TbX-Up-vbN" customClass="PlaceDetailViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+<view key="view" contentMode="scaleToFill" id="CcQ-Z8-PqC">
+<rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+<autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+<subviews>
+<scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" keyboardDismissMode="interactive" translatesAutoresizingMaskIntoConstraints="NO" id="EzM-Gy-zMb">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="0" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="jlg-5e-V9Y">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Nmk-vb-0xx">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="fork.knife" catalog="system" alpha="0.55" translatesAutoresizingMaskIntoConstraints="NO" id="laB-JE-Ahz">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="tintColor" name="BrandGreen"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+</imageView>
+</subviews>
+<color key="backgroundColor" name="CardLightGreen"/>
+<constraints>
+<constraint firstItem="laB-JE-Ahz" firstAttribute="centerX" secondItem="Nmk-vb-0xx" secondAttribute="centerX" id="1JO-BX-bHH"/>
+<constraint firstItem="laB-JE-Ahz" firstAttribute="centerY" secondItem="Nmk-vb-0xx" secondAttribute="centerY" id="bKE-v3-md7"/>
+<constraint firstItem="Nmk-vb-0xx" firstAttribute="height" constant="240" id="aOG-mT-uLh"/>
+</constraints>
+</view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="wNE-A1-UU2">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="10" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="pwS-gd-PIX">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="장소 이름" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Nbe-4T-faE">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="★ 정보 없음 · 카테고리" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="3hP-8j-LoJ">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" systemColor="secondaryLabelColor"/>
+<nil key="highlightedColor"/>
+</label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="정보 없음" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="RBF-Co-B5Z">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="yYM-Pt-Bfw">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<constraints>
+<constraint firstItem="yYM-Pt-Bfw" firstAttribute="height" constant="6" id="z7h-gr-3G1"/>
+</constraints>
+</view>
+<stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="10" alignment="top" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="J0c-Hc-mgC">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="mappin.and.ellipse" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="gGf-1o-5FG">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="tintColor" name="BrandGreen"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="정보 없음" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="TPe-8O-EkL">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+</subviews>
+</stackView>
+<stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="10" alignment="top" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="6Ip-dU-JCv">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="clock" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="zeL-lO-Chm">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="tintColor" name="BrandGreen"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="정보 없음" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="2Lb-lq-6u2">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+</subviews>
+</stackView>
+<stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="10" alignment="top" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="kvy-JO-pFB">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="wonsign.circle" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HW8-8h-oOs">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="tintColor" name="BrandGreen"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="정보 없음" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sz7-3r-ISU">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+</subviews>
+</stackView>
+<stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="10" alignment="top" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="9WX-LV-KVK">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ruler" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="E24-cO-pVm">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="tintColor" name="BrandGreen"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="정보 없음" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="YHN-C1-WlQ">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+</subviews>
+</stackView>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Qwi-vB-3gZ">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<constraints>
+<constraint firstItem="Qwi-vB-3gZ" firstAttribute="height" constant="6" id="eUz-gA-pv1"/>
+</constraints>
+</view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="BKy-Qg-pnR">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="kP4-d3-fvy">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<accessibility key="accessibilityConfiguration" label="장소 위치 지도"/>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="지도를 불러오는 중이에요" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="NTN-Em-hRT">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<color key="textColor" systemColor="secondaryLabelColor"/>
+<nil key="highlightedColor"/>
+</label>
+<activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" animating="YES" hidesWhenStopped="YES" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="vg2-RZ-jch">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<accessibility key="accessibilityConfiguration" label="지도 불러오는 중"/>
+</activityIndicatorView>
+</subviews>
+<color key="backgroundColor" name="ChipBackground"/>
+<constraints>
+<constraint firstItem="kP4-d3-fvy" firstAttribute="top" secondItem="BKy-Qg-pnR" secondAttribute="top" id="HOT-bi-TBI"/>
+<constraint firstItem="kP4-d3-fvy" firstAttribute="leading" secondItem="BKy-Qg-pnR" secondAttribute="leading" id="avI-wp-f29"/>
+<constraint firstItem="kP4-d3-fvy" firstAttribute="bottom" secondItem="BKy-Qg-pnR" secondAttribute="bottom" id="7Qh-nX-FQI"/>
+<constraint firstItem="kP4-d3-fvy" firstAttribute="trailing" secondItem="BKy-Qg-pnR" secondAttribute="trailing" id="P3g-w4-zJZ"/>
+<constraint firstItem="NTN-Em-hRT" firstAttribute="centerX" secondItem="BKy-Qg-pnR" secondAttribute="centerX" id="fPQ-H9-YXF"/>
+<constraint firstItem="NTN-Em-hRT" firstAttribute="centerY" secondItem="BKy-Qg-pnR" secondAttribute="centerY" constant="18" id="qIF-LA-9fq"/>
+<constraint firstItem="NTN-Em-hRT" firstAttribute="leading" secondItem="BKy-Qg-pnR" secondAttribute="leading" constant="16" id="AX4-8k-Fi4"/>
+<constraint firstItem="NTN-Em-hRT" firstAttribute="trailing" secondItem="BKy-Qg-pnR" secondAttribute="trailing" constant="-16" id="27w-Gv-zAn"/>
+<constraint firstItem="vg2-RZ-jch" firstAttribute="centerX" secondItem="BKy-Qg-pnR" secondAttribute="centerX" id="eCg-hK-umH"/>
+<constraint firstItem="vg2-RZ-jch" firstAttribute="centerY" secondItem="BKy-Qg-pnR" secondAttribute="centerY" constant="-10" id="mHT-OP-Gv7"/>
+<constraint firstItem="BKy-Qg-pnR" firstAttribute="height" constant="170" id="wZj-Zg-XDp"/>
+</constraints>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute><userDefinedRuntimeAttribute type="boolean" keyPath="clipsToBounds"><bool key="value" value="YES"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+</view>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="dcG-D3-Kgv">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="fd1-GH-Bc1">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="backgroundColor" name="BrandGreen"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+<state key="normal" title="길찾기">
+<color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+</state>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+<accessibility key="accessibilityConfiguration" label="도보 길찾기 시작"/>
+<connections>
+<action selector="routeButtonDidTap:" destination="TbX-Up-vbN" eventType="touchUpInside" id="uXD-bw-Yfx"/>
+</connections>
+</button>
+<activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" animating="YES" hidesWhenStopped="YES" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="hxS-pr-YUY">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<accessibility key="accessibilityConfiguration" label="현재 위치 확인 중"/>
+</activityIndicatorView>
+</subviews>
+<constraints>
+<constraint firstItem="fd1-GH-Bc1" firstAttribute="top" secondItem="dcG-D3-Kgv" secondAttribute="top" id="Mbe-sz-bYx"/>
+<constraint firstItem="fd1-GH-Bc1" firstAttribute="leading" secondItem="dcG-D3-Kgv" secondAttribute="leading" id="C9d-zh-iU1"/>
+<constraint firstItem="fd1-GH-Bc1" firstAttribute="bottom" secondItem="dcG-D3-Kgv" secondAttribute="bottom" id="Ivt-ES-BUe"/>
+<constraint firstItem="fd1-GH-Bc1" firstAttribute="trailing" secondItem="dcG-D3-Kgv" secondAttribute="trailing" id="LFG-tE-ipM"/>
+<constraint firstItem="hxS-pr-YUY" firstAttribute="centerX" secondItem="dcG-D3-Kgv" secondAttribute="centerX" id="5Hb-1d-D1g"/>
+<constraint firstItem="hxS-pr-YUY" firstAttribute="centerY" secondItem="dcG-D3-Kgv" secondAttribute="centerY" id="GpO-nn-Gz8"/>
+<constraint firstItem="dcG-D3-Kgv" firstAttribute="height" constant="52" id="5un-zU-9tp"/>
+</constraints>
+</view>
+</subviews>
+</stackView>
+</subviews>
+<color key="backgroundColor" name="BackgroundCream"/>
+<constraints>
+<constraint firstItem="pwS-gd-PIX" firstAttribute="top" secondItem="wNE-A1-UU2" secondAttribute="top" constant="24" id="IyL-OL-ftV"/>
+<constraint firstItem="pwS-gd-PIX" firstAttribute="leading" secondItem="wNE-A1-UU2" secondAttribute="leading" constant="20" id="wC5-MI-mTV"/>
+<constraint firstItem="pwS-gd-PIX" firstAttribute="bottom" secondItem="wNE-A1-UU2" secondAttribute="bottom" constant="-32" id="FD8-XG-amG"/>
+<constraint firstItem="pwS-gd-PIX" firstAttribute="trailing" secondItem="wNE-A1-UU2" secondAttribute="trailing" constant="-20" id="eoo-Dy-HAO"/>
+</constraints>
+</view>
+</subviews>
+</stackView>
+</subviews>
+<viewLayoutGuide key="contentLayoutGuide" id="Toh-i8-qxK"/>
+<viewLayoutGuide key="frameLayoutGuide" id="FW1-uf-obQ"/>
+<constraints>
+<constraint firstItem="jlg-5e-V9Y" firstAttribute="top" secondItem="Toh-i8-qxK" secondAttribute="top" id="dnf-Kf-baR"/>
+<constraint firstItem="jlg-5e-V9Y" firstAttribute="leading" secondItem="Toh-i8-qxK" secondAttribute="leading" id="FcY-R7-wyh"/>
+<constraint firstItem="jlg-5e-V9Y" firstAttribute="trailing" secondItem="Toh-i8-qxK" secondAttribute="trailing" id="nQ0-RN-uTt"/>
+<constraint firstItem="jlg-5e-V9Y" firstAttribute="bottom" secondItem="Toh-i8-qxK" secondAttribute="bottom" id="g9j-Kd-5Fh"/>
+<constraint firstItem="jlg-5e-V9Y" firstAttribute="width" secondItem="FW1-uf-obQ" secondAttribute="width" id="hOM-TD-5MP"/>
+</constraints>
+</scrollView>
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="TOl-Kr-7xL">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="backgroundColor" name="CardPaper"/>
+<state key="normal">
+<color key="titleColor" name="BrandGreen"/>
+</state>
+<constraints>
+<constraint firstItem="TOl-Kr-7xL" firstAttribute="width" constant="40" id="hrN-n1-EZu"/>
+<constraint firstItem="TOl-Kr-7xL" firstAttribute="height" constant="40" id="Vr6-Zt-dlJ"/>
+</constraints>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="20"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+<accessibility key="accessibilityConfiguration" label="뒤로"/>
+<connections>
+<action selector="backButtonDidTap:" destination="TbX-Up-vbN" eventType="touchUpInside" id="3j0-D9-Syv"/>
+</connections>
+</button>
+</subviews>
+<viewLayoutGuide key="safeArea" id="Sui-3w-nhj"/>
+<color key="backgroundColor" name="BackgroundCream"/>
+<constraints>
+<constraint firstItem="EzM-Gy-zMb" firstAttribute="top" secondItem="CcQ-Z8-PqC" secondAttribute="top" id="Azo-Q7-qyK"/>
+<constraint firstItem="EzM-Gy-zMb" firstAttribute="leading" secondItem="CcQ-Z8-PqC" secondAttribute="leading" id="tTZ-J5-hcm"/>
+<constraint firstItem="EzM-Gy-zMb" firstAttribute="bottom" secondItem="CcQ-Z8-PqC" secondAttribute="bottom" id="A33-h4-beE"/>
+<constraint firstItem="EzM-Gy-zMb" firstAttribute="trailing" secondItem="CcQ-Z8-PqC" secondAttribute="trailing" id="uLI-bC-Fsb"/>
+<constraint firstItem="TOl-Kr-7xL" firstAttribute="top" secondItem="Sui-3w-nhj" secondAttribute="top" constant="8" id="1nE-Fe-1fa"/>
+<constraint firstItem="TOl-Kr-7xL" firstAttribute="leading" secondItem="CcQ-Z8-PqC" secondAttribute="leading" constant="16" id="ruw-sZ-pQ4"/>
+<constraint firstItem="TOl-Kr-7xL" firstAttribute="leading" secondItem="CcQ-Z8-PqC" secondAttribute="leading" constant="16" id="doe-Jg-HDU"/>
+</constraints>
+</view>
+<navigationItem key="navigationItem" id="qHw-vf-nKS"/>
+<connections>
+<outlet property="scrollView" destination="EzM-Gy-zMb" id="FLn-Vb-f5B"/>
+<outlet property="titleLabel" destination="Nbe-4T-faE" id="ANT-qR-Th5"/>
+<outlet property="ratingCategoryLabel" destination="3hP-8j-LoJ" id="aYZ-AR-XWf"/>
+<outlet property="summaryLabel" destination="RBF-Co-B5Z" id="PGZ-CQ-mwf"/>
+<outlet property="addressLabel" destination="TPe-8O-EkL" id="S6y-Ft-4hr"/>
+<outlet property="hoursLabel" destination="2Lb-lq-6u2" id="cuG-VN-7SV"/>
+<outlet property="priceLabel" destination="Sz7-3r-ISU" id="nRi-x7-cx3"/>
+<outlet property="distanceLabel" destination="YHN-C1-WlQ" id="Vko-iF-Snq"/>
+<outlet property="miniMapImageView" destination="kP4-d3-fvy" id="VMD-a6-1Bd"/>
+<outlet property="miniMapMessageLabel" destination="NTN-Em-hRT" id="r9e-De-yJ1"/>
+<outlet property="miniMapSpinner" destination="vg2-RZ-jch" id="10d-s7-xMt"/>
+<outlet property="routeButton" destination="fd1-GH-Bc1" id="GYk-ka-Yl1"/>
+<outlet property="routeActivityIndicator" destination="hxS-pr-YUY" id="upX-Nh-l5Q"/>
+<outlet property="backButton" destination="TOl-Kr-7xL" id="q1K-Tx-70M"/>
+</connections>
+</viewController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="eXi-A7-E6b" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="0" y="0"/>
+</scene>
+</scenes>
+<resources>
+<image name="clock" catalog="system" width="128" height="128"/>
+<image name="fork.knife" catalog="system" width="128" height="128"/>
+<image name="mappin.and.ellipse" catalog="system" width="128" height="128"/>
+<image name="ruler" catalog="system" width="128" height="128"/>
+<image name="wonsign.circle" catalog="system" width="128" height="128"/>
+<namedColor name="BackgroundCream"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="BrandGreen"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="CardLightGreen"><color red="0.91" green="0.937" blue="0.796" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="CardPaper"><color red="1.0" green="0.992" blue="0.965" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="ChipBackground"><color red="0.941" green="0.929" blue="0.878" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+</resources>
+</document>
