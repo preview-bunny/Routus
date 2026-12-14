@@ -158,7 +158,8 @@ final class RecommendationDetailViewController: UIViewController {
     let isSaved = (try? self.viewModel?.isSaved()) ?? false
     /// 저장 상태를 표현할 하트 이미지 이름이다.
     let symbol = isSaved ? "heart.fill" : "heart"
-    self.favoriteButton.configuration?.image = UIImage(systemName: symbol)
+    self.favoriteButton.configuration?.image = UIImage(systemName: symbol)?
+      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 
@@ -177,7 +178,6 @@ final class RecommendationDetailViewController: UIViewController {
     self.backButton.configuration = back
     /// 즐겨찾기 버튼의 글래스 스타일 설정이다.
     var favorite = UIButton.Configuration.glass()
-    favorite.image = UIImage(systemName: "heart")
     favorite.baseForegroundColor = .systemRed
     favorite.cornerStyle = .capsule
     self.favoriteButton.configuration = favorite
