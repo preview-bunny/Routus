@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21701" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="XKz-8a-Ivf">
+<device id="retina6_12" orientation="portrait" appearance="light"/>
+<dependencies>
+<deployment identifier="iOS"/>
+<plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21679"/>
+<capability name="Safe area layout guides" minToolsVersion="9.0"/>
+<capability name="System colors in document resources" minToolsVersion="11.0"/>
+<capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+</dependencies>
+<scenes>
+<scene sceneID="bVY-Xx-o9t">
+<objects>
+<viewController storyboardIdentifier="RegionSelectionViewController" id="XKz-8a-Ivf" customClass="RegionSelectionViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+<view key="view" contentMode="scaleToFill" id="bwQ-NM-PTO">
+<rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+<autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+<subviews>
+<button opaque="NO" buttonType="custom" translatesAutoresizingMaskIntoConstraints="NO" id="RegionSheetBackdrop">
+<rect key="frame" x="0" y="0" width="393" height="852"/>
+<color key="backgroundColor" white="0.0" alpha="0.32" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+<connections>
+<action selector="closeButtonDidTap:" destination="XKz-8a-Ivf" eventType="touchUpInside" id="RegionBackdropClose"/>
+</connections>
+</button>
+<view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="RegionSelectionSheet">
+<rect key="frame" x="0" y="426" width="393" height="426"/>
+<accessibility key="accessibilityConfiguration" identifier="RegionSelectionSheet" isElement="NO"/>
+<subviews>
+<button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="RegionSheetHandle">
+<rect key="frame" x="160" y="0" width="72" height="28"/>
+<color key="tintColor" systemColor="secondaryLabelColor"/>
+<state key="normal" image="minus" catalog="system"/>
+<accessibility key="accessibilityConfiguration" label="지역 선택 시트 높이 변경"/>
+<connections>
+<action selector="toggleSheetHeight:" destination="XKz-8a-Ivf" eventType="touchUpInside" id="RegionSheetHandleAction"/>
+</connections>
+</button>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="검색 지역 선택" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mGV-jU-b8e">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleTitle3"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="tW9-Ki-Bvt">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+<state key="normal" title="닫기">
+<color key="titleColor" name="BrandGreen"/>
+</state>
+<constraints>
+<constraint firstItem="tW9-Ki-Bvt" firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="UWv-2q-g3o"/>
+<constraint firstItem="tW9-Ki-Bvt" firstAttribute="width" relation="greaterThanOrEqual" constant="44" id="jrG-gg-SRK"/>
+</constraints>
+<accessibility key="accessibilityConfiguration" label="지역 선택 닫기"/>
+<connections>
+<action selector="closeButtonDidTap:" destination="XKz-8a-Ivf" eventType="touchUpInside" id="70Z-XJ-3OQ"/>
+</connections>
+</button>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="F1F-jG-zXw">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="동네나 역을 검색해 보세요" minimumFontSize="17" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zDi-oc-vgW">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+<textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="search" enablesReturnKeyAutomatically="YES"/>
+<accessibility key="accessibilityConfiguration" label="동네나 역 검색"/>
+</textField>
+</subviews>
+<color key="backgroundColor" name="ChipBackground"/>
+<constraints>
+<constraint firstItem="zDi-oc-vgW" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="top" id="RYV-kj-jFG"/>
+<constraint firstItem="zDi-oc-vgW" firstAttribute="leading" secondItem="F1F-jG-zXw" secondAttribute="leading" constant="14" id="I5K-Qx-a6M"/>
+<constraint firstItem="zDi-oc-vgW" firstAttribute="bottom" secondItem="F1F-jG-zXw" secondAttribute="bottom" id="lgL-TU-rK8"/>
+<constraint firstItem="zDi-oc-vgW" firstAttribute="trailing" secondItem="F1F-jG-zXw" secondAttribute="trailing" constant="-8" id="Y9a-mx-7Ni"/>
+<constraint firstItem="F1F-jG-zXw" firstAttribute="height" constant="44" id="J7v-7F-V3R"/>
+</constraints>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="12"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+</view>
+<tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" sectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="6TC-2V-DzC">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+<prototypes>
+<tableViewCell clearsContextBeforeDrawing="NO" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="RegionCell" id="iSe-jZ-UN9" customClass="RegionCell" customModule="Routus" customModuleProvider="target">
+<rect key="frame" x="0.0" y="0.0" width="393" height="80"/>
+<autoresizingMask key="autoresizingMask"/>
+<tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="iSe-jZ-UN9" id="g8U-3J-ILN">
+<rect key="frame" x="0.0" y="0.0" width="393" height="80"/>
+<autoresizingMask key="autoresizingMask"/>
+<subviews>
+<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="Vrk-fS-IYL">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="지역 이름" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="9PW-fn-sl7">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+<color key="textColor" systemColor="labelColor"/>
+<nil key="highlightedColor"/>
+</label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="시·구 정보" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Gun-Lw-YUV">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<color key="textColor" systemColor="secondaryLabelColor"/>
+<nil key="highlightedColor"/>
+</label>
+</subviews>
+</stackView>
+</subviews>
+<constraints>
+<constraint firstItem="Vrk-fS-IYL" firstAttribute="top" secondItem="g8U-3J-ILN" secondAttribute="top" constant="12" id="UHt-Fy-Zba"/>
+<constraint firstItem="Vrk-fS-IYL" firstAttribute="leading" secondItem="g8U-3J-ILN" secondAttribute="leading" constant="20" id="HRd-JN-Opb"/>
+<constraint firstItem="Vrk-fS-IYL" firstAttribute="bottom" secondItem="g8U-3J-ILN" secondAttribute="bottom" constant="-12" id="R43-21-EXS"/>
+<constraint firstItem="Vrk-fS-IYL" firstAttribute="trailing" secondItem="g8U-3J-ILN" secondAttribute="trailing" constant="-20" id="YmP-jC-54F"/>
+</constraints>
+</tableViewCellContentView>
+<connections>
+<outlet property="nameLabel" destination="9PW-fn-sl7" id="jVG-GF-TVh"/>
+<outlet property="subtitleLabel" destination="Gun-Lw-YUV" id="Ndq-LZ-4U2"/>
+</connections>
+</tableViewCell>
+</prototypes>
+</tableView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="동네나 역 이름으로 검색해 보세요" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="iyz-4E-eBw">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" systemColor="secondaryLabelColor"/>
+<nil key="highlightedColor"/>
+</label>
+<activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" animating="YES" hidesWhenStopped="YES" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="m3g-YT-3A5">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<accessibility key="accessibilityConfiguration" label="검색 중"/>
+</activityIndicatorView>
+</subviews>
+<viewLayoutGuide key="safeArea" id="RegionSheetSafeArea"/>
+<color key="backgroundColor" name="CardPaper"/>
+<constraints>
+<constraint firstItem="mGV-jU-b8e" firstAttribute="top" secondItem="RegionSelectionSheet" secondAttribute="top" constant="32" id="orj-Ts-LqX"/>
+<constraint firstItem="mGV-jU-b8e" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" constant="20" id="KB2-SR-dLA"/>
+<constraint firstItem="tW9-Ki-Bvt" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-12" id="9wK-lj-q4I"/>
+<constraint firstItem="tW9-Ki-Bvt" firstAttribute="centerY" secondItem="mGV-jU-b8e" secondAttribute="centerY" id="FUA-7i-UKe"/>
+<constraint firstItem="F1F-jG-zXw" firstAttribute="top" secondItem="mGV-jU-b8e" secondAttribute="bottom" constant="16" id="MS4-cO-1Tg"/>
+<constraint firstItem="F1F-jG-zXw" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" constant="20" id="Fzf-Ra-T8m"/>
+<constraint firstItem="F1F-jG-zXw" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-20" id="nLg-dZ-u7z"/>
+<constraint firstItem="6TC-2V-DzC" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="bottom" constant="8" id="a7u-66-RZg"/>
+<constraint firstItem="6TC-2V-DzC" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" id="Ihi-L9-7jI"/>
+<constraint firstItem="6TC-2V-DzC" firstAttribute="bottom" secondItem="RegionSheetSafeArea" secondAttribute="bottom" priority="750" id="VfR-ec-oJh"/>
+<constraint firstItem="6TC-2V-DzC" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" id="1mP-Zn-UBD"/>
+<constraint firstItem="iyz-4E-eBw" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="bottom" constant="48" id="uOx-hP-kpj"/>
+<constraint firstItem="iyz-4E-eBw" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" constant="32" id="oZI-K3-jzL"/>
+<constraint firstItem="iyz-4E-eBw" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-32" id="Wq3-qn-ydM"/>
+<constraint firstItem="m3g-YT-3A5" firstAttribute="centerX" secondItem="RegionSelectionSheet" secondAttribute="centerX" id="41I-uV-3He"/>
+<constraint firstItem="m3g-YT-3A5" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="bottom" constant="32" id="Z2H-JT-dEJ"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="top" secondItem="RegionSelectionSheet" secondAttribute="top" id="RegionHandleTop"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="centerX" secondItem="RegionSelectionSheet" secondAttribute="centerX" id="RegionHandleCenter"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="width" constant="72" id="RegionHandleWidth"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="height" constant="28" id="RegionHandleHeight"/>
+</constraints>
+</view>
+</subviews>
+<color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+<constraints>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="top" secondItem="bwQ-NM-PTO" secondAttribute="top" id="RegionBackdropTop"/>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="leading" secondItem="bwQ-NM-PTO" secondAttribute="leading" id="RegionBackdropLeading"/>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="trailing" secondItem="bwQ-NM-PTO" secondAttribute="trailing" id="RegionBackdropTrailing"/>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="bottom" secondItem="bwQ-NM-PTO" secondAttribute="bottom" id="RegionBackdropBottom"/>
+<constraint firstItem="RegionSelectionSheet" firstAttribute="leading" secondItem="bwQ-NM-PTO" secondAttribute="leading" id="RegionSheetLeading"/>
+<constraint firstItem="RegionSelectionSheet" firstAttribute="trailing" secondItem="bwQ-NM-PTO" secondAttribute="trailing" id="RegionSheetTrailing"/>
+<constraint firstItem="RegionSelectionSheet" firstAttribute="bottom" secondItem="bwQ-NM-PTO" secondAttribute="bottom" id="RegionSheetBottom"/>
+<constraint firstItem="RegionSelectionSheet" firstAttribute="height" constant="426" id="RegionSheetHeight"/>
+</constraints>
+</view>
+<navigationItem key="navigationItem" id="ccj-LV-b0x"/>
+<connections>
+<outlet property="sheetView" destination="RegionSelectionSheet" id="RegionSheetViewOutlet"/>
+<outlet property="sheetHeightConstraint" destination="RegionSheetHeight" id="RegionSheetHeightOutlet"/>
+<outlet property="sheetHandleButton" destination="RegionSheetHandle" id="RegionSheetHandleOutlet"/>
+<outlet property="searchTextField" destination="zDi-oc-vgW" id="OCe-ew-x9R"/>
+<outlet property="resultsTableView" destination="6TC-2V-DzC" id="j5C-py-uXR"/>
+<outlet property="messageLabel" destination="iyz-4E-eBw" id="XaO-vh-l4S"/>
+<outlet property="loadingSpinner" destination="m3g-YT-3A5" id="psf-of-fTW"/>
+</connections>
+</viewController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="W3g-PY-QrY" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="0" y="0"/>
+</scene>
+</scenes>
+<resources>
+<image name="minus" catalog="system" width="16" height="4"/>
+<namedColor name="BackgroundCream"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="BrandGreen"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="CardLightGreen"><color red="0.91" green="0.937" blue="0.796" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="CardPaper"><color red="1.0" green="0.992" blue="0.965" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="ChipBackground"><color red="0.941" green="0.929" blue="0.878" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+</resources>
+</document>
