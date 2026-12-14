@@ -54,60 +54,29 @@
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="reason-card">
-                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                <color key="backgroundColor" red="0.976" green="0.94" blue="0.867" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                                 <subviews>
-                                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="0" distribution="fill" id="reason-paper">
+                                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="7" distribution="fill" id="reason-text">
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <subviews>
-                                                            <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleToFill" clipsSubviews="YES" userInteractionEnabled="NO" image="RoutusPaperTop" id="reason-top">
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" id="rts-085-id" constant="21" priority="999" />
-                                                                </constraints>
-                                                            </imageView>
-                                                            <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="reason-center">
+                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="이렇게 추천했어요!" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="reason-title">
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                                <color key="textColor" red="0.2" green="0.17" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                                <subviews>
-                                                                    <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleToFill" clipsSubviews="YES" userInteractionEnabled="NO" image="RoutusPaperBody" id="reason-texture" verticalHuggingPriority="1" verticalCompressionResistancePriority="1" />
-                                                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="7" distribution="fill" id="reason-text">
-                                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                                        <subviews>
-                                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="이렇게 추천했어요!" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="reason-title">
-                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
-                                                                                <color key="textColor" red="0.2" green="0.17" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                                            </label>
-                                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="추천 이유" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="reason-body">
-                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody" />
-                                                                                <color key="textColor" red="0.2" green="0.17" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                                            </label>
-                                                                        </subviews>
-                                                                    </stackView>
-                                                                </subviews>
-                                                                <constraints>
-                                                                    <constraint firstAttribute="top" id="rts-087-id" firstItem="reason-texture" secondItem="reason-center" secondAttribute="top" />
-                                                                    <constraint firstAttribute="leading" id="rts-088-id" firstItem="reason-texture" secondItem="reason-center" secondAttribute="leading" />
-                                                                    <constraint firstAttribute="bottom" id="rts-089-id" firstItem="reason-center" secondItem="reason-texture" secondAttribute="bottom" />
-                                                                    <constraint firstAttribute="trailing" id="rts-090-id" firstItem="reason-center" secondItem="reason-texture" secondAttribute="trailing" />
-                                                                    <constraint firstAttribute="top" id="rts-091-id" firstItem="reason-text" secondItem="reason-center" secondAttribute="top" constant="7" />
-                                                                    <constraint firstAttribute="leading" id="rts-092-id" firstItem="reason-text" secondItem="reason-center" secondAttribute="leading" constant="18" />
-                                                                    <constraint firstAttribute="bottom" id="rts-093-id" firstItem="reason-center" secondItem="reason-text" secondAttribute="bottom" constant="7" />
-                                                                    <constraint firstAttribute="trailing" id="rts-094-id" firstItem="reason-center" secondItem="reason-text" secondAttribute="trailing" constant="18" />
-                                                                </constraints>
-                                                            </view>
-                                                            <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleToFill" clipsSubviews="YES" userInteractionEnabled="NO" image="RoutusPaperBottom" id="reason-bottom">
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" id="rts-086-id" constant="23" priority="999" />
-                                                                </constraints>
-                                                            </imageView>
+                                                            </label>
+                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="추천 이유" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="reason-body">
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody" />
+                                                                <color key="textColor" red="0.2" green="0.17" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                            </label>
                                                         </subviews>
                                                     </stackView>
                                                 </subviews>
                                                 <constraints>
-                                                    <constraint firstAttribute="top" id="rts-095-id" firstItem="reason-paper" secondItem="reason-card" secondAttribute="top" />
-                                                    <constraint firstAttribute="leading" id="rts-096-id" firstItem="reason-paper" secondItem="reason-card" secondAttribute="leading" />
-                                                    <constraint firstAttribute="bottom" id="rts-097-id" firstItem="reason-card" secondItem="reason-paper" secondAttribute="bottom" />
-                                                    <constraint firstAttribute="trailing" id="rts-098-id" firstItem="reason-card" secondItem="reason-paper" secondAttribute="trailing" />
+                                                    <constraint firstAttribute="top" id="rts-095-id" firstItem="reason-text" secondItem="reason-card" secondAttribute="top" constant="28" />
+                                                    <constraint firstAttribute="leading" id="rts-096-id" firstItem="reason-text" secondItem="reason-card" secondAttribute="leading" constant="18" />
+                                                    <constraint firstAttribute="bottom" id="rts-097-id" firstItem="reason-card" secondItem="reason-text" secondAttribute="bottom" constant="30" priority="999" />
+                                                    <constraint firstAttribute="trailing" id="rts-098-id" firstItem="reason-card" secondItem="reason-text" secondAttribute="trailing" constant="18" />
                                                 </constraints>
                                             </view>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="예상 시간" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="duration-label">
@@ -188,9 +157,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="RoutusPaperBody" width="591" height="126" />
-        <image name="RoutusPaperBottom" width="591" height="126" />
-        <image name="RoutusPaperTop" width="591" height="126" />
         <namedColor name="RoutusCanvas">
             <color red="0.972" green="0.951" blue="0.907" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>

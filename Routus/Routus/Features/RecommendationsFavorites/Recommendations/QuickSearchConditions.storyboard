@@ -22,55 +22,24 @@
                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                         <subviews>
                                             <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="question-card">
-                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                <color key="backgroundColor" red="0.976" green="0.94" blue="0.867" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                                 <subviews>
-                                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="0" distribution="fill" id="question-paper">
+                                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="7" distribution="fill" id="question-text">
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <subviews>
-                                                            <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleToFill" clipsSubviews="YES" userInteractionEnabled="NO" image="RoutusPaperTop" id="question-top">
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" id="rts-018-id" constant="21" priority="999" />
-                                                                </constraints>
-                                                            </imageView>
-                                                            <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="question-center">
+                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="지금, 어떤 시간을&#10;보내고 싶나요?" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="question-title">
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
+                                                                <color key="textColor" red="0.2" green="0.17" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                                <subviews>
-                                                                    <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleToFill" clipsSubviews="YES" userInteractionEnabled="NO" image="RoutusPaperBody" id="question-texture" verticalHuggingPriority="1" verticalCompressionResistancePriority="1" />
-                                                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="7" distribution="fill" id="question-text">
-                                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                                        <subviews>
-                                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="지금, 어떤 시간을&#10;보내고 싶나요?" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="question-title">
-                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
-                                                                                <color key="textColor" red="0.2" green="0.17" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                                            </label>
-                                                                        </subviews>
-                                                                    </stackView>
-                                                                </subviews>
-                                                                <constraints>
-                                                                    <constraint firstAttribute="top" id="rts-020-id" firstItem="question-texture" secondItem="question-center" secondAttribute="top" />
-                                                                    <constraint firstAttribute="leading" id="rts-021-id" firstItem="question-texture" secondItem="question-center" secondAttribute="leading" />
-                                                                    <constraint firstAttribute="bottom" id="rts-022-id" firstItem="question-center" secondItem="question-texture" secondAttribute="bottom" />
-                                                                    <constraint firstAttribute="trailing" id="rts-023-id" firstItem="question-center" secondItem="question-texture" secondAttribute="trailing" />
-                                                                    <constraint firstAttribute="top" id="rts-024-id" firstItem="question-text" secondItem="question-center" secondAttribute="top" constant="7" />
-                                                                    <constraint firstAttribute="leading" id="rts-025-id" firstItem="question-text" secondItem="question-center" secondAttribute="leading" constant="18" />
-                                                                    <constraint firstAttribute="bottom" id="rts-026-id" firstItem="question-center" secondItem="question-text" secondAttribute="bottom" constant="7" />
-                                                                    <constraint firstAttribute="trailing" id="rts-027-id" firstItem="question-center" secondItem="question-text" secondAttribute="trailing" constant="18" />
-                                                                </constraints>
-                                                            </view>
-                                                            <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleToFill" clipsSubviews="YES" userInteractionEnabled="NO" image="RoutusPaperBottom" id="question-bottom">
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" id="rts-019-id" constant="23" priority="999" />
-                                                                </constraints>
-                                                            </imageView>
+                                                            </label>
                                                         </subviews>
                                                     </stackView>
                                                 </subviews>
                                                 <constraints>
-                                                    <constraint firstAttribute="top" id="rts-028-id" firstItem="question-paper" secondItem="question-card" secondAttribute="top" />
-                                                    <constraint firstAttribute="leading" id="rts-029-id" firstItem="question-paper" secondItem="question-card" secondAttribute="leading" />
-                                                    <constraint firstAttribute="bottom" id="rts-030-id" firstItem="question-card" secondItem="question-paper" secondAttribute="bottom" />
-                                                    <constraint firstAttribute="trailing" id="rts-031-id" firstItem="question-card" secondItem="question-paper" secondAttribute="trailing" />
+                                                    <constraint firstAttribute="top" id="rts-028-id" firstItem="question-text" secondItem="question-card" secondAttribute="top" constant="28" />
+                                                    <constraint firstAttribute="leading" id="rts-029-id" firstItem="question-text" secondItem="question-card" secondAttribute="leading" constant="18" />
+                                                    <constraint firstAttribute="bottom" id="rts-030-id" firstItem="question-card" secondItem="question-text" secondAttribute="bottom" constant="30" priority="999" />
+                                                    <constraint firstAttribute="trailing" id="rts-031-id" firstItem="question-card" secondItem="question-text" secondAttribute="trailing" constant="18" />
                                                 </constraints>
                                             </view>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="남은 시간" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-032-id">
@@ -239,9 +208,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="RoutusPaperBody" width="591" height="126" />
-        <image name="RoutusPaperBottom" width="591" height="126" />
-        <image name="RoutusPaperTop" width="591" height="126" />
         <namedColor name="RoutusCanvas">
             <color red="0.972" green="0.951" blue="0.907" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>
