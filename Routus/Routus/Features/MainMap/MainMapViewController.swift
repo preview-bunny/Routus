@@ -1,0 +1,740 @@
+import UIKit
+
+/// 메인 지도 화면. 입력을 ViewModel과 Coordinator에 전달하고 상태를 화면에 반영한다.
+final class MainMapViewController: UIViewController {
+  /// 화면 배치와 애니메이션에 쓰는 수치 상수를 모아 둔다.
+  private enum Metric {
+    /// 결과 시트 위쪽 모서리의 반지름.
+    static let sheetCornerRadius: CGFloat = 24
+    /// 화면 요소가 나타나고 사라지는 애니메이션 시간(초).
+    static let animationDuration: TimeInterval = 0.25
+    /// 결과 시트를 숨길 때 아래로 내리는 거리.
+    static let sheetHiddenOffset: CGFloat = 48
+  }
+
+  // MARK: Outlets - 지도와 탐색 요소
+
+  /// AI 추천과 가까운 곳 카드를 담은 스택.
+  /// 지도를 현재 위치로 옮기는 버튼.
+  /// 검색 기준 지역을 직접 고르는 버튼.
+  /// 장소 검색 화면으로 이동하는 검색창.
+  /// 카카오맵을 붙이는 영역.
+  @IBOutlet private weak var mapContainerView: UIView!
+  @IBOutlet private weak var searchBarView: UIView!
+  @IBOutlet private weak var regionButton: UIButton!
+  @IBOutlet private weak var locateButton: UIButton!
+  @IBOutlet private weak var cardsStackView: UIStackView!
+
+  // MARK: Outlets - 검색 상태 안내
+
+  /// 실패한 검색을 다시 시도하는 버튼.
+  /// 검색 상태를 설명하는 문구.
+  /// 검색 중일 때 도는 로딩 표시.
+  /// 검색 중, 결과 없음, 실패를 알리는 배너.
+  @IBOutlet private weak var statusBannerView: UIView!
+  @IBOutlet private weak var statusSpinner: UIActivityIndicatorView!
+  @IBOutlet private weak var statusLabel: UILabel!
+  @IBOutlet private weak var statusRetryButton: UIButton!
+
+  // MARK: Outlets - 길찾기
+
+  /// 길찾기 안내를 끝내는 버튼.
+  /// 실패한 경로 조회를 다시 시도하는 버튼.
+  /// 경로를 조회하는 동안 도는 로딩 표시.
+  /// 경로 거리, 시간 또는 오류를 알리는 문구.
+  /// 길찾기 목적지를 알리는 문구.
+  /// 도보 경로 정보와 안내 종료 버튼을 담은 패널.
+  @IBOutlet private weak var routePanelView: UIView!
+  @IBOutlet private weak var routeTitleLabel: UILabel!
+  @IBOutlet private weak var routeInfoLabel: UILabel!
+  @IBOutlet private weak var routeSpinner: UIActivityIndicatorView!
+  @IBOutlet private weak var routeRetryButton: UIButton!
+  @IBOutlet private weak var routeEndButton: UIButton!
+
+  // MARK: Outlets - 결과 시트
+
+  /// 검색 결과 장소 목록.
+  /// 결과 시트를 접는 버튼.
+  /// 결과 시트의 제목.
+  /// 검색 결과 목록을 담은 하단 시트.
+  @IBOutlet private weak var resultsSheetView: UIView!
+  @IBOutlet private weak var sheetTitleLabel: UILabel!
+  @IBOutlet private weak var sheetCloseButton: UIButton!
+  @IBOutlet private weak var resultsTableView: UITableView!
+
+  // MARK: Outlets - 위치 권한 안내
+
+  /// 첫 실행 위치 권한 안내 카드.
+  /// 위치 권한 안내 뒤에 깔리는 어두운 배경.
+  @IBOutlet private weak var dimView: UIView!
+  @IBOutlet private weak var locationIntroCardView: UIView!
+
+  // MARK: Dependencies
+
+  /// 화면 상태를 관리하는 ViewModel. Coordinator가 전달한다.
+  var viewModel: MainMapViewModel!
+  /// 지도를 그리는 객체. Coordinator가 전달한다.
+  var mapDisplay: MapDisplaying!
+  /// 화면 전환을 맡는 Coordinator.
+  weak var coordinator: MainMapCoordinator?
+
+  // MARK: State
+
+  /// 결과 목록에 현재 표시 중인 장소.
+  private var renderedPlaces: [Place] = []
+  /// 목록에 선택 표시를 한 장소 ID.
+  private var renderedSelectedPlaceID: String?
+  /// 결과 시트가 화면에 보이는 상태인지 여부.
+  private var isSheetShown = false
+  /// 스크롤 위치를 복원하는 중인지 여부.
+  private var isRestoringScrollOffset = false
+  /// 지도 범위를 이미 맞춘 경로를 구분하는 키.
+  private var fittedRouteKey: String?
+  /// 첫 표시를 Coordinator에 알렸는지 여부.
+  private var hasNotifiedFirstAppearance = false
+  /// 앱 활성 상태 알림 관찰자 목록.
+  private var activityObservers: [NSObjectProtocol] = []
+  /// VoiceOver로 마지막에 안내한 상태 배너.
+  private var lastAnnouncedBanner: StatusBanner?
+  /// 지도 오류를 알리는 문구.
+  private var mapMessageLabel: UILabel?
+
+  // MARK: Lifecycle
+
+  /// 화면이 메모리에 로드된 뒤 초기 설정을 한다.
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    self.configureAppearance()
+    self.configureTableView()
+
+    self.mapDisplay.delegate = self
+    self.mapDisplay.attach(to: self.mapContainerView)
+
+    self.viewModel.onChange = { [weak self] in
+      self?.render()
+    }
+    self.render()
+  }
+
+  /// 화면이 나타나기 직전에 내비게이션 바 상태를 맞춘다.
+  ///
+  /// - Parameter animated: 애니메이션을 적용할지 여부.
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    self.navigationController?.setNavigationBarHidden(true, animated: animated)
+    self.mapDisplay.setActive(true)
+    self.observeAppActivity()
+  }
+
+  /// 화면이 나타난 직후에 필요한 동작을 시작한다.
+  ///
+  /// - Parameter animated: 애니메이션을 적용할지 여부.
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    guard !self.hasNotifiedFirstAppearance else {
+      return
+    }
+    self.hasNotifiedFirstAppearance = true
+    self.coordinator?.mapDidAppearFirstTime()
+  }
+
+  /// 화면이 사라지기 직전에 진행 중인 동작을 정리한다.
+  ///
+  /// - Parameter animated: 애니메이션을 적용할지 여부.
+  override func viewWillDisappear(_ animated: Bool) {
+    super.viewWillDisappear(animated)
+    self.mapDisplay.setActive(false)
+    self.removeAppActivityObservers()
+  }
+
+  // MARK: Actions
+
+  /// 검색창을 누르면 장소 검색 화면을 연다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func searchBarDidTap(_ sender: UIButton) {
+    self.coordinator?.showPlaceSearch()
+  }
+
+  /// 지역 직접 선택 시트를 연다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func regionButtonDidTap(_ sender: UIButton) {
+    self.coordinator?.showRegionSelection()
+  }
+
+  /// 지도를 현재 위치로 옮긴다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func locateButtonDidTap(_ sender: UIButton) {
+    self.coordinator?.moveToCurrentLocation()
+  }
+
+  /// AI 루트 탭으로 이동한다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func aiRecommendDidTap(_ sender: UIButton) {
+    self.coordinator?.showAIRoute()
+  }
+
+  /// 현재 위치를 기준으로 가까운 곳을 검색한다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func nearbyDidTap(_ sender: UIButton) {
+    self.coordinator?.searchNearby()
+  }
+
+  /// 실패한 검색을 같은 입력으로 다시 시도한다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func searchRetryDidTap(_ sender: UIButton) {
+    self.viewModel.retrySearch()
+  }
+
+  /// 결과 시트만 접고 마커는 유지한다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func sheetCloseDidTap(_ sender: UIButton) {
+    self.viewModel.closeSheet()
+  }
+
+  /// 실패한 경로 조회를 같은 목적지로 다시 시도한다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func routeRetryDidTap(_ sender: UIButton) {
+    self.viewModel.retryWalkingRoute()
+  }
+
+  /// 길찾기 안내를 끝내고 이전 탐색 상태로 돌아간다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func routeEndDidTap(_ sender: UIButton) {
+    self.viewModel.endWalkingRoute()
+  }
+
+  /// 위치 권한 안내에서 허용하기를 눌러 시스템 권한 요청을 띄운다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func allowLocationDidTap(_ sender: UIButton) {
+    self.coordinator?.allowLocationFromIntro()
+  }
+
+  /// 위치 권한 안내를 닫고 지도 탐색을 계속한다.
+  ///
+  /// - Parameter sender: 동작을 일으킨 버튼.
+  @IBAction private func laterDidTap(_ sender: UIButton) {
+    self.coordinator?.dismissLocationIntro()
+  }
+
+  // MARK: Public
+
+  /// 첫 실행 위치 접근 안내(S1-1)를 지도 위에 표시하거나 닫는다.
+  func setLocationIntroVisible(_ isVisible: Bool) {
+    guard self.isViewLoaded else {
+      return
+    }
+    UIView.animate(withDuration: Metric.animationDuration) {
+      self.dimView.alpha = isVisible ? 1 : 0
+      self.locationIntroCardView.alpha = isVisible ? 1 : 0
+    } completion: { _ in
+      self.dimView.isHidden = !isVisible
+      self.locationIntroCardView.isHidden = !isVisible
+    }
+    self.dimView.isHidden = false
+    self.locationIntroCardView.isHidden = false
+    if isVisible {
+      UIAccessibility.post(notification: .screenChanged, argument: self.locationIntroCardView)
+    }
+  }
+
+  // MARK: Configure
+
+  /// 버튼 이미지, 그림자, 시트 모서리 같은 모양을 설정한다.
+  private func configureAppearance() {
+    self.locateButton.setImage(UIImage(systemName: "location.fill"), for: .normal)
+    self.locateButton.tintColor = .brandGreen
+    self.sheetCloseButton.setImage(UIImage(systemName: "xmark"), for: .normal)
+    self.sheetCloseButton.tintColor = .label
+
+    /// 지역 버튼의 모양 설정.
+    var regionConfiguration = UIButton.Configuration.plain()
+    regionConfiguration.image = UIImage(systemName: "mappin.and.ellipse")
+    regionConfiguration.imagePadding = 6
+    regionConfiguration.baseForegroundColor = .brandGreen
+    regionConfiguration.contentInsets = NSDirectionalEdgeInsets(
+      top: 6, leading: 12, bottom: 6, trailing: 12
+    )
+    regionConfiguration.title = Self.defaultRegionTitle
+    regionConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
+      /// 지역 버튼 제목의 글자 속성.
+      var attributes = $0
+      attributes.font = UIFont.preferredFont(forTextStyle: .footnote)
+      return attributes
+    }
+    self.regionButton.configuration = regionConfiguration
+
+    self.resultsSheetView.layer.cornerRadius = Metric.sheetCornerRadius
+    self.resultsSheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+
+    [self.searchBarView, self.regionButton, self.locateButton, self.statusBannerView,
+     self.resultsSheetView, self.routePanelView].forEach { Self.applyShadow(to: $0) }
+    self.cardsStackView.arrangedSubviews.forEach { Self.applyShadow(to: $0) }
+
+    self.routeSpinner.startAnimating()
+    self.statusSpinner.stopAnimating()
+  }
+
+  /// 결과 목록의 데이터 소스와 모양을 설정한다.
+  private func configureTableView() {
+    self.resultsTableView.dataSource = self
+    self.resultsTableView.delegate = self
+    self.resultsTableView.backgroundColor = .clear
+    self.resultsTableView.rowHeight = UITableView.automaticDimension
+    self.resultsTableView.estimatedRowHeight = 88
+    self.resultsTableView.separatorStyle = .none
+    self.resultsTableView.contentInset.bottom = 12
+  }
+
+  /// 기준 지역을 고르기 전 지역 버튼의 제목.
+  private static let defaultRegionTitle = "지역 직접 선택"
+
+  /// 뷰에 공통 그림자를 입힌다.
+  ///
+  /// - Parameter view: 그림자를 입힐 뷰.
+  private static func applyShadow(to view: UIView) {
+    view.layer.shadowColor = UIColor.black.cgColor
+    view.layer.shadowOpacity = 0.12
+    view.layer.shadowRadius = 8
+    view.layer.shadowOffset = CGSize(width: 0, height: 2)
+  }
+
+  // MARK: Render
+
+  /// ViewModel의 현재 상태를 지도와 화면 요소에 반영한다.
+  private func render() {
+    guard self.isViewLoaded else {
+      return
+    }
+    if let target = self.viewModel.consumePendingCameraTarget() {
+      self.mapDisplay.moveCamera(to: target, animated: self.hasNotifiedFirstAppearance)
+    }
+    self.mapDisplay.apply(self.makeMapContent())
+    self.fitRouteIfNeeded()
+
+    self.renderChrome()
+    self.renderStatusBanner()
+    self.renderResults()
+    self.renderRoutePanel()
+  }
+
+  /// ViewModel 상태로 지도에 그릴 내용을 만든다.
+  /// - Returns: 지도에 그릴 마커, 현재 위치, 경로.
+  private func makeMapContent() -> MapContent {
+    /// 선택된 장소 ID.
+    let selectedID = self.viewModel.selectedPlaceID
+    /// 지도에 표시할 마커 목록.
+    let markers = self.viewModel.visiblePlaces.map {
+      MapMarker(id: $0.id, coordinate: $0.coordinate, isSelected: $0.id == selectedID)
+    }
+    return MapContent(
+      markers: markers,
+      currentLocation: self.viewModel.userCoordinate,
+      route: self.makeRoutePath()
+    )
+  }
+
+  /// 길찾기 상태로 지도에 그릴 경로를 만든다.
+  /// - Returns: 그릴 경로. 길찾기 중이 아니면 nil이다.
+  private func makeRoutePath() -> MapRoutePath? {
+    switch self.viewModel.routeState {
+    case .idle:
+      return nil
+    case let .loading(origin, destination):
+      return MapRoutePath(origin: origin, destination: destination.coordinate, points: nil)
+    case let .loaded(origin, destination, route):
+      return MapRoutePath(
+        origin: origin,
+        destination: destination.coordinate,
+        points: route.coordinates
+      )
+    case let .failed(origin, destination, _):
+      return MapRoutePath(origin: origin, destination: destination.coordinate, points: nil)
+    }
+  }
+
+  /// 경로가 처음 표시될 때와 경로가 도착했을 때만 한 번씩 범위를 맞춘다.
+  private func fitRouteIfNeeded() {
+    switch self.viewModel.routeState {
+    case .idle:
+      self.fittedRouteKey = nil
+    case let .loading(origin, destination), let .failed(origin, destination, _):
+      self.fitRoute(
+        key: "pending-\(destination.id)",
+        coordinates: [origin, destination.coordinate]
+      )
+    case let .loaded(origin, destination, route):
+      self.fitRoute(
+        key: "loaded-\(destination.id)",
+        coordinates: [origin, destination.coordinate] + route.coordinates
+      )
+    }
+  }
+
+  /// 같은 경로에는 한 번만 좌표가 모두 보이도록 지도 범위를 맞춘다.
+  ///
+  /// - Parameters:
+  ///   - key: 지도 범위를 이미 맞춘 경로인지 구분하는 키.
+  ///   - coordinates: 지도에 모두 보여줄 좌표 목록.
+  private func fitRoute(key: String, coordinates: [Coordinate]) {
+    guard self.fittedRouteKey != key else {
+      return
+    }
+    self.fittedRouteKey = key
+    self.mapDisplay.fit(coordinates)
+  }
+
+  /// 검색창과 탐색 버튼, 지역 버튼, 경로 패널의 표시를 맞춘다.
+  private func renderChrome() {
+    /// 검색창과 탐색 버튼을 보여줄지 여부.
+    let isChromeVisible = self.viewModel.isChromeVisible
+    /// 길찾기 중인지 여부.
+    let isRouteActive = self.viewModel.isRouteActive
+
+    self.searchBarView.isHidden = !isChromeVisible
+    self.regionButton.isHidden = !isChromeVisible
+    self.cardsStackView.isHidden = !isChromeVisible
+
+    /// 제목을 바꿀 지역 버튼 설정.
+    var configuration = self.regionButton.configuration
+    configuration?.title = self.viewModel.region.map { "\($0.name) · 지역 변경" }
+      ?? Self.defaultRegionTitle
+    self.regionButton.configuration = configuration
+    self.regionButton.accessibilityValue = self.viewModel.region?.name
+
+    self.routePanelView.isHidden = !isRouteActive
+  }
+
+  /// 검색 중, 결과 없음, 실패 배너를 표시한다.
+  private func renderStatusBanner() {
+    guard let banner = self.viewModel.statusBanner, self.viewModel.isChromeVisible else {
+      self.statusBannerView.isHidden = true
+      self.statusSpinner.stopAnimating()
+      self.lastAnnouncedBanner = nil
+      return
+    }
+    self.statusBannerView.isHidden = false
+    self.statusRetryButton.isHidden = true
+    self.statusSpinner.stopAnimating()
+
+    switch banner {
+    case .loading:
+      self.statusSpinner.startAnimating()
+      self.statusLabel.text = "검색 중이에요"
+    case let .empty(mode):
+      self.statusLabel.text = mode == .nearby
+        ? "근처에 표시할 장소가 없어요. 장소 검색을 이용해 보세요."
+        : "검색 결과가 없어요. 다른 검색어로 다시 찾아보세요."
+    case let .failed(message, hasPreviousResults):
+      self.statusRetryButton.isHidden = false
+      self.statusLabel.text = hasPreviousResults
+        ? "검색 결과를 불러오지 못했어요. 이전 검색 결과를 보여드려요.\n\(message)"
+        : "검색 결과를 불러오지 못했어요\n\(message)"
+    }
+    if banner != self.lastAnnouncedBanner {
+      self.lastAnnouncedBanner = banner
+      UIAccessibility.post(notification: .announcement, argument: self.statusLabel.text)
+    }
+  }
+
+  /// 결과 목록과 시트의 표시 상태를 갱신한다.
+  private func renderResults() {
+    /// 표시할 결과 장소 목록.
+    let places = self.viewModel.places
+    /// 선택된 장소 ID.
+    let selectedID = self.viewModel.selectedPlaceID
+
+    if places != self.renderedPlaces {
+      self.renderedPlaces = places
+      self.renderedSelectedPlaceID = selectedID
+      self.resultsTableView.reloadData()
+      self.restoreScrollOffset()
+    } else if selectedID != self.renderedSelectedPlaceID {
+      self.updateSelection(from: self.renderedSelectedPlaceID, to: selectedID)
+      self.renderedSelectedPlaceID = selectedID
+    }
+
+    self.sheetTitleLabel.text = self.viewModel.resultsTitle
+    self.setSheetVisible(self.viewModel.isResultsSheetVisible)
+  }
+
+  /// 선택된 장소가 바뀌면 행 표시를 바꾸고 해당 행으로 스크롤한다.
+  ///
+  /// - Parameters:
+  ///   - oldID: 이전에 선택돼 있던 장소 ID. 없으면 nil이다.
+  ///   - newID: 새로 선택된 장소 ID. 없으면 nil이다.
+  private func updateSelection(from oldID: String?, to newID: String?) {
+    /// 선택 상태가 바뀐 장소 ID 목록.
+    let changedIDs = [oldID, newID].compactMap { $0 }
+    /// 선택 표시를 바꿀 행의 위치 목록.
+    let indexPaths = changedIDs.compactMap { id in
+      self.renderedPlaces.firstIndex { $0.id == id }.map { IndexPath(row: $0, section: 0) }
+    }
+    for indexPath in indexPaths {
+      guard let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell else {
+        continue
+      }
+      cell.setMarkerSelected(self.renderedPlaces[indexPath.row].id == newID)
+    }
+    // 지도에서 마커를 선택하면 같은 장소 행으로 목록을 이동한다.
+    if let newID = newID, let row = self.renderedPlaces.firstIndex(where: { $0.id == newID }) {
+      self.resultsTableView.scrollToRow(
+        at: IndexPath(row: row, section: 0),
+        at: .middle,
+        animated: true
+      )
+    }
+  }
+
+  /// 결과 목록의 스크롤 위치를 ViewModel에 보관한 값으로 되돌린다.
+  private func restoreScrollOffset() {
+    self.isRestoringScrollOffset = true
+    self.resultsTableView.layoutIfNeeded()
+    /// 복원할 스크롤 위치.
+    let offset = CGPoint(x: 0, y: self.viewModel.resultsScrollOffset)
+    /// 스크롤할 수 있는 최대 위치.
+    let maxOffset = max(
+      self.resultsTableView.contentSize.height - self.resultsTableView.bounds.height, 0
+    )
+    self.resultsTableView.setContentOffset(
+      CGPoint(x: 0, y: min(offset.y, maxOffset)),
+      animated: false
+    )
+    self.isRestoringScrollOffset = false
+  }
+
+  /// 결과 시트를 애니메이션과 함께 보이거나 숨긴다.
+  ///
+  /// - Parameter isVisible: 보이게 할지 여부.
+  private func setSheetVisible(_ isVisible: Bool) {
+    guard isVisible != self.isSheetShown else {
+      return
+    }
+    self.isSheetShown = isVisible
+    /// 시트를 숨길 때의 이동 변환.
+    let hiddenTransform = CGAffineTransform(translationX: 0, y: Metric.sheetHiddenOffset)
+
+    if isVisible {
+      self.resultsSheetView.isHidden = false
+      self.resultsSheetView.alpha = 0
+      self.resultsSheetView.transform = hiddenTransform
+    }
+    UIView.animate(withDuration: Metric.animationDuration, animations: {
+      self.resultsSheetView.alpha = isVisible ? 1 : 0
+      self.resultsSheetView.transform = isVisible ? .identity : hiddenTransform
+    }, completion: { _ in
+      // 애니메이션이 끝나기 전에 상태가 바뀌었다면 최신 상태를 유지한다.
+      if self.isSheetShown == isVisible {
+        self.resultsSheetView.isHidden = !isVisible
+      }
+    })
+  }
+
+  /// 길찾기 상태에 맞게 경로 패널의 문구와 버튼을 갱신한다.
+  private func renderRoutePanel() {
+    self.routeRetryButton.isHidden = true
+    self.routeSpinner.stopAnimating()
+
+    switch self.viewModel.routeState {
+    case .idle:
+      return
+    case let .loading(_, destination):
+      self.routeTitleLabel.text = "\(destination.name)까지"
+      self.routeInfoLabel.text = "경로를 불러오는 중이에요"
+      self.routeSpinner.startAnimating()
+    case let .loaded(_, destination, route):
+      self.routeTitleLabel.text = "\(destination.name)까지"
+      self.routeInfoLabel.text = [
+        PlaceFormatters.walkingDurationText(seconds: route.expectedTravelTimeSeconds),
+        PlaceFormatters.distanceText(meters: route.distanceMeters)
+      ].joined(separator: " · ")
+    case let .failed(_, destination, message):
+      self.routeTitleLabel.text = "\(destination.name)까지"
+      self.routeInfoLabel.text = "경로를 불러오지 못했어요. \(message)"
+      self.routeRetryButton.isHidden = false
+    }
+  }
+
+  /// 지도 인증 실패처럼 지도 자체의 문제를 지도 영역 가운데에 안내한다.
+  private func showMapMessage(_ message: String) {
+    if let label = self.mapMessageLabel {
+      label.text = message
+      return
+    }
+    /// 지도 오류를 보여줄 문구.
+    let label = UILabel()
+    label.translatesAutoresizingMaskIntoConstraints = false
+    label.text = message
+    label.numberOfLines = 0
+    label.textAlignment = .center
+    label.textColor = .secondaryLabel
+    label.font = .preferredFont(forTextStyle: .footnote)
+    label.adjustsFontForContentSizeCategory = true
+    self.mapContainerView.addSubview(label)
+    NSLayoutConstraint.activate([
+      label.centerYAnchor.constraint(equalTo: self.mapContainerView.centerYAnchor),
+      label.leadingAnchor.constraint(equalTo: self.mapContainerView.leadingAnchor, constant: 32),
+      label.trailingAnchor.constraint(equalTo: self.mapContainerView.trailingAnchor, constant: -32)
+    ])
+    self.mapMessageLabel = label
+  }
+
+  // MARK: App activity
+
+  /// 앱 활성 상태가 바뀌면 지도 렌더링을 켜고 끄도록 구독한다.
+  private func observeAppActivity() {
+    guard self.activityObservers.isEmpty else {
+      return
+    }
+    /// 알림을 주고받는 기본 알림 센터.
+    let center = NotificationCenter.default
+    /// 앱이 비활성화될 때 지도 렌더링을 멈추는 관찰자.
+    let resign = center.addObserver(
+      forName: UIApplication.willResignActiveNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      self?.mapDisplay.setActive(false)
+    }
+    /// 앱이 활성화될 때 지도 렌더링을 켜는 관찰자.
+    let become = center.addObserver(
+      forName: UIApplication.didBecomeActiveNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      self?.mapDisplay.setActive(true)
+    }
+    self.activityObservers = [resign, become]
+  }
+
+  /// 앱 활성 상태 구독을 해제한다.
+  private func removeAppActivityObservers() {
+    self.activityObservers.forEach { NotificationCenter.default.removeObserver($0) }
+    self.activityObservers.removeAll()
+  }
+}
+
+// MARK: - UITableViewDataSource
+
+/// 결과 시트 목록에 장소 행을 공급한다.
+extension MainMapViewController: UITableViewDataSource {
+  /// 결과 목록의 행 수를 돌려준다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 이벤트가 발생한 테이블 뷰.
+  ///   - section: 행 수를 구할 섹션 번호.
+  /// - Returns: 표시할 장소 수.
+  func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    return self.renderedPlaces.count
+  }
+
+  /// 결과 목록의 행에 장소를 표시한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 이벤트가 발생한 테이블 뷰.
+  ///   - indexPath: 대상 행의 위치.
+  /// - Returns: 장소를 표시한 행.
+  func tableView(
+    _ tableView: UITableView,
+    cellForRowAt indexPath: IndexPath
+  ) -> UITableViewCell {
+    guard let cell = tableView.dequeueReusableCell(
+      withIdentifier: PlaceResultCell.reuseIdentifier,
+      for: indexPath
+    ) as? PlaceResultCell else {
+      return UITableViewCell()
+    }
+    /// 행에 표시할 장소.
+    let place = self.renderedPlaces[indexPath.row]
+    cell.configure(with: place, isSelected: place.id == self.viewModel.selectedPlaceID)
+    return cell
+  }
+}
+
+// MARK: - UITableViewDelegate
+
+/// 결과 시트 목록의 선택과 스크롤 이벤트를 처리한다.
+extension MainMapViewController: UITableViewDelegate {
+  /// 선택한 장소의 상세 화면을 연다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 이벤트가 발생한 테이블 뷰.
+  ///   - indexPath: 대상 행의 위치.
+  func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    tableView.deselectRow(at: indexPath, animated: true)
+    self.coordinator?.showPlaceDetail(self.renderedPlaces[indexPath.row])
+  }
+
+  /// 결과 목록의 스크롤 위치를 ViewModel에 보관한다.
+  ///
+  /// - Parameter scrollView: 스크롤이 일어난 스크롤 뷰.
+  func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    guard scrollView === self.resultsTableView, !self.isRestoringScrollOffset else {
+      return
+    }
+    self.viewModel.resultsScrollOffset = Double(scrollView.contentOffset.y)
+  }
+}
+
+// MARK: - MapDisplayingDelegate
+
+/// 지도에서 발생한 마커 탭, 빈 곳 탭, 카메라 이동 이벤트를 처리한다.
+extension MainMapViewController: MapDisplayingDelegate {
+  /// 지도 준비가 끝나면 현재 상태를 다시 반영한다.
+  ///
+  /// - Parameter map: 이벤트를 보낸 지도 표시 객체.
+  func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
+    self.render()
+  }
+
+  /// 처음 탭한 마커는 선택하고, 선택된 마커를 다시 탭하면 상세를 연다.
+  ///
+  /// - Parameters:
+  ///   - map: 이벤트를 보낸 지도 표시 객체.
+  ///   - id: 탭한 마커의 장소 ID.
+  func mapDisplay(_ map: MapDisplaying, didTapMarkerWith id: String) {
+    guard let place = self.viewModel.places.first(where: { $0.id == id }) else {
+      return
+    }
+    // 처음 탭하면 선택하고, 선택된 마커를 다시 탭하면 상세를 연다.
+    if self.viewModel.selectedPlaceID == id {
+      self.coordinator?.showPlaceDetail(place)
+    } else {
+      self.viewModel.selectPlace(id: id)
+    }
+  }
+
+  /// 빈 지도 탭을 ViewModel의 상태 전환으로 전달한다.
+  ///
+  /// - Parameter map: 이벤트를 보낸 지도 표시 객체.
+  func mapDisplayDidTapBlankArea(_ map: MapDisplaying) {
+    self.viewModel.handleBlankMapTap()
+  }
+
+  /// 지도 이동이 멈추면 카메라를 ViewModel에 보관한다.
+  ///
+  /// - Parameters:
+  ///   - map: 이벤트를 보낸 지도 표시 객체.
+  ///   - camera: 지도 카메라.
+  func mapDisplay(_ map: MapDisplaying, didStopMovingCameraTo camera: MapCamera) {
+    self.viewModel.updateCamera(camera)
+  }
+
+  /// 지도 오류를 지도 영역에 안내한다.
+  ///
+  /// - Parameters:
+  ///   - map: 이벤트를 보낸 지도 표시 객체.
+  ///   - message: 사용자에게 보여줄 메시지.
+  func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
+    self.showMapMessage(message)
+  }
+}

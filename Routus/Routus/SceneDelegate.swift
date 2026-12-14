@@ -7,49 +7,47 @@
 
 import UIKit
 
+/// 앱 장면의 생명주기를 관리하고 첫 화면에 Coordinator를 연결한다.
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
-    var window: UIWindow?
+  /// 앱 창. Main.storyboard가 만든다.
+  var window: UIWindow?
+  /// 앱 전체 화면 구성을 맡는 최상위 Coordinator.
+  private var appCoordinator: AppCoordinator?
 
-
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
-        // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
-        // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
-        guard let _ = (scene as? UIWindowScene) else { return }
+  /// 장면이 연결되면 탭 바에 최상위 Coordinator를 연결한다.
+  ///
+  /// - Parameters:
+  ///   - scene: 연결되거나 백그라운드로 가는 장면.
+  ///   - session: 장면 세션.
+  ///   - connectionOptions: 장면 연결 옵션.
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    // Main.storyboard가 만든 탭 바 컨트롤러에 Coordinator와 서비스를 연결한다.
+    guard scene is UIWindowScene,
+          let tabBarController = self.window?.rootViewController as? UITabBarController
+    else {
+      return
     }
+    /// 탭 바에 연결할 최상위 Coordinator.
+    let coordinator = AppCoordinator(
+      tabBarController: tabBarController,
+      dependencies: AppDependencies()
+    )
+    coordinator.start()
+    self.appCoordinator = coordinator
+  }
 
-    func sceneDidDisconnect(_ scene: UIScene) {
-        // Called as the scene is being released by the system.
-        // This occurs shortly after the scene enters the background, or when its session is discarded.
-        // Release any resources associated with this scene that can be re-created the next time the scene connects.
-        // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
-    }
-
-    func sceneDidBecomeActive(_ scene: UIScene) {
-        // Called when the scene has moved from an inactive state to an active state.
-        // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
-    }
-
-    func sceneWillResignActive(_ scene: UIScene) {
-        // Called when the scene will move from an active state to an inactive state.
-        // This may occur due to temporary interruptions (ex. an incoming phone call).
-    }
-
-    func sceneWillEnterForeground(_ scene: UIScene) {
-        // Called as the scene transitions from the background to the foreground.
-        // Use this method to undo the changes made on entering the background.
-    }
-
-    func sceneDidEnterBackground(_ scene: UIScene) {
-        // Called as the scene transitions from the foreground to the background.
-        // Use this method to save data, release shared resources, and store enough scene-specific state information
-        // to restore the scene back to its current state.
-
-        // Save changes in the application's managed object context when the application transitions to the background.
-        (UIApplication.shared.delegate as? AppDelegate)?.saveContext()
-    }
-
+  /// 앱이 백그라운드로 가기 전에 Core Data 변경 사항을 저장한다.
+  ///
+  /// - Parameter scene: 연결되거나 백그라운드로 가는 장면.
+  func sceneDidEnterBackground(_ scene: UIScene) {
+    // Save changes in the application's managed object context when the application
+    // transitions to the background.
+    (UIApplication.shared.delegate as? AppDelegate)?.saveContext()
+  }
 
 }
-
