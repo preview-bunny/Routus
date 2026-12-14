@@ -24,6 +24,43 @@ nonisolated struct SearchRegion: Equatable, Hashable, Sendable {
     self.center = center
     self.subtitle = subtitle
   }
+
+  /// 검색 결과가 지역 이름으로 입력한 검색어와 일치하는지 확인한다.
+  ///
+  /// - Parameter keyword: 장소 검색 화면에 입력한 검색어다.
+  /// - Returns: 이름, 전체 주소 또는 행정구역·역 접미사를 생략한 이름과 일치하면 true다.
+  func matchesSearchKeyword(_ keyword: String) -> Bool {
+    /// 공백을 제외한 검색어다.
+    let query = keyword.filter { !$0.isWhitespace }
+    guard !query.isEmpty else { return false }
+
+    /// 호선 정보가 붙은 역 이름에서 첫 단어다.
+    let firstWord = self.name.split(separator: " ").first
+    /// 호선 정보를 제외한 역 이름 또는 원래 지역 이름이다.
+    let shortName = if let firstWord, firstWord.hasSuffix("역") {
+      String(firstWord)
+    } else {
+      self.name
+    }
+    /// 지역 이름 앞에 시·구 정보를 붙인 주소다.
+    let address = [self.subtitle, self.name].compactMap { $0 }.joined()
+    /// 검색어와 비교할 지역 이름 및 주소다.
+    let names = [self.name, shortName, address]
+
+    return names.contains { name in
+      /// 공백을 제외한 지역 이름이다.
+      let normalized = name.filter { !$0.isWhitespace }
+      guard normalized != query else { return true }
+      guard normalized.hasPrefix(query) else { return false }
+
+      /// 검색어 뒤에 붙은 행정구역 또는 역 표시다.
+      let suffix = normalized.dropFirst(query.count)
+      return suffix.range(
+        of: #"^(역|[0-9]*동([0-9]+가)?|읍|면|리|구|군|시|도)$"#,
+        options: .regularExpression
+      ) != nil
+    }
+  }
 }
 
 /// 즐겨찾기에 저장한 장소와 추천 활동.

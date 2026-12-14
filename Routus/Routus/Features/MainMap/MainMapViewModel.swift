@@ -19,6 +19,8 @@ final class MainMapViewModel {
   private(set) var searchState: SearchState = .idle
   /// 현재 도보 길찾기 상태.
   private(set) var routeState: WalkingRouteState = .idle
+  /// 경로 조회 실패 시 화면에 표시할 오류 문구다.
+  private(set) var routeFailureMessage: String?
   /// 사용자가 직접 고른 검색 기준 지역. 없으면 현재 위치를 쓴다.
   private(set) var region: SearchRegion?
   /// 마지막으로 보낸 검색 요청.
@@ -242,9 +244,13 @@ final class MainMapViewModel {
     self.lastSuccess = nil
     self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
 
-    if let request = self.lastRequest {
+    if let request = self.lastRequest, request.mode != .nearby {
       self.submitSearch(request.moving(to: region.center))
     } else {
+      self.searchTask?.cancel()
+      self.searchTask = nil
+      self.searchGeneration += 1
+      self.lastRequest = nil
       self.searchState = .idle
       self.notify()
     }
@@ -335,6 +341,7 @@ final class MainMapViewModel {
     let generation = self.routeGeneration
 
     self.selectedPlaceID = nil
+    self.routeFailureMessage = nil
     self.routeState = .loading(origin: origin, destination: destination)
     self.notify()
 
@@ -369,7 +376,7 @@ final class MainMapViewModel {
 
   /// 실패한 경로 조회를 같은 출발지와 목적지로 다시 보낸다.
   func retryWalkingRoute() {
-    guard case let .failed(origin, destination, _) = self.routeState else {
+    guard case let .failed(origin, destination) = self.routeState else {
       return
     }
     self.beginWalkingRoute(origin: origin, destination: destination)
@@ -381,6 +388,7 @@ final class MainMapViewModel {
     self.routeTask = nil
     // 늦게 도착한 경로 응답을 무시한다.
     self.routeGeneration += 1
+    self.routeFailureMessage = nil
     self.routeState = .idle
 
     if let snapshot = self.detailEntrySnapshot {
@@ -486,9 +494,8 @@ final class MainMapViewModel {
     guard generation == self.routeGeneration, self.isRouteActive else {
       return
     }
-    /// 경로 조회 실패를 알리는 사용자용 메시지.
-    let message = (error as? ServiceError)?.userMessage ?? "경로를 불러오지 못했어요."
-    self.routeState = .failed(origin: origin, destination: destination, message: message)
+    self.routeFailureMessage = (error as? ServiceError)?.userMessage
+    self.routeState = .failed(origin: origin, destination: destination)
     self.notify()
   }
 
