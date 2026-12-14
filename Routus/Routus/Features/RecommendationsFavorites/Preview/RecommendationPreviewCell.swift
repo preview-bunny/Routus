@@ -6,10 +6,16 @@ final class RecommendationPreviewCell: UITableViewCell {
   @IBOutlet private weak var photoView: UIImageView!
   /// 추천 활동이나 장소 이름을 제목으로 표시한다.
   @IBOutlet private weak var titleLabel: UILabel!
-  /// 장소 이름과 분류를 표시한다.
+  /// 추천 활동에 해당하는 장소 이름을 표시한다.
   @IBOutlet private weak var placeLabel: UILabel!
   /// 예상 소요 시간과 비용을 표시한다.
   @IBOutlet private weak var estimateLabel: UILabel!
+  /// 장소 분류와 활동 목적을 배치하는 태그 영역이다.
+  @IBOutlet private weak var tagsView: UIStackView!
+  /// 장소 분류를 태그로 표시한다.
+  @IBOutlet private weak var categoryTagLabel: UILabel!
+  /// 추천 활동의 목적을 태그로 표시한다.
+  @IBOutlet private weak var purposeTagLabel: UILabel!
 
   /// 장소의 저장 상태를 표시하는 하트 버튼이다.
   @IBOutlet private weak var favoriteButton: UIButton!
@@ -39,6 +45,8 @@ final class RecommendationPreviewCell: UITableViewCell {
   override func awakeFromNib() {
     super.awakeFromNib()
     self.photoView.layer.cornerRadius = 10
+    self.categoryTagLabel.layer.cornerRadius = 6
+    self.purposeTagLabel.layer.cornerRadius = 6
   }
 
   /// 기존 사진 요청을 취소하고 기본 이미지를 표시한다.
@@ -53,12 +61,27 @@ final class RecommendationPreviewCell: UITableViewCell {
   /// - Parameter place: 화면에 표시하거나 저장할 장소.
   func configure(with place: Place) {
     self.titleLabel.text = place.recommendation?.activityName ?? place.name
-    self.placeLabel.text = place.recommendation == nil
-      ? place.category
-      : "\(place.name) · \(place.category)"
+    self.placeLabel.text = place.name
+    self.placeLabel.isHidden = self.titleLabel.text == place.name
     self.estimateLabel.text = self.estimate(for: place.recommendation)
     self.estimateLabel.isHidden = self.estimateLabel.text?.isEmpty ?? true
+    self.configureTags(for: place)
     self.loadPhoto(place.details?.imageURL)
+  }
+
+  /// 현재 추천 행의 장소 분류와 활동 목적 태그를 표시한다.
+  ///
+  /// - Parameter place: 태그로 표시할 정보가 담긴 장소.
+  private func configureTags(for place: Place) {
+    /// 앞뒤 공백을 제거한 장소 분류다.
+    let category = place.category.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// 장소 분류와 중복되지 않는 샘플 활동 목적이다.
+    let purpose = SamplePlaceSearchService.purposeTag(for: place)
+    self.categoryTagLabel.text = "\u{00A0}\u{00A0}\(category)\u{00A0}\u{00A0}"
+    self.categoryTagLabel.isHidden = category.isEmpty
+    self.purposeTagLabel.text = purpose.map { "\u{00A0}\u{00A0}\($0)\u{00A0}\u{00A0}" }
+    self.purposeTagLabel.isHidden = purpose == nil || purpose == category
+    self.tagsView.isHidden = self.categoryTagLabel.isHidden && self.purposeTagLabel.isHidden
   }
 
   /// 확인 가능한 시간과 비용을 한 줄로 조합한다.
