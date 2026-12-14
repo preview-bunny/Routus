@@ -1,24 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="13122.16" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="BYZ-38-t0r">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25000" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="root-navigation">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="13104.12"/>
-        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
-        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+        <deployment identifier="iOS" />
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25000" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+        <capability name="Named colors" minToolsVersion="9.0" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
     </dependencies>
     <scenes>
-        <!--View Controller-->
-        <scene sceneID="tne-QT-ifu">
+        <scene sceneID="scene-navigation">
             <objects>
-                <viewController id="BYZ-38-t0r" customClass="ViewController" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="8bC-Xf-vdC">
-                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <color key="backgroundColor" xcode11CocoaTouchSystemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
-                        <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
+                <navigationController id="root-navigation" sceneMemberID="viewController">
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="navigation-bar">
+                        <rect key="frame" x="0" y="0" width="393" height="44" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" />
+                    </navigationBar>
+                    <connections>
+                        <segue destination="home" kind="relationship" relationship="rootViewController" id="root-relationship" />
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="navigation-responder" sceneMemberID="firstResponder" />
+            </objects>
+        </scene>
+        <scene sceneID="scene-home">
+            <objects>
+                <viewController id="home" customClass="ViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="home-view">
+                        <rect key="frame" x="0" y="0" width="393" height="852" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                        <viewLayoutGuide key="safeArea" id="home-safe" />
+                        <subviews>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="home-search">
+                                <rect key="frame" x="20" y="120" width="353" height="48" />
+                                <fontDescription key="fontDescription" type="system" pointSize="16" weight="medium" />
+                                <state key="normal" title="장소 검색">
+                                    <color key="titleColor" systemColor="systemBlueColor" />
+                                </state>
+                                <connections>
+                                    <action selector="openPlaceSearch:" destination="home" eventType="touchUpInside" id="action-home-search" />
+                                </connections>
+                            </button>
+                        </subviews>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor" />
+                        <constraints>
+                            <constraint firstAttribute="top" id="c-home-search-top" firstItem="home-search" secondItem="home-safe" secondAttribute="top" constant="16" />
+                            <constraint firstAttribute="leading" id="c-home-search-leading" firstItem="home-search" secondItem="home-safe" secondAttribute="leading" constant="20" />
+                            <constraint firstAttribute="trailing" id="c-home-safe-trailing" firstItem="home-safe" secondItem="home-search" secondAttribute="trailing" constant="20" />
+                            <constraint firstAttribute="height" id="c-home-search-height" firstItem="home-search" constant="48" />
+                        </constraints>
                     </view>
+                    <navigationItem key="navigationItem" title="Routus" id="home-nav" />
+                    <connections>
+                        <outlet property="searchButton" destination="home-search" id="out-searchButton" />
+                    </connections>
                 </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="home-responder" sceneMemberID="firstResponder" />
             </objects>
         </scene>
     </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+        </systemColor>
+        <systemColor name="systemBlueColor">
+            <color white="0.3" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+        </systemColor>
+    </resources>
 </document>
