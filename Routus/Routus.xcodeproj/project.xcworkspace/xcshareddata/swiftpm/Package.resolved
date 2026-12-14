@@ -1,0 +1,15 @@
+{
+  "originHash" : "df81c6d12e3a67d28cb2f7d2d7188ee4c8e0340a04672f13032d7ca30e911102",
+  "pins" : [
+    {
+      "identity" : "kakaomapssdk-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kakao-mapsSDK/KakaoMapsSDK-SPM",
+      "state" : {
+        "revision" : "f4d72bc1f1508032ce71b4fce8e7964f066537e4",
+        "version" : "2.12.19"
+      }
+    }
+  ],
+  "version" : 3
+}
