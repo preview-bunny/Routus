@@ -72,6 +72,4 @@ build/
 # Secrets
 Secrets.xcconfig
 .env
-
-# Kakao API key
-Routus/Routus/Services/Kakao/KakaoAPIKey.swift
+/Routus/Routus/Key/
