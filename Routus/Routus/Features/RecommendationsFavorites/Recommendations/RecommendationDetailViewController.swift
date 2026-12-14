@@ -3,36 +3,65 @@
 import MapKit
 import UIKit
 
+/// 선택한 장소의 추천 이유와 예상 정보 및 도보 경로를 표시한다.
 final class RecommendationDetailViewController: UIViewController {
+  /// 장소의 대표 사진을 표시한다.
   @IBOutlet private weak var photoView: UIImageView!
+  /// 사진이 없는 경우 조정할 상단 영역의 높이다.
   @IBOutlet private weak var heroHeight: NSLayoutConstraint!
+  /// 상세 본문을 담는 영역이다.
   @IBOutlet private weak var bodyView: UIView!
+  /// 추천 활동을 제목으로 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
+  /// 활동에 해당하는 장소 이름을 표시한다.
   @IBOutlet private weak var placeLabel: UILabel!
+  /// 장소 분류 이름을 표시한다.
   @IBOutlet private weak var categoryLabel: UILabel!
+  /// 장소 분류를 감싸는 배경이다.
   @IBOutlet private weak var categoryPill: UIView!
+  /// 추천 이유를 담는 카드다.
   @IBOutlet private weak var reasonCard: UIView!
+  /// 추천 이유 또는 장소 소개의 제목을 표시한다.
   @IBOutlet private weak var reasonTitleLabel: UILabel!
+  /// 추천 이유나 장소 설명을 표시한다.
   @IBOutlet private weak var reasonLabel: UILabel!
+  /// 예상 소요 시간을 표시한다.
   @IBOutlet private weak var durationLabel: UILabel!
+  /// 예상 1인 비용을 표시한다.
   @IBOutlet private weak var costLabel: UILabel!
+  /// 시간을 제공할 때 표시하는 행이다.
   @IBOutlet private weak var durationRow: UIStackView!
+  /// 비용을 제공할 때 표시하는 행이다.
   @IBOutlet private weak var costRow: UIStackView!
+  /// 이전 화면으로 돌아가는 버튼이다.
   @IBOutlet private weak var backButton: UIButton!
+  /// 즐겨찾기 저장 상태를 전환하는 버튼이다.
   @IBOutlet private weak var favoriteButton: UIButton!
+  /// 도보 길찾기 시작을 요청하는 버튼이다.
   @IBOutlet private weak var walkingButton: UIButton!
+  /// 장소와 경로 미리보기를 표시하는 지도다.
   @IBOutlet private weak var mapView: MKMapView!
+  /// 샘플 경로와 조회된 도보 경로를 구분해 안내한다.
   @IBOutlet private weak var routeCaption: UILabel!
 
+  /// 추천 상세에 표시할 장소와 저장 상태를 제공한다.
   var viewModel: RecommendationDetailViewModel?
+  /// 선택한 장소로 길찾기 시작을 요청한다.
   var onStartWalkingRoute: ((Place) -> Void)?
+  /// 미리보기 경로의 출발 좌표다.
   var previewRouteOrigin: Coordinate?
+  /// 대표 사진을 불러오는 작업이다.
   private var photoTask: Task<Void, Never>?
+  /// 도보 경로 응답을 기다리는 작업이다.
   private var routeTask: Task<Void, Never>?
+  /// 화면을 떠날 때 취소할 경로 조회 객체다.
   private var directions: MKDirections?
+  /// 지도에 표시 중인 경로선이다.
   private var routePolyline: MKPolyline?
+  /// 실제 도보 경로를 받기 전에 샘플 선을 표시하는지 나타낸다.
   private var isSampleRoute = false
 
+  /// 추천 상세 정보를 표시하고 사진과 경로를 불러온다.
   override func viewDidLoad() {
     super.viewDidLoad()
     self.configureAppearance()
@@ -60,11 +89,17 @@ final class RecommendationDetailViewController: UIViewController {
     self.loadPhoto(viewModel.place.details?.imageURL)
   }
 
+  /// 상세 화면의 자체 뒤로 가기 버튼을 사용하도록 내비게이션 바를 숨긴다.
+  ///
+  /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
   }
 
+  /// 상세에서 돌아갈 때 내비게이션 바를 복원한다.
+  ///
+  /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
     if self.navigationController?.topViewController !== self {
@@ -72,6 +107,9 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
+  /// 상세가 닫히면 진행 중인 사진과 경로 요청을 취소한다.
+  ///
+  /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
     if self.isMovingFromParent || self.isBeingDismissed {
@@ -81,6 +119,9 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
+  /// 현재 표시 방식에 맞춰 상세를 닫는다.
+  ///
+  /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func backButtonDidTap(_ sender: UIButton) {
     if let navigationController = self.navigationController,
        navigationController.viewControllers.first !== self {
@@ -90,6 +131,9 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
+  /// 즐겨찾기 저장 상태를 전환하고 하트를 갱신한다.
+  ///
+  /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func favoriteButtonDidTap(_ sender: UIButton) {
     guard let viewModel = self.viewModel else { return }
     do {
@@ -100,18 +144,25 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
+  /// 현재 장소를 길찾기 시작 동작에 전달한다.
+  ///
+  /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func walkingButtonDidTap(_ sender: UIButton) {
     guard let place = self.viewModel?.place else { return }
     self.onStartWalkingRoute?(place)
   }
 
+  /// 저장 여부에 따라 하트 이미지와 접근성 이름을 갱신한다.
   private func refreshFavorite() {
+    /// 현재 장소가 즐겨찾기에 저장되어 있는지 나타낸다.
     let isSaved = (try? self.viewModel?.isSaved()) ?? false
+    /// 저장 상태를 표현할 하트 이미지 이름이다.
     let symbol = isSaved ? "heart.fill" : "heart"
     self.favoriteButton.configuration?.image = UIImage(systemName: symbol)
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 
+  /// 카드와 미니맵 및 버튼의 모양을 설정한다.
   private func configureAppearance() {
     self.view.backgroundColor = .routusCanvas
     self.bodyView.backgroundColor = .routusCanvas
@@ -126,15 +177,18 @@ final class RecommendationDetailViewController: UIViewController {
     self.mapView.delegate = self
     self.routeCaption.isHidden = true
 
+    /// 뒤로 가기 버튼의 글래스 스타일 설정이다.
     var back = UIButton.Configuration.glass()
     back.image = UIImage(systemName: "chevron.left")
     back.cornerStyle = .capsule
     self.backButton.configuration = back
+    /// 즐겨찾기 버튼의 글래스 스타일 설정이다.
     var favorite = UIButton.Configuration.glass()
     favorite.image = UIImage(systemName: "heart")
     favorite.baseForegroundColor = .systemRed
     favorite.cornerStyle = .capsule
     self.favoriteButton.configuration = favorite
+    /// 길찾기 버튼의 강조 스타일 설정이다.
     var walk = UIButton.Configuration.prominentGlass()
     walk.title = "길찾기"
     walk.image = UIImage(systemName: "arrow.turn.up.right")
@@ -145,9 +199,19 @@ final class RecommendationDetailViewController: UIViewController {
     self.backButton.accessibilityLabel = "뒤로"
   }
 
+  /// 샘플 경로를 먼저 표시하고 도보 경로를 조회한다.
+  ///
+  /// 조회에 성공하면 샘플 선을 실제 경로로 교체한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 경로의 출발 좌표.
+  ///   - destination: 경로의 도착 좌표.
   private func loadPreviewRoute(from origin: Coordinate, to destination: Coordinate) {
+    /// 경로의 출발 위치다.
     let start = CLLocation(latitude: origin.latitude, longitude: origin.longitude)
+    /// 경로의 도착 위치다.
     let end = CLLocation(latitude: destination.latitude, longitude: destination.longitude)
+    /// 미리보기 선을 그리기 위한 출발점과 중간점 및 도착점이다.
     let samplePoints = [
       start.coordinate,
       CLLocationCoordinate2D(
@@ -162,10 +226,12 @@ final class RecommendationDetailViewController: UIViewController {
     ]
     self.showRoute(MKPolyline(coordinates: samplePoints, count: samplePoints.count), sample: true)
 
+    /// 두 위치 사이의 도보 경로 요청이다.
     let request = MKDirections.Request()
     request.source = MKMapItem(location: start, address: nil)
     request.destination = MKMapItem(location: end, address: nil)
     request.transportType = .walking
+    /// 지도 서비스에 경로 계산을 요청하는 객체다.
     let directions = MKDirections(request: request)
     self.directions = directions
     self.routeTask = Task { [weak self] in
@@ -175,6 +241,11 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
+  /// 이전 경로를 새 경로선으로 교체하고 표시 범위를 맞춘다.
+  ///
+  /// - Parameters:
+  ///   - polyline: 지도에 표시할 경로선.
+  ///   - sample: 실제 조회 결과를 대신하는 샘플 경로인지 여부.
   private func showRoute(_ polyline: MKPolyline, sample: Bool) {
     if let previous = self.routePolyline {
       self.mapView.removeOverlay(previous)
@@ -191,11 +262,16 @@ final class RecommendationDetailViewController: UIViewController {
     self.routeCaption.isHidden = false
   }
 
+  /// 장소의 위치에 핀을 추가하고 지도의 중심을 맞춘다.
+  ///
+  /// - Parameter place: 화면에 표시하거나 저장할 장소.
   private func showLocation(_ place: Place) {
+    /// 지도에 표시할 장소의 위도와 경도다.
     let coordinate = CLLocationCoordinate2D(
       latitude: place.coordinate.latitude,
       longitude: place.coordinate.longitude
     )
+    /// 장소 이름과 좌표를 담은 목적지 핀이다.
     let pin = MKPointAnnotation()
     pin.coordinate = coordinate
     pin.title = place.name
@@ -207,6 +283,9 @@ final class RecommendationDetailViewController: UIViewController {
     self.mapView.accessibilityLabel = "\(place.name) 위치"
   }
 
+  /// 대표 사진을 불러오거나 사진 영역의 높이를 줄인다.
+  ///
+  /// - Parameter url: 장소 사진을 가리키는 주소.
   private func loadPhoto(_ url: URL?) {
     self.photoView.image = PlacePhoto.placeholder
     guard let url else {
@@ -223,11 +302,19 @@ final class RecommendationDetailViewController: UIViewController {
 
 // MARK: - MKMapViewDelegate
 
+/// 미니맵의 경로와 목적지 마커를 그린다.
 extension RecommendationDetailViewController: MKMapViewDelegate {
+  /// 실제 도보 경로와 샘플 경로의 선 모양을 구분한다.
+  ///
+  /// - Parameters:
+  ///   - mapView: 경로 또는 마커를 그릴 지도.
+  ///   - overlay: 렌더링을 요청한 지도 오버레이.
+  /// - Returns: 경로선 또는 일반 오버레이 렌더러.
   func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
     guard let route = overlay as? MKPolyline else {
       return MKOverlayRenderer(overlay: overlay)
     }
+    /// 경로선의 색과 굵기를 설정할 렌더러다.
     let renderer = MKPolylineRenderer(polyline: route)
     renderer.strokeColor = .routusRoute
     renderer.lineWidth = 3
@@ -238,8 +325,16 @@ extension RecommendationDetailViewController: MKMapViewDelegate {
     return renderer
   }
 
+  /// 목적지 마커에 사용할 스타일을 구성한다.
+  ///
+  /// - Parameters:
+  ///   - mapView: 경로 또는 마커를 그릴 지도.
+  ///   - annotation: 표시할 목적지 주석.
+  /// - Returns: 목적지의 위치를 표시할 마커 뷰.
   func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+    /// 목적지 마커의 재사용 식별자다.
     let reuseID = "RecommendationPin"
+    /// 목적지 핀을 표시할 마커 뷰다.
     let marker = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID)
       as? MKMarkerAnnotationView ?? MKMarkerAnnotationView(
         annotation: annotation,
@@ -253,8 +348,15 @@ extension RecommendationDetailViewController: MKMapViewDelegate {
   }
 }
 
+/// 기능 화면에서 사용하는 안내 창을 제공한다.
 extension UIViewController {
+  /// 확인 버튼이 있는 안내 창을 표시한다.
+  ///
+  /// - Parameters:
+  ///   - title: 화면에 표시할 제목.
+  ///   - message: 제목과 함께 표시할 선택적 설명.
   func showRoutusMessage(_ title: String, message: String? = nil) {
+    /// 사용자가 확인하고 닫을 안내 창이다.
     let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "확인", style: .default))
     self.present(alert, animated: true)

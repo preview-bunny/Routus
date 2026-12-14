@@ -1,27 +1,41 @@
 import Foundation
 
+/// 추천 상세의 표시 문구와 즐겨찾기 동작을 제공한다.
 @MainActor
 struct RecommendationDetailViewModel {
+  /// 추천 상세의 대상 장소다.
   let place: Place
+  /// 현재 장소의 저장 상태를 조회하고 변경하는 저장소다.
   let store: FavoritesEditingStore
 
+  /// 추천 활동이 있으면 활동명으로 표시할 제목이다.
   var title: String { self.place.recommendation?.activityName ?? self.place.name }
+  /// 추천 이유를 우선해 표시할 상세 설명이다.
   var reason: String? { self.place.recommendation?.reason ?? self.place.details?.summary }
 
+  /// 예상 소요 시간을 분 단위로 표시한 문구다.
   var duration: String? {
     guard let seconds = self.place.recommendation?.estimatedDurationSeconds else { return nil }
     return "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
   }
 
+  /// 예상 비용을 원 단위로 표시한 1인 비용 문구다.
   var cost: String? {
     guard let cost = self.place.recommendation?.estimatedCostKRWPerPerson else { return nil }
     return "1인 \(cost.formatted())원"
   }
 
+  /// 현재 장소가 저장되었는지 식별자로 조회한다.
+  ///
+  /// - Returns: 현재 장소가 저장돼 있으면 참.
+  /// - Throws: 저장소에서 즐겨찾기를 조회하지 못하면 발생한다.
   func isSaved() throws -> Bool {
     try self.store.loadFavorites().contains { $0.place.id == self.place.id }
   }
 
+  /// 현재 장소의 저장 상태를 전환한다.
+  ///
+  /// - Throws: 기존 상태를 조회하거나 저장 또는 삭제하지 못하면 발생한다.
   func toggleFavorite() throws {
     try self.store.toggleFavorite(self.place)
   }

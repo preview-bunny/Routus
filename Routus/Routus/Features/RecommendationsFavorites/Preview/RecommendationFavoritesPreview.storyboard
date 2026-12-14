@@ -11,6 +11,11 @@
                         <rect key="frame" x="0.0" y="803" width="393" height="49"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </tabBar>
+                    <connections>
+                        <segue destination="nav-map" kind="relationship" relationship="viewControllers" id="tab-map"/>
+                        <segue destination="nav-saved" kind="relationship" relationship="viewControllers" id="tab-saved"/>
+                        <segue destination="nav-profile" kind="relationship" relationship="viewControllers" id="tab-profile"/>
+                    </connections>
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PvT-00-004" sceneMemberID="firstResponder"/>
             </objects>
@@ -67,15 +72,64 @@
                     <view key="view" contentMode="scaleToFill" id="PrP-00-003">
                         <rect key="frame" x="0" y="0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" name="RoutusCanvas"/>
                     </view>
                     <navigationItem key="navigationItem" title="마이페이지" id="PrP-00-004"/>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PrP-00-005" sceneMemberID="firstResponder"/>
             </objects>
         </scene>
+        <scene sceneID="scene-map-nav">
+            <objects>
+                <navigationController id="nav-map" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="지도" image="map" catalog="system" id="item-map"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-map"/>
+                    <connections>
+                        <segue destination="PrM-00-001" kind="relationship" relationship="rootViewController" id="root-map"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder-map" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="scene-saved-nav">
+            <objects>
+                <navigationController id="nav-saved" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="즐겨찾기" image="heart" catalog="system" id="item-saved"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-saved"/>
+                    <connections>
+                        <segue destination="favorites-ref" kind="relationship" relationship="rootViewController" id="root-saved"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder-saved" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="scene-profile-nav">
+            <objects>
+                <navigationController id="nav-profile" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="마이페이지" image="person.crop.circle" catalog="system" id="item-profile"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="bar-profile"/>
+                    <connections>
+                        <segue destination="PrP-00-001" kind="relationship" relationship="rootViewController" id="root-profile"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder-profile" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="scene-favorites-ref">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Favorites" referencedIdentifier="Favorites" id="favorites-ref" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder-favorites-ref" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
     </scenes>
     <resources>
+        <image name="map" catalog="system" width="24" height="24"/>
+        <image name="heart" catalog="system" width="24" height="24"/>
+        <image name="person.crop.circle" catalog="system" width="24" height="24"/>
         <image name="arrow.right" catalog="system" width="128" height="96"/>
+        <namedColor name="RoutusCanvas">
+            <color red="0.980392" green="0.968627" blue="0.925490" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
         <namedColor name="RecommendationEntryCard">
             <color red="0.858824" green="0.901961" blue="0.776471" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

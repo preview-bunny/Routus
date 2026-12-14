@@ -1,21 +1,35 @@
 import UIKit
 
+/// 미리보기 탭과 추천 화면 사이의 전환을 관리한다.
 final class RecommendationFavoritesPreview: UITabBarController {
-  private lazy var browse = UIStoryboard(name: "RecommendationFavoritesPreview", bundle: nil)
-    .instantiateViewController(identifier: "RecommendationPreviewMap")
-    as RecommendationPreviewMapViewController
-  private lazy var navigation = UINavigationController(rootViewController: self.browse)
+  /// 스토리보드의 첫 번째 탭에 연결된 지도 내비게이션 컨트롤러다.
+  private var navigation: UINavigationController {
+    self.viewControllers![0] as! UINavigationController
+  }
+
+  /// 지도 탭의 루트로 연결된 지도 화면이다.
+  private var browse: RecommendationPreviewMapViewController {
+    self.navigation.viewControllers[0] as! RecommendationPreviewMapViewController
+  }
+
+  /// 공유 저장소로 기능 화면을 생성한다.
   private var screens: RecommendationFavoritesScreens?
+  /// 지도에서 닫았다가 다시 열 수 있는 결과 시트다.
   private var resultSheet: UINavigationController?
+  /// 마지막으로 적용한 추천 조건이다.
   private var criteria = RecommendationCriteria()
 
+  /// 미리보기 저장소를 열고 탭과 샘플을 준비한다.
   override func viewDidLoad() {
     super.viewDidLoad()
+    /// 미리보기에서 사용할 즐겨찾기 데이터베이스 위치다.
     let url = URL.applicationSupportDirectory
       .appendingPathComponent("RoutusPreview")
       .appendingPathComponent("Favorites.sqlite")
     do {
+      /// 모든 미리보기 화면이 공유하는 저장소다.
       let store = try CoreDataFavoritesStore(storeURL: url)
+      /// 같은 저장소를 사용하도록 구성한 화면 생성기다.
       let screens = RecommendationFavoritesScreens(store: store)
       self.screens = screens
       self.configureTabs(screens)
@@ -25,6 +39,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
     }
   }
 
+  /// 저장소를 열지 못했을 때 사용자에게 안내한다.
+  ///
+  /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     if self.screens == nil {
@@ -32,52 +49,50 @@ final class RecommendationFavoritesPreview: UITabBarController {
     }
   }
 
+  /// 지도와 즐겨찾기 및 마이페이지 탭을 구성한다.
+  ///
+  /// - Parameter screens: 화면 전환에 사용할 추천·즐겨찾기 화면 생성기.
   private func configureTabs(_ screens: RecommendationFavoritesScreens) {
     self.browse.onMapTap = { [weak self] in self?.toggleResultSheet() }
     self.browse.onRequestRecommendation = { [weak self] in self?.restoreConditions() }
-    self.navigation.tabBarItem = UITabBarItem(
-      title: "지도",
-      image: UIImage(systemName: "map"),
-      selectedImage: UIImage(systemName: "map.fill")
+    /// 두 번째 탭의 루트는 즐겨찾기 스토리보드를 참조한다.
+    let saved = self.viewControllers![1] as! UINavigationController
+    /// 즐겨찾기 목록에서 추천 화면과 같은 저장소를 사용한다.
+    let favorites = saved.viewControllers[0] as! FavoritesViewController
+    favorites.viewModel = FavoritesViewModel(store: screens.store)
+    self.navigation.tabBarItem.selectedImage = UIImage(systemName: "map.fill")
+    saved.tabBarItem.selectedImage = UIImage(systemName: "heart.fill")
+    self.viewControllers?[2].tabBarItem.selectedImage = UIImage(
+      systemName: "person.crop.circle.fill"
     )
-
-    let favorites = screens.favorites { [weak self] place, _ in
-      self?.showSavedPlace(place)
-    }
-    let saved = UINavigationController(rootViewController: favorites)
-    saved.tabBarItem = UITabBarItem(
-      title: "즐겨찾기",
-      image: UIImage(systemName: "heart"),
-      selectedImage: UIImage(systemName: "heart.fill")
-    )
-
-    let profile = UIStoryboard(name: "RecommendationFavoritesPreview", bundle: nil)
-      .instantiateViewController(withIdentifier: "RecommendationPreviewProfile")
-    profile.view.backgroundColor = .routusCanvas
-    let profileNavigation = UINavigationController(rootViewController: profile)
-    profileNavigation.tabBarItem = UITabBarItem(
-      title: "마이페이지",
-      image: UIImage(systemName: "person.crop.circle"),
-      selectedImage: UIImage(systemName: "person.crop.circle.fill")
-    )
-
-    self.viewControllers = [self.navigation, saved, profileNavigation]
     self.tabBar.tintColor = .routusTint
   }
 
+  /// 최초 실행 시 비어 있는 미리보기 저장소에 예시 장소를 채운다.
+  ///
+  /// 사용자가 삭제한 예시가 다시 생기지 않도록 초기 추가 여부를 기록한다.
+  ///
+  /// - Parameter store: 예시 장소를 저장할 미리보기 저장소.
   private func prepareSampleFavorites(in store: FavoritesStore) {
+    /// 샘플 추가를 이미 시도해 완료했는지 기록하는 설정 키다.
     let seededKey = "routus.preview.favoritesSeeded"
     guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
     Task {
       do {
         if try store.loadFavorites().isEmpty {
+          /// 예시 즐겨찾기를 가져올 샘플 검색 서비스다.
           let sample = SamplePlaceSearchService()
+          /// 추천 정보와 함께 샘플을 조회할 요청이다.
           let request = PlaceSearchRequest.conditions(
-            center: SamplePlaceSearchService.center, keyword: nil, filters: .init()
+            center: SamplePlaceSearchService.center,
+            keyword: nil,
+            filters: .init()
           )
+          /// 초기 즐겨찾기 후보로 조회한 장소들이다.
           let places = try await sample.search(request).places
-          let IDs = ["sample-cafe-1", "sample-walk-2", "sample-gallery-1"]
-          for id in IDs {
+          /// 최초에 저장할 예시 장소의 식별자다.
+          let placeIDs = ["sample-cafe-1", "sample-walk-2", "sample-gallery-1"]
+          for id in placeIDs {
             if let place = places.first(where: { $0.id == id }) {
               try store.save(place, recommendation: place.recommendation)
             }
@@ -90,6 +105,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
     }
   }
 
+  /// 이전 조건을 채운 입력 화면과 제출 동작을 준비한다.
+  ///
+  /// - Returns: 복원할 입력 화면. 화면 생성기가 없으면 nil.
   private func makeConditions() -> QuickSearchConditionsViewController? {
     self.screens?.conditions(criteria: self.criteria) { [weak self] criteria in
       self?.criteria = criteria
@@ -98,20 +116,27 @@ final class RecommendationFavoritesPreview: UITabBarController {
     }
   }
 
+  /// 지도에서 마지막 입력 조건을 다시 연다.
   private func restoreConditions() {
     guard self.navigation.topViewController === self.browse,
           let controller = self.makeConditions() else { return }
     self.navigation.pushViewController(controller, animated: true)
   }
 
+  /// 선택한 조건으로 샘플을 검색한 뒤 결과나 오류를 표시한다.
+  ///
+  /// - Parameter criteria: 적용할 추천 조건.
   private func runSampleSearch(_ criteria: RecommendationCriteria) {
+    /// 검색이 끝날 때까지 표시하는 안내 창이다.
     let loading = UIAlertController(
       title: "추천을 불러오는 중이에요",
       message: nil,
       preferredStyle: .alert
     )
     self.browse.present(loading, animated: false)
+    /// 입력 조건을 적용한 샘플 검색 서비스다.
     let service = SamplePlaceSearchService(criteria: criteria, responseDelay: .milliseconds(350))
+    /// 검색 기준점과 적용할 필터를 담은 요청이다.
     let request = PlaceSearchRequest.conditions(
       center: SamplePlaceSearchService.center,
       keyword: nil,
@@ -119,6 +144,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
     )
     Task { [weak self] in
       do {
+        /// 조건에 맞는 장소를 담은 검색 응답이다.
         let response = try await service.search(request)
         loading.dismiss(animated: false) { self?.showResults(response.places) }
       } catch {
@@ -129,6 +155,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
     }
   }
 
+  /// 지도 마커를 갱신하고 추천 결과 시트를 표시한다.
+  ///
+  /// - Parameter places: 검색 결과로 표시할 장소 목록.
   private func showResults(_ places: [Place]) {
     self.resultSheet = nil
     self.browse.show(places)
@@ -136,7 +165,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
       self.showSearchMessage("조건에 맞는 장소가 없어요")
       return
     }
+    /// 추천 결과 시트를 정의한 스토리보드다.
     let storyboard = UIStoryboard(name: "RecommendationResultsPreview", bundle: nil)
+    /// 장소 선택과 즐겨찾기를 처리할 결과 목록 화면이다.
     let results = storyboard.instantiateViewController(identifier: "RecommendationResultsPreview")
       as RecommendationResultsPreviewViewController
     guard let screens = self.screens else { return }
@@ -144,6 +175,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
     results.places = places
     results.onSelectPlace = { [weak self] place in self?.openRecommendation(place) }
 
+    /// 지도 위에서 결과 목록을 표시할 시트다.
     let sheet = UINavigationController(rootViewController: results)
     sheet.modalPresentationStyle = .pageSheet
     sheet.sheetPresentationController?.detents = [.medium(), .large()]
@@ -153,6 +185,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
     self.browse.present(sheet, animated: true)
   }
 
+  /// 지도에서 기존 결과 시트를 접거나 다시 연다.
   private func toggleResultSheet() {
     guard let sheet = self.resultSheet, self.navigation.topViewController === self.browse,
           self.selectedViewController === self.navigation else { return }
@@ -163,7 +196,11 @@ final class RecommendationFavoritesPreview: UITabBarController {
     }
   }
 
+  /// 검색 결과 안내와 조건 복귀 동작을 표시한다.
+  ///
+  /// - Parameter title: 화면에 표시할 제목.
   private func showSearchMessage(_ title: String) {
+    /// 조건 입력으로 돌아가는 동작이 있는 안내 창이다.
     let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "조건 다시 보기", style: .default) { [weak self] _ in
       self?.restoreConditions()
@@ -171,8 +208,12 @@ final class RecommendationFavoritesPreview: UITabBarController {
     self.browse.present(alert, animated: true)
   }
 
+  /// 선택한 장소의 추천 상세를 전체 화면으로 연다.
+  ///
+  /// - Parameter place: 화면에 표시하거나 저장할 장소.
   private func openRecommendation(_ place: Place) {
     guard let screens = self.screens, let sheet = self.resultSheet else { return }
+    /// 사용자가 선택한 장소의 추천 상세 화면이다.
     let controller = screens.recommendation(
       place: place,
       previewRouteOrigin: SamplePlaceSearchService.center
@@ -184,13 +225,5 @@ final class RecommendationFavoritesPreview: UITabBarController {
     }
     controller.modalPresentationStyle = .fullScreen
     sheet.present(controller, animated: true)
-  }
-
-  private func showSavedPlace(_ place: Place) {
-    guard let selected = self.selectedViewController as? UINavigationController else { return }
-    selected.topViewController?.showRoutusMessage(
-      place.name,
-      message: "선택한 장소는 ④의 장소 상세 화면으로 전달돼요."
-    )
   }
 }
