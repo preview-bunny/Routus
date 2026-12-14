@@ -53,6 +53,9 @@ struct PlaceDetail: Decodable {
   let category: String
   let purpose: Purpose?
   let details: Details?
+  var latitude: Double? = nil
+  var longitude: Double? = nil
+  var isApproximateLocation: Bool? = nil
 }
 
 /// 성수 일대를 배경으로 만든 가상 장소입니다.

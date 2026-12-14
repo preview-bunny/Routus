@@ -1,8 +1,7 @@
-import MapKit
 import UIKit
 
 struct PlaceDetailViewModel {
-  let place: PlaceDetail
+  var place: PlaceDetail
   var distanceMeters: Int? = nil
   var coordinate: (latitude: Double, longitude: Double)? = nil
   var isFavorite = false
@@ -77,12 +76,18 @@ final class PlaceDetailViewController: UIViewController {
   @IBOutlet private weak var distanceLabel: UILabel!
   @IBOutlet private weak var mapContainer: UIView!
   @IBOutlet private weak var mapPlaceholder: UIStackView!
+  @IBOutlet private weak var mapMessageLabel: UILabel!
+  @IBOutlet private weak var mapPin: UIButton!
+  @IBOutlet private weak var mapCallout: UIStackView!
+  @IBOutlet private weak var mapNameLabel: UILabel!
+  @IBOutlet private weak var mapImageView: UIImageView!
 
   private var viewModel: PlaceDetailViewModel?
   private var onSaveFavorite: ((PlaceDetail) throws -> Void)?
   private var onStartWalkingRoute: ((PlaceDetail) -> Void)?
   private var photoTask: Task<Void, Never>?
-  private var miniMap: MKMapView?
+  private var mapTask: Task<Void, Never>?
+  private lazy var mapService = KakaoStaticMapService(apiKey: ApiKey.value)
   private var wasNavigationBarHidden: Bool?
   private let heroFade = CAGradientLayer()
 
@@ -153,6 +158,15 @@ final class PlaceDetailViewController: UIViewController {
     self.paperView.layer.cornerRadius = 25
     self.paperView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     self.scrollView.contentInsetAdjustmentBehavior = .never
+    self.mapCallout.layer.cornerRadius = 17
+    self.mapCallout.layer.shadowOpacity = 0.2
+    self.mapCallout.layer.shadowOffset = CGSize(width: 0, height: 2)
+    self.mapCallout.layer.shadowRadius = 3
+    self.mapPin.setImage(self.makeMapPin(), for: .normal)
+    self.mapPin.contentVerticalAlignment = .bottom
+    self.mapPin.layer.shadowOpacity = 0.25
+    self.mapPin.layer.shadowOffset = CGSize(width: 0, height: 1)
+    self.mapPin.layer.shadowRadius = 1
     self.mapContainer.layer.cornerRadius = 15
     self.mapContainer.clipsToBounds = true
     self.mapContainer.backgroundColor = UIColor { traits in
@@ -232,7 +246,8 @@ final class PlaceDetailViewController: UIViewController {
     self.favoriteButton.isUserInteractionEnabled = !isSaved
     if isSaved {
       self.favoriteButton.accessibilityTraits.insert(.notEnabled)
-    } else {
+    }
+    else {
       self.favoriteButton.accessibilityTraits.remove(.notEnabled)
     }
   }
@@ -256,45 +271,94 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
+  private func makeMapPin() -> UIImage {
+    let renderer = UIGraphicsImageRenderer(size: CGSize(width: 26, height: 39))
+    return renderer.image { _ in
+      let pin = UIBezierPath()
+      pin.addArc(
+        withCenter: CGPoint(x: 13, y: 13), radius: 13,
+        startAngle: .pi, endAngle: 2 * .pi, clockwise: true
+      )
+      pin.addCurve(
+        to: CGPoint(x: 13, y: 39),
+        controlPoint1: CGPoint(x: 26, y: 22), controlPoint2: CGPoint(x: 17, y: 25)
+      )
+      pin.addCurve(
+        to: CGPoint(x: 0, y: 13),
+        controlPoint1: CGPoint(x: 9, y: 25), controlPoint2: CGPoint(x: 0, y: 22)
+      )
+      UIColor(red: 0.16, green: 0.53, blue: 0.98, alpha: 1).setFill()
+      pin.fill()
+      UIColor.white.setFill()
+      UIBezierPath(ovalIn: CGRect(x: 9, y: 9, width: 8, height: 8)).fill()
+    }.withRenderingMode(.alwaysOriginal)
+  }
+
   private func renderMap(for viewModel: PlaceDetailViewModel) {
-    self.miniMap?.removeFromSuperview()
-    self.miniMap = nil
+    self.mapTask?.cancel()
+    self.mapPin.isHidden = true
+    self.mapCallout.isHidden = true
+    self.mapImageView.image = nil
+    self.mapImageView.isHidden = true
     self.mapPlaceholder.isHidden = false
-    guard let location = viewModel.coordinate else { return }
-    let coordinate = CLLocationCoordinate2D(
-      latitude: location.latitude,
-      longitude: location.longitude
-    )
-    guard CLLocationCoordinate2DIsValid(coordinate) else { return }
+    let address = viewModel.place.details?.address?
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    var coordinate: Coordinate?
+    if let point = viewModel.coordinate {
+      coordinate = Coordinate(latitude: point.latitude, longitude: point.longitude)
+    } else if viewModel.place.isApproximateLocation != true,
+      let latitude = viewModel.place.latitude, let longitude = viewModel.place.longitude {
+      coordinate = Coordinate(latitude: latitude, longitude: longitude)
+    }
+    guard coordinate != nil || address?.isEmpty == false else {
+      self.mapMessageLabel.text = "위치 정보 없음"
+      return
+    }
 
-    let map = MKMapView()
-    map.translatesAutoresizingMaskIntoConstraints = false
-    map.isUserInteractionEnabled = false
-    map.pointOfInterestFilter = .excludingAll
-    map.showsCompass = false
-    map.accessibilityLabel = "\(viewModel.place.name) 위치 지도"
-
-    let marker = MKPointAnnotation()
-    marker.coordinate = coordinate
-    marker.title = viewModel.place.name
-    map.addAnnotation(marker)
-    map.setRegion(
-      MKCoordinateRegion(center: coordinate, latitudinalMeters: 430, longitudinalMeters: 430),
-      animated: false
-    )
-
-    self.mapContainer.addSubview(map)
-    NSLayoutConstraint.activate([
-      map.topAnchor.constraint(equalTo: self.mapContainer.topAnchor),
-      map.leadingAnchor.constraint(equalTo: self.mapContainer.leadingAnchor),
-      map.trailingAnchor.constraint(equalTo: self.mapContainer.trailingAnchor),
-      map.bottomAnchor.constraint(equalTo: self.mapContainer.bottomAnchor),
-    ])
-    self.miniMap = map
-    self.mapPlaceholder.isHidden = true
+    self.mapMessageLabel.text = "카카오맵 불러오는 중…"
+    let mapService = self.mapService
+    let placeName = viewModel.place.name
+    self.mapTask = Task { [weak self] in
+      do {
+        let result = try await mapService.mapImage(address: address, coordinate: coordinate)
+        try Task.checkCancellation()
+        guard let image = UIImage(data: result.data) else {
+          throw KakaoStaticMapService.MapError.invalidResponse
+        }
+        self?.viewModel?.place.latitude = result.center.latitude
+        self?.viewModel?.place.longitude = result.center.longitude
+        self?.viewModel?.place.isApproximateLocation = result.isApproximate
+        let caption = result.isApproximate ? "\(placeName) · 동 중심" : placeName
+        self?.mapNameLabel.text = "   \(placeName)   "
+        self?.mapCallout.isHidden = false
+        self?.mapPin.isHidden = false
+        self?.mapImageView.image = image
+        self?.mapImageView.accessibilityLabel = "\(caption) 주변 카카오맵"
+        self?.mapImageView.isHidden = false
+        self?.mapPlaceholder.isHidden = true
+      } catch KakaoStaticMapService.MapError.locationUnavailable {
+        guard !Task.isCancelled else { return }
+        self?.mapMessageLabel.text = "주소 위치를 찾지 못했어요."
+      } catch {
+        guard !Task.isCancelled else { return }
+        self?.mapMessageLabel.text = "카카오맵을 불러오지 못했어요."
+      }
+    }
   }
 
   // MARK: - Actions
+
+  @IBAction private func showMapCallout() {
+    self.mapCallout.isHidden = false
+  }
+
+  @IBAction private func hideMapCallout() {
+    self.mapCallout.isHidden = true
+  }
+
+  @IBAction private func openMapDirections() {
+    self.performSegue(withIdentifier: "ShowWalkingDirections", sender: self.routeButton)
+  }
 
   private var canGoBack: Bool {
     if let navigationController = self.navigationController,

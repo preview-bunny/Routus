@@ -20,7 +20,7 @@
                                 <rect key="frame" x="0.0" y="0.0" width="393" height="818"/>
                                 <subviews>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-content">
-                                        <rect key="frame" x="0.0" y="0.0" width="393" height="721"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="781"/>
                                         <subviews>
                                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="PlaceDetailRest" translatesAutoresizingMaskIntoConstraints="NO" id="detail-photo">
                                                 <rect key="frame" x="0.0" y="0.0" width="393" height="279"/>
@@ -35,10 +35,10 @@
                                                 <rect key="frame" x="0.0" y="0.0" width="393" height="279"/>
                                             </view>
                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-paper">
-                                                <rect key="frame" x="0.0" y="253" width="393" height="468"/>
+                                                <rect key="frame" x="0.0" y="253" width="393" height="528"/>
                                                 <subviews>
                                                     <stackView contentMode="scaleToFill" axis="vertical" spacing="15" translatesAutoresizingMaskIntoConstraints="NO" id="detail-body">
-                                                        <rect key="frame" x="22" y="22" width="349" height="420"/>
+                                                        <rect key="frame" x="22" y="22" width="349" height="480"/>
                                                         <subviews>
                                                             <stackView contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heading">
                                                                 <rect key="frame" x="0.0" y="0.0" width="349" height="89.666666666666671"/>
@@ -170,10 +170,71 @@
                                                                 </subviews>
                                                             </stackView>
                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-map">
-                                                                <rect key="frame" x="0.0" y="245" width="349" height="108"/>
+                                                                <rect key="frame" x="0.0" y="245" width="349" height="168"/>
                                                                 <subviews>
+                                                                    <imageView hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" translatesAutoresizingMaskIntoConstraints="NO" id="detail-kakao-map">
+                                                                        <rect key="frame" x="0" y="0" width="349" height="168"/>
+                                                                        <accessibility key="accessibilityConfiguration" label="장소 주변 카카오맵"/>
+                                                                    </imageView>
+                                                                    <button hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="map-pin">
+                                                                        <rect key="frame" x="152.5" y="40" width="44" height="44"/>
+                                                                        <accessibility key="accessibilityConfiguration" label="장소 이름 보기"/>
+                                                                        <constraints>
+                                                                            <constraint firstAttribute="width" constant="44" id="pin-width"/>
+                                                                            <constraint firstAttribute="height" constant="44" id="pin-height"/>
+                                                                        </constraints>
+                                                                        <connections>
+                                                                            <action selector="showMapCallout" destination="Y6W-OH-hqX" eventType="touchUpInside" id="show-map-name"/>
+                                                                        </connections>
+                                                                    </button>
+                                                                    <stackView hidden="YES" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="map-callout">
+                                                                        <rect key="frame" x="93.5" y="6" width="162" height="34"/>
+                                                                        <subviews>
+                                                                            <label text="유리온실 카페" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="map-name">
+                                                                                <rect key="frame" x="0" y="9" width="93" height="16"/>
+                                                                                <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="13"/>
+                                                                                <color key="textColor" white="0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                            </label>
+                                                                            <view translatesAutoresizingMaskIntoConstraints="NO" id="map-divider">
+                                                                                <rect key="frame" x="93" y="7" width="1" height="20"/>
+                                                                                <color key="backgroundColor" white="0.88" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                                <constraints>
+                                                                                    <constraint firstAttribute="width" constant="1" id="divider-width"/>
+                                                                                    <constraint firstAttribute="height" constant="20" id="divider-height"/>
+                                                                                </constraints>
+                                                                            </view>
+                                                                            <button translatesAutoresizingMaskIntoConstraints="NO" id="pin-route">
+                                                                                <rect key="frame" x="94" y="0" width="34" height="34"/>
+                                                                                <accessibility key="accessibilityConfiguration" label="길찾기"/>
+                                                                                <constraints>
+                                                                                    <constraint firstAttribute="width" constant="34" id="pin-route-width"/>
+                                                                                    <constraint firstAttribute="height" constant="34" id="pin-route-height"/>
+                                                                                </constraints>
+                                                                                <color key="tintColor" white="0.17" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                                <state key="normal" image="arrow.turn.up.right" catalog="system"/>
+                                                                                <connections>
+                                                                                    <action selector="openMapDirections" destination="Y6W-OH-hqX" eventType="touchUpInside" id="pin-route-action"/>
+                                                                                </connections>
+                                                                            </button>
+                                                                            <button translatesAutoresizingMaskIntoConstraints="NO" id="pin-close">
+                                                                                <rect key="frame" x="128" y="0" width="34" height="34"/>
+                                                                                <accessibility key="accessibilityConfiguration" label="장소 이름 닫기"/>
+                                                                                <constraints>
+                                                                                    <constraint firstAttribute="width" constant="34" id="pin-close-width"/>
+                                                                                    <constraint firstAttribute="height" constant="34" id="pin-close-height"/>
+                                                                                </constraints>
+                                                                                <color key="tintColor" white="0.17" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                                <state key="normal" image="xmark" catalog="system"/>
+                                                                                <connections>
+                                                                                    <action selector="hideMapCallout" destination="Y6W-OH-hqX" eventType="touchUpInside" id="pin-close-action"/>
+                                                                                </connections>
+                                                                            </button>
+                                                                        </subviews>
+                                                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                    </stackView>
                                                                     <stackView contentMode="scaleToFill" alignment="center" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="map-message">
-                                                                        <rect key="frame" x="117.66666666666666" y="44" width="114" height="20"/>
+                                                                        <rect key="frame" x="117.66666666666666" y="74" width="114" height="20"/>
                                                                         <subviews>
                                                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="map" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="map-icon">
                                                                                 <rect key="frame" x="0.0" y="0.6666666666666643" width="21" height="19"/>
@@ -194,7 +255,16 @@
                                                                 </subviews>
                                                                 <color key="backgroundColor" red="0.91000000000000003" green="0.93000000000000005" blue="0.84999999999999998" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                 <constraints>
-                                                                    <constraint firstAttribute="height" constant="108" id="map-height"/>
+                                                                    <constraint firstItem="map-pin" firstAttribute="centerX" secondItem="detail-map" secondAttribute="centerX" id="map-pin-x"/>
+                                                                    <constraint firstItem="map-pin" firstAttribute="bottom" secondItem="detail-map" secondAttribute="centerY" id="map-pin-y"/>
+                                                                    <constraint firstItem="map-callout" firstAttribute="centerX" secondItem="detail-map" secondAttribute="centerX" id="map-name-x"/>
+                                                                    <constraint firstItem="map-callout" firstAttribute="bottom" secondItem="map-pin" secondAttribute="top" id="map-name-y"/>
+                                                                    <constraint firstItem="map-callout" firstAttribute="width" relation="lessThanOrEqual" secondItem="detail-map" secondAttribute="width" constant="-32" id="map-name-max"/>
+                                                                    <constraint firstAttribute="height" constant="168" id="map-height"/>
+                                                                    <constraint firstItem="detail-kakao-map" firstAttribute="top" secondItem="detail-map" secondAttribute="top" id="kakao-map-top"/>
+                                                                    <constraint firstItem="detail-kakao-map" firstAttribute="leading" secondItem="detail-map" secondAttribute="leading" id="kakao-map-leading"/>
+                                                                    <constraint firstItem="detail-kakao-map" firstAttribute="bottom" secondItem="detail-map" secondAttribute="bottom" id="kakao-map-bottom"/>
+                                                                    <constraint firstItem="detail-kakao-map" firstAttribute="trailing" secondItem="detail-map" secondAttribute="trailing" id="kakao-map-trailing"/>
                                                                     <constraint firstItem="map-message" firstAttribute="centerX" secondItem="detail-map" secondAttribute="centerX" id="map-message-center-x"/>
                                                                     <constraint firstItem="map-message" firstAttribute="centerY" secondItem="detail-map" secondAttribute="centerY" id="map-message-center-y"/>
                                                                     <constraint firstItem="map-message" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="detail-map" secondAttribute="leading" constant="16" id="map-message-left"/>
@@ -202,7 +272,7 @@
                                                                 </constraints>
                                                             </view>
                                                             <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-route">
-                                                                <rect key="frame" x="0.0" y="368" width="349" height="52"/>
+                                                                <rect key="frame" x="0.0" y="428" width="349" height="52"/>
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="route-min-height"/>
                                                                 </constraints>
@@ -293,7 +363,12 @@
                         <outlet property="favoriteButton" destination="detail-favorite" id="outlet-detail-favorite"/>
                         <outlet property="heroFadeView" destination="detail-fade" id="outlet-detail-fade"/>
                         <outlet property="heroImageView" destination="detail-photo" id="outlet-detail-photo"/>
+                        <outlet property="mapCallout" destination="map-callout" id="outlet-callout"/>
+                        <outlet property="mapPin" destination="map-pin" id="outlet-map-pin"/>
+                        <outlet property="mapNameLabel" destination="map-name" id="outlet-map-name"/>
                         <outlet property="mapContainer" destination="detail-map" id="outlet-detail-map"/>
+                        <outlet property="mapImageView" destination="detail-kakao-map" id="outlet-detail-kakao-map"/>
+                        <outlet property="mapMessageLabel" destination="map-message-label" id="outlet-map-message-label"/>
                         <outlet property="mapPlaceholder" destination="map-message" id="outlet-map-message"/>
                         <outlet property="openingHoursLabel" destination="detail-hours" id="outlet-detail-hours"/>
                         <outlet property="paperView" destination="detail-paper" id="outlet-detail-paper"/>
@@ -321,6 +396,8 @@
         </scene>
     </scenes>
     <resources>
+        <image name="arrow.turn.up.right" catalog="system" width="128" height="128"/>
+        <image name="xmark" catalog="system" width="128" height="128"/>
         <image name="PlaceDetailRest" width="1536" height="1024"/>
         <image name="chevron.left" catalog="system" width="93" height="128"/>
         <image name="clock" catalog="system" width="128" height="128"/>
