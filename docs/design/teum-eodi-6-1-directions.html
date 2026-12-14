@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f5e9">
+<title>틈, 어디? · 6-1 도보 길안내</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #faf7ec;
+    --ink: #26291d;
+    --muted: #5f6151;
+    --green: #4a761e;
+    --dark-green: #3a6518;
+    --line: #e5dfd0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+    padding: 16px; color: var(--ink); background: radial-gradient(ellipse at top, #f9f8ef, #e9ebdf);
+  }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #50882b; outline-offset: 3px; }
+  h2, p, dl, dd, ol { margin: 0; }
+  .phone {
+    --address-top: 51px;
+    --control-bottom: clamp(220px, 30%, 260px);
+    --home-padding: 25px;
+    position: relative; isolation: isolate; width: min(100%, 414px);
+    height: min(866px, calc(100vh - 32px)); height: min(866px, calc(100dvh - 32px)); min-height: 400px;
+    overflow: hidden; border: 7px solid #24251f; border-radius: 46px; background: var(--paper);
+    box-shadow: 0 0 0 1px #7e8175, 0 22px 60px #363a2b38;
+  }
+  .device-status {
+    position: absolute; z-index: 4; top: 0; left: 0; right: 0; height: 46px; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 26px;
+    color: #262821; background: linear-gradient(#faf7ecd9, #faf7ec00);
+    font-size: .85rem; font-weight: 750; font-variant-numeric: tabular-nums;
+  }
+  .device-island { position: absolute; top: 9px; left: 50%; width: 93px; height: 26px; transform: translateX(-50%); border-radius: 20px; background: #1b1b17; }
+  .device-status svg { display: block; width: 64px; height: 15px; }
+  .home-indicator {
+    position: absolute; z-index: 4; bottom: 7px; left: 50%; transform: translateX(-50%);
+    width: min(34%, 126px); height: 4px; border-radius: 8px; background: #2a2a23; pointer-events: none;
+  }
+  .addresses {
+    position: absolute; z-index: 2; top: var(--address-top); left: 50%;
+    transform: translateX(-50%); width: min(calc(100% - 28px), 440px);
+    padding: 2px 14px; border: 1px solid var(--line); border-radius: 17px;
+    background: #fffdf6; box-shadow: 0 3px 14px #4f412123;
+  }
+  .addresses div { display: grid; grid-template-columns: 65px 1fr; align-items: baseline; gap: 8px; padding: 10px 0; }
+  .addresses div + div { border-top: 1px dashed #ded9cb; }
+  dt { display: flex; align-items: center; gap: 7px; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+  dt::before { content: ""; border-radius: 50%; width: 8px; height: 8px; background: #3b8dc7; }
+  .destination::before { background: #cd594a; }
+  dd { font-size: .84rem; line-height: 1.34; font-weight: 750; min-width: 0; }
+  dd span { display: block; margin-top: 2px; font-size: .75rem; font-weight: 500; color: var(--muted); }
+  .map { position: absolute; inset: 0; overflow: hidden; background: #efeddd; }
+  canvas { position: absolute; display: block; width: 100%; height: 100%; inset: 0; }
+  .map-note {
+    position: absolute; top: calc(var(--address-top) + var(--address-height, 113px) + 8px); left: max(14px, env(safe-area-inset-left));
+    padding: 4px 8px; border: 1px solid #dfdccb; border-radius: 6px; background: #fffdf3f2;
+    font-size: .68rem; font-weight: 700; color: #505442;
+  }
+  .map-controls {
+    position: absolute; z-index: 2; bottom: var(--control-bottom);
+    right: max(14px, env(safe-area-inset-right)); display: grid; gap: 6px;
+  }
+  .map-controls button {
+    display: grid; place-items: center; padding: 0; width: 44px; height: 44px;
+    background: #fffef7; color: #333c26; border: 1px solid #dbdcc9; border-radius: 10px;
+    box-shadow: 0 2px 6px #453d1f23; font-size: 1.22rem; font-weight: 600;
+  }
+  .map-controls button:hover { background: #eff3e6; }
+  .map-controls button:disabled { color: #8c8e80; cursor: default; }
+  .map-controls .locate { color: #2d70a4; }
+  .locate-icon {
+    display: grid; place-items: center; width: 22px; height: 22px;
+    border: 2px solid currentColor; border-radius: 50%;
+  }
+  .locate-icon::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .location-status {
+    position: absolute; top: 7px; right: calc(100% + 8px); width: max-content; max-width: 60vw;
+    padding: 5px 9px; border-radius: 9px; color: #225577; background: #fffdf3;
+    box-shadow: 0 2px 6px #453d1f23; font-size: .74rem;
+  }
+  .location-status:empty { display: none; }
+  .route-panel {
+    position: absolute; z-index: 3; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-height: calc(var(--control-bottom) - 9px); padding: 0 15px var(--home-padding);
+    background: var(--paper); border: 1px solid #dfdbc9; border-bottom: 0;
+    border-radius: 22px 22px 0 0; box-shadow: 0 -5px 20px #453d1f22;
+    overflow: auto;
+  }
+  .sheet-toggle {
+    position: sticky; top: 0; display: grid; width: 100%; justify-items: center; align-content: center;
+    gap: 5px; min-height: 39px; padding: 4px 0; border: 0; background: var(--paper);
+    border-radius: 10px; color: #51543d; font-size: .71rem; font-weight: 750; touch-action: none;
+  }
+  .sheet-toggle::before { content: ""; width: 35px; height: 4px; border-radius: 8px; background: #aaa991; }
+  .sheet-toggle:focus-visible { outline-offset: -3px; }
+  .summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .summary p { color: var(--muted); font-size: .75rem; line-height: 1.35; }
+  .summary h2 { font-size: 1.3rem; letter-spacing: -.04em; line-height: 1.35; }
+  .summary h2 span { font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+  #status { text-align: right; max-width: 13ch; }
+  .buttons { display: grid; grid-template-columns: 1fr 1.18fr; gap: 9px; }
+  .buttons button { min-height: 45px; border: 1.5px solid #79a34b; border-radius: 15px; font-size: .9rem; font-weight: 800; }
+  .preview { background: #fffdf2; color: var(--dark-green); }
+  .preview:hover, .preview[aria-expanded="true"] { background: #ebf2d7; }
+  .start { background: linear-gradient(105deg, #4c7b20, #5e882a); color: white; }
+  .start:hover { background: #406d1a; }
+  .steps {
+    padding: 8px 12px 8px 30px; margin-bottom: 10px;
+    border: 1px solid #e2ddcd; border-radius: 12px; background: #fffdf5;
+    color: #484c37; font-size: .77rem; line-height: 1.55;
+  }
+  .steps li + li { margin-top: 3px; }
+  @media (max-height: 680px) {
+    .phone { --control-bottom: clamp(132px, 29%, 196px); }
+  }
+  @media (max-width: 470px) {
+    body { display: block; padding: 0; background: var(--paper); }
+    .phone {
+      --address-top: max(12px, env(safe-area-inset-top));
+      --home-padding: max(13px, env(safe-area-inset-bottom));
+      width: 100%; height: 100vh; height: 100dvh; min-height: 400px;
+      border: 0; border-radius: 0; box-shadow: none;
+    }
+    .device-status, .home-indicator { display: none; }
+  }
+  @media (max-width: 340px) {
+    .addresses div { grid-template-columns: 57px 1fr; gap: 5px; }
+    .route-panel { padding-inline: 11px; }
+  }
+</style>
+</head>
+<body>
+<main class="phone" aria-label="도보 길안내">
+  <div class="device-status" aria-hidden="true">
+    <span>9:41</span>
+    <span class="device-island"></span>
+    <svg viewBox="0 0 64 15" fill="currentColor" focusable="false">
+      <rect x="0" y="8" width="3" height="5" rx="1"/><rect x="4" y="6" width="3" height="7" rx="1"/>
+      <rect x="8" y="4" width="3" height="9" rx="1"/><rect x="12" y="2" width="3" height="11" rx="1"/>
+      <path d="M21 5a10 10 0 0 1 14 0m-11.5 3a6.5 6.5 0 0 1 9 0m-6 2.5a2.5 2.5 0 0 1 3 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="28" cy="12.5" r="1"/>
+      <rect x="40" y="2.5" width="21" height="10" rx="2.5" fill="none" stroke="currentColor" opacity=".65"/>
+      <rect x="42" y="4.5" width="17" height="6" rx="1.2"/><path d="M62.5 5.5a2 2 0 0 1 0 4z"/>
+    </svg>
+  </div>
+  <dl class="addresses" aria-label="출발 주소와 도착 주소">
+    <div>
+      <dt>출발 주소</dt>
+      <dd>현재 위치<span>서울 용산구 한강대로 24</span></dd>
+    </div>
+    <div>
+      <dt class="destination">도착 주소</dt>
+      <dd>리코 카페<span>서울 용산구 한강대로 36</span></dd>
+    </div>
+  </dl>
+
+  <section class="map" aria-label="도보 경로 지도">
+    <canvas id="map" role="img" aria-label="현재 위치에서 한강대로와 연결 골목을 따라 리코 카페까지 이어지는 초록색 도보 경로"></canvas>
+    <span class="map-note">예시 지도 · 주소</span>
+    <div class="map-controls" role="group" aria-label="지도 조작">
+      <button id="locate" class="locate" type="button" aria-label="내 위치 새로고침" title="내 위치 새로고침">
+        <span class="locate-icon" aria-hidden="true"></span>
+      </button>
+      <button id="zoom-in" type="button" aria-label="지도 확대">+</button>
+      <button id="zoom-out" type="button" aria-label="지도 축소">−</button>
+      <p id="location-status" class="location-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="route-panel" aria-label="경로 안내">
+    <button id="sheet-toggle" class="sheet-toggle" type="button" aria-controls="route-content" aria-expanded="true">경로 안내 접기</button>
+    <div id="route-content">
+      <div class="summary">
+        <div>
+          <p>추천 도보 경로</p>
+          <h2 id="summary-title">약 5분 <span>· 300m</span></h2>
+        </div>
+        <p id="status" role="status"></p>
+      </div>
+      <ol class="steps" id="steps" hidden>
+        <li>한강대로 방향으로 출발</li>
+        <li>교차로에서 오른쪽 골목으로 진입</li>
+        <li>리코 카페 도착</li>
+      </ol>
+      <div class="buttons">
+        <button class="preview" type="button" aria-controls="steps" aria-expanded="false">미리보기</button>
+        <button class="start" type="button">안내 시작</button>
+      </div>
+    </div>
+  </section>
+  <div class="home-indicator" aria-hidden="true"></div>
+</main>
+
+<script>
+"use strict";
+
+const canvas = document.querySelector("#map");
+const ctx = canvas.getContext("2d");
+const preview = document.querySelector(".preview");
+const start = document.querySelector(".start");
+const steps = document.querySelector("#steps");
+const status = document.querySelector("#status");
+const zoomIn = document.querySelector("#zoom-in");
+const zoomOut = document.querySelector("#zoom-out");
+const app = document.querySelector(".phone");
+const addresses = document.querySelector(".addresses");
+const sheet = document.querySelector(".route-panel");
+const toggle = document.querySelector("#sheet-toggle");
+const content = document.querySelector("#route-content");
+const locate = document.querySelector("#locate");
+const locationStatus = document.querySelector("#location-status");
+const zoomLevels = [1, 1.09, 1.18];
+let level = 0;
+let guiding = false;
+let locationTimer;
+let locating = false;
+let dragStart;
+let didDrag = false;
+
+const river = "M 375 -40 Q 347 65 368 125 T 400 239 Q 417 303 493 339 L 523 520 L 500 -40 Z";
+const bank = "M 378 -18 Q 348 62 360 109 T 386 209 Q 401 262 419 287 Q 453 323 482 329";
+const park = "M -20 292 L 40 257 L 84 333 L 35 404 L -20 458 Z";
+const streets = [
+  "M -50 104 L 97 63 Q 158 47 188 8 L 220 -33",
+  "M -38 165 L 94 128 Q 159 107 178 75 L 231 -6",
+  "M 15 -22 L 85 151 Q 92 174 75 193 L -27 263",
+  "M 119 -35 L 171 111 Q 183 143 213 146 L 363 143",
+  "M -38 305 L 110 226 Q 139 212 162 223 L 220 248",
+  "M 44 497 L 63 415 Q 71 375 89 362 L 133 332",
+  "M 141 220 L 160 280 Q 168 305 148 330 L 63 438",
+  "M -26 472 L 252 383 Q 277 375 290 350 L 321 296",
+  "M 210 487 L 197 439 Q 187 405 200 380 L 228 323",
+  "M 280 457 L 324 383 Q 337 364 356 368 L 420 383",
+  "M 217 238 L 302 223 Q 327 216 335 204 L 366 171",
+  "M 225 61 L 346 40",
+  "M 275 -26 L 296 46 Q 305 76 298 103",
+  "M 295 106 L 360 88",
+  "M 307 175 L 376 199",
+  "M 300 222 L 342 313 Q 351 332 382 338 L 455 348",
+  "M 106 326 L -12 352"
+];
+const majorRoads = [
+  "M -43 405 L 131 351 Q 160 344 174 327 L 201 294 Q 215 274 246 266 L 475 244",
+  "M 81 514 L 132 384 Q 142 357 174 348 L 212 336 Q 234 329 230 305 L 219 247 Q 216 226 235 218 L 298 193 Q 312 187 310 171 L 296 104 Q 292 82 269 72 L 204 42 Q 184 32 176 11 L 165 -26"
+];
+const route = "M 119 419 L 132 384 Q 142 357 174 348 L 212 336 Q 234 329 230 305 L 219 247 Q 216 226 235 218 L 298 193 Q 312 187 310 171 L 296 104";
+const blocks = [
+  [15, 109, 31, 15, -.28], [41, 129, 19, 24, -.28], [102, 98, 29, 16, -.38],
+  [129, 85, 25, 17, -.48], [89, 170, 29, 32, -.42], [124, 176, 33, 10, -.4],
+  [168, 156, 37, 22, .31], [176, 187, 30, 14, .38], [20, 227, 39, 13, -.49],
+  [46, 213, 23, 20, -.49], [83, 254, 38, 18, -.38], [92, 281, 31, 14, -.4],
+  [155, 243, 29, 17, .32], [163, 270, 22, 17, .31], [19, 393, 23, 19, -.43],
+  [146, 396, 33, 20, -.35], [134, 429, 35, 15, -.36], [156, 449, 32, 10, -.31],
+  [238, 288, 62, 18, -.14], [249, 314, 47, 21, -.16], [232, 355, 34, 13, -.17],
+  [271, 341, 23, 19, -.71], [331, 289, 38, 17, -.15], [341, 355, 39, 14, .16],
+  [213, 91, 40, 16, .15], [232, 117, 28, 13, .03], [229, 159, 35, 15, .02],
+  [262, 158, 21, 20, -.07], [318, 53, 25, 16, -.1], [319, 109, 29, 19, -.12],
+  [328, 159, 29, 15, -.12], [337, 225, 30, 11, -.12]
+];
+
+function fill(path, color) {
+  ctx.fillStyle = color;
+  ctx.fill(new Path2D(path));
+}
+function line(path, width, color) {
+  ctx.lineWidth = width;
+  ctx.strokeStyle = color;
+  ctx.stroke(new Path2D(path));
+}
+function dot(x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+function mapLabel(text, x, y, { size = 11, color = "#676c5a", angle = 0 } = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.font = `700 ${size}px -apple-system, "Apple SD Gothic Neo", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.strokeStyle = "#f9f7ec";
+  ctx.lineWidth = 3;
+  ctx.strokeText(text, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+function pinLabel(text, x, y, color) {
+  ctx.font = '800 12px -apple-system, "Apple SD Gothic Neo", sans-serif';
+  const width = ctx.measureText(text).width + 20;
+  ctx.fillStyle = "#fffdf5";
+  ctx.strokeStyle = "#d6d5c5";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x - width / 2, y - 13, width, 26, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y);
+}
+function drawSurroundings(left, top, right, bottom) {
+  const unit = 96;
+  const offset = 35;
+  for (let column = Math.floor(left / unit); column <= Math.floor(right / unit); column++) {
+    for (let row = Math.floor(top / unit); row <= Math.floor(bottom / unit); row++) {
+      const x = column * unit + offset;
+      const y = row * unit;
+      if (x + unit > 0 && x < 420 && y + unit > 0 && y < 460) continue;
+      ctx.fillStyle = (column - row) % 5 === 0 ? "#dce7c8" : "#e9e5d5";
+      ctx.fillRect(x + 4, y + 4, unit - 8, unit - 8);
+      ctx.fillStyle = "#e1ddcb";
+      ctx.fillRect(x + 16, y + 16, 28, 20);
+      ctx.fillRect(x + 54, y + 26, 24, 42);
+      ctx.fillRect(x + 19, y + 54, 27, 21);
+      ctx.strokeStyle = "#fffdf2";
+      ctx.lineWidth = 7;
+      ctx.strokeRect(x, y, unit, unit);
+    }
+  }
+  line(`M ${left - 30} ${405 - (left + 43) * .31} L -43 405`, 23, "#f9eabf");
+  line(`M ${left - 30} ${405 - (left + 43) * .31} L -43 405`, 16, "#fffae9");
+}
+function paint() {
+  if (!ctx) return;
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const density = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
+  const topInset = addresses.offsetTop + addresses.offsetHeight;
+  const bottomInset = sheet.offsetHeight;
+  const available = Math.max(120, height - topInset - bottomInset);
+  const overviewScale = Math.min((width - 28) / 385, Math.max(.48, (available - 26) / 415), 1.65);
+  const scale = overviewScale * zoomLevels[level];
+  const originX = width / 2 - 210 * scale;
+  const compact = height < 500;
+  const centerY = compact ? height / 2 : topInset + available / 2;
+  const originY = centerY - 239 * scale;
+  ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+  ctx.fillStyle = "#efeddd";
+  ctx.fillRect(0, 0, width, height);
+  ctx.translate(originX, originY);
+  ctx.scale(scale, scale);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  drawSurroundings(-originX / scale, -originY / scale, (width - originX) / scale, (height - originY) / scale);
+
+  fill(park, "#dbe6c6");
+  fill("M 232 -30 L 253 22 L 344 10 L 350 -30 Z", "#dde7c9");
+  fill("M 309 418 L 361 382 L 444 403 L 463 520 Z", "#dbe8c6");
+  fill(river, "#ccdfe3");
+  line(bank, 9, "#d7e6c7");
+  line(bank, 1.7, "#f7f5e5");
+  blocks.forEach(([x, y, w, h, angle], i) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = ["#e7e3d1", "#e9e4d5", "#e3e2cf"][i % 3];
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 2.7);
+    ctx.fill();
+    ctx.restore();
+  });
+  line("M 0 344 Q 33 322 50 341 Q 65 363 32 393 L 0 414", 3, "#f7f7ec");
+  streets.forEach(path => line(path, 9, "#e5e0cb"));
+  streets.forEach(path => line(path, 7, "#fffdf2"));
+  majorRoads.forEach(path => line(path, 27, "#ded4b4"));
+  majorRoads.forEach(path => line(path, 23, "#f9eabf"));
+  majorRoads.forEach(path => line(path, 16, "#fffae9"));
+
+  mapLabel("한강대로", 174, 320, { angle: -.68, size: 12 });
+  mapLabel("한강대로", 184, 34, { angle: .59, size: 11 });
+  mapLabel("작은 공원", 36, 316, { color: "#557447" });
+  mapLabel("한강", 400, 136, { color: "#4e7581" });
+  line(route, 14, "#fffff5");
+  line(route, 8, guiding ? "#366b1b" : "#60982f");
+  if (preview.getAttribute("aria-expanded") === "true") {
+    [[159, 354], [230, 288], [265, 206]].forEach(([x, y], i) => {
+      dot(x, y, 10, "#fffdf5");
+      dot(x, y, 8, "#4e7b25");
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), x, y);
+    });
+  }
+  if (locating) {
+    dot(119, 419, 32, "#63abe54d");
+    dot(119, 419, 25, "#75b7ec53");
+  }
+  dot(119, 419, 18, "#6db8ef55");
+  dot(119, 419, 10, "#fffdf6");
+  dot(119, 419, 6.5, "#358bc7");
+  pinLabel("출발", 77, 420, "#21688e");
+  fill("M 296 106 C 293 101 281 90 281 82 A 15 15 0 0 1 311 82 C 311 90 300 101 296 106 Z", "#c65345");
+  dot(296, 82, 5, "#fffaf1");
+  pinLabel("도착 · 리코 카페", 296, 57, "#863b32");
+}
+
+function setZoom(next) {
+  level = next;
+  zoomIn.disabled = level === zoomLevels.length - 1;
+  zoomOut.disabled = level === 0;
+  paint();
+}
+
+preview.addEventListener("click", () => {
+  const isOpen = preview.getAttribute("aria-expanded") === "true";
+  preview.setAttribute("aria-expanded", String(!isOpen));
+  preview.textContent = isOpen ? "미리보기" : "미리보기 닫기";
+  steps.hidden = isOpen;
+  if (!isOpen) setZoom(0);
+  else paint();
+});
+start.addEventListener("click", () => {
+  guiding = !guiding;
+  start.textContent = guiding ? "안내 종료" : "안내 시작";
+  status.textContent = guiding ? "예시 안내 중" : "예시 안내 종료";
+  paint();
+});
+zoomIn.addEventListener("click", () => setZoom(level + 1));
+zoomOut.addEventListener("click", () => setZoom(level - 1));
+function setSheet(open) {
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.textContent = open ? "경로 안내 접기" : "경로 안내 펼치기";
+  content.hidden = !open;
+  updateLayout();
+}
+
+toggle.addEventListener("pointerdown", event => {
+  dragStart = event.clientY;
+  didDrag = false;
+  toggle.setPointerCapture(event.pointerId);
+});
+toggle.addEventListener("pointerup", event => {
+  if (dragStart === undefined) return;
+  const distance = event.clientY - dragStart;
+  dragStart = undefined;
+  if (Math.abs(distance) < 24) return;
+  didDrag = true;
+  setSheet(distance < 0);
+});
+toggle.addEventListener("pointercancel", () => { dragStart = undefined; });
+toggle.addEventListener("click", event => {
+  if (didDrag && event.detail !== 0) {
+    didDrag = false;
+    return;
+  }
+  setSheet(content.hidden);
+});
+sheet.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !content.hidden) {
+    setSheet(false);
+    toggle.focus();
+  }
+});
+
+locate.addEventListener("click", () => {
+  clearTimeout(locationTimer);
+  locating = true;
+  locationStatus.textContent = "예시 내 위치를 새로 표시했어요.";
+  setZoom(0);
+  locationTimer = setTimeout(() => {
+    locating = false;
+    locationStatus.textContent = "";
+    paint();
+  }, 2200);
+});
+
+function updateLayout() {
+  app.style.setProperty("--address-height", `${addresses.offsetHeight}px`);
+  paint();
+}
+const layoutObserver = new ResizeObserver(updateLayout);
+[canvas, addresses, sheet].forEach(element => layoutObserver.observe(element));
+setZoom(0);
+updateLayout();
+</script>
+</body>
+</html>
