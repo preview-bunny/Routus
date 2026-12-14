@@ -64,6 +64,26 @@ final class CoreDataFavoritesStore {
   }
 }
 
+// MARK: - FavoritesEditingStore
+
+extension CoreDataFavoritesStore: FavoritesEditingStore {
+  func delete(placeIDs: Set<String>) throws {
+    guard !placeIDs.isEmpty else { return }
+
+    let request = NSFetchRequest<NSManagedObject>(entityName: Record.name)
+    request.predicate = NSPredicate(format: "%K IN %@", Record.placeID, Array(placeIDs))
+    let records = try self.context.fetch(request)
+    records.forEach(self.context.delete)
+
+    do {
+      try self.context.save()
+    } catch {
+      self.context.rollback()
+      throw error
+    }
+  }
+}
+
 // MARK: - FavoritesStore
 
 extension CoreDataFavoritesStore: FavoritesStore {

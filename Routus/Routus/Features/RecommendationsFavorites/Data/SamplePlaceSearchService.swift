@@ -68,6 +68,7 @@ struct SamplePlaceSearchService: PlaceSearchService {
             address: address,
             summary: group.reason,
             imageURL: URL(string: "routus-sample://\(group.image)"),
+            rating: 4.4 + Double(venue.number) / 10,
             priceKRWPerPerson: venue.price
           ),
           recommendation: recommendation
