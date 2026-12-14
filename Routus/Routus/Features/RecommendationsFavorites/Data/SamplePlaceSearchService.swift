@@ -1,20 +1,33 @@
 import CoreLocation
 import Foundation
 
+/// 지역과 추천 조건에 맞는 샘플 장소를 검색한다.
 struct SamplePlaceSearchService: PlaceSearchService {
+  /// 샘플 장소 좌표의 기준점인 성수 지역 중심이다.
   static let center = Coordinate(latitude: 37.5446, longitude: 127.0561)
 
+  /// 샘플 추천에 적용할 시간과 예산 및 활동 조건이다.
   var criteria = RecommendationCriteria()
+  /// 응답 전에 기다릴 모의 지연 시간이다.
   var responseDelay: Duration = .zero
 
+  /// 요청에 맞는 장소를 기준점에서 가까운 순으로 조회한다.
+  ///
+  /// - Parameter request: 검색 방식과 기준점 및 필터를 담은 요청.
+  /// - Returns: 조건을 통과한 장소가 담긴 응답.
+  /// - Throws: 모의 응답을 기다리는 중 작업이 취소되면 발생한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
     if self.responseDelay > .zero {
       try await Task.sleep(for: self.responseDelay)
     }
 
+    /// 거리를 계산할 검색 기준 좌표다.
     let origin: Coordinate
+    /// 장소 또는 활동 이름에서 찾을 검색어다.
     let keyword: String?
+    /// 거리와 예산을 제한할 검색 조건이다.
     let filters: SearchFilters
+    /// 검색 결과에 추천 활동을 포함할지 나타낸다.
     let recommends: Bool
 
     switch request {
@@ -26,22 +39,31 @@ struct SamplePlaceSearchService: PlaceSearchService {
       (origin, keyword, filters, recommends) = (center, nil, SearchFilters(), false)
     }
 
+    /// 직선거리 계산에 사용할 기준 위치다.
     let location = CLLocation(latitude: origin.latitude, longitude: origin.longitude)
+    /// 앞뒤 공백을 제거한 검색어다.
     let term = keyword?.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// 검색 조건을 통과한 샘플 장소 목록이다.
     let places = Self.groups.flatMap { group in
       group.venues.compactMap { venue -> Place? in
+        /// 샘플 장소의 표시 주소다.
         let address = "서울 성동구 성수동"
+        /// 해당 분류에 연결된 추천 활동 이름이다.
         let event = group.activityName
+        /// 검색어와 대조할 장소 이름과 분류 및 활동 이름이다.
         let text = "\(venue.name) \(group.category) \(event)"
         if let term, !term.isEmpty, !text.localizedCaseInsensitiveContains(term) {
           return nil
         }
 
+        /// 기준점에 장소별 위도와 경도 차이를 더한 좌표다.
         let coordinate = Coordinate(
           latitude: Self.center.latitude + venue.latitudeOffset,
           longitude: Self.center.longitude + venue.longitudeOffset
         )
+        /// 검색 기준점과 거리를 비교할 장소 위치다.
         let point = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+        /// 검색 기준점에서 장소까지의 직선거리이며 단위는 미터다.
         let distance = Int(location.distance(from: point).rounded())
 
         if let maxDistance = filters.maxDistanceMeters, distance > maxDistance { return nil }
@@ -49,6 +71,7 @@ struct SamplePlaceSearchService: PlaceSearchService {
         if case .nearby = request, distance > 1_000 { return nil }
         if recommends && !self.matches(venue, activities: group.activities) { return nil }
 
+        /// 조건 검색 결과에 포함할 추천 활동이다.
         let recommendation = recommends && venue.hasRecommendation
           ? Recommendation(
             activityName: event,
@@ -69,6 +92,8 @@ struct SamplePlaceSearchService: PlaceSearchService {
             summary: group.reason,
             imageURL: URL(string: "routus-sample://\(group.image)"),
             rating: 4.4 + Double(venue.number) / 10,
+            reviewCount: nil,
+            openingHoursText: nil,
             priceKRWPerPerson: venue.price
           ),
           recommendation: recommendation
@@ -80,6 +105,12 @@ struct SamplePlaceSearchService: PlaceSearchService {
     })
   }
 
+  /// 장소가 남은 시간과 최소 예산 및 활동 조건에 맞는지 판별한다.
+  ///
+  /// - Parameters:
+  ///   - venue: 입력 조건과 비교할 샘플 장소.
+  ///   - activities: 해당 분류가 제공하는 활동 종류.
+  /// - Returns: 입력 조건에 맞으면 참.
   private func matches(
     _ venue: Venue,
     activities: Set<RecommendationCriteria.Activity>
@@ -95,18 +126,44 @@ struct SamplePlaceSearchService: PlaceSearchService {
   }
 }
 
+/// 샘플 장소와 분류별 추천 정보를 정의한다.
 private extension SamplePlaceSearchService {
+  /// 샘플 장소 한 곳의 검색 데이터를 나타낸다.
   struct Venue {
+    /// 분류 안에서 장소를 구분하는 번호다.
     let number: Int
+    /// 목록에 표시할 장소 이름이다.
     let name: String
+    /// 예상 1인 비용이며 단위는 원이다.
     let price: Int
+    /// 예상 활동 시간이며 단위는 분이다.
     let minutes: Int
+    /// 기준 위도와의 차이이며 단위는 도다.
     let latitudeOffset: Double
+    /// 기준 경도와의 차이이며 단위는 도다.
     let longitudeOffset: Double
+    /// 이 장소에 추천 활동 설명을 제공할지 나타낸다.
     var hasRecommendation = true
 
-    init(_ number: Int, _ name: String, _ price: Int, _ minutes: Int, _ lat: Double,
-         _ lon: Double, hasRecommendation: Bool = true) {
+    /// 검색에 사용할 샘플 장소를 구성한다.
+    ///
+    /// - Parameters:
+    ///   - number: 분류 내 장소 번호.
+    ///   - name: 장소의 표시 이름.
+    ///   - price: 예상 1인 비용(원).
+    ///   - minutes: 활동 시간(분).
+    ///   - lat: 기준점과의 위도 차이(도).
+    ///   - lon: 기준점과의 경도 차이(도).
+    ///   - hasRecommendation: 추천 활동 정보를 제공할지 여부.
+    init(
+      _ number: Int,
+      _ name: String,
+      _ price: Int,
+      _ minutes: Int,
+      _ lat: Double,
+      _ lon: Double,
+      hasRecommendation: Bool = true
+    ) {
       self.number = number
       self.name = name
       self.price = price
@@ -117,15 +174,23 @@ private extension SamplePlaceSearchService {
     }
   }
 
+  /// 같은 분류의 샘플 장소와 추천 정보를 묶는다.
   struct Group {
+    /// 분류별 사진 에셋을 구분하는 이름이다.
     let image: String
+    /// 목록에서 사용할 장소 분류다.
     let category: String
+    /// 이 분류의 추천 활동 이름이다.
     let activityName: String
+    /// 해당 활동을 추천하는 이유다.
     let reason: String
+    /// 이 분류에 해당하는 활동 조건이다.
     let activities: Set<RecommendationCriteria.Activity>
+    /// 이 분류에 속하는 샘플 장소들이다.
     let venues: [Venue]
   }
 
+  /// 검색할 전체 장소를 분류별로 보관한다.
   static let groups: [Group] = [
     Group(
       image: "cafe",
