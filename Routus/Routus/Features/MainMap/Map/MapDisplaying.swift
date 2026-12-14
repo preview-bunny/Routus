@@ -19,7 +19,9 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   /// 경로의 도착지 좌표.
   let destination: Coordinate
   /// 경로를 조회하는 동안에는 `nil`이다.
-  let points: [Coordinate]?
+  var points: [Coordinate]?
+  /// 길안내 화면에서 출발·도착 핀과 진행 방향을 표시할지 나타냅니다.
+  var isPreview = false
 }
 
 /// 지도에 그려야 할 전체 상태. 같은 값을 여러 번 적용해도 마커가 중복되지 않는다.

@@ -28,8 +28,6 @@ final class MainMapCoordinator: NSObject {
   private weak var mainMapViewController: MainMapViewController?
   /// 진행 중인 현재 위치 확인 작업.
   private var locationTask: Task<Void, Never>?
-  /// 현재 위치를 확인하는 동안 길찾기 버튼을 반복해서 눌러도 한 번만 시작한다.
-  private var isStartingRoute = false
 
   /// 내비게이션 컨트롤러와 서비스 묶음으로 Coordinator와 ViewModel을 만든다.
   ///
@@ -283,32 +281,17 @@ final class MainMapCoordinator: NSObject {
     )
   }
 
-  /// 현재 위치를 확인한 뒤 지도 탭에서 도보 경로를 시작한다.
-  /// 위치를 확인하지 못하면 상세 화면에 남아 안내한다.
+  /// 선택한 장소를 도착지로 설정하고 길안내 미리보기 화면을 엽니다.
+  ///
+  /// - Parameter place: 상세 화면에서 선택한 최초 목적지입니다.
   private func startWalkingRoute(to place: Place) {
-    guard !self.isStartingRoute else {
-      return
-    }
-    self.isStartingRoute = true
-    Task { [weak self] in
-      guard let self = self else {
-        return
-      }
-      defer { self.isStartingRoute = false }
-      do {
-        /// 확인한 현재 위치. 길찾기의 출발지로 쓴다.
-        let origin = try await self.dependencies.locationService.currentCoordinate()
-        self.viewModel.updateUserCoordinate(origin)
-        self.viewModel.beginWalkingRoute(origin: origin, destination: place)
-        self.onShowHome?()
-        self.navigationController.popToRootViewController(animated: true)
-      } catch {
-        self.presentLocationProblem(
-          error as? LocationError ?? .unavailable,
-          offersRegionSelection: false
-        )
-      }
-    }
+    /// 출발지와 도착지를 편집할 화면입니다.
+    let editor: WalkingDirectionsViewController = self.instantiate(
+      storyboard: "WalkingDirections",
+      identifier: "WalkingDirections"
+    )
+    editor.configure(dependencies: self.dependencies, destination: place)
+    self.navigationController.pushViewController(editor, animated: true)
   }
 
   // MARK: - 안내

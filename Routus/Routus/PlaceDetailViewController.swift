@@ -144,8 +144,8 @@ final class PlaceDetailViewController: UIViewController {
   private var photoTask: Task<Void, Never>?
   /// 이전 지도 응답이 새 장소를 덮어쓰지 않도록 취소할 수 있는 조회 작업입니다.
   private var mapTask: Task<Void, Never>?
-  /// 미니 지도 조회가 처음 필요할 때 생성하는 서비스입니다.
-  private lazy var mapService = KakaoStaticMapService(apiKey: ApiKey.value)
+  /// 주소 검색과 미니 지도 조회에 공통 카카오 REST API 키를 사용하는 서비스입니다.
+  private lazy var mapService = KakaoStaticMapService(apiKey: KakaoAPIKey.restAPIKey)
 
   /// 상세 화면을 떠날 때 복원할 내비게이션 바의 숨김 상태입니다.
   private var wasNavigationBarHidden: Bool?
@@ -245,7 +245,7 @@ final class PlaceDetailViewController: UIViewController {
   /// - Parameters:
   ///   - viewModel: 상세 화면에 표시할 장소와 상태입니다.
   ///   - onSaveFavorite: 장소를 저장하고 실패 시 오류를 던지는 함수입니다.
-  ///   - onStartWalkingRoute: 길찾기 요청을 처리하며 생략하면 예시 화면을 엽니다.
+  ///   - onStartWalkingRoute: 길찾기 요청을 처리하며 생략하면 길안내 입력 화면을 직접 엽니다.
   func configure(
     with viewModel: PlaceDetailViewModel,
     onSaveFavorite: ((PlaceDetail) throws -> Void)? = nil,
@@ -526,14 +526,14 @@ final class PlaceDetailViewController: UIViewController {
     self.mapCallout.isHidden = true
   }
 
-  /// 예시 길찾기 화면에 선택한 장소의 주소를 전달합니다.
+  /// 길안내 입력 화면에 선택한 장소의 주소를 전달합니다.
   ///
   /// - Parameters:
   ///   - segue: 스토리보드에서 실행한 화면 전환입니다.
   ///   - sender: 전환을 요청한 객체입니다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    /// 실제 길찾기가 연결되기 전 사용하는 미리보기 화면입니다.
+    /// 메인 지도와 별도로 연 길안내 입력 화면입니다.
     let preview = segue.destination as? WalkingDirectionsViewController
     preview?.destinationAddress = self.viewModel?.place.details?.address
   }
@@ -578,7 +578,7 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 하단 버튼과 지도 핀에서 같은 경로를 요청하며 연결된 함수가 없으면 예시를 엽니다.
+  /// 하단 버튼과 지도 핀에서 같은 경로를 요청하며 연결된 함수가 없으면 입력 화면을 직접 엽니다.
   @IBAction private func startWalkingRoute() {
     /// 현재 상세 화면에서 선택한 목적지입니다.
     guard let place = self.viewModel?.place else { return }
