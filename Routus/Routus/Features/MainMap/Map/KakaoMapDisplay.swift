@@ -1,6 +1,7 @@
 #if canImport(KakaoMapsSDK)
-import KakaoMapsSDK
 import UIKit
+
+import KakaoMapsSDK
 
 /// 카카오맵 SDK(`KakaoMapsSDK`)로 `MapDisplaying`을 구현한다.
 final class KakaoMapDisplay: NSObject, MapDisplaying {
