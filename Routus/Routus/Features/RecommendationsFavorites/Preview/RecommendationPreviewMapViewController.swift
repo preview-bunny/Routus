@@ -19,7 +19,6 @@ final class RecommendationPreviewMapViewController: UIViewController {
     tap.cancelsTouchesInView = false
     tap.delegate = self
     self.mapView.addGestureRecognizer(tap)
-    self.navigationItem.title = "지도"
     self.mapView.pointOfInterestFilter = .excludingAll
     /// 최초에 표시할 샘플 지역의 중심이다.
     let center = SamplePlaceSearchService.center

@@ -38,7 +38,6 @@ final class RecommendationPreviewCell: UITableViewCell {
   /// 셀 배경과 썸네일 모서리를 설정한다.
   override func awakeFromNib() {
     super.awakeFromNib()
-    self.backgroundColor = .clear
     self.photoView.layer.cornerRadius = 10
   }
 

@@ -16,7 +16,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                         <subviews>
                             <tableView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" dataMode="prototypes" style="plain" rowHeight="-1" estimatedRowHeight="87" separatorStyle="none" id="results-table">
-                                <color key="backgroundColor" name="RoutusCanvas" />
+                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                 <prototypes>
                                     <tableViewCell contentMode="scaleToFill" selectionStyle="default" reuseIdentifier="RecommendationPreviewCell" id="result-cell" opaque="NO" customClass="RecommendationPreviewCell" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="0" width="393" height="106" />
@@ -71,7 +71,7 @@
                                                 <constraint firstAttribute="trailing" id="rts-010-id" firstItem="result-content" secondItem="result-row" secondAttribute="trailing" constant="18" />
                                             </constraints>
                                         </tableViewCellContentView>
-                                        <color key="backgroundColor" name="RoutusCanvas" />
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                         <connections>
                                             <outlet property="favoriteButton" destination="result-heart" id="heart-out"/>
                                             <outlet property="photoView" destination="result-photo" id="rts-011-id" />
@@ -81,6 +81,10 @@
                                         </connections>
                                     </tableViewCell>
                                 </prototypes>
+                                <connections>
+                                    <outlet property="dataSource" destination="screen-vc" id="results-table-dataSource" />
+                                    <outlet property="delegate" destination="screen-vc" id="results-table-delegate" />
+                                </connections>
                             </tableView>
                             <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="results-more">
                                 <constraints>
@@ -104,7 +108,13 @@
                             <constraint firstAttribute="bottom" firstItem="screen-safe" secondItem="results-more" secondAttribute="bottom" constant="10" id="rts-more-b" />
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" id="rts-002-id" />
+                    <navigationItem key="navigationItem" title="AI 추천 결과" id="rts-002-id">
+                        <barButtonItem key="rightBarButtonItem" systemItem="close" id="results-close">
+                            <connections>
+                                <action selector="close" destination="screen-vc" id="results-close-action" />
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
                     <connections>
                         <outlet property="tableView" destination="results-table" id="rts-019-id" />
                         <outlet property="moreButton" destination="results-more" id="rts-more-out" />

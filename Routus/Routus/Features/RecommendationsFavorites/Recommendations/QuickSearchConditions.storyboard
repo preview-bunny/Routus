@@ -190,13 +190,12 @@
                             <constraint firstAttribute="bottom" id="rts-017-id" firstItem="screen-safe" secondItem="submit-button" secondAttribute="bottom" constant="10" />
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" id="rts-002-id" />
+                    <navigationItem key="navigationItem" title="AI 추천" id="rts-002-id" />
                     <connections>
                         <outlet property="timeControl" destination="time-control" id="rts-054-id" />
                         <outlet property="budgetControl" destination="budget-control" id="rts-055-id" />
                         <outlet property="submitButton" destination="submit-button" id="rts-056-id" />
                         <outlet property="questionCard" destination="question-card" id="qa-card-out" />
-                        <outlet property="questionLabel" destination="question-title" id="qa-label-out" />
                         <outletCollection property="activityButtons" destination="activity-0" id="rts-057-id" />
                         <outletCollection property="activityButtons" destination="activity-1" id="rts-058-id" />
                         <outletCollection property="activityButtons" destination="activity-2" id="rts-059-id" />

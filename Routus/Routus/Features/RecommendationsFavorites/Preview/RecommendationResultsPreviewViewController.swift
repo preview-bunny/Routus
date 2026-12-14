@@ -28,15 +28,6 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   /// 목록과 닫기 및 다른 추천 보기 버튼을 구성한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.navigationItem.title = "AI 추천 결과"
-    self.view.backgroundColor = .routusCanvas
-    self.tableView.backgroundColor = .clear
-    self.navigationItem.rightBarButtonItem = UIBarButtonItem(
-      systemItem: .close,
-      primaryAction: UIAction { [weak self] _ in self?.close() }
-    )
-    self.tableView.dataSource = self
-    self.tableView.delegate = self
     /// 다른 추천 보기 버튼의 글래스 스타일 설정이다.
     var more = UIButton.Configuration.glass()
     more.title = "다른 추천 보기"
@@ -73,7 +64,7 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   }
 
   /// 추천 결과 시트를 닫는다.
-  private func close() {
+  @IBAction private func close() {
     self.dismiss(animated: true)
   }
 }

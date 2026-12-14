@@ -164,18 +164,11 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 카드와 미니맵 및 버튼의 모양을 설정한다.
   private func configureAppearance() {
-    self.view.backgroundColor = .routusCanvas
-    self.bodyView.backgroundColor = .routusCanvas
     self.bodyView.layer.cornerRadius = 22
-    self.reasonCard.backgroundColor = .routusCard
     self.reasonCard.layer.cornerRadius = 12
-    self.categoryPill.backgroundColor = .routusPill
     self.categoryPill.layer.cornerRadius = 9
     self.mapView.layer.cornerRadius = 12
-    self.mapView.clipsToBounds = true
     self.mapView.pointOfInterestFilter = .excludingAll
-    self.mapView.delegate = self
-    self.routeCaption.isHidden = true
 
     /// 뒤로 가기 버튼의 글래스 스타일 설정이다.
     var back = UIButton.Configuration.glass()

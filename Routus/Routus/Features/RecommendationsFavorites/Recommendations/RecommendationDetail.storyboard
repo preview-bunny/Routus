@@ -34,7 +34,7 @@
                                         </subviews>
                                     </view>
                                     <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="detail-body">
-                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                        <color key="backgroundColor" name="RoutusCanvas" />
                                         <subviews>
                                             <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="10" distribution="fill" id="detail-fields">
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
@@ -48,7 +48,7 @@
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <subviews>
                                                             <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="detail-category-pill">
-                                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <subviews>
                                                                     <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="분류" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="detail-category">
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
@@ -74,7 +74,7 @@
                                                         </subviews>
                                                     </stackView>
                                                     <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="reason-card">
-                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                        <color key="backgroundColor" name="RoutusCard" />
                                                         <subviews>
                                                             <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="5" distribution="fill" id="detail-reasons">
                                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
@@ -149,12 +149,15 @@
                                                             </view>
                                                         </subviews>
                                                     </stackView>
-                                                    <mapView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" mapType="standard" scrollEnabled="NO" zoomEnabled="NO" rotateEnabled="NO" pitchEnabled="NO" id="place-map">
+                                                    <mapView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" mapType="standard" scrollEnabled="NO" zoomEnabled="NO" rotateEnabled="NO" pitchEnabled="NO" clipsSubviews="YES" id="place-map">
                                                         <constraints>
                                                             <constraint firstAttribute="height" id="rts-083-id" constant="93" />
                                                         </constraints>
+                                                        <connections>
+                                                            <outlet property="delegate" destination="screen-vc" id="place-map-delegate" />
+                                                        </connections>
                                                     </mapView>
-                                                    <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="경로 미리보기" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" id="route-caption">
+                                                    <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="경로 미리보기" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" hidden="YES" id="route-caption">
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
                                                         <color key="textColor" name="RoutusSecondaryText" />
                                                     </label>
@@ -262,6 +265,12 @@
         </scene>
     </scenes>
     <resources>
+        <namedColor name="RoutusPill">
+            <color red="1" green="0.9921569" blue="0.9647059" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusCard">
+            <color red="1" green="0.9921569" blue="0.9647059" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
         <namedColor name="RoutusAccent">
             <color red="0.2901961" green="0.4627451" blue="0.1176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>

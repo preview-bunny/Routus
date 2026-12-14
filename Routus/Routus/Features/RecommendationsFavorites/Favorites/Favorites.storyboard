@@ -88,6 +88,10 @@
                                                         </connections>
                                                     </collectionViewCell>
                                                 </cells>
+                                                <connections>
+                                                    <outlet property="dataSource" destination="screen-vc" id="favorites-categories-dataSource" />
+                                                    <outlet property="delegate" destination="screen-vc" id="favorites-categories-delegate" />
+                                                </connections>
                                             </collectionView>
                                         </subviews>
                                     </view>
@@ -171,6 +175,10 @@
                                                         </connections>
                                                     </tableViewCell>
                                                 </prototypes>
+                                                <connections>
+                                                    <outlet property="dataSource" destination="screen-vc" id="favorites-table-dataSource" />
+                                                    <outlet property="delegate" destination="screen-vc" id="favorites-table-delegate" />
+                                                </connections>
                                             </tableView>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="아직 저장한 장소가 없어요" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-status">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleBody" />

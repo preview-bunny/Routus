@@ -12,8 +12,6 @@ final class QuickSearchConditionsViewController: UIViewController {
   @IBOutlet private weak var submitButton: UIButton!
   /// 추천 조건 안내를 담는 카드다.
   @IBOutlet private weak var questionCard: UIView!
-  /// 사용자에게 추천 조건 입력을 안내한다.
-  @IBOutlet private weak var questionLabel: UILabel!
 
   /// 현재 입력 중인 조건과 제출 여부를 관리한다.
   var viewModel = QuickSearchConditionsViewModel()
@@ -23,11 +21,7 @@ final class QuickSearchConditionsViewController: UIViewController {
   /// 입력 컨트롤을 구성하고 기존 조건을 표시한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.navigationItem.title = "AI 추천"
-    self.view.backgroundColor = .routusCanvas
-    self.questionCard.backgroundColor = .routusCard
     self.questionCard.layer.cornerRadius = 14
-    self.questionLabel.textColor = .routusText
     self.timeControl.selectedSegmentTintColor = .routusPill
     self.budgetControl.selectedSegmentTintColor = .routusPill
     /// 추천 제출 버튼의 글래스 스타일 설정이다.

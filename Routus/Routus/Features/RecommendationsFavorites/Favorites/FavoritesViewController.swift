@@ -28,7 +28,6 @@ final class FavoritesViewController: UIViewController {
   /// 필터와 목록 및 편집 버튼을 초기화한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.view.backgroundColor = .routusCanvas
     /// 편집 버튼의 글래스 스타일 설정이다.
     var edit = UIButton.Configuration.glass()
     edit.baseForegroundColor = .routusTint
@@ -40,10 +39,6 @@ final class FavoritesViewController: UIViewController {
     delete.imagePadding = 6
     delete.baseBackgroundColor = .systemRed
     self.deleteButton.configuration = delete
-    self.tableView.dataSource = self
-    self.tableView.delegate = self
-    self.categoryView.dataSource = self
-    self.categoryView.delegate = self
     self.refreshViews()
   }
 

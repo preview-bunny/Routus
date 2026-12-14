@@ -21,7 +21,6 @@ final class FavoritePlaceCell: UITableViewCell {
   /// 셀의 배경과 사진 모서리 및 평점 색상을 설정한다.
   override func awakeFromNib() {
     super.awakeFromNib()
-    self.backgroundColor = .clear
     self.photoView.layer.cornerRadius = 9
     self.ratingLabel.textColor = .recommendationRating
   }
