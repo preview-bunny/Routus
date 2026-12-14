@@ -48,7 +48,7 @@
                                                                     <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
                                                                     <color key="textColor" name="RoutusText"/>
                                                                 </label>
-                                                                <label opaque="NO" contentMode="scaleToFill" text="장소 이름" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="result-place">
+                                                                <label opaque="NO" contentMode="scaleToFill" text="장소 이름 · 분류" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="result-place">
                                                                     <rect key="frame" x="0.0" y="24.333333333333336" width="214" height="18"/>
                                                                     <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                     <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
@@ -60,21 +60,6 @@
                                                                     <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
                                                                     <color key="textColor" name="RoutusSecondaryText"/>
                                                                 </label>
-                                                                <stackView opaque="NO" alignment="center" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="result-tags">
-                                                                    <subviews>
-                                                                        <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" text="산책" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="result-tag-category">
-                                                                            <color key="backgroundColor" name="RoutusPill"/>
-                                                                            <fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
-                                                                            <color key="textColor" name="RoutusText"/>
-                                                                        </label>
-                                                                        <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" text="힐링" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="result-tag-purpose">
-                                                                            <color key="backgroundColor" name="RoutusPill"/>
-                                                                            <fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
-                                                                            <color key="textColor" name="RoutusText"/>
-                                                                        </label>
-                                                                        <view userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="result-tags-spacer"/>
-                                                                    </subviews>
-                                                                </stackView>
                                                             </subviews>
                                                             <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                         </stackView>
@@ -105,9 +90,6 @@
                                             <outlet property="favoriteButton" destination="result-heart" id="heart-out"/>
                                             <outlet property="photoView" destination="result-photo" id="rts-011-id"/>
                                             <outlet property="placeLabel" destination="result-place" id="rts-013-id"/>
-                                            <outlet property="tagsView" destination="result-tags" id="result-tags-outlet"/>
-                                            <outlet property="categoryTagLabel" destination="result-tag-category" id="result-tag-category-outlet"/>
-                                            <outlet property="purposeTagLabel" destination="result-tag-purpose" id="result-tag-purpose-outlet"/>
                                             <outlet property="titleLabel" destination="result-title" id="rts-012-id"/>
                                         </connections>
                                     </tableViewCell>
@@ -158,9 +140,6 @@
         </scene>
     </scenes>
     <resources>
-        <namedColor name="RoutusPill">
-            <color red="1" green="0.9921569" blue="0.9647059" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-        </namedColor>
         <image name="arrow.clockwise" catalog="system" width="107" height="128"/>
         <namedColor name="RoutusCanvas">
             <color red="0.98039215686274506" green="0.96862745098039216" blue="0.92549019607843142" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>

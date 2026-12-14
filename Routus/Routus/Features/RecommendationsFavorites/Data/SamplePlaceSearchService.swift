@@ -9,15 +9,6 @@ struct SamplePlaceSearchService: PlaceSearchService {
   /// 샘플 추천에 적용할 시간과 예산 및 활동 조건이다.
   var criteria = RecommendationCriteria()
 
-  /// 샘플 추천에 표시할 활동 목적 태그를 찾는다.
-  ///
-  /// - Parameter place: 추천 결과의 장소.
-  /// - Returns: 샘플 추천의 목적 태그. 일반 장소에는 nil을 반환한다.
-  static func purposeTag(for place: Place) -> String? {
-    guard place.recommendation != nil else { return nil }
-    return Self.groups.first { place.id.hasPrefix("sample-\($0.image)-") }?.purposeTag
-  }
-
   /// 요청에 맞는 장소를 기준점에서 가까운 순으로 조회한다.
   ///
   /// - Parameter request: 검색 방식과 기준점 및 필터를 담은 요청.
@@ -185,8 +176,6 @@ private extension SamplePlaceSearchService {
     let image: String
     /// 목록에서 사용할 장소 분류다.
     let category: String
-    /// 추천 행에 표시할 짧은 활동 목적이다.
-    let purposeTag: String
     /// 이 분류의 추천 활동 이름이다.
     let activityName: String
     /// 해당 활동을 추천하는 이유다.
@@ -202,7 +191,6 @@ private extension SamplePlaceSearchService {
     Group(
       image: "cafe",
       category: "카페",
-      purposeTag: "휴식",
       activityName: "커피 마시며 쉬기",
       reason: "햇살 드는 자리에서 커피 한 잔과 함께 잠깐 쉬어가기 좋아요.",
       activities: [.rest, .date, .solo],
@@ -217,7 +205,6 @@ private extension SamplePlaceSearchService {
     Group(
       image: "walk",
       category: "산책",
-      purposeTag: "힐링",
       activityName: "천천히 산책하기",
       reason: "그늘과 벤치가 있는 길이라 걸으면서 기분을 전환하기 좋아요.",
       activities: [.walk, .rest, .solo, .date],
@@ -232,7 +219,6 @@ private extension SamplePlaceSearchService {
     Group(
       image: "gallery",
       category: "전시",
-      purposeTag: "예술",
       activityName: "작은 전시 관람하기",
       reason: "한 공간에서 작품을 여유 있게 살펴볼 수 있는 전시예요.",
       activities: [.culture, .date, .solo],
@@ -247,7 +233,6 @@ private extension SamplePlaceSearchService {
     Group(
       image: "food",
       category: "식당",
-      purposeTag: "맛집",
       activityName: "근처에서 식사하기",
       reason: "이동 시간이 짧은 곳에서 든든하게 식사할 수 있어요.",
       activities: [.food, .date, .solo],
@@ -262,7 +247,6 @@ private extension SamplePlaceSearchService {
     Group(
       image: "book",
       category: "책방",
-      purposeTag: "독서",
       activityName: "책 구경하고 쉬기",
       reason: "조용한 책방에서 관심 있는 책을 골라 잠깐 쉬어갈 수 있어요.",
       activities: [.rest, .culture, .solo],
@@ -277,7 +261,6 @@ private extension SamplePlaceSearchService {
     Group(
       image: "workshop",
       category: "공방",
-      purposeTag: "체험",
       activityName: "작은 작품 만들어 보기",
       reason: "재료를 손으로 만지면서 가져갈 작은 작품을 만들 수 있어요.",
       activities: [.culture, .date],
