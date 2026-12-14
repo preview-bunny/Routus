@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="screen-vc">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="Named colors" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+    </dependencies>
+    <scenes>
+        <scene sceneID="rts-001-id">
+            <objects>
+                <viewController storyboardIdentifier="RecommendationResultsPreview" id="screen-vc" customClass="RecommendationResultsPreviewViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="screen-root">
+                        <rect key="frame" x="0" y="0" width="393" height="852" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                        <subviews>
+                            <tableView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" dataMode="prototypes" style="plain" rowHeight="-1" estimatedRowHeight="106" separatorStyle="singleLine" id="results-table">
+                                <color key="backgroundColor" name="RoutusCanvas" />
+                                <prototypes>
+                                    <tableViewCell contentMode="scaleToFill" selectionStyle="default" reuseIdentifier="RecommendationPreviewCell" id="result-cell" opaque="NO" customClass="RecommendationPreviewCell" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="0" y="0" width="393" height="106" />
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="result-cell" id="result-content">
+                                            <subviews>
+                                                <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="13" distribution="fill" id="result-row" alignment="center">
+                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                    <subviews>
+                                                        <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleAspectFill" clipsSubviews="YES" userInteractionEnabled="NO" id="result-photo">
+                                                            <constraints>
+                                                                <constraint firstAttribute="height" id="rts-004-id" constant="74" />
+                                                                <constraint firstAttribute="width" id="rts-005-id" constant="84" />
+                                                            </constraints>
+                                                            <color key="backgroundColor" systemColor="secondarySystemBackgroundColor" />
+                                                        </imageView>
+                                                        <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="4" distribution="fill" id="rts-006-id">
+                                                            <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                            <subviews>
+                                                                <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="추천 활동" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="result-title">
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                                    <color key="textColor" systemColor="labelColor" />
+                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                </label>
+                                                                <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="장소 이름 · 분류" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="result-place">
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                    <color key="textColor" systemColor="labelColor" />
+                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                </label>
+                                                                <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="예상 시간과 비용" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="result-estimate">
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
+                                                                    <color key="textColor" systemColor="secondaryLabelColor" />
+                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                </label>
+                                                            </subviews>
+                                                        </stackView>
+                                                    </subviews>
+                                                </stackView>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="top" id="rts-007-id" firstItem="result-row" secondItem="result-content" secondAttribute="top" constant="11" />
+                                                <constraint firstAttribute="leading" id="rts-008-id" firstItem="result-row" secondItem="result-content" secondAttribute="leading" constant="18" />
+                                                <constraint firstAttribute="bottom" id="rts-009-id" firstItem="result-content" secondItem="result-row" secondAttribute="bottom" constant="11" />
+                                                <constraint firstAttribute="trailing" id="rts-010-id" firstItem="result-content" secondItem="result-row" secondAttribute="trailing" constant="18" />
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <color key="backgroundColor" name="RoutusCanvas" />
+                                        <connections>
+                                            <outlet property="photoView" destination="result-photo" id="rts-011-id" />
+                                            <outlet property="titleLabel" destination="result-title" id="rts-012-id" />
+                                            <outlet property="placeLabel" destination="result-place" id="rts-013-id" />
+                                            <outlet property="estimateLabel" destination="result-estimate" id="rts-014-id" />
+                                        </connections>
+                                    </tableViewCell>
+                                </prototypes>
+                            </tableView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="screen-safe" />
+                        <color key="backgroundColor" name="RoutusCanvas" />
+                        <constraints>
+                            <constraint firstAttribute="top" id="rts-015-id" firstItem="results-table" secondItem="screen-safe" secondAttribute="top" />
+                            <constraint firstAttribute="leading" id="rts-016-id" firstItem="results-table" secondItem="screen-safe" secondAttribute="leading" />
+                            <constraint firstAttribute="bottom" id="rts-017-id" firstItem="screen-safe" secondItem="results-table" secondAttribute="bottom" />
+                            <constraint firstAttribute="trailing" id="rts-018-id" firstItem="screen-safe" secondItem="results-table" secondAttribute="trailing" />
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="rts-002-id" />
+                    <connections>
+                        <outlet property="tableView" destination="results-table" id="rts-019-id" />
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" sceneMemberID="firstResponder" id="rts-003-id" />
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <namedColor name="RoutusCanvas">
+            <color red="0.972" green="0.951" blue="0.907" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <systemColor name="labelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondarySystemBackgroundColor">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+    </resources>
+</document>
