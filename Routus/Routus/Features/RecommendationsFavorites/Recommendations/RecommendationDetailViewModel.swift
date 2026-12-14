@@ -10,12 +10,12 @@ struct RecommendationDetailViewModel {
 
   var duration: String? {
     guard let seconds = self.place.recommendation?.estimatedDurationSeconds else { return nil }
-    return "예상 시간 · 약 \(Int((Double(seconds) / 60).rounded(.up)))분"
+    return "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
   }
 
   var cost: String? {
     guard let cost = self.place.recommendation?.estimatedCostKRWPerPerson else { return nil }
-    return "예상 비용 · 1인 \(cost.formatted())원"
+    return "1인 \(cost.formatted())원"
   }
 
   func isSaved() throws -> Bool {
