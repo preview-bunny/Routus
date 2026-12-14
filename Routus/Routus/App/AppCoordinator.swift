@@ -2,21 +2,34 @@ import UIKit
 
 /// 하단 탭 구성과 탭별 Coordinator 연결을 맡는 최상위 Coordinator.
 final class AppCoordinator {
+  /// 하단 탭의 종류와 순서를 나타낸다.
   private enum Tab: Int {
+    /// 메인 지도가 있는 홈 탭.
     case home
+    /// AI 루트 탭.
     case aiRoute
+    /// 마이페이지 탭.
     case my
   }
 
+  /// Main.storyboard가 만든 하단 탭 바 컨트롤러.
   private let tabBarController: UITabBarController
+  /// 앱 전체에서 공유하는 서비스 묶음.
   private let dependencies: AppDependencies
+  /// 홈 탭의 화면 전환을 맡는 Coordinator.
   private var mainMapCoordinator: MainMapCoordinator?
 
+  /// 탭 바 컨트롤러와 서비스 묶음으로 Coordinator를 만든다.
+  ///
+  /// - Parameters:
+  ///   - tabBarController: 하단 탭 바 컨트롤러.
+  ///   - dependencies: 앱 전체에서 공유하는 서비스 묶음.
   init(tabBarController: UITabBarController, dependencies: AppDependencies) {
     self.tabBarController = tabBarController
     self.dependencies = dependencies
   }
 
+  /// 탭 아이콘을 설정하고 홈 탭의 메인 지도 Coordinator를 연결한다.
   func start() {
     self.configureTabBarItems()
 
@@ -26,6 +39,7 @@ final class AppCoordinator {
       return
     }
 
+    /// 홈 탭에 연결할 메인 지도 Coordinator.
     let coordinator = MainMapCoordinator(
       navigationController: homeNavigation,
       dependencies: self.dependencies
@@ -42,6 +56,10 @@ final class AppCoordinator {
 
   // MARK: Private
 
+  /// 탭에 해당하는 내비게이션 컨트롤러를 찾는다.
+  ///
+  /// - Parameter tab: 찾을 탭.
+  /// - Returns: 탭에 해당하는 내비게이션 컨트롤러. 없으면 nil이다.
   private func navigationController(for tab: Tab) -> UINavigationController? {
     guard let controllers = self.tabBarController.viewControllers,
           controllers.indices.contains(tab.rawValue)
@@ -51,7 +69,9 @@ final class AppCoordinator {
     return controllers[tab.rawValue] as? UINavigationController
   }
 
+  /// 탭마다 제목과 아이콘을 설정한다.
   private func configureTabBarItems() {
+    /// 탭, 제목, 기본·선택 아이콘 이름 묶음 목록.
     let items: [(Tab, String, String, String)] = [
       (.home, "홈", "map", "map.fill"),
       (.aiRoute, "AI 루트", "sparkles", "sparkles"),

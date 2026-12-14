@@ -2,15 +2,21 @@ import UIKit
 
 /// 최근 검색어 한 줄.
 final class RecentSearchCell: UITableViewCell {
+  /// 셀 재사용 식별자.
   static let reuseIdentifier = "RecentSearchCell"
 
+  /// 최근 검색어 문구.
   @IBOutlet private weak var titleLabel: UILabel!
 
+  /// 스토리보드에서 셀을 불러온 뒤 배경과 선택 스타일을 설정한다.
   override func awakeFromNib() {
     super.awakeFromNib()
     self.backgroundColor = .clear
   }
 
+  /// 최근 검색어를 행에 표시한다.
+  ///
+  /// - Parameter keyword: 표시할 최근 검색어.
   func configure(with keyword: String) {
     self.titleLabel.text = keyword
     self.isAccessibilityElement = true

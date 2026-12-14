@@ -7,51 +7,86 @@ import KakaoMapsSDK
 final class KakaoMapDisplay: NSObject, MapDisplaying {
   // MARK: Constants
 
+  /// 카카오맵 레이어, 스타일, POI를 구분하는 ID를 모아 둔다.
   private enum Identifier {
+    /// 카카오맵 뷰의 이름.
     static let viewName = "routusMapView"
+    /// 장소 마커를 올리는 레이블 레이어 ID.
     static let markerLayer = "markerLayer"
+    /// 현재 위치 점을 올리는 레이블 레이어 ID.
     static let currentLocationLayer = "currentLocationLayer"
+    /// 출발지와 도착지 마커를 올리는 레이블 레이어 ID.
     static let routeEndpointLayer = "routeEndpointLayer"
+    /// 경로선을 올리는 경로 레이어 ID.
     static let routeLayer = "routeLayer"
+    /// 경로선 스타일 세트 ID.
     static let routeStyleSet = "routeStyleSet"
+    /// 일반 장소 마커 스타일 ID.
     static let markerStyle = "markerStyle"
+    /// 선택된 장소 마커 스타일 ID.
     static let selectedMarkerStyle = "selectedMarkerStyle"
+    /// 현재 위치 점 스타일 ID.
     static let currentLocationStyle = "currentLocationStyle"
+    /// 출발지 마커 스타일 ID.
     static let originStyle = "originStyle"
+    /// 도착지 마커 스타일 ID.
     static let destinationStyle = "destinationStyle"
+    /// 현재 위치 점 POI의 ID.
     static let currentLocationPoi = "currentLocationPoi"
+    /// 출발지 마커 POI의 ID.
     static let originPoi = "originPoi"
+    /// 도착지 마커 POI의 ID.
     static let destinationPoi = "destinationPoi"
+    /// 도보 경로선의 ID.
     static let routeID = "walkingRoute"
   }
 
+  /// 화면 배치와 애니메이션에 쓰는 수치 상수를 모아 둔다.
   private enum Metric {
     /// 카메라 이동 직후에 들어온 탭은 이동 제스처의 일부로 보고 무시한다.
     static let tapAfterCameraMoveInterval: TimeInterval = 0.4
     /// 마커 탭과 지도 탭이 연달아 들어오면 마커 탭을 우선하기 위해 기다리는 시간.
     static let blankTapDelay: TimeInterval = 0.15
+    /// 경로에 맞춰 확대할 때 허용하는 최대 확대 수준.
     static let fitMaximumLevel = 17
   }
 
   // MARK: Properties
 
+  /// 지도 이벤트를 전달받는 대상.
   weak var delegate: MapDisplayingDelegate?
 
+  /// 카카오맵 SDK를 이미 초기화했는지 여부.
   private static var isSDKInitialized = false
 
+  /// 카카오맵을 그리는 컨테이너 뷰.
   private var viewContainer: KMViewContainer?
+  /// 카카오맵 엔진을 제어하는 컨트롤러.
   private var controller: KMController?
+  /// 엔진 준비 후 생기는 카카오맵 뷰. 준비 전에는 nil이다.
   private var kakaoMap: KakaoMap?
+  /// 지도 렌더링을 켜야 하는 상태인지 여부.
   private var isActive = false
+  /// 지도 준비 전에 받아 둔 그릴 내용.
   private var pendingContent = MapContent()
+  /// 지도에 실제로 반영한 내용.
   private var appliedContent = MapContent()
+  /// 지도 준비 전에 받아 둔 카메라 이동 요청.
   private var pendingCamera: (camera: MapCamera, animated: Bool)?
+  /// 지도 준비 전에 받아 둔 범위 맞춤 좌표.
   private var pendingFit: [Coordinate]?
+  /// 장소 ID별로 지도에 올린 마커 POI.
   private var markerPois: [String: Poi] = [:]
+  /// 카메라가 마지막으로 움직인 시각.
   private var lastCameraMoveDate = Date.distantPast
+  /// 마커를 마지막으로 탭한 시각.
   private var lastMarkerTapDate = Date.distantPast
+  /// 마커 탭과 구분하려고 지연시킨 빈 곳 탭 작업.
   private var pendingBlankTap: DispatchWorkItem?
 
+  /// 카카오맵 SDK를 한 번만 초기화하고 표시 객체를 만든다.
+  ///
+  /// - Parameter appKey: 카카오 네이티브 앱 키.
   init(appKey: String) {
     super.init()
     if !Self.isSDKInitialized {
@@ -60,6 +95,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
+  /// 빈 곳 탭 대기를 취소하고 지도 엔진을 정리한다.
   deinit {
     self.pendingBlankTap?.cancel()
     self.controller?.pauseEngine()
@@ -68,7 +104,11 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
 
   // MARK: MapDisplaying
 
+  /// 컨테이너 뷰 안에 카카오맵 뷰를 붙이고 엔진을 준비한다.
+  ///
+  /// - Parameter containerView: 지도를 붙일 컨테이너 뷰.
   func attach(to containerView: UIView) {
+    /// 카카오맵을 그릴 컨테이너 뷰.
     let mapView = KMViewContainer()
     mapView.translatesAutoresizingMaskIntoConstraints = false
     containerView.addSubview(mapView)
@@ -80,12 +120,16 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     ])
     self.viewContainer = mapView
 
+    /// 컨테이너 뷰에 연결한 카카오맵 컨트롤러.
     let controller = KMController(viewContainer: mapView)
     controller.delegate = self
     controller.prepareEngine()
     self.controller = controller
   }
 
+  /// 지도 엔진의 렌더링을 켜거나 끈다.
+  ///
+  /// - Parameter isActive: 렌더링을 켤지 여부.
   func setActive(_ isActive: Bool) {
     self.isActive = isActive
     if isActive {
@@ -95,19 +139,30 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
+  /// 지도에 그릴 내용을 받아 준비가 되면 반영한다.
+  ///
+  /// - Parameter content: 지도에 그릴 내용.
   func apply(_ content: MapContent) {
     self.pendingContent = content
     self.flushPendingContent()
   }
 
+  /// 카메라를 이동한다. 지도가 준비되기 전이면 요청을 보관한다.
+  ///
+  /// - Parameters:
+  ///   - camera: 지도 카메라.
+  ///   - animated: 애니메이션을 적용할지 여부.
   func moveCamera(to camera: MapCamera, animated: Bool) {
     guard let map = self.kakaoMap else {
       self.pendingCamera = (camera, animated)
       return
     }
+    /// 카메라가 이동할 지도 지점.
     let target = MapPoint(longitude: camera.center.longitude, latitude: camera.center.latitude)
+    /// 카메라를 옮기는 정보.
     let update = CameraUpdate.make(target: target, zoomLevel: camera.zoomLevel, mapView: map)
     if animated {
+      /// 카메라 애니메이션 옵션.
       let options = CameraAnimationOptions(
         autoElevation: false,
         consecutive: false,
@@ -119,6 +174,9 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
+  /// 좌표가 모두 보이도록 카메라를 맞춘다. 지도가 준비되기 전이면 요청을 보관한다.
+  ///
+  /// - Parameter coordinates: 지도에 모두 보여줄 좌표 목록.
   func fit(_ coordinates: [Coordinate]) {
     guard let map = self.kakaoMap else {
       self.pendingFit = coordinates
@@ -127,7 +185,9 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     guard coordinates.count >= 2 else {
       return
     }
+    /// 범위에 포함할 지도 지점 목록.
     let points = coordinates.map { MapPoint(longitude: $0.longitude, latitude: $0.latitude) }
+    /// 좌표가 모두 보이도록 카메라를 맞추는 정보.
     let update = CameraUpdate.make(
       area: AreaRect(points: points),
       levelLimit: Metric.fitMaximumLevel
@@ -137,10 +197,12 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
 
   // MARK: Private - 내용 반영
 
+  /// 보관해 둔 내용을 지도에 반영한다.
   private func flushPendingContent() {
     guard let map = self.kakaoMap else {
       return
     }
+    /// 지도에 반영할 내용.
     let content = self.pendingContent
     guard content != self.appliedContent else {
       return
@@ -151,17 +213,25 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     self.appliedContent = content
   }
 
+  /// 마커를 변경분만 반영한다. 사라진 마커는 지우고 선택이 바뀐 마커는 스타일을 바꾼다.
+  ///
+  /// - Parameters:
+  ///   - markers: 반영할 마커 목록.
+  ///   - map: 반영할 대상 카카오맵.
   private func applyMarkers(_ markers: [MapMarker], to map: KakaoMap) {
     guard let layer = map.getLabelManager().getLabelLayer(layerID: Identifier.markerLayer) else {
       return
     }
+    /// 이전에 반영한 마커를 ID로 찾는 사전.
     let previous = Dictionary(
       self.appliedContent.markers.map { ($0.id, $0) },
       uniquingKeysWith: { _, latest in latest }
     )
+    /// 새로 반영할 마커를 ID로 찾는 사전.
     let next = Dictionary(markers.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
 
     // 사라진 마커만 제거한다.
+    /// 지도에서 지울 마커 ID 목록.
     let removedIDs = previous.keys.filter { next[$0] == nil }
     if !removedIDs.isEmpty {
       layer.removePois(poiIDs: Array(removedIDs))
@@ -169,6 +239,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
 
     for marker in markers {
+      /// 마커에 적용할 스타일 ID.
       let styleID = marker.isSelected ? Identifier.selectedMarkerStyle : Identifier.markerStyle
       if let existing = self.markerPois[marker.id] {
         if previous[marker.id]?.isSelected != marker.isSelected {
@@ -176,9 +247,11 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         }
         continue
       }
+      /// 마커 POI 생성 옵션.
       let options = PoiOptions(styleID: styleID, poiID: marker.id)
       options.clickable = true
       options.rank = marker.isSelected ? 1 : 0
+      /// 마커를 올릴 지도 지점.
       let position = MapPoint(
         longitude: marker.coordinate.longitude,
         latitude: marker.coordinate.latitude
@@ -190,6 +263,11 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
+  /// 현재 위치 점을 지도에 올리거나 지운다.
+  ///
+  /// - Parameters:
+  ///   - coordinate: 현재 위치. 없으면 지운다.
+  ///   - map: 반영할 대상 카카오맵.
   private func applyCurrentLocation(_ coordinate: Coordinate?, to map: KakaoMap) {
     guard coordinate != self.appliedContent.currentLocation,
           let layer = map.getLabelManager().getLabelLayer(
@@ -202,19 +280,28 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     guard let coordinate = coordinate else {
       return
     }
+    /// 현재 위치 점 POI 생성 옵션.
     let options = PoiOptions(
       styleID: Identifier.currentLocationStyle,
       poiID: Identifier.currentLocationPoi
     )
+    /// 현재 위치 점을 올릴 지도 지점.
     let position = MapPoint(longitude: coordinate.longitude, latitude: coordinate.latitude)
     layer.addPoi(option: options, at: position)?.show()
   }
 
+  /// 도보 경로선과 출발지·도착지 마커를 지도에 올리거나 지운다.
+  ///
+  /// - Parameters:
+  ///   - route: 표시할 경로. 없으면 지운다.
+  ///   - map: 반영할 대상 카카오맵.
   private func applyRoute(_ route: MapRoutePath?, to map: KakaoMap) {
     guard route != self.appliedContent.route else {
       return
     }
+    /// 경로선을 관리하는 카카오맵 경로 관리자.
     let routeManager = map.getRouteManager()
+    /// 출발지와 도착지 마커를 올리는 레이블 레이어.
     let endpointLayer = map.getLabelManager().getLabelLayer(
       layerID: Identifier.routeEndpointLayer
     )
@@ -243,6 +330,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     else {
       return
     }
+    /// 경로선 생성 옵션.
     let options = RouteOptions(
       routeID: Identifier.routeID,
       styleID: Identifier.routeStyleSet,
@@ -257,20 +345,33 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     routeLayer.addRoute(option: options)?.show()
   }
 
+  /// 출발지 또는 도착지 마커를 지도에 올린다.
+  ///
+  /// - Parameters:
+  ///   - styleID: 적용할 스타일 ID.
+  ///   - poiID: 마커 POI의 ID.
+  ///   - coordinate: 마커를 올릴 좌표.
+  ///   - layer: 마커를 올릴 레이블 레이어.
   private func addEndpoint(
     styleID: String,
     poiID: String,
     coordinate: Coordinate,
     layer: LabelLayer?
   ) {
+    /// 출발지 또는 도착지 마커 POI 생성 옵션.
     let options = PoiOptions(styleID: styleID, poiID: poiID)
+    /// 마커를 올릴 지도 지점.
     let position = MapPoint(longitude: coordinate.longitude, latitude: coordinate.latitude)
     layer?.addPoi(option: options, at: position)?.show()
   }
 
   // MARK: Private - 스타일과 레이어
 
+  /// 마커 스타일, 레이블 레이어, 경로 스타일을 만든다.
+  ///
+  /// - Parameter map: 이벤트를 보낸 지도 표시 객체.
   private func prepareStylesAndLayers(on map: KakaoMap) {
+    /// 마커 스타일과 레이어를 관리하는 레이블 관리자.
     let labelManager = map.getLabelManager()
 
     self.addPoiStyle(
@@ -316,7 +417,9 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     self.addLabelLayer(Identifier.markerLayer, zOrder: 10_003, to: labelManager)
     self.addLabelLayer(Identifier.currentLocationLayer, zOrder: 10_004, to: labelManager)
 
+    /// 경로선 스타일과 레이어를 관리하는 경로 관리자.
     let routeManager = map.getRouteManager()
+    /// 경로선의 굵기와 색을 정한 스타일.
     let style = RouteStyle(styles: [
       PerLevelRouteStyle(
         width: 14,
@@ -332,18 +435,34 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     _ = routeManager.addRouteLayer(layerID: Identifier.routeLayer, zOrder: 10_001)
   }
 
+  /// 이미지 하나로 이루어진 마커 스타일을 등록한다.
+  ///
+  /// - Parameters:
+  ///   - styleID: 적용할 스타일 ID.
+  ///   - image: 마커에 쓸 이미지.
+  ///   - anchor: 이미지에서 좌표에 맞출 기준점. 0~1 비율이다.
+  ///   - labelManager: 레이블 관리자.
   private func addPoiStyle(
     _ styleID: String,
     image: UIImage,
     anchor: CGPoint,
     to labelManager: LabelManager
   ) {
+    /// 마커 아이콘의 이미지와 기준점 설정.
     let icon = PoiIconStyle(symbol: image, anchorPoint: anchor)
+    /// 마커 스타일. 아이콘 설정을 확대 수준별로 묶는다.
     let style = PoiStyle(styleID: styleID, styles: [PerLevelPoiStyle(iconStyle: icon, level: 0)])
     labelManager.addPoiStyle(style)
   }
 
+  /// 겹침 경쟁 없이 모두 표시하는 레이블 레이어를 등록한다.
+  ///
+  /// - Parameters:
+  ///   - layerID: 레이블 레이어 ID.
+  ///   - zOrder: 레이어의 겹침 순서. 클수록 위에 그려진다.
+  ///   - labelManager: 레이블 관리자.
   private func addLabelLayer(_ layerID: String, zOrder: Int, to labelManager: LabelManager) {
+    /// 레이블 레이어 생성 옵션.
     let options = LabelLayerOptions(
       layerID: layerID,
       competitionType: .none,
@@ -356,8 +475,14 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
 
   // MARK: Private - 카메라
 
+  /// 지도 중앙 지점과 확대 수준으로 현재 카메라를 만든다.
+  ///
+  /// - Parameter map: 이벤트를 보낸 지도 표시 객체.
+  /// - Returns: 지도 중앙의 좌표와 확대 수준.
   private func currentCamera(of map: KakaoMap) -> MapCamera {
+    /// 지도 뷰의 영역.
     let rect = map.viewRect
+    /// 지도 뷰 중앙에 해당하는 지리 좌표.
     let center = map.getPosition(CGPoint(x: rect.midX, y: rect.midY)).wgsCoord
     return MapCamera(
       center: Coordinate(latitude: center.latitude, longitude: center.longitude),
@@ -365,8 +490,10 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     )
   }
 
+  /// 마커 탭이 이어서 들어오지 않으면 빈 곳 탭을 전달하도록 예약한다.
   private func scheduleBlankTap() {
     self.pendingBlankTap?.cancel()
+    /// 잠시 뒤 빈 곳 탭을 전달할 작업.
     let workItem = DispatchWorkItem { [weak self] in
       guard let self = self else {
         return
@@ -377,22 +504,31 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     DispatchQueue.main.asyncAfter(deadline: .now() + Metric.blankTapDelay, execute: workItem)
   }
 
+  /// 지도 마커와 경로선에 쓰는 색상을 모아 둔다.
   private enum Palette {
+    /// 일반 장소 마커 색.
     static let marker = UIColor(red: 0.29, green: 0.50, blue: 0.22, alpha: 1)
+    /// 선택된 장소와 도착지 마커 색.
     static let selectedMarker = UIColor(red: 0.89, green: 0.35, blue: 0.20, alpha: 1)
+    /// 출발지 마커 색.
     static let origin = UIColor(red: 0.10, green: 0.55, blue: 0.97, alpha: 1)
+    /// 도보 경로선 색.
     static let route = UIColor(red: 0.29, green: 0.50, blue: 0.22, alpha: 0.95)
   }
 }
 
 // MARK: - MapControllerDelegate
 
+/// 카카오맵 엔진의 준비와 인증 결과를 처리한다.
 extension KakaoMapDisplay: MapControllerDelegate {
+  /// 엔진이 준비되면 기본 위치에 지도 뷰를 추가한다.
   func addViews() {
+    /// 지도의 초기 중심 지점.
     let position = MapPoint(
       longitude: MapCamera.defaultCenter.longitude,
       latitude: MapCamera.defaultCenter.latitude
     )
+    /// 지도 뷰 생성 정보.
     let info = MapviewInfo(
       viewName: Identifier.viewName,
       defaultPosition: position,
@@ -401,6 +537,11 @@ extension KakaoMapDisplay: MapControllerDelegate {
     self.controller?.addView(info)
   }
 
+  /// 지도 뷰가 만들어지면 스타일과 레이어를 만들고 보관한 내용을 반영한다.
+  ///
+  /// - Parameters:
+  ///   - viewName: 지도 뷰 이름.
+  ///   - viewInfoName: 지도 뷰 정보 이름.
   func addViewSucceeded(_ viewName: String, viewInfoName: String) {
     guard let map = self.controller?.getView(viewName) as? KakaoMap else {
       return
@@ -425,10 +566,18 @@ extension KakaoMapDisplay: MapControllerDelegate {
     self.delegate?.mapDisplayDidBecomeReady(self)
   }
 
+  /// 컨테이너 크기가 바뀌면 지도 뷰 영역도 맞춘다.
+  ///
+  /// - Parameter size: 새 크기.
   func containerDidResized(_ size: CGSize) {
     self.kakaoMap?.viewRect = CGRect(origin: .zero, size: size)
   }
 
+  /// 카카오맵 인증 실패를 화면에 알린다.
+  ///
+  /// - Parameters:
+  ///   - errorCode: 카카오맵 인증 오류 코드.
+  ///   - desc: 인증 오류 설명.
   func authenticationFailed(_ errorCode: Int, desc: String) {
     self.delegate?.mapDisplay(
       self,
@@ -439,8 +588,15 @@ extension KakaoMapDisplay: MapControllerDelegate {
 
 // MARK: - KakaoMapEventDelegate
 
+/// 카카오맵의 탭과 카메라 이동 이벤트를 처리한다.
 extension KakaoMapDisplay: KakaoMapEventDelegate {
+  /// 카메라 이동이나 마커 탭 직후가 아니면 빈 곳 탭으로 예약한다.
+  ///
+  /// - Parameters:
+  ///   - kakaoMap: 이벤트가 발생한 카카오맵.
+  ///   - point: 탭한 화면 좌표.
   func kakaoMapDidTapped(kakaoMap: KakaoMap, point: CGPoint) {
+    /// 탭이 들어온 현재 시각.
     let now = Date()
     guard now.timeIntervalSince(self.lastCameraMoveDate) > Metric.tapAfterCameraMoveInterval,
           now.timeIntervalSince(self.lastMarkerTapDate) > Metric.blankTapDelay
@@ -450,6 +606,13 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
     self.scheduleBlankTap()
   }
 
+  /// 장소 마커 탭을 화면에 전달한다.
+  ///
+  /// - Parameters:
+  ///   - kakaoMap: 이벤트가 발생한 카카오맵.
+  ///   - layerID: 레이블 레이어 ID.
+  ///   - poiID: 마커 POI의 ID.
+  ///   - position: 탭한 지도 위치.
   func poiDidTapped(kakaoMap: KakaoMap, layerID: String, poiID: String, position: MapPoint) {
     guard layerID == Identifier.markerLayer else {
       return
@@ -459,11 +622,21 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
     self.delegate?.mapDisplay(self, didTapMarkerWith: poiID)
   }
 
+  /// 카메라가 움직이기 시작하면 대기 중인 빈 곳 탭을 취소한다.
+  ///
+  /// - Parameters:
+  ///   - kakaoMap: 이벤트가 발생한 카카오맵.
+  ///   - by: 카메라 이동의 원인.
   func cameraWillMove(kakaoMap: KakaoMap, by: MoveBy) {
     self.lastCameraMoveDate = Date()
     self.pendingBlankTap?.cancel()
   }
 
+  /// 카메라가 멈추면 현재 카메라를 화면에 전달한다.
+  ///
+  /// - Parameters:
+  ///   - kakaoMap: 이벤트가 발생한 카카오맵.
+  ///   - by: 카메라 이동의 원인.
   func cameraDidStopped(kakaoMap: KakaoMap, by: MoveBy) {
     self.lastCameraMoveDate = Date()
     self.delegate?.mapDisplay(self, didStopMovingCameraTo: self.currentCamera(of: kakaoMap))

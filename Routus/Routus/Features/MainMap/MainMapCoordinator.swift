@@ -3,7 +3,9 @@ import UIKit
 
 /// 메인 지도 탐색 흐름의 화면 전환과 위치 권한 흐름을 담당한다.
 final class MainMapCoordinator: NSObject {
+  /// 위치 권한 안내 확인 여부를 저장하는 키를 모아 둔다.
   private enum Constant {
+    /// 위치 권한 안내를 이미 보았는지 저장하는 UserDefaults 키.
     static let hasSeenLocationIntroKey = "routus.hasSeenLocationIntro"
   }
 
@@ -11,17 +13,30 @@ final class MainMapCoordinator: NSObject {
 
   /// 탭 전환은 `AppCoordinator`가 맡는다.
   var onShowAIRoute: (() -> Void)?
+  /// 홈 탭으로 전환을 요청하는 동작.
   var onShowHome: (() -> Void)?
 
+  /// 홈 탭의 내비게이션 컨트롤러.
   private let navigationController: UINavigationController
+  /// 앱 전체에서 공유하는 서비스 묶음.
   private let dependencies: AppDependencies
+  /// 첫 실행 여부 같은 간단한 값을 저장하는 UserDefaults.
   private let defaults: UserDefaults
+  /// 메인 지도의 검색과 길찾기 상태를 관리하는 ViewModel.
   private let viewModel: MainMapViewModel
+  /// Coordinator가 연결한 메인 지도 화면.
   private weak var mainMapViewController: MainMapViewController?
+  /// 진행 중인 현재 위치 확인 작업.
   private var locationTask: Task<Void, Never>?
   /// 현재 위치를 확인하는 동안 길찾기 버튼을 반복해서 눌러도 한 번만 시작한다.
   private var isStartingRoute = false
 
+  /// 내비게이션 컨트롤러와 서비스 묶음으로 Coordinator와 ViewModel을 만든다.
+  ///
+  /// - Parameters:
+  ///   - navigationController: 화면 전환이 일어난 내비게이션 컨트롤러.
+  ///   - dependencies: 앱 전체에서 공유하는 서비스 묶음.
+  ///   - defaults: 값을 저장할 UserDefaults.
   init(
     navigationController: UINavigationController,
     dependencies: AppDependencies,
@@ -37,12 +52,16 @@ final class MainMapCoordinator: NSObject {
     super.init()
   }
 
+  /// 진행 중인 위치 확인 작업을 취소한다.
   deinit {
     self.locationTask?.cancel()
   }
 
   // MARK: Start
 
+  /// 메인 지도 화면에 ViewModel과 지도 표시 객체를 연결하고 위치 권한 변경을 구독한다.
+  ///
+  /// - Parameter viewController: 연결할 메인 지도 화면.
   func start(with viewController: MainMapViewController) {
     self.mainMapViewController = viewController
     viewController.viewModel = self.viewModel
@@ -65,6 +84,7 @@ final class MainMapCoordinator: NSObject {
   func mapDidAppearFirstTime() {
     switch self.dependencies.locationService.authorizationStatus {
     case .notDetermined:
+      /// 위치 권한 안내를 이미 보았는지 여부.
       let hasSeenIntro = self.defaults.bool(forKey: Constant.hasSeenLocationIntroKey)
       if !hasSeenIntro {
         self.mainMapViewController?.setLocationIntroVisible(true)
@@ -91,6 +111,9 @@ final class MainMapCoordinator: NSObject {
     self.mainMapViewController?.setLocationIntroVisible(false)
   }
 
+  /// 위치 권한이 바뀌면 현재 위치를 확인하거나 거부 안내를 보여준다.
+  ///
+  /// - Parameter status: 새 위치 권한 상태.
   private func locationAuthorizationDidChange(to status: CLAuthorizationStatus) {
     switch status {
     case .authorizedWhenInUse, .authorizedAlways:
@@ -122,6 +145,11 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
+  /// 현재 위치를 확인해 지도에 반영한다.
+  ///
+  /// - Parameters:
+  ///   - moveCamera: 확인한 위치로 지도를 옮길지 여부.
+  ///   - showsErrors: 실패했을 때 오류 안내를 보여줄지 여부.
   private func refreshCurrentLocation(moveCamera: Bool, showsErrors: Bool) {
     self.requestCurrentCoordinate(showsErrors: showsErrors) { [weak self] coordinate in
       guard let self = self else {
@@ -145,6 +173,7 @@ final class MainMapCoordinator: NSObject {
         return
       }
       do {
+        /// 확인한 현재 위치 좌표.
         let coordinate = try await self.dependencies.locationService.currentCoordinate()
         guard !Task.isCancelled else {
           return
@@ -163,6 +192,7 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: - 화면 전환
 
+  /// AI 루트 탭으로 전환을 요청한다.
   func showAIRoute() {
     self.onShowAIRoute?()
   }
@@ -172,6 +202,7 @@ final class MainMapCoordinator: NSObject {
     guard !(self.navigationController.topViewController is PlaceSearchViewController) else {
       return
     }
+    /// 새로 만든 장소 검색 화면.
     let viewController: PlaceSearchViewController = self.instantiate(
       storyboard: "PlaceSearch",
       identifier: "PlaceSearchViewController"
@@ -192,6 +223,7 @@ final class MainMapCoordinator: NSObject {
     guard self.navigationController.presentedViewController == nil else {
       return
     }
+    /// 새로 만든 지역 선택 화면.
     let viewController: RegionSelectionViewController = self.instantiate(
       storyboard: "RegionSelection",
       identifier: "RegionSelectionViewController"
@@ -221,6 +253,7 @@ final class MainMapCoordinator: NSObject {
     }
     self.viewModel.prepareForDetailEntry()
 
+    /// 새로 만든 장소 상세 화면.
     let viewController: PlaceDetailViewController = self.instantiate(
       storyboard: "PlaceDetail",
       identifier: "PlaceDetail"
@@ -240,6 +273,9 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: - 검색과 길찾기
 
+  /// 검색 화면을 닫고 현재 기준점으로 키워드 검색을 시작한다.
+  ///
+  /// - Parameter keyword: 검색어.
   private func submitKeywordSearch(_ keyword: String) {
     self.navigationController.popToRootViewController(animated: true)
     self.viewModel.submitSearch(
@@ -260,6 +296,7 @@ final class MainMapCoordinator: NSObject {
       }
       defer { self.isStartingRoute = false }
       do {
+        /// 확인한 현재 위치. 길찾기의 출발지로 쓴다.
         let origin = try await self.dependencies.locationService.currentCoordinate()
         self.viewModel.updateUserCoordinate(origin)
         self.viewModel.beginWalkingRoute(origin: origin, destination: place)
@@ -276,6 +313,11 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: - 안내
 
+  /// 위치 권한이나 확인 실패를 경고 창으로 알리고 다음 행동을 제안한다.
+  ///
+  /// - Parameters:
+  ///   - error: 알릴 위치 오류.
+  ///   - offersRegionSelection: 지역 직접 선택을 선택지로 보여줄지 여부.
   private func presentLocationProblem(
     _ error: LocationError,
     offersRegionSelection: Bool = true
@@ -283,6 +325,7 @@ final class MainMapCoordinator: NSObject {
     guard let presenter = self.topPresenter() else {
       return
     }
+    /// 위치 문제를 알리는 경고 창.
     let alert: UIAlertController
     switch error {
     case .denied, .restricted:
@@ -315,6 +358,7 @@ final class MainMapCoordinator: NSObject {
     presenter.present(alert, animated: true)
   }
 
+  /// 이 앱의 설정 화면을 연다.
   private func openSettings() {
     guard let url = URL(string: UIApplication.openSettingsURLString) else {
       return
@@ -322,7 +366,10 @@ final class MainMapCoordinator: NSObject {
     UIApplication.shared.open(url)
   }
 
+  /// 경고 창을 올릴 수 있는 가장 위의 화면을 찾는다.
+  /// - Returns: 화면에 올라와 있는 가장 위의 뷰 컨트롤러. 없으면 nil이다.
   private func topPresenter() -> UIViewController? {
+    /// 경고 창을 올릴 가장 위의 화면.
     var presenter: UIViewController? = self.navigationController
     while let presented = presenter?.presentedViewController {
       presenter = presented
@@ -330,8 +377,16 @@ final class MainMapCoordinator: NSObject {
     return presenter?.view.window == nil ? nil : presenter
   }
 
+  /// 스토리보드에서 지정한 ID의 뷰 컨트롤러를 만든다.
+  ///
+  /// - Parameters:
+  ///   - storyboard: 스토리보드 이름.
+  ///   - identifier: 스토리보드에서 지정한 Storyboard ID.
+  /// - Returns: 지정한 타입으로 만든 뷰 컨트롤러.
   private func instantiate<T: UIViewController>(storyboard: String, identifier: String) -> T {
+    /// 화면을 불러올 스토리보드.
     let storyboard = UIStoryboard(name: storyboard, bundle: nil)
+    /// 스토리보드에서 만든 뷰 컨트롤러.
     let instance = storyboard.instantiateViewController(withIdentifier: identifier)
     guard let viewController = instance as? T else {
       fatalError("\(identifier)를 \(T.self)로 만들 수 없어요. 스토리보드의 Custom Class를 확인해 주세요.")
@@ -342,7 +397,14 @@ final class MainMapCoordinator: NSObject {
 
 // MARK: - UINavigationControllerDelegate
 
+/// 상세 화면에서 지도로 돌아올 때 탐색 상태를 복원한다.
 extension MainMapCoordinator: UINavigationControllerDelegate {
+  /// 지도 화면이 다시 보이면 상세 진입 전의 탐색 상태를 복원한다.
+  ///
+  /// - Parameters:
+  ///   - navigationController: 화면 전환이 일어난 내비게이션 컨트롤러.
+  ///   - viewController: 새로 보이게 된 뷰 컨트롤러.
+  ///   - animated: 애니메이션을 적용할지 여부.
   func navigationController(
     _ navigationController: UINavigationController,
     didShow viewController: UIViewController,
@@ -358,7 +420,12 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
 
 // MARK: - UIGestureRecognizerDelegate
 
+/// 내비게이션 바를 숨겨도 화면 가장자리 스와이프로 뒤로 가게 한다.
 extension MainMapCoordinator: UIGestureRecognizerDelegate {
+  /// 화면이 두 개 이상 쌓여 있을 때만 스와이프 뒤로 가기를 허용한다.
+  ///
+  /// - Parameter gestureRecognizer: 시작하려는 제스처 인식기.
+  /// - Returns: 스와이프 뒤로 가기를 시작해도 되면 true.
   func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
     return self.navigationController.viewControllers.count > 1
   }

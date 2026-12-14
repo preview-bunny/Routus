@@ -7,11 +7,20 @@
 
 import UIKit
 
+/// 앱 장면의 생명주기를 관리하고 첫 화면에 Coordinator를 연결한다.
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
+  /// 앱 창. Main.storyboard가 만든다.
   var window: UIWindow?
+  /// 앱 전체 화면 구성을 맡는 최상위 Coordinator.
   private var appCoordinator: AppCoordinator?
 
+  /// 장면이 연결되면 탭 바에 최상위 Coordinator를 연결한다.
+  ///
+  /// - Parameters:
+  ///   - scene: 연결되거나 백그라운드로 가는 장면.
+  ///   - session: 장면 세션.
+  ///   - connectionOptions: 장면 연결 옵션.
   func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -23,6 +32,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     else {
       return
     }
+    /// 탭 바에 연결할 최상위 Coordinator.
     let coordinator = AppCoordinator(
       tabBarController: tabBarController,
       dependencies: AppDependencies()
@@ -31,6 +41,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     self.appCoordinator = coordinator
   }
 
+  /// 앱이 백그라운드로 가기 전에 Core Data 변경 사항을 저장한다.
+  ///
+  /// - Parameter scene: 연결되거나 백그라운드로 가는 장면.
   func sceneDidEnterBackground(_ scene: UIScene) {
     // Save changes in the application's managed object context when the application
     // transitions to the background.

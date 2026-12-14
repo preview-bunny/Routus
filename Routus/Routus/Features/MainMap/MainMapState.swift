@@ -4,31 +4,46 @@ import Foundation
 
 /// 지도 중심과 확대 정도. `zoomLevel`이 클수록 더 확대된 상태다.
 nonisolated struct MapCamera: Equatable, Sendable {
+  /// 지도의 기본 확대 수준.
   static let defaultZoomLevel = 16
   /// 첫 실행에서 위치를 확인하기 전에 보여줄 기본 지역(성수역).
   static let defaultCenter = Coordinate(latitude: 37.5445, longitude: 127.0560)
+  /// 위치를 확인하기 전에 쓰는 기본 지도 카메라.
   static let `default` = MapCamera(center: defaultCenter, zoomLevel: defaultZoomLevel)
 
+  /// 카메라가 바라보는 지도 중심 좌표.
   var center: Coordinate
+  /// 지도 확대 수준. 클수록 더 확대된 상태다.
   var zoomLevel: Int
 }
 
 // MARK: - 검색 상태
 
+/// 장소 검색의 진행 상태를 나타낸다.
 nonisolated enum SearchState: Equatable, Sendable {
+  /// 아직 검색하지 않은 상태.
   case idle
+  /// 검색 요청을 보내고 응답을 기다리는 상태.
   case loading(request: PlaceSearchRequest)
+  /// 검색이 성공해 장소가 한 곳 이상 있는 상태.
   case results(mode: PlaceSearchMode, places: [Place])
+  /// 검색이 성공했지만 결과가 없는 상태.
   case empty(mode: PlaceSearchMode)
+  /// 검색이 실패한 상태. 같은 지역의 이전 결과가 있으면 함께 보관한다.
   case failed(request: PlaceSearchRequest, previousResults: [Place]?)
 }
 
 // MARK: - 도보 경로 상태
 
+/// 도보 길찾기의 진행 상태를 나타낸다.
 nonisolated enum WalkingRouteState: Equatable, Sendable {
+  /// 길찾기를 하지 않는 상태.
   case idle
+  /// 도보 경로를 조회하는 중인 상태.
   case loading(origin: Coordinate, destination: Place)
+  /// 도보 경로를 받아 지도에 표시하는 상태.
   case loaded(origin: Coordinate, destination: Place, route: WalkingRoute)
+  /// 도보 경로 조회가 실패한 상태.
   case failed(origin: Coordinate, destination: Place, message: String)
 }
 
@@ -36,13 +51,21 @@ nonisolated enum WalkingRouteState: Equatable, Sendable {
 
 /// 상세로 이동하기 직전의 탐색 상태. 상세에서 돌아오거나 안내를 종료할 때 복원한다.
 nonisolated struct MapBrowsingSnapshot: Equatable, Sendable {
+  /// 상세 진입 전의 검색 기준 지역.
   var region: SearchRegion?
+  /// 상세 진입 전에 마지막으로 보낸 검색 요청.
   var lastRequest: PlaceSearchRequest?
+  /// 상세 진입 전의 검색 상태와 결과.
   var searchState: SearchState
+  /// 상세 진입 전의 지도 중심과 확대 수준.
   var camera: MapCamera
+  /// 상세 진입 전에 결과 시트가 열려 있었는지 여부.
   var isSheetOpen: Bool
+  /// 상세 진입 전에 지도만 보기였는지 여부.
   var isChromeHidden: Bool
+  /// 상세 진입 전에 선택돼 있던 장소 ID.
   var selectedPlaceID: String?
+  /// 상세 진입 전의 결과 목록 스크롤 위치.
   var resultsScrollOffset: Double
 }
 
@@ -50,7 +73,10 @@ nonisolated struct MapBrowsingSnapshot: Equatable, Sendable {
 
 /// 지도 위에 표시할 검색 상태 안내.
 nonisolated enum StatusBanner: Equatable, Sendable {
+  /// 검색 중임을 알리는 안내.
   case loading
+  /// 검색 결과가 없음을 알리는 안내.
   case empty(mode: PlaceSearchMode)
+  /// 검색 실패와 이전 결과 표시 여부를 알리는 안내.
   case failed(message: String, hasPreviousResults: Bool)
 }

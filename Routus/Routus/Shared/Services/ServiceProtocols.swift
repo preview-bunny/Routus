@@ -3,21 +3,39 @@ import Foundation
 
 // MARK: - 공통 서비스 계약
 
+/// 두 지점 사이의 도보 경로를 조회하는 서비스 계약.
 nonisolated protocol WalkingRouteService: Sendable {
+  /// 두 지점 사이의 도보 경로를 조회한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 출발지 좌표.
+  ///   - destination: 도착지 좌표.
+  /// - Returns: 조회한 도보 경로.
+  /// - Throws: 요청이 실패하거나 경로가 없으면 `ServiceError`.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute
 }
 
 /// 동네나 역 이름으로 검색 기준 지역을 찾는다.
 nonisolated protocol RegionSearchService: Sendable {
+  /// 동네나 역 이름으로 검색 기준 지역 후보를 찾는다.
+  ///
+  /// - Parameter query: 검색어.
+  /// - Returns: 지역 후보 목록.
+  /// - Throws: 요청이 실패하면 `ServiceError`.
   func searchRegions(matching query: String) async throws -> [SearchRegion]
 }
 
+/// 현재 위치 좌표를 확인하는 서비스 계약.
 protocol LocationService: AnyObject {
+  /// 현재 위치 좌표를 확인한다.
+  /// - Returns: 현재 위치 좌표.
+  /// - Throws: 권한이 없거나 위치를 확인하지 못하면 `LocationError`.
   func currentCoordinate() async throws -> Coordinate
 }
 
 /// 위치 권한 상태 조회와 요청. `LocationService`와 같은 객체가 구현한다.
 protocol LocationAuthorizing: AnyObject {
+  /// 현재 위치 권한 상태.
   var authorizationStatus: CLAuthorizationStatus { get }
   /// 권한이 아직 결정되지 않은 경우에만 시스템 팝업을 요청한다.
   func requestWhenInUseAuthorizationIfNeeded()
@@ -27,6 +45,7 @@ protocol LocationAuthorizing: AnyObject {
 
 // MARK: - 오류
 
+/// 카카오 API 호출과 경로 조회에서 발생하는 오류.
 nonisolated enum ServiceError: Error, Equatable {
   /// 통신 자체가 실패했다.
   case network
@@ -38,12 +57,14 @@ nonisolated enum ServiceError: Error, Equatable {
   case serviceDisabled
   /// 호출 한도를 넘었다.
   case rateLimited
+  /// 서버가 정상 응답이 아닌 상태 코드를 돌려준 경우.
   case server(statusCode: Int)
   /// 두 지점을 잇는 도보 경로를 찾지 못했다.
   case noRoute
   /// 출발지와 목적지가 도보 경로를 만들기에 너무 멀다.
   case routeTooFar
 
+  /// 사용자에게 보여줄 오류 안내 문구.
   var userMessage: String {
     switch self {
     case .network:
@@ -66,11 +87,16 @@ nonisolated enum ServiceError: Error, Equatable {
   }
 }
 
+/// 현재 위치 확인에서 발생하는 오류.
 enum LocationError: Error, Equatable {
+  /// 사용자가 위치 접근 권한을 거부한 경우.
   case denied
+  /// 기기 제한으로 위치 서비스를 쓸 수 없는 경우.
   case restricted
+  /// 권한은 있지만 현재 위치를 확인하지 못한 경우.
   case unavailable
 
+  /// 사용자에게 보여줄 오류 안내 문구.
   var userMessage: String {
     switch self {
     case .denied: return "위치 접근 권한이 꺼져 있어요."

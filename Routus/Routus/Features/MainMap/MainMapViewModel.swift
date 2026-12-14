@@ -5,7 +5,9 @@ import Foundation
 final class MainMapViewModel {
   // MARK: Dependencies
 
+  /// 장소를 검색하는 서비스.
   private let placeSearchService: PlaceSearchService
+  /// 도보 경로를 조회하는 서비스.
   private let walkingRouteService: WalkingRouteService
 
   // MARK: Output
@@ -13,35 +15,55 @@ final class MainMapViewModel {
   /// 상태가 바뀔 때마다 호출된다.
   var onChange: (() -> Void)?
 
+  /// 현재 검색 상태.
   private(set) var searchState: SearchState = .idle
+  /// 현재 도보 길찾기 상태.
   private(set) var routeState: WalkingRouteState = .idle
+  /// 사용자가 직접 고른 검색 기준 지역. 없으면 현재 위치를 쓴다.
   private(set) var region: SearchRegion?
+  /// 마지막으로 보낸 검색 요청.
   private(set) var lastRequest: PlaceSearchRequest?
+  /// 확인한 사용자의 현재 위치.
   private(set) var userCoordinate: Coordinate?
+  /// 결과 시트가 열려 있는지 여부.
   private(set) var isSheetOpen = false
+  /// 검색창과 탐색 버튼을 숨긴 지도만 보기 상태인지 여부.
   private(set) var isChromeHidden = false
+  /// 지도에서 선택한 장소 ID.
   private(set) var selectedPlaceID: String?
   /// 결과 목록의 스크롤 위치. 시트를 접거나 상세에서 돌아와도 유지한다.
   var resultsScrollOffset: Double = 0
+  /// 지도의 현재 중심과 확대 수준.
   private(set) var camera = MapCamera.default
   /// 화면이 한 번만 소비하는 지도 이동 요청.
   private(set) var pendingCameraTarget: MapCamera?
+  /// 상세 화면으로 이동하기 직전에 보관한 탐색 상태.
   private(set) var detailEntrySnapshot: MapBrowsingSnapshot?
 
   // MARK: Private state
 
+  /// 진행 중인 검색 작업.
   private var searchTask: Task<Void, Never>?
+  /// 진행 중인 경로 조회 작업.
   private var routeTask: Task<Void, Never>?
+  /// 검색 요청을 구분하는 번호. 최신 요청만 반영하는 데 쓴다.
   private var searchGeneration = 0
+  /// 경로 요청을 구분하는 번호. 종료 뒤 늦은 응답을 무시하는 데 쓴다.
   private var routeGeneration = 0
   /// 직전에 성공한 결과와 그 기준점. 같은 지역에서 실패했을 때 `이전 검색 결과`로 보여준다.
   private var lastSuccess: (center: Coordinate, places: [Place])?
 
+  /// 검색과 경로 서비스를 받아 ViewModel을 만든다.
+  ///
+  /// - Parameters:
+  ///   - placeSearchService: 장소 검색 서비스.
+  ///   - walkingRouteService: 도보 경로 조회 서비스.
   init(placeSearchService: PlaceSearchService, walkingRouteService: WalkingRouteService) {
     self.placeSearchService = placeSearchService
     self.walkingRouteService = walkingRouteService
   }
 
+  /// 진행 중인 검색과 경로 작업을 취소한다.
   deinit {
     self.searchTask?.cancel()
     self.routeTask?.cancel()
@@ -49,6 +71,7 @@ final class MainMapViewModel {
 
   // MARK: Derived
 
+  /// 길찾기가 진행 중인지 여부.
   var isRouteActive: Bool {
     return self.routeState != .idle
   }
@@ -70,6 +93,7 @@ final class MainMapViewModel {
     return self.isRouteActive ? [] : self.places
   }
 
+  /// 실패 후 이전 검색 결과를 보여주는 중인지 여부.
   var isShowingPreviousResults: Bool {
     if case let .failed(_, previous) = self.searchState {
       return previous != nil
@@ -82,6 +106,7 @@ final class MainMapViewModel {
     return self.region?.center ?? self.userCoordinate ?? MapCamera.defaultCenter
   }
 
+  /// 결과 시트에 표시할 제목.
   var resultsTitle: String {
     if self.isShowingPreviousResults {
       return "이전 검색 결과"
@@ -98,6 +123,7 @@ final class MainMapViewModel {
     }
   }
 
+  /// 지도 위에 표시할 검색 상태 안내. 없으면 nil이다.
   var statusBanner: StatusBanner? {
     guard !self.isRouteActive else {
       return nil
@@ -127,10 +153,14 @@ final class MainMapViewModel {
     return !self.isRouteActive && !self.isChromeHidden
   }
 
+  /// 마지막 검색 실패의 사용자용 메시지.
   private var lastErrorMessage: String?
 
   // MARK: Input - 위치와 지도
 
+  /// 사용자의 현재 위치를 갱신한다.
+  ///
+  /// - Parameter coordinate: 확인한 현재 위치.
   func updateUserCoordinate(_ coordinate: Coordinate) {
     self.userCoordinate = coordinate
     self.notify()
@@ -150,7 +180,13 @@ final class MainMapViewModel {
     return self.pendingCameraTarget
   }
 
+  /// 지도를 지정한 위치로 옮기도록 요청한다.
+  ///
+  /// - Parameters:
+  ///   - center: 이동할 중심 좌표.
+  ///   - zoomLevel: 지도 확대 수준. nil이면 현재 수준을 유지한다.
   func moveCamera(to center: Coordinate, zoomLevel: Int? = nil) {
+    /// 이동할 카메라 위치.
     let target = MapCamera(center: center, zoomLevel: zoomLevel ?? self.camera.zoomLevel)
     self.camera = target
     self.pendingCameraTarget = target
@@ -159,9 +195,13 @@ final class MainMapViewModel {
 
   // MARK: Input - 검색
 
+  /// 검색을 시작한다. 이전 검색이 진행 중이면 취소하고 최신 요청만 반영한다.
+  ///
+  /// - Parameter request: 검색 요청.
   func submitSearch(_ request: PlaceSearchRequest) {
     self.searchTask?.cancel()
     self.searchGeneration += 1
+    /// 이번 검색 요청의 번호.
     let generation = self.searchGeneration
 
     self.lastRequest = request
@@ -177,6 +217,7 @@ final class MainMapViewModel {
         return
       }
       do {
+        /// 서버에서 받은 검색 결과.
         let response = try await self.placeSearchService.search(request)
         self.finishSearch(generation: generation, request: request, response: response)
       } catch is CancellationError {
@@ -187,6 +228,7 @@ final class MainMapViewModel {
     }
   }
 
+  /// 실패한 검색을 같은 입력으로 다시 보낸다.
   func retrySearch() {
     guard case let .failed(request, _) = self.searchState else {
       return
@@ -218,11 +260,15 @@ final class MainMapViewModel {
 
   // MARK: Input - 결과 시트와 마커
 
+  /// 결과 시트를 접는다. 결과와 마커는 유지한다.
   func closeSheet() {
     self.isSheetOpen = false
     self.notify()
   }
 
+  /// 장소를 선택하고 결과 시트를 연다.
+  ///
+  /// - Parameter id: 선택할 장소 ID.
   func selectPlace(id: String) {
     guard self.places.contains(where: { $0.id == id }) else {
       return
@@ -233,6 +279,7 @@ final class MainMapViewModel {
     self.notify()
   }
 
+  /// 선택된 장소를 해제한다.
   func deselectPlace() {
     guard self.selectedPlaceID != nil else {
       return
@@ -276,9 +323,15 @@ final class MainMapViewModel {
     self.detailEntrySnapshot = self.makeSnapshot()
   }
 
+  /// 도보 경로 조회를 시작한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 출발지 좌표.
+  ///   - destination: 도착지 장소.
   func beginWalkingRoute(origin: Coordinate, destination: Place) {
     self.routeTask?.cancel()
     self.routeGeneration += 1
+    /// 이번 경로 요청의 번호.
     let generation = self.routeGeneration
 
     self.selectedPlaceID = nil
@@ -290,6 +343,7 @@ final class MainMapViewModel {
         return
       }
       do {
+        /// 서버에서 받은 도보 경로.
         let route = try await self.walkingRouteService.route(
           from: origin,
           to: destination.coordinate
@@ -313,6 +367,7 @@ final class MainMapViewModel {
     }
   }
 
+  /// 실패한 경로 조회를 같은 출발지와 목적지로 다시 보낸다.
   func retryWalkingRoute() {
     guard case let .failed(origin, destination, _) = self.routeState else {
       return
@@ -347,6 +402,12 @@ final class MainMapViewModel {
 
   // MARK: Private - 검색 결과 반영
 
+  /// 최신 요청의 검색 결과만 상태에 반영한다.
+  ///
+  /// - Parameters:
+  ///   - generation: 요청을 구분하는 번호. 최신 번호와 다르면 무시한다.
+  ///   - request: 응답을 받은 검색 요청.
+  ///   - response: 서버에서 받은 응답.
   private func finishSearch(
     generation: Int,
     request: PlaceSearchRequest,
@@ -369,10 +430,17 @@ final class MainMapViewModel {
     self.notify()
   }
 
+  /// 최신 요청의 검색 실패를 상태에 반영한다. 같은 지역의 이전 결과가 있으면 함께 보관한다.
+  ///
+  /// - Parameters:
+  ///   - generation: 요청을 구분하는 번호. 최신 번호와 다르면 무시한다.
+  ///   - request: 실패한 검색 요청.
+  ///   - error: 발생한 오류.
   private func failSearch(generation: Int, request: PlaceSearchRequest, error: Error) {
     guard generation == self.searchGeneration else {
       return
     }
+    /// 같은 지역에서 직전에 성공한 결과.
     let previous: [Place]?
     if let success = self.lastSuccess, success.center == request.center {
       previous = success.places
@@ -387,6 +455,13 @@ final class MainMapViewModel {
 
   // MARK: Private - 경로 반영
 
+  /// 종료되지 않은 길찾기의 경로 결과를 상태에 반영한다.
+  ///
+  /// - Parameters:
+  ///   - generation: 요청을 구분하는 번호. 최신 번호와 다르면 무시한다.
+  ///   - origin: 출발지 좌표.
+  ///   - destination: 도착지 장소.
+  ///   - route: 조회한 도보 경로.
   private func finishRoute(
     generation: Int,
     origin: Coordinate,
@@ -400,10 +475,18 @@ final class MainMapViewModel {
     self.notify()
   }
 
+  /// 종료되지 않은 길찾기의 조회 실패를 상태에 반영한다.
+  ///
+  /// - Parameters:
+  ///   - generation: 요청을 구분하는 번호. 최신 번호와 다르면 무시한다.
+  ///   - origin: 출발지 좌표.
+  ///   - destination: 도착지 장소.
+  ///   - error: 발생한 오류.
   private func failRoute(generation: Int, origin: Coordinate, destination: Place, error: Error) {
     guard generation == self.routeGeneration, self.isRouteActive else {
       return
     }
+    /// 경로 조회 실패를 알리는 사용자용 메시지.
     let message = (error as? ServiceError)?.userMessage ?? "경로를 불러오지 못했어요."
     self.routeState = .failed(origin: origin, destination: destination, message: message)
     self.notify()
@@ -411,6 +494,8 @@ final class MainMapViewModel {
 
   // MARK: Private - 스냅샷
 
+  /// 지금의 탐색 상태를 스냅샷으로 만든다.
+  /// - Returns: 지금의 탐색 상태를 담은 스냅샷.
   private func makeSnapshot() -> MapBrowsingSnapshot {
     return MapBrowsingSnapshot(
       region: self.region,
@@ -424,6 +509,9 @@ final class MainMapViewModel {
     )
   }
 
+  /// 스냅샷의 탐색 상태를 되돌린다. 진행 중이던 검색은 취소한다.
+  ///
+  /// - Parameter snapshot: 되돌릴 탐색 상태.
   private func restore(_ snapshot: MapBrowsingSnapshot) {
     // 진행 중이던 검색은 상태를 덮어쓰지 않도록 취소한다.
     self.searchTask?.cancel()
@@ -440,6 +528,7 @@ final class MainMapViewModel {
     self.pendingCameraTarget = snapshot.camera
   }
 
+  /// 상태가 바뀌었음을 화면에 알린다.
   private func notify() {
     self.onChange?()
   }
