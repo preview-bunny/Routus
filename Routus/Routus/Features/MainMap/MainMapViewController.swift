@@ -16,12 +16,10 @@ final class MainMapViewController: UIViewController {
 
   /// AI 추천과 가까운 곳 카드를 담은 스택.
   /// 지도를 현재 위치로 옮기는 버튼.
-  /// 검색 기준 지역을 직접 고르는 버튼.
   /// 장소 검색 화면으로 이동하는 검색창.
   /// 카카오맵을 붙이는 영역.
   @IBOutlet private weak var mapContainerView: UIView!
   @IBOutlet private weak var searchBarView: UIView!
-  @IBOutlet private weak var regionButton: UIButton!
   @IBOutlet private weak var locateButton: UIButton!
   @IBOutlet private weak var cardsStackView: UIStackView!
 
@@ -147,21 +145,49 @@ final class MainMapViewController: UIViewController {
     self.removeAppActivityObservers()
   }
 
+  // MARK: - 화면 전환
+
+  /// 스토리보드 세그웨이의 대상 화면을 코디네이터에 전달한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 스토리보드에서 실행할 전환이다.
+  ///   - sender: 전환을 시작한 요소 또는 선택한 장소다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+
+    switch segue.destination {
+    case let search as PlaceSearchViewController:
+      self.coordinator?.preparePlaceSearch(search)
+    case let regionSelection as RegionSelectionViewController:
+      self.coordinator?.prepareRegionSelection(
+        regionSelection,
+        initialQuery: sender as? RegionSelectionQuery
+      )
+    case let detail as PlaceDetailViewController:
+      /// 결과 목록이나 지도 마커에서 선택한 장소다.
+      guard let place = sender as? Place else { return }
+
+      self.coordinator?.preparePlaceDetail(detail, place: place)
+    default:
+      break
+    }
+  }
+
+  /// 지역 검색 결과 또는 위치 안내에서 스토리보드에 정의된 지역 선택 시트를 연다.
+  ///
+  /// - Parameter query: 장소 검색에서 찾은 지역 후보다. 위치 안내에서는 nil이다.
+  func showRegionSelection(query: RegionSelectionQuery? = nil) {
+    self.performSegue(withIdentifier: "ShowRegionSelection", sender: query)
+  }
+
+  /// 선택한 결과를 스토리보드의 상세 세그웨이로 전달한다.
+  ///
+  /// - Parameter place: 목록이나 마커에서 선택한 장소다.
+  func showPlaceDetail(for place: Place) {
+    self.performSegue(withIdentifier: "ShowPlaceDetail", sender: place)
+  }
+
   // MARK: Actions
-
-  /// 검색창을 누르면 장소 검색 화면을 연다.
-  ///
-  /// - Parameter sender: 동작을 일으킨 버튼.
-  @IBAction private func searchBarDidTap(_ sender: UIButton) {
-    self.coordinator?.showPlaceSearch()
-  }
-
-  /// 지역 직접 선택 시트를 연다.
-  ///
-  /// - Parameter sender: 동작을 일으킨 버튼.
-  @IBAction private func regionButtonDidTap(_ sender: UIButton) {
-    self.coordinator?.showRegionSelection()
-  }
 
   /// 지도를 현재 위치로 옮긴다.
   ///
@@ -256,27 +282,10 @@ final class MainMapViewController: UIViewController {
     self.sheetCloseButton.setImage(UIImage(systemName: "xmark"), for: .normal)
     self.sheetCloseButton.tintColor = .label
 
-    /// 지역 버튼의 모양 설정.
-    var regionConfiguration = UIButton.Configuration.plain()
-    regionConfiguration.image = UIImage(systemName: "mappin.and.ellipse")
-    regionConfiguration.imagePadding = 6
-    regionConfiguration.baseForegroundColor = .brandGreen
-    regionConfiguration.contentInsets = NSDirectionalEdgeInsets(
-      top: 6, leading: 12, bottom: 6, trailing: 12
-    )
-    regionConfiguration.title = Self.defaultRegionTitle
-    regionConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
-      /// 지역 버튼 제목의 글자 속성.
-      var attributes = $0
-      attributes.font = UIFont.preferredFont(forTextStyle: .footnote)
-      return attributes
-    }
-    self.regionButton.configuration = regionConfiguration
-
     self.resultsSheetView.layer.cornerRadius = Metric.sheetCornerRadius
     self.resultsSheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
 
-    [self.searchBarView, self.regionButton, self.locateButton, self.statusBannerView,
+    [self.searchBarView, self.locateButton, self.statusBannerView,
      self.resultsSheetView, self.routePanelView].forEach { Self.applyShadow(to: $0) }
     self.cardsStackView.arrangedSubviews.forEach { Self.applyShadow(to: $0) }
 
@@ -294,9 +303,6 @@ final class MainMapViewController: UIViewController {
     self.resultsTableView.separatorStyle = .none
     self.resultsTableView.contentInset.bottom = 12
   }
-
-  /// 기준 지역을 고르기 전 지역 버튼의 제목.
-  private static let defaultRegionTitle = "지역 직접 선택"
 
   /// 뷰에 공통 그림자를 입힌다.
   ///
@@ -357,7 +363,7 @@ final class MainMapViewController: UIViewController {
         destination: destination.coordinate,
         points: route.coordinates
       )
-    case let .failed(origin, destination, _):
+    case let .failed(origin, destination):
       return MapRoutePath(origin: origin, destination: destination.coordinate, points: nil)
     }
   }
@@ -367,7 +373,7 @@ final class MainMapViewController: UIViewController {
     switch self.viewModel.routeState {
     case .idle:
       self.fittedRouteKey = nil
-    case let .loading(origin, destination), let .failed(origin, destination, _):
+    case let .loading(origin, destination), let .failed(origin, destination):
       self.fitRoute(
         key: "pending-\(destination.id)",
         coordinates: [origin, destination.coordinate]
@@ -393,7 +399,7 @@ final class MainMapViewController: UIViewController {
     self.mapDisplay.fit(coordinates)
   }
 
-  /// 검색창과 탐색 버튼, 지역 버튼, 경로 패널의 표시를 맞춘다.
+  /// 검색창과 탐색 버튼, 경로 패널의 표시를 맞춘다.
   private func renderChrome() {
     /// 검색창과 탐색 버튼을 보여줄지 여부.
     let isChromeVisible = self.viewModel.isChromeVisible
@@ -401,15 +407,7 @@ final class MainMapViewController: UIViewController {
     let isRouteActive = self.viewModel.isRouteActive
 
     self.searchBarView.isHidden = !isChromeVisible
-    self.regionButton.isHidden = !isChromeVisible
     self.cardsStackView.isHidden = !isChromeVisible
-
-    /// 제목을 바꿀 지역 버튼 설정.
-    var configuration = self.regionButton.configuration
-    configuration?.title = self.viewModel.region.map { "\($0.name) · 지역 변경" }
-      ?? Self.defaultRegionTitle
-    self.regionButton.configuration = configuration
-    self.regionButton.accessibilityValue = self.viewModel.region?.name
 
     self.routePanelView.isHidden = !isRouteActive
   }
@@ -557,9 +555,9 @@ final class MainMapViewController: UIViewController {
         PlaceFormatters.walkingDurationText(seconds: route.expectedTravelTimeSeconds),
         PlaceFormatters.distanceText(meters: route.distanceMeters)
       ].joined(separator: " · ")
-    case let .failed(_, destination, message):
+    case let .failed(_, destination):
       self.routeTitleLabel.text = "\(destination.name)까지"
-      self.routeInfoLabel.text = "경로를 불러오지 못했어요. \(message)"
+      self.routeInfoLabel.text = self.viewModel.routeFailureMessage ?? "경로를 불러오지 못했어요."
       self.routeRetryButton.isHidden = false
     }
   }
@@ -671,7 +669,10 @@ extension MainMapViewController: UITableViewDelegate {
   ///   - indexPath: 대상 행의 위치.
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
-    self.coordinator?.showPlaceDetail(self.renderedPlaces[indexPath.row])
+    self.coordinator?.openPlace(
+      self.renderedPlaces[indexPath.row],
+      mode: self.viewModel.lastRequest?.mode ?? .keyword
+    )
   }
 
   /// 결과 목록의 스크롤 위치를 ViewModel에 보관한다.
@@ -707,7 +708,7 @@ extension MainMapViewController: MapDisplayingDelegate {
     }
     // 처음 탭하면 선택하고, 선택된 마커를 다시 탭하면 상세를 연다.
     if self.viewModel.selectedPlaceID == id {
-      self.coordinator?.showPlaceDetail(place)
+      self.coordinator?.openPlace(place, mode: self.viewModel.lastRequest?.mode ?? .keyword)
     } else {
       self.viewModel.selectPlace(id: id)
     }

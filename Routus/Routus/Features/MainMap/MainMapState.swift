@@ -44,7 +44,7 @@ nonisolated enum WalkingRouteState: Equatable, Sendable {
   /// 도보 경로를 받아 지도에 표시하는 상태.
   case loaded(origin: Coordinate, destination: Place, route: WalkingRoute)
   /// 도보 경로 조회가 실패한 상태.
-  case failed(origin: Coordinate, destination: Place, message: String)
+  case failed(origin: Coordinate, destination: Place)
 }
 
 // MARK: - 탐색 상태 보관

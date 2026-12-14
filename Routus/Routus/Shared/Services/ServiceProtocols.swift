@@ -33,6 +33,24 @@ protocol LocationService: AnyObject {
   func currentCoordinate() async throws -> Coordinate
 }
 
+/// 즐겨찾기에 저장된 장소와 추천 활동을 관리하는 공통 계약이다.
+@MainActor
+protocol FavoritesStore {
+  /// 저장한 장소와 추천 활동을 불러온다.
+  ///
+  /// - Returns: 저장한 즐겨찾기 목록이다.
+  /// - Throws: 기존 즐겨찾기를 읽지 못한 경우 오류를 던진다.
+  func loadFavorites() throws -> [FavoritePlace]
+
+  /// 장소와 추천 활동을 즐겨찾기에 저장한다.
+  ///
+  /// - Parameters:
+  ///   - place: 즐겨찾기에 저장할 장소다.
+  ///   - recommendation: 함께 저장할 추천 활동이다. 추천 활동이 없으면 nil이다.
+  /// - Throws: 장소를 저장하지 못한 경우 오류를 던진다.
+  func save(_ place: Place, recommendation: Recommendation?) throws
+}
+
 /// 위치 권한 상태 조회와 요청. `LocationService`와 같은 객체가 구현한다.
 protocol LocationAuthorizing: AnyObject {
   /// 현재 위치 권한 상태.

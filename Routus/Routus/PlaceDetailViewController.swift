@@ -145,7 +145,7 @@ final class PlaceDetailViewController: UIViewController {
   /// 이전 지도 응답이 새 장소를 덮어쓰지 않도록 취소할 수 있는 조회 작업입니다.
   private var mapTask: Task<Void, Never>?
   /// 미니 지도 조회가 처음 필요할 때 생성하는 서비스입니다.
-  private lazy var mapService = KakaoStaticMapService(apiKey: ApiKey.value)
+  private lazy var mapService = KakaoStaticMapService(apiKey: KakaoAPIKey.restAPIKey)
 
   /// 상세 화면을 떠날 때 복원할 내비게이션 바의 숨김 상태입니다.
   private var wasNavigationBarHidden: Bool?

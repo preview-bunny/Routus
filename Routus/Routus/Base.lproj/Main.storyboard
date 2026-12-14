@@ -103,7 +103,7 @@
 </state>
 <accessibility key="accessibilityConfiguration" label="장소 검색" hint="장소 검색 화면을 엽니다"/>
 <connections>
-<action selector="searchBarDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="2Ju-QP-GiO"/>
+<segue destination="SearchStoryboardReference" kind="show" identifier="ShowPlaceSearch" id="2Ju-QP-GiO"/>
 </connections>
 </button>
 </subviews>
@@ -123,23 +123,6 @@
 </constraints>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="24"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="4qR-SP-vdW">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="backgroundColor" name="CardPaper"/>
-<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
-<state key="normal" title="지역 직접 선택">
-<color key="titleColor" name="BrandGreen"/>
-</state>
-<constraints>
-<constraint firstItem="4qR-SP-vdW" firstAttribute="height" constant="32" id="CVA-Uf-6Bi"/>
-<constraint firstItem="4qR-SP-vdW" firstAttribute="width" relation="greaterThanOrEqual" constant="132" id="Cy3-Dy-ZGw"/>
-</constraints>
-<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="16"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
-<accessibility key="accessibilityConfiguration" label="검색 지역 직접 선택" hint="동네나 역을 검색해 기준 지역을 바꿉니다"/>
-<connections>
-<action selector="regionButtonDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="POL-qY-tYW"/>
-</connections>
-</button>
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QfG-RJ-kwm">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -382,6 +365,9 @@
 </view>
 </subviews>
 </stackView>
+<view hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ResultsSheetContentGuide" userLabel="결과 시트 표시 영역">
+<rect key="frame" x="0.0" y="400" width="393" height="390"/>
+</view>
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qDs-1N-vbu">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -508,7 +494,6 @@
 <constraint firstItem="uYx-yY-kS3" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="PP7-kf-zun" secondAttribute="leading" constant="-8" id="Dll-nN-eVT"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="top" secondItem="uYx-yY-kS3" secondAttribute="bottom" constant="10" id="iLN-oC-7iQ"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="leading" secondItem="qDs-1N-vbu" secondAttribute="leading" id="QTg-de-88a"/>
-<constraint firstItem="bIP-tD-5aa" firstAttribute="bottom" secondItem="qDs-1N-vbu" secondAttribute="bottom" id="Y13-lg-BD9"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="trailing" secondItem="qDs-1N-vbu" secondAttribute="trailing" id="0Fv-5D-13F"/>
 </constraints>
 </view>
@@ -592,9 +577,7 @@
 <constraint firstItem="zYX-7e-e5U" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" constant="8" id="yoO-mr-ZMq"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="kfN-li-ML9"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="th1-jr-3b5"/>
-<constraint firstItem="4qR-SP-vdW" firstAttribute="leading" secondItem="zYX-7e-e5U" secondAttribute="leading" id="6lZ-GS-7AE"/>
-<constraint firstItem="4qR-SP-vdW" firstAttribute="top" secondItem="zYX-7e-e5U" secondAttribute="bottom" constant="8" id="NgG-Mh-qnh"/>
-<constraint firstItem="QfG-RJ-kwm" firstAttribute="top" secondItem="4qR-SP-vdW" secondAttribute="bottom" constant="8" id="Z4V-Ot-nWx"/>
+<constraint firstItem="QfG-RJ-kwm" firstAttribute="top" secondItem="zYX-7e-e5U" secondAttribute="bottom" constant="8" id="Z4V-Ot-nWx"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="YTb-EQ-gIN"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="2i6-cp-nWq"/>
 <constraint firstItem="890-tF-Ljh" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="1Ia-2a-RQ0"/>
@@ -603,9 +586,14 @@
 <constraint firstItem="YOj-LG-Mto" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="2WY-hr-0xZ"/>
 <constraint firstItem="YOj-LG-Mto" firstAttribute="bottom" secondItem="890-tF-Ljh" secondAttribute="top" constant="-12" id="SEi-iz-mUf"/>
 <constraint firstItem="qDs-1N-vbu" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="CfH-Je-9Un"/>
-<constraint firstItem="qDs-1N-vbu" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" id="PsP-PA-NGV"/>
+<constraint firstItem="qDs-1N-vbu" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="PsP-PA-NGV"/>
 <constraint firstItem="qDs-1N-vbu" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="gjw-xJ-7hA"/>
-<constraint firstItem="qDs-1N-vbu" firstAttribute="height" secondItem="R1T-PI-xwE" secondAttribute="height" multiplier="0.46" id="ykz-ri-Z8w"/>
+<constraint firstItem="ResultsSheetContentGuide" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" id="ResultsContentLeading"/>
+<constraint firstItem="ResultsSheetContentGuide" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" id="ResultsContentTrailing"/>
+<constraint firstItem="ResultsSheetContentGuide" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" id="ResultsContentBottom"/>
+<constraint firstItem="ResultsSheetContentGuide" firstAttribute="height" secondItem="R1T-PI-xwE" secondAttribute="height" multiplier="0.46" id="ykz-ri-Z8w"/>
+<constraint firstItem="qDs-1N-vbu" firstAttribute="top" secondItem="ResultsSheetContentGuide" secondAttribute="top" id="ResultsSheetTop"/>
+<constraint firstItem="bIP-tD-5aa" firstAttribute="bottom" secondItem="ResultsSheetContentGuide" secondAttribute="bottom" id="Y13-lg-BD9"/>
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="top" secondItem="R1T-PI-xwE" secondAttribute="top" id="fyz-4J-MDe"/>
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="Zlg-uc-U7O"/>
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="KnU-lU-k51"/>
@@ -619,7 +607,6 @@
 <connections>
 <outlet property="mapContainerView" destination="I90-IJ-zLi" id="n35-oJ-9eN"/>
 <outlet property="searchBarView" destination="zYX-7e-e5U" id="6AK-st-Mo6"/>
-<outlet property="regionButton" destination="4qR-SP-vdW" id="cc9-SV-yd6"/>
 <outlet property="locateButton" destination="YOj-LG-Mto" id="HVK-cU-yce"/>
 <outlet property="statusBannerView" destination="QfG-RJ-kwm" id="OqZ-vR-EbB"/>
 <outlet property="statusSpinner" destination="jUe-Na-Gyb" id="dpY-Zl-e4l"/>
@@ -638,6 +625,8 @@
 <outlet property="resultsTableView" destination="bIP-tD-5aa" id="96p-qb-DoG"/>
 <outlet property="dimView" destination="BLZ-Z8-awA" id="mCF-By-Pac"/>
 <outlet property="locationIntroCardView" destination="FCY-yq-MAz" id="GYk-vq-W8f"/>
+<segue destination="RegionStoryboardReference" kind="presentation" identifier="ShowRegionSelection" modalPresentationStyle="overFullScreen" modalTransitionStyle="crossDissolve" id="ShowRegionSelectionSegue"/>
+<segue destination="DetailStoryboardReference" kind="show" identifier="ShowPlaceDetail" id="ShowDetailSegue"/>
 </connections>
 </viewController>
 <placeholder placeholderIdentifier="IBFirstResponder" id="sbK-SJ-um2" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -943,6 +932,24 @@
 <placeholder placeholderIdentifier="IBFirstResponder" id="Ogc-Bb-fZB" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
 </objects>
 <point key="canvasLocation" x="1200" y="2000"/>
+</scene>
+<scene sceneID="SearchStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="PlaceSearch" referencedIdentifier="PlaceSearchViewController" id="SearchStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="SearchStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+<scene sceneID="RegionStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="RegionSelection" referencedIdentifier="RegionSelectionViewController" id="RegionStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="RegionStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+<scene sceneID="DetailStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="PlaceDetail" referencedIdentifier="PlaceDetail" id="DetailStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="DetailStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
 </scene>
 </scenes>
 <resources>

@@ -2,29 +2,21 @@ import UIKit
 
 /// 전체 화면 장소 검색 (S1-2). 검색어를 정해 메인 지도로 전달한다.
 final class PlaceSearchViewController: UIViewController {
-  /// 화면 배치와 애니메이션에 쓰는 수치 상수를 모아 둔다.
-  private enum Metric {
-    /// 최근 검색어 한 행의 높이.
-    static let rowHeight: CGFloat = 52
-    /// 화면에 보여주는 최근 검색어의 최대 개수.
-    static let visibleRecentCount = 5
-  }
-
   // MARK: Outlets
 
-  /// 최근 검색어를 모두 지우는 버튼.
-  /// 최근 검색어가 없을 때 보여주는 안내.
-  /// 최근 검색어 목록의 높이 제약.
-  /// 최근 검색어 목록.
-  /// 키보드에 맞춰 스크롤 영역을 조정하는 스크롤 뷰.
-  /// 검색어를 입력하는 필드.
   /// 이전 화면으로 돌아가는 버튼.
   @IBOutlet private weak var backButton: UIButton!
+  /// 검색어를 입력하는 필드.
   @IBOutlet private weak var searchTextField: UITextField!
+  /// 키보드에 맞춰 스크롤 영역을 조정하는 스크롤 뷰.
   @IBOutlet private weak var scrollView: UIScrollView!
+  /// 최근 검색어 목록.
   @IBOutlet private weak var recentTableView: UITableView!
+  /// 최근 검색어 목록의 높이 제약.
   @IBOutlet private weak var recentTableHeightConstraint: NSLayoutConstraint!
+  /// 최근 검색어가 없을 때 보여주는 안내.
   @IBOutlet private weak var emptyRecentView: UIView!
+  /// 최근 검색어를 모두 지우는 버튼.
   @IBOutlet private weak var clearAllButton: UIButton!
 
   // MARK: Dependencies
@@ -51,11 +43,10 @@ final class PlaceSearchViewController: UIViewController {
 
     self.searchTextField.delegate = self
     self.searchTextField.returnKeyType = .search
+    self.searchTextField.text = nil
 
     self.recentTableView.dataSource = self
     self.recentTableView.delegate = self
-    self.recentTableView.rowHeight = Metric.rowHeight
-    self.recentTableView.isScrollEnabled = false
     self.recentTableView.backgroundColor = .clear
 
     self.configureSuggestedChips()
@@ -128,23 +119,25 @@ final class PlaceSearchViewController: UIViewController {
       self.searchTextField.becomeFirstResponder()
       return
     }
+    /// 같은 화면에서 한 번만 지도 검색을 시작하도록 전달할 콜백이다.
+    guard let onSubmit = self.onSubmit else { return }
+
+    self.onSubmit = nil
     self.recentSearchStore.add(keyword)
     self.view.endEditing(true)
-    self.onSubmit?(keyword)
+    onSubmit(keyword)
   }
 
   /// 최근 검색어를 다시 읽어 목록과 안내를 갱신한다.
   private func reloadRecentKeywords() {
-    self.recentKeywords = Array(
-      self.recentSearchStore.keywords().prefix(Metric.visibleRecentCount)
-    )
+    self.recentKeywords = self.recentSearchStore.keywords()
     /// 표시할 최근 검색어가 없는지 여부.
     let isEmpty = self.recentKeywords.isEmpty
     self.recentTableView.isHidden = isEmpty
     self.emptyRecentView.isHidden = !isEmpty
     self.clearAllButton.isHidden = isEmpty
     self.recentTableHeightConstraint.constant =
-      Metric.rowHeight * CGFloat(self.recentKeywords.count)
+      self.recentTableView.rowHeight * CGFloat(self.recentKeywords.count)
     self.recentTableView.reloadData()
   }
 
@@ -237,7 +230,7 @@ extension PlaceSearchViewController: UITableViewDataSource {
 
 // MARK: - UITableViewDelegate
 
-/// 최근 검색어 선택을 처리한다.
+/// 최근 검색어 선택과 개별 삭제를 처리한다.
 extension PlaceSearchViewController: UITableViewDelegate {
   /// 선택한 최근 검색어로 다시 검색한다.
   ///
@@ -247,6 +240,37 @@ extension PlaceSearchViewController: UITableViewDelegate {
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
     self.submit(self.recentKeywords[indexPath.row])
+  }
+
+  /// 검색어 행을 왼쪽으로 밀면 삭제 버튼을 표시한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 스와이프한 행이 속한 목록이다.
+  ///   - indexPath: 삭제 버튼을 표시할 검색어의 행 위치다.
+  /// - Returns: 버튼을 눌러야 해당 검색어가 삭제되는 설정이다.
+  func tableView(
+    _ tableView: UITableView,
+    trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+  ) -> UISwipeActionsConfiguration? {
+    /// 스와이프한 행에 표시된 검색어다.
+    let keyword = self.recentKeywords[indexPath.row]
+    /// 기기에 저장된 검색어 한 개를 삭제하는 동작이다.
+    let delete = UIContextualAction(style: .destructive, title: "삭제") {
+      [weak self] _, _, done in
+      /// 최근 검색어 목록을 갱신할 검색 화면이다.
+      guard let self, self.recentSearchStore.remove(keyword) else {
+        done(false)
+        return
+      }
+
+      done(true)
+      self.reloadRecentKeywords()
+    }
+    /// 전체 스와이프를 해도 버튼을 눌러야 삭제하는 설정이다.
+    let configuration = UISwipeActionsConfiguration(actions: [delete])
+    configuration.performsFirstActionWithFullSwipe = false
+
+    return configuration
   }
 }
 
