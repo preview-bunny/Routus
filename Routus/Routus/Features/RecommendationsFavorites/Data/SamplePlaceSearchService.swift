@@ -8,18 +8,14 @@ struct SamplePlaceSearchService: PlaceSearchService {
 
   /// 샘플 추천에 적용할 시간과 예산 및 활동 조건이다.
   var criteria = RecommendationCriteria()
-  /// 응답 전에 기다릴 모의 지연 시간이다.
-  var responseDelay: Duration = .zero
 
   /// 요청에 맞는 장소를 기준점에서 가까운 순으로 조회한다.
   ///
   /// - Parameter request: 검색 방식과 기준점 및 필터를 담은 요청.
   /// - Returns: 조건을 통과한 장소가 담긴 응답.
-  /// - Throws: 모의 응답을 기다리는 중 작업이 취소되면 발생한다.
+  /// - Throws: 검색을 시작하기 전에 작업이 취소됐으면 발생한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
-    if self.responseDelay > .zero {
-      try await Task.sleep(for: self.responseDelay)
-    }
+    try Task.checkCancellation()
 
     /// 거리를 계산할 검색 기준 좌표다.
     let origin: Coordinate

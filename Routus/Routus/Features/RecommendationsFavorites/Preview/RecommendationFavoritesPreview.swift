@@ -135,7 +135,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
     )
     self.browse.present(loading, animated: false)
     /// 입력 조건을 적용한 샘플 검색 서비스다.
-    let service = SamplePlaceSearchService(criteria: criteria, responseDelay: .milliseconds(350))
+    let service = SamplePlaceSearchService(criteria: criteria)
     /// 검색 기준점과 적용할 필터를 담은 요청이다.
     let request = PlaceSearchRequest.conditions(
       center: SamplePlaceSearchService.center,
