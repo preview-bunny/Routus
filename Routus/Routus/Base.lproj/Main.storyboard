@@ -39,7 +39,7 @@
                                     <color key="titleColor" systemColor="systemBlueColor" />
                                 </state>
                                 <connections>
-                                    <action selector="openPlaceSearch:" destination="home" eventType="touchUpInside" id="action-home-search" />
+                                    <segue destination="place-search-reference" kind="show" identifier="ShowPlaceSearch" id="home-search-segue" />
                                 </connections>
                             </button>
                         </subviews>
@@ -57,6 +57,12 @@
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="home-responder" sceneMemberID="firstResponder" />
+            </objects>
+        </scene>
+        <scene sceneID="scene-place-search-reference">
+            <objects>
+                <viewControllerPlaceholder storyboardName="PlaceSearch" referencedIdentifier="PlaceSearchViewController" id="place-search-reference" sceneMemberID="viewController" />
+                <placeholder placeholderIdentifier="IBFirstResponder" id="place-search-reference-responder" sceneMemberID="firstResponder" />
             </objects>
         </scene>
     </scenes>

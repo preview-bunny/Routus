@@ -23,21 +23,21 @@ final class PlaceSearchViewController: UIViewController {
   private var viewModel = PlaceSearchViewModel()
   /// 검색 화면을 열 때 입력칸에 미리 채울 검색어다.
   private var initialKeyword: String?
-  /// 정리된 검색어를 화면을 연 쪽에 한 번 전달하는 콜백이다.
-  private var onSubmit: ((String) -> Void)?
+  /// 제출한 검색어 또는 취소를 나타내는 `nil`을 코디네이터에 한 번 전달한다.
+  private var onFinish: ((String?) -> Void)?
   /// 첫 화면 표시에서 검색 입력칸에 포커스를 줬는지 기록한다.
   private var didFocusSearchField = false
   /// 검색 화면을 열기 전 네비게이션 바가 숨겨져 있었는지 기록한다.
   private var previousNavigationBarHidden: Bool?
 
-  /// 화면을 표시하기 전에 초기 검색어와 제출 동작을 설정한다.
+  /// 화면을 표시하기 전에 초기 검색어와 제출·취소 후 동작을 설정한다.
   ///
   /// - Parameters:
   ///   - initialKeyword: 입력칸에 미리 표시할 검색어다. 값이 없으면 빈 입력칸으로 시작한다.
-  ///   - onSubmit: 유효한 검색어가 제출됐을 때 앞뒤 공백을 제거한 문자열을 받는다.
-  func configure(initialKeyword: String?, onSubmit: @escaping (String) -> Void) {
+  ///   - onFinish: 앞뒤 공백을 제거한 검색어를 받는다. 사용자가 취소하면 `nil`을 받는다.
+  func configure(initialKeyword: String?, onFinish: @escaping (String?) -> Void) {
     self.initialKeyword = initialKeyword
-    self.onSubmit = onSubmit
+    self.onFinish = onFinish
   }
 
   /// 초기 검색어, 목록, 키보드에 따른 스크롤 영역을 설정한다.
@@ -105,8 +105,7 @@ final class PlaceSearchViewController: UIViewController {
   ///
   /// - Parameter sender: 화면 상단의 뒤로가기 버튼이다.
   @IBAction private func goBack(_ sender: UIButton) {
-    self.searchField.resignFirstResponder()
-    self.navigationController?.popViewController(animated: true)
+    self.finish(with: nil)
   }
 
   /// 최근 검색 기록을 모두 지우고 목록을 갱신한다.
@@ -131,14 +130,23 @@ final class PlaceSearchViewController: UIViewController {
   ///
   /// - Parameter input: 사용자가 입력하거나 목록에서 선택한 검색어다.
   private func submit(_ input: String) {
-    /// 아직 호출하지 않은 검색어 제출 콜백이다.
-    guard let onSubmit = self.onSubmit else { return }
+    guard self.onFinish != nil else { return }
     /// 앞뒤 공백을 제거한 유효한 검색어다.
     guard let keyword = self.viewModel.submit(input) else { return }
 
-    self.onSubmit = nil
+    self.finish(with: keyword)
+  }
+
+  /// 키보드를 닫고 화면 종료 결과를 한 번만 전달한다.
+  ///
+  /// - Parameter keyword: 제출한 검색어다. 취소로 종료할 때는 `nil`이다.
+  private func finish(with keyword: String?) {
+    /// 화면을 열기 전에 설정한 제출·취소 처리 동작이다.
+    guard let onFinish = self.onFinish else { return }
+
+    self.onFinish = nil
     self.searchField.resignFirstResponder()
-    onSubmit(keyword)
+    onFinish(keyword)
   }
 
   /// 최근 검색어 개수에 맞춰 목록의 높이와 빈 상태 표시를 갱신한다.

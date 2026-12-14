@@ -5,19 +5,26 @@ struct PlaceSearchViewModel {
   /// 기기의 설정 저장소에서 최근 검색어 배열을 찾는 키다.
   private static let historyKey = "placeSearch.recentKeywords"
   /// 기기에 보관하는 최근 검색어의 최대 개수다.
-  private static let historyLimit = 10
+  private static let historyLimit = 5
 
   /// 최근 검색어를 읽고 쓰는 기기 설정 저장소다.
   private let defaults: UserDefaults
   /// 최근에 제출한 순서대로 정렬된 검색어 목록이다.
   private(set) var recentKeywords: [String]
 
-  /// 저장소에 남아 있는 최근 검색어를 불러온다.
+  /// 저장소에서 최신 검색어를 불러오고 보관 상한을 넘는 기록을 제거한다.
   ///
   /// - Parameter defaults: 검색 기록을 읽고 쓸 기기 설정 저장소다.
   init(defaults: UserDefaults = .standard) {
+    /// 이전 버전이 저장한 검색어를 포함한 기존 기록이다.
+    let storedKeywords = defaults.stringArray(forKey: Self.historyKey) ?? []
+
     self.defaults = defaults
-    self.recentKeywords = defaults.stringArray(forKey: Self.historyKey) ?? []
+    self.recentKeywords = Array(storedKeywords.prefix(Self.historyLimit))
+
+    if storedKeywords.count > Self.historyLimit {
+      self.defaults.set(self.recentKeywords, forKey: Self.historyKey)
+    }
   }
 
   /// 검색어 양쪽의 공백을 제거하고 유효한 검색어를 기록의 맨 앞에 저장한다.
