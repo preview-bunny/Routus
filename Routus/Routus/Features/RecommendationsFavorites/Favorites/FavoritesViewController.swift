@@ -198,7 +198,8 @@ extension FavoritesViewController: UICollectionViewDataSource {
 
 extension FavoritesViewController: UICollectionViewDelegate {
   func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-    self.viewModel?.selectCategory(self.categories[indexPath.item])
+    let category = self.categories[indexPath.item]
+    self.viewModel?.selectCategory(category)
     self.refreshViews()
     self.tableView.setContentOffset(.zero, animated: false)
   }
