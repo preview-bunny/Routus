@@ -5,7 +5,6 @@ final class AppDependencies {
   let placeSearchService: PlaceSearchService
   let walkingRouteService: WalkingRouteService
   let regionSearchService: RegionSearchService
-  let staticMapService: StaticMapService
   let locationService: LocationService & LocationAuthorizing
   let recentSearchStore: RecentSearchStore
   private let mapDisplayFactory: () -> MapDisplaying
@@ -14,7 +13,6 @@ final class AppDependencies {
     placeSearchService: PlaceSearchService = KakaoPlaceSearchService(),
     walkingRouteService: WalkingRouteService = KakaoWalkingRouteService(),
     regionSearchService: RegionSearchService = KakaoRegionSearchService(),
-    staticMapService: StaticMapService = KakaoStaticMapService(),
     locationService: (LocationService & LocationAuthorizing)? = nil,
     recentSearchStore: RecentSearchStore = RecentSearchStore(),
     mapDisplayFactory: (() -> MapDisplaying)? = nil
@@ -22,7 +20,6 @@ final class AppDependencies {
     self.placeSearchService = placeSearchService
     self.walkingRouteService = walkingRouteService
     self.regionSearchService = regionSearchService
-    self.staticMapService = staticMapService
     self.locationService = locationService ?? CoreLocationService()
     self.recentSearchStore = recentSearchStore
     self.mapDisplayFactory = mapDisplayFactory ?? { AppDependencies.makeDefaultMapDisplay() }

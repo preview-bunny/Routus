@@ -3,10 +3,6 @@ import Foundation
 
 // MARK: - 공통 서비스 계약
 
-nonisolated protocol PlaceSearchService: Sendable {
-  func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse
-}
-
 nonisolated protocol WalkingRouteService: Sendable {
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute
 }
@@ -14,15 +10,6 @@ nonisolated protocol WalkingRouteService: Sendable {
 /// 동네나 역 이름으로 검색 기준 지역을 찾는다.
 nonisolated protocol RegionSearchService: Sendable {
   func searchRegions(matching query: String) async throws -> [SearchRegion]
-}
-
-/// 장소 상세의 미니 지도 이미지를 가져온다.
-nonisolated protocol StaticMapService: Sendable {
-  func mapImageData(
-    center: Coordinate,
-    size: CGSize,
-    scale: Int
-  ) async throws -> Data
 }
 
 protocol LocationService: AnyObject {

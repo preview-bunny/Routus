@@ -19,6 +19,8 @@ final class MainMapCoordinator: NSObject {
   private let viewModel: MainMapViewModel
   private weak var mainMapViewController: MainMapViewController?
   private var locationTask: Task<Void, Never>?
+  /// 현재 위치를 확인하는 동안 길찾기 버튼을 반복해서 눌러도 한 번만 시작한다.
+  private var isStartingRoute = false
 
   init(
     navigationController: UINavigationController,
@@ -221,20 +223,18 @@ final class MainMapCoordinator: NSObject {
 
     let viewController: PlaceDetailViewController = self.instantiate(
       storyboard: "PlaceDetail",
-      identifier: "PlaceDetailViewController"
+      identifier: "PlaceDetail"
     )
-    viewController.place = place
-    viewController.staticMapService = self.dependencies.staticMapService
-    viewController.hidesBottomBarWhenPushed = true
-    viewController.onBack = { [weak self] in
-      self?.navigationController.popViewController(animated: true)
-    }
-    viewController.onRouteRequested = { [weak self, weak viewController] in
-      guard let self = self, let viewController = viewController else {
-        return
+    viewController.configure(
+      with: PlaceDetailViewModel(
+        place: PlaceDetail(place),
+        distanceMeters: place.distanceMeters,
+        coordinate: (place.coordinate.latitude, place.coordinate.longitude)
+      ),
+      onStartWalkingRoute: { [weak self] _ in
+        self?.startWalkingRoute(to: place)
       }
-      self.startWalkingRoute(to: place, from: viewController)
-    }
+    )
     self.navigationController.pushViewController(viewController, animated: true)
   }
 
@@ -249,21 +249,23 @@ final class MainMapCoordinator: NSObject {
 
   /// 현재 위치를 확인한 뒤 지도 탭에서 도보 경로를 시작한다.
   /// 위치를 확인하지 못하면 상세 화면에 남아 안내한다.
-  private func startWalkingRoute(to place: Place, from detail: PlaceDetailViewController) {
-    detail.setRouteRequesting(true)
-    Task { [weak self, weak detail] in
+  private func startWalkingRoute(to place: Place) {
+    guard !self.isStartingRoute else {
+      return
+    }
+    self.isStartingRoute = true
+    Task { [weak self] in
       guard let self = self else {
         return
       }
+      defer { self.isStartingRoute = false }
       do {
         let origin = try await self.dependencies.locationService.currentCoordinate()
-        detail?.setRouteRequesting(false)
         self.viewModel.updateUserCoordinate(origin)
         self.viewModel.beginWalkingRoute(origin: origin, destination: place)
         self.onShowHome?()
         self.navigationController.popToRootViewController(animated: true)
       } catch {
-        detail?.setRouteRequesting(false)
         self.presentLocationProblem(
           error as? LocationError ?? .unavailable,
           offersRegionSelection: false

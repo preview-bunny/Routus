@@ -180,9 +180,17 @@ nonisolated struct KakaoPlaceSearchService: PlaceSearchService {
     let distance = document.distance.flatMap { Int($0) }
       ?? Int(GeoMath.distanceMeters(from: center, to: coordinate).rounded())
 
-    let road = Self.nonEmpty(document.roadAddressName)
-    let lot = Self.nonEmpty(document.addressName)
-    let details = PlaceDetails(address: road ?? lot, roadAddress: road, lotAddress: lot)
+    // 도로명 주소를 우선하고, 없으면 지번 주소를 사용한다.
+    let address = Self.nonEmpty(document.roadAddressName) ?? Self.nonEmpty(document.addressName)
+    let details = PlaceDetails(
+      address: address,
+      summary: nil,
+      imageURL: nil,
+      rating: nil,
+      reviewCount: nil,
+      openingHoursText: nil,
+      priceKRWPerPerson: nil
+    )
 
     return Place(
       id: document.id,

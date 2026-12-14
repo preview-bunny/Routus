@@ -1,32 +1,32 @@
 import Foundation
 
-struct Coordinate: Codable {
+nonisolated struct Coordinate: Codable, Equatable, Hashable, Sendable {
   let latitude: Double
   let longitude: Double
 }
 
-struct SearchFilters: Encodable {
+nonisolated struct SearchFilters: Encodable, Equatable, Hashable, Sendable {
   var maxDistanceMeters: Int? = nil
   var maxBudgetKRWPerPerson: Int? = nil
 }
 
-enum PlaceSearchMode: String, Encodable {
+nonisolated enum PlaceSearchMode: String, Encodable, Sendable {
   case keyword
   case conditions
   case nearby
 }
 
-enum PlaceSearchRequest {
+nonisolated enum PlaceSearchRequest: Equatable, Hashable, Sendable {
   case keyword(center: Coordinate, keyword: String, filters: SearchFilters)
   case conditions(center: Coordinate, keyword: String?, filters: SearchFilters)
   case nearby(center: Coordinate)
 }
 
-struct PlaceSearchResponse {
+nonisolated struct PlaceSearchResponse: Equatable, Sendable {
   let places: [Place]
 }
 
-struct Place {
+nonisolated struct Place: Equatable, Hashable, Sendable {
   let id: String
   let name: String
   let category: String
@@ -36,7 +36,7 @@ struct Place {
   let recommendation: Recommendation?
 }
 
-struct PlaceDetails: Decodable {
+nonisolated struct PlaceDetails: Decodable, Equatable, Hashable, Sendable {
   let address: String?
   let summary: String?
   let imageURL: URL?
@@ -51,7 +51,7 @@ struct PlaceDetails: Decodable {
   }
 }
 
-struct Recommendation: Decodable {
+nonisolated struct Recommendation: Decodable, Equatable, Hashable, Sendable {
   let activityName: String
   let reason: String
   let estimatedDurationSeconds: Int?

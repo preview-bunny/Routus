@@ -10,6 +10,15 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/kakao-mapsSDK/KakaoMapsSDK-SPM",
+      "version": {
+        "up-to-next-major-version": "2.12.19",
+      },
+    },
+  ],
   "files": [
     {
       "kind": "folder",
@@ -33,20 +42,15 @@
       ],
     },
   ],
-  "packages": [
-    {
-      "id": "2F76B7B130C9705C00A57D9F",
-      "kind": "remote",
-      "repository": "https://github.com/kakao-mapsSDK/KakaoMapsSDK-SPM",
-      "version": {"up-to-next-major-version": "2.12.19"},
-    },
-  ],
   "targets": [
     {
       "name": "Routus",
       "id": "2F76B7AE30C9705C00A57D9F",
       "product": "Products/Routus.app",
       "product-type": "application",
+      "dependencies": [
+        { "kind": "package", "package": "KakaoMapsSDK-SPM", "product-name": "KakaoMapsSDK-SPM" },
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
@@ -54,6 +58,7 @@
         {
           "kind": "script",
           "name": "Embed KakaoMapsSDK",
+          "run-on-every-build": true,
           "shell": "/bin/sh",
           "script": [
             "set -e",
@@ -75,14 +80,6 @@
             "  codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --timestamp=none \"$DST/KakaoMapsSDK.framework\"",
             "fi",
           ],
-          "run-on-every-build": true,
-        },
-      ],
-      "dependencies": [
-        {
-          "kind": "package",
-          "package": "KakaoMapsSDK-SPM",
-          "product-name": "KakaoMapsSDK-SPM",
         },
       ],
       "build-settings": {
