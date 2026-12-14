@@ -39,7 +39,7 @@ def lambda_handler(event, context):
     try:
         request = json.loads(event["body"])
         mode = request["mode"]
-        if mode not in ("keyword", "nearby"):
+        if mode not in ("keyword", "conditions", "nearby"):
             raise ValueError("검색 모드를 확인해 주세요.")
 
         center = request["center"]
@@ -57,8 +57,12 @@ def lambda_handler(event, context):
                 raise ValueError("가까운 곳 검색에는 기준 좌표만 보내 주세요.")
             max_distance = DEFAULT_NEARBY_RADIUS_METERS
         else:
-            keyword = request["keyword"].strip().casefold()
-            if not keyword:
+            raw_keyword = request.get("keyword")
+            if raw_keyword is not None:
+                if not isinstance(raw_keyword, str):
+                    raise ValueError("검색어는 문자열이어야 합니다.")
+                keyword = raw_keyword.strip().casefold() or None
+            if mode == "keyword" and keyword is None:
                 raise ValueError("검색어를 입력해 주세요.")
             filters = request.get("filters", {})
             if not isinstance(filters, dict) or filters.keys() - {
