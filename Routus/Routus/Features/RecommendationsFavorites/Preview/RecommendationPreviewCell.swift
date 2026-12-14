@@ -6,6 +6,19 @@ final class RecommendationPreviewCell: UITableViewCell {
   @IBOutlet private weak var placeLabel: UILabel!
   @IBOutlet private weak var estimateLabel: UILabel!
 
+  @IBOutlet private weak var favoriteButton: UIButton!
+  var onToggleFavorite: (() -> Void)?
+
+  @IBAction private func favoriteButtonDidTap(_ sender: UIButton) {
+    self.onToggleFavorite?()
+  }
+
+  func displayFavorite(_ saved: Bool) {
+    self.favoriteButton.tintColor = .systemRed
+    self.favoriteButton.setImage(UIImage(systemName: saved ? "heart.fill" : "heart"), for: .normal)
+    self.favoriteButton.accessibilityLabel = saved ? "즐겨찾기 취소" : "즐겨찾기 저장"
+  }
+
   private var photoTask: Task<Void, Never>?
 
   override func awakeFromNib() {

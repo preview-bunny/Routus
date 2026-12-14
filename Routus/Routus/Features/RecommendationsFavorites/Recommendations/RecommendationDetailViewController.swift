@@ -22,10 +22,16 @@ final class RecommendationDetailViewController: UIViewController {
   @IBOutlet private weak var favoriteButton: UIButton!
   @IBOutlet private weak var walkingButton: UIButton!
   @IBOutlet private weak var mapView: MKMapView!
+  @IBOutlet private weak var routeCaption: UILabel!
 
   var viewModel: RecommendationDetailViewModel?
   var onStartWalkingRoute: ((Place) -> Void)?
+  var previewRouteOrigin: Coordinate?
   private var photoTask: Task<Void, Never>?
+  private var routeTask: Task<Void, Never>?
+  private var directions: MKDirections?
+  private var routePolyline: MKPolyline?
+  private var isSampleRoute = false
 
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -48,6 +54,9 @@ final class RecommendationDetailViewController: UIViewController {
     self.walkingButton.isEnabled = self.onStartWalkingRoute != nil
     self.refreshFavorite()
     self.showLocation(viewModel.place)
+    if let origin = self.previewRouteOrigin {
+      self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
+    }
     self.loadPhoto(viewModel.place.details?.imageURL)
   }
 
@@ -67,6 +76,8 @@ final class RecommendationDetailViewController: UIViewController {
     super.viewDidDisappear(animated)
     if self.isMovingFromParent || self.isBeingDismissed {
       self.photoTask?.cancel()
+      self.routeTask?.cancel()
+      self.directions?.cancel()
     }
   }
 
@@ -82,10 +93,10 @@ final class RecommendationDetailViewController: UIViewController {
   @IBAction private func favoriteButtonDidTap(_ sender: UIButton) {
     guard let viewModel = self.viewModel else { return }
     do {
-      try viewModel.save()
+      try viewModel.toggleFavorite()
       self.refreshFavorite()
     } catch {
-      self.showRoutusMessage("즐겨찾기에 저장하지 못했어요")
+      self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
     }
   }
 
@@ -97,8 +108,8 @@ final class RecommendationDetailViewController: UIViewController {
   private func refreshFavorite() {
     let isSaved = (try? self.viewModel?.isSaved()) ?? false
     let symbol = isSaved ? "heart.fill" : "heart"
-    self.favoriteButton.setImage(UIImage(systemName: symbol), for: .normal)
-    self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기에 저장됨" : "즐겨찾기에 저장"
+    self.favoriteButton.configuration?.image = UIImage(systemName: symbol)
+    self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 
   private func configureAppearance() {
@@ -113,7 +124,71 @@ final class RecommendationDetailViewController: UIViewController {
     self.mapView.clipsToBounds = true
     self.mapView.pointOfInterestFilter = .excludingAll
     self.mapView.delegate = self
+    self.routeCaption.isHidden = true
+
+    var back = UIButton.Configuration.glass()
+    back.image = UIImage(systemName: "chevron.left")
+    back.cornerStyle = .capsule
+    self.backButton.configuration = back
+    var favorite = UIButton.Configuration.glass()
+    favorite.image = UIImage(systemName: "heart")
+    favorite.baseForegroundColor = .systemRed
+    favorite.cornerStyle = .capsule
+    self.favoriteButton.configuration = favorite
+    var walk = UIButton.Configuration.prominentGlass()
+    walk.title = "길찾기"
+    walk.image = UIImage(systemName: "arrow.turn.up.right")
+    walk.imagePadding = 8
+    walk.cornerStyle = .capsule
+    walk.baseBackgroundColor = .recommendationAccent
+    self.walkingButton.configuration = walk
     self.backButton.accessibilityLabel = "뒤로"
+  }
+
+  private func loadPreviewRoute(from origin: Coordinate, to destination: Coordinate) {
+    let start = CLLocation(latitude: origin.latitude, longitude: origin.longitude)
+    let end = CLLocation(latitude: destination.latitude, longitude: destination.longitude)
+    let samplePoints = [
+      start.coordinate,
+      CLLocationCoordinate2D(
+        latitude: origin.latitude,
+        longitude: origin.longitude + (destination.longitude - origin.longitude) * 0.45
+      ),
+      CLLocationCoordinate2D(
+        latitude: destination.latitude,
+        longitude: origin.longitude + (destination.longitude - origin.longitude) * 0.45
+      ),
+      end.coordinate
+    ]
+    self.showRoute(MKPolyline(coordinates: samplePoints, count: samplePoints.count), sample: true)
+
+    let request = MKDirections.Request()
+    request.source = MKMapItem(location: start, address: nil)
+    request.destination = MKMapItem(location: end, address: nil)
+    request.transportType = .walking
+    let directions = MKDirections(request: request)
+    self.directions = directions
+    self.routeTask = Task { [weak self] in
+      guard let response = try? await directions.calculate(),
+            let route = response.routes.first, !Task.isCancelled else { return }
+      self?.showRoute(route.polyline, sample: false)
+    }
+  }
+
+  private func showRoute(_ polyline: MKPolyline, sample: Bool) {
+    if let previous = self.routePolyline {
+      self.mapView.removeOverlay(previous)
+    }
+    self.routePolyline = polyline
+    self.isSampleRoute = sample
+    self.mapView.addOverlay(polyline)
+    self.mapView.setVisibleMapRect(
+      polyline.boundingMapRect,
+      edgePadding: UIEdgeInsets(top: 16, left: 30, bottom: 18, right: 30),
+      animated: false
+    )
+    self.routeCaption.text = sample ? "샘플 경로 미리보기" : "도보 경로 미리보기"
+    self.routeCaption.isHidden = false
   }
 
   private func showLocation(_ place: Place) {
@@ -149,6 +224,20 @@ final class RecommendationDetailViewController: UIViewController {
 // MARK: - MKMapViewDelegate
 
 extension RecommendationDetailViewController: MKMapViewDelegate {
+  func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
+    guard let route = overlay as? MKPolyline else {
+      return MKOverlayRenderer(overlay: overlay)
+    }
+    let renderer = MKPolylineRenderer(polyline: route)
+    renderer.strokeColor = .recommendationTint
+    renderer.lineWidth = 3
+    renderer.lineCap = .round
+    if self.isSampleRoute {
+      renderer.lineDashPattern = [6, 5]
+    }
+    return renderer
+  }
+
   func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
     let reuseID = "RecommendationPin"
     let marker = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID)

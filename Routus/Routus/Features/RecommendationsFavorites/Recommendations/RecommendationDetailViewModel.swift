@@ -3,7 +3,7 @@ import Foundation
 @MainActor
 struct RecommendationDetailViewModel {
   let place: Place
-  let store: FavoritesStore
+  let store: FavoritesEditingStore
 
   var title: String { self.place.recommendation?.activityName ?? self.place.name }
   var reason: String? { self.place.recommendation?.reason ?? self.place.details?.summary }
@@ -22,7 +22,7 @@ struct RecommendationDetailViewModel {
     try self.store.loadFavorites().contains { $0.place.id == self.place.id }
   }
 
-  func save() throws {
-    try self.store.save(self.place, recommendation: self.place.recommendation)
+  func toggleFavorite() throws {
+    try self.store.toggleFavorite(self.place)
   }
 }

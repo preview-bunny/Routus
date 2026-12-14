@@ -5,6 +5,8 @@ final class QuickSearchConditionsViewController: UIViewController {
   @IBOutlet private weak var budgetControl: UISegmentedControl!
   @IBOutlet private var activityButtons: [UIButton]!
   @IBOutlet private weak var submitButton: UIButton!
+  @IBOutlet private weak var questionCard: UIView!
+  @IBOutlet private weak var questionLabel: UILabel!
 
   var viewModel = QuickSearchConditionsViewModel()
   var onSubmit: ((RecommendationCriteria) -> Void)?
@@ -12,6 +14,16 @@ final class QuickSearchConditionsViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     self.navigationItem.title = "AI 추천"
+    self.view.backgroundColor = .recommendationCanvas
+    self.questionCard.backgroundColor = .recommendationPaper
+    self.questionCard.layer.cornerRadius = 14
+    self.questionLabel.textColor = .label
+    self.timeControl.selectedSegmentTintColor = .recommendationPill
+    self.budgetControl.selectedSegmentTintColor = .recommendationPill
+    var submit = UIButton.Configuration.prominentGlass()
+    submit.title = "이 조건으로 추천받기"
+    submit.baseBackgroundColor = .recommendationAccent
+    self.submitButton.configuration = submit
     self.updateSelections()
   }
 
@@ -44,21 +56,15 @@ final class QuickSearchConditionsViewController: UIViewController {
 
     for button in self.activityButtons {
       guard let activity = RecommendationCriteria.Activity(rawValue: button.tag) else { continue }
-      button.isSelected = self.viewModel.criteria.activities.contains(activity)
-      button.backgroundColor = button.isSelected ? .routusGreen : .secondarySystemBackground
-      button.setTitleColor(button.isSelected ? .white : .label, for: .normal)
+      let isSelected = self.viewModel.criteria.activities.contains(activity)
+      button.backgroundColor = isSelected ? .recommendationAccent : .recommendationPill
+      button.setTitleColor(isSelected ? .white : .label, for: .normal)
       button.layer.cornerRadius = 16
-      if button.isSelected {
+      if isSelected {
         button.accessibilityTraits.insert(.selected)
       } else {
         button.accessibilityTraits.remove(.selected)
       }
     }
-  }
-}
-
-extension UIColor {
-  static var routusGreen: UIColor {
-    UIColor(red: 0.29, green: 0.39, blue: 0.15, alpha: 1)
   }
 }

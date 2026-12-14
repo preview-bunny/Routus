@@ -1,14 +1,16 @@
 import UIKit
 
 final class RecommendationFavoritesPreview: UITabBarController {
-  private let browse = UIViewController()
+  private lazy var browse = UIStoryboard(name: "RecommendationFavoritesPreview", bundle: nil)
+    .instantiateViewController(identifier: "RecommendationPreviewMap")
+    as RecommendationPreviewMapViewController
   private lazy var navigation = UINavigationController(rootViewController: self.browse)
   private var screens: RecommendationFavoritesScreens?
+  private var resultSheet: UINavigationController?
   private var criteria = RecommendationCriteria()
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    // Preview data stays separate from the store used by the integrated app.
     let url = URL.applicationSupportDirectory
       .appendingPathComponent("RoutusPreview")
       .appendingPathComponent("Favorites.sqlite")
@@ -17,6 +19,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
       let screens = RecommendationFavoritesScreens(store: store)
       self.screens = screens
       self.configureTabs(screens)
+      self.prepareSampleFavorites(in: store)
     } catch {
       self.view.backgroundColor = .systemBackground
     }
@@ -30,8 +33,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
   }
 
   private func configureTabs(_ screens: RecommendationFavoritesScreens) {
-    self.browse.view.backgroundColor = UIColor(named: "RoutusCanvas")
-    self.browse.navigationItem.title = "샘플 추천"
+    self.browse.onMapTap = { [weak self] in self?.toggleResultSheet() }
     self.browse.navigationItem.rightBarButtonItem = UIBarButtonItem(
       title: "AI 추천",
       style: .plain,
@@ -39,9 +41,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
       action: #selector(self.openConditionsButtonDidTap)
     )
     self.navigation.tabBarItem = UITabBarItem(
-      title: "추천",
-      image: UIImage(systemName: "sparkles"),
-      tag: 0
+      title: "지도",
+      image: UIImage(systemName: "map"),
+      selectedImage: UIImage(systemName: "map.fill")
     )
 
     let favorites = screens.favorites { [weak self] place, _ in
@@ -53,23 +55,62 @@ final class RecommendationFavoritesPreview: UITabBarController {
       image: UIImage(systemName: "heart"),
       selectedImage: UIImage(systemName: "heart.fill")
     )
-    self.viewControllers = [self.navigation, saved]
-    self.tabBar.tintColor = .routusGreen
-    self.openConditions(animated: false)
+
+    let profile = UIStoryboard(name: "RecommendationFavoritesPreview", bundle: nil)
+      .instantiateViewController(withIdentifier: "RecommendationPreviewProfile")
+    profile.view.backgroundColor = .recommendationCanvas
+    let profileNavigation = UINavigationController(rootViewController: profile)
+    profileNavigation.tabBarItem = UITabBarItem(
+      title: "마이페이지",
+      image: UIImage(systemName: "person.crop.circle"),
+      selectedImage: UIImage(systemName: "person.crop.circle.fill")
+    )
+
+    self.viewControllers = [self.navigation, saved, profileNavigation]
+    self.tabBar.tintColor = .recommendationTint
+  }
+
+  private func prepareSampleFavorites(in store: FavoritesStore) {
+    let seededKey = "routus.preview.favoritesSeeded"
+    guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
+    Task {
+      do {
+        if try store.loadFavorites().isEmpty {
+          let sample = SamplePlaceSearchService()
+          let request = PlaceSearchRequest.conditions(
+            center: SamplePlaceSearchService.center, keyword: nil, filters: .init()
+          )
+          let places = try await sample.search(request).places
+          let IDs = ["sample-cafe-1", "sample-walk-2", "sample-gallery-1"]
+          for id in IDs {
+            if let place = places.first(where: { $0.id == id }) {
+              try store.save(place, recommendation: place.recommendation)
+            }
+          }
+        }
+        UserDefaults.standard.set(true, forKey: seededKey)
+      } catch {
+        // Favorites remains usable if the optional samples cannot be inserted.
+      }
+    }
   }
 
   @objc private func openConditionsButtonDidTap() {
-    self.openConditions(animated: true)
+    self.restoreConditions()
   }
 
-  private func openConditions(animated: Bool) {
-    guard let screens = self.screens else { return }
-    let controller = screens.conditions(criteria: self.criteria) { [weak self] criteria in
+  private func makeConditions() -> QuickSearchConditionsViewController? {
+    self.screens?.conditions(criteria: self.criteria) { [weak self] criteria in
       self?.criteria = criteria
       self?.navigation.popToRootViewController(animated: false)
       self?.runSampleSearch(criteria)
     }
-    self.navigation.pushViewController(controller, animated: animated)
+  }
+
+  private func restoreConditions() {
+    guard self.navigation.topViewController === self.browse,
+          let controller = self.makeConditions() else { return }
+    self.navigation.pushViewController(controller, animated: true)
   }
 
   private func runSampleSearch(_ criteria: RecommendationCriteria) {
@@ -91,20 +132,24 @@ final class RecommendationFavoritesPreview: UITabBarController {
         loading.dismiss(animated: false) { self?.showResults(response.places) }
       } catch {
         loading.dismiss(animated: false) {
-          self?.browse.showRoutusMessage("추천 결과를 불러오지 못했어요")
+          self?.showSearchMessage("추천 결과를 불러오지 못했어요")
         }
       }
     }
   }
 
   private func showResults(_ places: [Place]) {
+    self.resultSheet = nil
+    self.browse.show(places)
     guard !places.isEmpty else {
-      self.browse.showRoutusMessage("조건에 맞는 장소가 없어요", message: "선택한 조건을 바꿔보세요.")
+      self.showSearchMessage("조건에 맞는 장소가 없어요")
       return
     }
     let storyboard = UIStoryboard(name: "RecommendationResultsPreview", bundle: nil)
     let results = storyboard.instantiateViewController(identifier: "RecommendationResultsPreview")
       as RecommendationResultsPreviewViewController
+    guard let screens = self.screens else { return }
+    results.store = screens.store
     results.places = places
     results.onSelectPlace = { [weak self] place in self?.openRecommendation(place) }
 
@@ -112,24 +157,46 @@ final class RecommendationFavoritesPreview: UITabBarController {
     sheet.modalPresentationStyle = .pageSheet
     sheet.sheetPresentationController?.detents = [.medium(), .large()]
     sheet.sheetPresentationController?.prefersGrabberVisible = true
+    sheet.sheetPresentationController?.largestUndimmedDetentIdentifier = .medium
+    self.resultSheet = sheet
     self.browse.present(sheet, animated: true)
   }
 
+  private func toggleResultSheet() {
+    guard let sheet = self.resultSheet, self.navigation.topViewController === self.browse,
+          self.selectedViewController === self.navigation else { return }
+    if self.browse.presentedViewController === sheet {
+      sheet.dismiss(animated: true)
+    } else if self.browse.presentedViewController == nil {
+      self.browse.present(sheet, animated: true)
+    }
+  }
+
+  private func showSearchMessage(_ title: String) {
+    let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
+    alert.addAction(UIAlertAction(title: "조건 다시 보기", style: .default) { [weak self] _ in
+      self?.restoreConditions()
+    })
+    self.browse.present(alert, animated: true)
+  }
+
   private func openRecommendation(_ place: Place) {
-    guard let screens = self.screens else { return }
-    let controller = screens.recommendation(place: place) { [weak self] destination in
-      self?.navigation.topViewController?.showRoutusMessage(
+    guard let screens = self.screens, let sheet = self.resultSheet else { return }
+    let controller = screens.recommendation(
+      place: place,
+      previewRouteOrigin: SamplePlaceSearchService.center
+    ) { [weak self] destination in
+      self?.resultSheet?.presentedViewController?.showRoutusMessage(
         "길찾기",
-        message: "\(destination.name)의 도보 경로는 지도 통합 시 제공돼요."
+        message: "\(destination.name)의 도보 안내는 지도 통합 시 제공돼요."
       )
     }
-    self.navigation.pushViewController(controller, animated: true)
+    controller.modalPresentationStyle = .fullScreen
+    sheet.present(controller, animated: true)
   }
 
   private func showSavedPlace(_ place: Place) {
-    guard let selected = self.selectedViewController as? UINavigationController else {
-      return
-    }
+    guard let selected = self.selectedViewController as? UINavigationController else { return }
     selected.topViewController?.showRoutusMessage(
       place.name,
       message: "선택한 장소는 ④의 장소 상세 화면으로 전달돼요."

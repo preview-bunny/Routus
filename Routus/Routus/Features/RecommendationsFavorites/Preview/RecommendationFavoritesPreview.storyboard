@@ -15,5 +15,41 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PvT-00-004" sceneMemberID="firstResponder"/>
             </objects>
         </scene>
+        <scene sceneID="PrM-00-002">
+            <objects>
+                <viewController storyboardIdentifier="RecommendationPreviewMap" id="PrM-00-001" customClass="RecommendationPreviewMapViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="PrM-00-003">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <mapView mapType="standard" translatesAutoresizingMaskIntoConstraints="NO" id="PrM-00-004"/>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="PrM-00-004" firstAttribute="top" secondItem="PrM-00-003" secondAttribute="top" id="PrM-01-001"/>
+                            <constraint firstItem="PrM-00-004" firstAttribute="leading" secondItem="PrM-00-003" secondAttribute="leading" id="PrM-01-002"/>
+                            <constraint firstItem="PrM-00-004" firstAttribute="trailing" secondItem="PrM-00-003" secondAttribute="trailing" id="PrM-01-003"/>
+                            <constraint firstItem="PrM-00-004" firstAttribute="bottom" secondItem="PrM-00-003" secondAttribute="bottom" id="PrM-01-004"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="지도" id="PrM-00-005"/>
+                    <connections>
+                        <outlet property="mapView" destination="PrM-00-004" id="PrM-00-006"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="PrM-00-007" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="PrP-00-002">
+            <objects>
+                <viewController storyboardIdentifier="RecommendationPreviewProfile" id="PrP-00-001" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="PrP-00-003">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                    </view>
+                    <navigationItem key="navigationItem" title="마이페이지" id="PrP-00-004"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="PrP-00-005" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
     </scenes>
 </document>

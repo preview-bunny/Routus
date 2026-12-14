@@ -2,7 +2,7 @@ import UIKit
 
 @MainActor
 struct RecommendationFavoritesScreens {
-  let store: FavoritesStore
+  let store: FavoritesEditingStore
 
   func conditions(
     criteria: RecommendationCriteria,
@@ -19,12 +19,14 @@ struct RecommendationFavoritesScreens {
 
   func recommendation(
     place: Place,
+    previewRouteOrigin: Coordinate? = nil,
     onStartWalkingRoute: @escaping (Place) -> Void
   ) -> RecommendationDetailViewController {
     let storyboard = UIStoryboard(name: "RecommendationDetail", bundle: nil)
     let controller = storyboard.instantiateViewController(identifier: "RecommendationDetail")
       as RecommendationDetailViewController
     controller.viewModel = RecommendationDetailViewModel(place: place, store: self.store)
+    controller.previewRouteOrigin = previewRouteOrigin
     controller.onStartWalkingRoute = onStartWalkingRoute
     controller.hidesBottomBarWhenPushed = true
     return controller

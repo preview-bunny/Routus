@@ -154,6 +154,10 @@
                                                             <constraint firstAttribute="height" id="rts-083-id" constant="93" />
                                                         </constraints>
                                                     </mapView>
+                                                    <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="경로 미리보기" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" id="route-caption">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
+                                                        <color key="textColor" systemColor="secondaryLabelColor" />
+                                                    </label>
                                                     <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="walking-button">
                                                         <constraints>
                                                             <constraint firstAttribute="height" id="rts-096-id" constant="47" />
@@ -249,6 +253,7 @@
                         <outlet property="backButton" destination="detail-back" id="rts-126-id" />
                         <outlet property="favoriteButton" destination="detail-heart" id="rts-127-id" />
                         <outlet property="walkingButton" destination="walking-button" id="rts-128-id" />
+                        <outlet property="routeCaption" destination="route-caption" id="route-caption-out" />
                         <outlet property="mapView" destination="place-map" id="rts-129-id" />
                     </connections>
                 </viewController>

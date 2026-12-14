@@ -52,6 +52,15 @@
                                                                 </label>
                                                             </subviews>
                                                         </stackView>
+                                                        <button translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" id="result-heart">
+                                                            <constraints>
+                                                                <constraint firstAttribute="width" constant="44" id="heart-w"/>
+                                                                <constraint firstAttribute="height" constant="44" id="heart-h"/>
+                                                            </constraints>
+                                                            <connections>
+                                                                <action selector="favoriteButtonDidTap:" destination="result-cell" eventType="touchUpInside" id="heart-tap"/>
+                                                            </connections>
+                                                        </button>
                                                     </subviews>
                                                 </stackView>
                                             </subviews>
@@ -64,6 +73,7 @@
                                         </tableViewCellContentView>
                                         <color key="backgroundColor" name="RoutusCanvas" />
                                         <connections>
+                                            <outlet property="favoriteButton" destination="result-heart" id="heart-out"/>
                                             <outlet property="photoView" destination="result-photo" id="rts-011-id" />
                                             <outlet property="titleLabel" destination="result-title" id="rts-012-id" />
                                             <outlet property="placeLabel" destination="result-place" id="rts-013-id" />
