@@ -1,4 +1,7 @@
 import json
+from math import asin, cos, radians, sin, sqrt
+
+EARTH_RADIUS_METERS = 6_371_008.8
 
 PLACES = [
     {"id": "sample-cafe-01", "name": "리프 카페", "category": "카페",
@@ -16,6 +19,20 @@ def response(status_code, content):
     }
 
 
+def distance_meters(origin_latitude, origin_longitude, latitude, longitude):
+    """지구 표면에서 두 좌표 사이의 최단 거리를 미터로 계산합니다."""
+    origin_latitude_radians = radians(origin_latitude)
+    latitude_radians = radians(latitude)
+    latitude_delta = latitude_radians - origin_latitude_radians
+    longitude_delta = radians(longitude - origin_longitude)
+    haversine = (
+        sin(latitude_delta / 2) ** 2
+        + cos(origin_latitude_radians) * cos(latitude_radians)
+        * sin(longitude_delta / 2) ** 2
+    )
+    return 2 * EARTH_RADIUS_METERS * asin(sqrt(min(1.0, haversine)))
+
+
 def lambda_handler(event, context):
     try:
         request = json.loads(event["body"])
@@ -30,16 +47,24 @@ def lambda_handler(event, context):
             and type(lon) in (int, float) and -180 <= lon <= 180
         ):
             raise ValueError("기준 좌표를 확인해 주세요.")
-        if request.get("filters", {}) != {}:
-            raise ValueError("첫 실습에서는 filters를 빈 객체로 보내 주세요.")
+        filters = request.get("filters", {})
+        if not isinstance(filters, dict) or filters.keys() - {"maxDistanceMeters"}:
+            raise ValueError("지원하는 검색 필터를 확인해 주세요.")
+        max_distance = filters.get("maxDistanceMeters")
+        if max_distance is not None and (type(max_distance) is not int or max_distance < 0):
+            raise ValueError("최대 이동 거리는 0 이상의 정수여야 합니다.")
     except (KeyError, TypeError, ValueError, AttributeError):
         return response(400, {"error": {
             "code": "invalid_request",
             "message": "검색 모드, 검색어, 기준 좌표, 필터를 확인해 주세요.",
         }})
 
-    places = [
-        place for place in PLACES
-        if keyword in place["name"].casefold() or keyword in place["category"].casefold()
-    ]
+    places = []
+    for place in PLACES:
+        if keyword not in place["name"].casefold() and keyword not in place["category"].casefold():
+            continue
+        distance = distance_meters(lat, lon, place["latitude"], place["longitude"])
+        if max_distance is not None and distance > max_distance:
+            continue
+        places.append({**place, "distanceMeters": round(distance)})
     return response(200, {"places": places})
