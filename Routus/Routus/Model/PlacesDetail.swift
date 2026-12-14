@@ -1,15 +1,23 @@
 import Foundation
 
-/// 장소 상세 화면을 개발할 때 사용하는 샘플 모델입니다.
+/// 검색 결과와 샘플을 장소 상세 화면에 표시하기 위한 모델입니다.
 struct PlaceDetail: Decodable {
+  /// 장소의 기본 이미지를 선택하는 방문 목적입니다.
   enum Purpose: String, Decodable {
+    /// 휴식을 위한 방문입니다.
     case rest
+    /// 데이트를 위한 방문입니다.
     case date
+    /// 혼자 시간을 보내기 위한 방문입니다.
     case soloTime
+    /// 문화 행사나 전시 관람을 위한 방문입니다.
     case cultureExhibition
+    /// 운동이나 산책을 위한 방문입니다.
     case exerciseWalk
+    /// 음식을 즐기기 위한 방문입니다.
     case foodTour
 
+    /// 방문 목적에 맞는 기본 이미지의 에셋 이름입니다.
     var imageAssetName: String {
       switch self {
       case .rest:
@@ -31,17 +39,27 @@ struct PlaceDetail: Decodable {
   /// 검색 결과와 샘플에서 함께 사용하는 상세 정보입니다.
   typealias Details = PlaceDetails
 
+  /// 검색과 즐겨찾기에서 같은 장소를 구분하는 식별자입니다.
   let id: String
+  /// 상세 화면과 지도에 표시할 장소 이름입니다.
   let name: String
+  /// 카페나 전시 등 장소의 분류입니다.
   let category: String
+  /// 대표 사진이 없을 때 기본 이미지 선택에 쓰는 방문 목적입니다.
   let purpose: Purpose?
+  /// 주소와 영업시간 등 제공된 상세 정보입니다.
   let details: Details?
+
+  /// 장소 또는 지도 중심의 위도이며 단위는 도입니다.
   var latitude: Double? = nil
+  /// 장소 또는 지도 중심의 경도이며 단위는 도입니다.
   var longitude: Double? = nil
+  /// 좌표가 장소 대신 행정 구역의 중심을 나타내는지 표시합니다.
   var isApproximateLocation: Bool? = nil
 }
 
 /// 성수 일대를 배경으로 만든 가상 장소입니다.
+///
 /// 상세 정보가 비어 있는 경우도 포함합니다.
 let samplePlaces: [PlaceDetail] = [
   PlaceDetail(
