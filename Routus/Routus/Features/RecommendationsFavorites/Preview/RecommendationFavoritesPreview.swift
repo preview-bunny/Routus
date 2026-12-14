@@ -48,7 +48,11 @@ final class RecommendationFavoritesPreview: UITabBarController {
       self?.showSavedPlace(place)
     }
     let saved = UINavigationController(rootViewController: favorites)
-    saved.tabBarItem = UITabBarItem(title: "즐겨찾기", image: UIImage(systemName: "heart"), tag: 1)
+    saved.tabBarItem = UITabBarItem(
+      title: "즐겨찾기",
+      image: UIImage(systemName: "heart"),
+      selectedImage: UIImage(systemName: "heart.fill")
+    )
     self.viewControllers = [self.navigation, saved]
     self.tabBar.tintColor = .routusGreen
     self.openConditions(animated: false)

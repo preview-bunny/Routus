@@ -10,6 +10,7 @@ final class RecommendationPreviewCell: UITableViewCell {
 
   override func awakeFromNib() {
     super.awakeFromNib()
+    self.backgroundColor = .clear
     self.photoView.layer.cornerRadius = 10
   }
 

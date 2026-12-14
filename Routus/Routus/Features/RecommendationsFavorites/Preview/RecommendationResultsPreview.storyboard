@@ -15,7 +15,7 @@
                         <rect key="frame" x="0" y="0" width="393" height="852" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                         <subviews>
-                            <tableView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" dataMode="prototypes" style="plain" rowHeight="-1" estimatedRowHeight="106" separatorStyle="singleLine" id="results-table">
+                            <tableView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" dataMode="prototypes" style="plain" rowHeight="-1" estimatedRowHeight="87" separatorStyle="none" id="results-table">
                                 <color key="backgroundColor" name="RoutusCanvas" />
                                 <prototypes>
                                     <tableViewCell contentMode="scaleToFill" selectionStyle="default" reuseIdentifier="RecommendationPreviewCell" id="result-cell" opaque="NO" customClass="RecommendationPreviewCell" customModule="Routus" customModuleProvider="target">
@@ -27,8 +27,8 @@
                                                     <subviews>
                                                         <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleAspectFill" clipsSubviews="YES" userInteractionEnabled="NO" id="result-photo">
                                                             <constraints>
-                                                                <constraint firstAttribute="height" id="rts-004-id" constant="74" />
-                                                                <constraint firstAttribute="width" id="rts-005-id" constant="84" />
+                                                                <constraint firstAttribute="height" id="rts-004-id" constant="65" />
+                                                                <constraint firstAttribute="width" id="rts-005-id" constant="73" />
                                                             </constraints>
                                                             <color key="backgroundColor" systemColor="secondarySystemBackgroundColor" />
                                                         </imageView>
@@ -56,9 +56,9 @@
                                                 </stackView>
                                             </subviews>
                                             <constraints>
-                                                <constraint firstAttribute="top" id="rts-007-id" firstItem="result-row" secondItem="result-content" secondAttribute="top" constant="11" />
+                                                <constraint firstAttribute="top" id="rts-007-id" firstItem="result-row" secondItem="result-content" secondAttribute="top" constant="8" />
                                                 <constraint firstAttribute="leading" id="rts-008-id" firstItem="result-row" secondItem="result-content" secondAttribute="leading" constant="18" />
-                                                <constraint firstAttribute="bottom" id="rts-009-id" firstItem="result-content" secondItem="result-row" secondAttribute="bottom" constant="11" />
+                                                <constraint firstAttribute="bottom" id="rts-009-id" firstItem="result-content" secondItem="result-row" secondAttribute="bottom" constant="8" />
                                                 <constraint firstAttribute="trailing" id="rts-010-id" firstItem="result-content" secondItem="result-row" secondAttribute="trailing" constant="18" />
                                             </constraints>
                                         </tableViewCellContentView>
@@ -72,19 +72,32 @@
                                     </tableViewCell>
                                 </prototypes>
                             </tableView>
+                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="results-more">
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="rts-more-h" />
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="plain" title="다른 추천 보기" image="arrow.clockwise" catalog="system" imagePadding="7" cornerStyle="large" />
+                                <connections>
+                                    <action selector="moreButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-more-act" />
+                                </connections>
+                            </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="screen-safe" />
                         <color key="backgroundColor" name="RoutusCanvas" />
                         <constraints>
                             <constraint firstAttribute="top" id="rts-015-id" firstItem="results-table" secondItem="screen-safe" secondAttribute="top" />
                             <constraint firstAttribute="leading" id="rts-016-id" firstItem="results-table" secondItem="screen-safe" secondAttribute="leading" />
-                            <constraint firstAttribute="bottom" id="rts-017-id" firstItem="screen-safe" secondItem="results-table" secondAttribute="bottom" />
+                            <constraint firstAttribute="top" id="rts-017-id" firstItem="results-more" secondItem="results-table" secondAttribute="bottom" constant="5" />
                             <constraint firstAttribute="trailing" id="rts-018-id" firstItem="screen-safe" secondItem="results-table" secondAttribute="trailing" />
+                            <constraint firstAttribute="leading" firstItem="results-more" secondItem="screen-safe" secondAttribute="leading" constant="18" id="rts-more-l" />
+                            <constraint firstAttribute="trailing" firstItem="screen-safe" secondItem="results-more" secondAttribute="trailing" constant="18" id="rts-more-r" />
+                            <constraint firstAttribute="bottom" firstItem="screen-safe" secondItem="results-more" secondAttribute="bottom" constant="10" id="rts-more-b" />
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" id="rts-002-id" />
                     <connections>
                         <outlet property="tableView" destination="results-table" id="rts-019-id" />
+                        <outlet property="moreButton" destination="results-more" id="rts-more-out" />
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" sceneMemberID="firstResponder" id="rts-003-id" />
@@ -92,6 +105,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="arrow.clockwise" catalog="system" width="24" height="24" />
         <namedColor name="RoutusCanvas">
             <color red="0.972" green="0.951" blue="0.907" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>
