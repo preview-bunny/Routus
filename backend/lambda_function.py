@@ -6,7 +6,8 @@ DEFAULT_NEARBY_RADIUS_METERS = 500
 
 PLACES = [
     {"id": "sample-cafe-01", "name": "리프 카페", "category": "카페",
-     "latitude": 37.545, "longitude": 127.056},
+     "latitude": 37.545, "longitude": 127.056,
+     "details": {"priceKRWPerPerson": 8_000}},
     {"id": "sample-bookshop-01", "name": "틈새 서점", "category": "서점",
      "latitude": 37.544, "longitude": 127.057},
 ]
@@ -50,6 +51,7 @@ def lambda_handler(event, context):
             raise ValueError("기준 좌표를 확인해 주세요.")
 
         keyword = None
+        max_budget = None
         if mode == "nearby":
             if request.keys() - {"mode", "center"}:
                 raise ValueError("가까운 곳 검색에는 기준 좌표만 보내 주세요.")
@@ -59,11 +61,17 @@ def lambda_handler(event, context):
             if not keyword:
                 raise ValueError("검색어를 입력해 주세요.")
             filters = request.get("filters", {})
-            if not isinstance(filters, dict) or filters.keys() - {"maxDistanceMeters"}:
+            if not isinstance(filters, dict) or filters.keys() - {
+                "maxDistanceMeters", "maxBudgetKRWPerPerson"
+            }:
                 raise ValueError("지원하는 검색 필터를 확인해 주세요.")
             max_distance = filters.get("maxDistanceMeters")
-            if max_distance is not None and (type(max_distance) is not int or max_distance < 0):
-                raise ValueError("최대 이동 거리는 0 이상의 정수여야 합니다.")
+            max_budget = filters.get("maxBudgetKRWPerPerson")
+            if any(
+                limit is not None and (type(limit) is not int or limit < 0)
+                for limit in (max_distance, max_budget)
+            ):
+                raise ValueError("최대 이동 거리와 1인 예산은 0 이상의 정수여야 합니다.")
     except (KeyError, TypeError, ValueError, AttributeError):
         return response(400, {"error": {
             "code": "invalid_request",
@@ -76,6 +84,11 @@ def lambda_handler(event, context):
             keyword not in place["name"].casefold() and keyword not in place["category"].casefold()
         ):
             continue
+        if max_budget is not None:
+            details = place.get("details") or {}
+            price = details.get("priceKRWPerPerson")
+            if type(price) is not int or not 0 <= price <= max_budget:
+                continue
         distance = distance_meters(lat, lon, place["latitude"], place["longitude"])
         if max_distance is not None and distance > max_distance:
             continue
