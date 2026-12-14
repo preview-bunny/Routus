@@ -113,12 +113,12 @@ final class RecommendationDetailViewController: UIViewController {
   }
 
   private func configureAppearance() {
-    self.view.backgroundColor = .recommendationCanvas
-    self.bodyView.backgroundColor = .recommendationCanvas
+    self.view.backgroundColor = .routusCanvas
+    self.bodyView.backgroundColor = .routusCanvas
     self.bodyView.layer.cornerRadius = 22
-    self.reasonCard.backgroundColor = .recommendationPaper
+    self.reasonCard.backgroundColor = .routusCard
     self.reasonCard.layer.cornerRadius = 12
-    self.categoryPill.backgroundColor = .recommendationPill
+    self.categoryPill.backgroundColor = .routusPill
     self.categoryPill.layer.cornerRadius = 9
     self.mapView.layer.cornerRadius = 12
     self.mapView.clipsToBounds = true
@@ -140,7 +140,7 @@ final class RecommendationDetailViewController: UIViewController {
     walk.image = UIImage(systemName: "arrow.turn.up.right")
     walk.imagePadding = 8
     walk.cornerStyle = .capsule
-    walk.baseBackgroundColor = .recommendationAccent
+    walk.baseBackgroundColor = .routusAccent
     self.walkingButton.configuration = walk
     self.backButton.accessibilityLabel = "뒤로"
   }
@@ -229,7 +229,7 @@ extension RecommendationDetailViewController: MKMapViewDelegate {
       return MKOverlayRenderer(overlay: overlay)
     }
     let renderer = MKPolylineRenderer(polyline: route)
-    renderer.strokeColor = .recommendationTint
+    renderer.strokeColor = .routusRoute
     renderer.lineWidth = 3
     renderer.lineCap = .round
     if self.isSampleRoute {
@@ -246,7 +246,7 @@ extension RecommendationDetailViewController: MKMapViewDelegate {
         reuseIdentifier: reuseID
       )
     marker.annotation = annotation
-    marker.markerTintColor = .recommendationAccent
+    marker.markerTintColor = .routusDestination
     marker.glyphImage = UIImage(systemName: "mappin")
     marker.titleVisibility = .hidden
     return marker

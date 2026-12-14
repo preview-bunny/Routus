@@ -31,7 +31,7 @@
                                         <subviews>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="즐겨찾기" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorites-title">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
-                                                <color key="textColor" systemColor="labelColor" />
+                                                <color key="textColor" name="RoutusText" />
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="favorites-edit">
@@ -42,7 +42,7 @@
                                                 <connections>
                                                     <action selector="editButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-006-id" />
                                                 </connections>
-                                                <color key="tintColor" red="0.32" green="0.47" blue="0.15" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                <color key="tintColor" name="RoutusTint" />
                                             </button>
                                         </subviews>
                                     </view>
@@ -72,7 +72,7 @@
                                                             <subviews>
                                                                 <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="전체" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="category-title">
                                                                     <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
-                                                                    <color key="textColor" systemColor="labelColor" />
+                                                                    <color key="textColor" name="RoutusText" />
                                                                     <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                                 </label>
                                                             </subviews>
@@ -116,7 +116,7 @@
                                                                             <subviews>
                                                                                 <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="장소 이름" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-name">
                                                                                     <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
-                                                                                    <color key="textColor" systemColor="labelColor" />
+                                                                                    <color key="textColor" name="RoutusText" />
                                                                                     <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                                                 </label>
                                                                                 <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="8" distribution="fill" id="favorite-metadata" alignment="firstBaseline">
@@ -129,7 +129,7 @@
                                                                                         </label>
                                                                                         <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="300m" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-distance" horizontalHuggingPriority="251">
                                                                                             <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
-                                                                                            <color key="textColor" systemColor="secondaryLabelColor" />
+                                                                                            <color key="textColor" name="RoutusSecondaryText" />
                                                                                             <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                                                         </label>
                                                                                         <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorite-metadata-spacer">
@@ -139,7 +139,7 @@
                                                                                 </stackView>
                                                                                 <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="추천 활동" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-activity">
                                                                                     <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
-                                                                                    <color key="textColor" systemColor="secondaryLabelColor" />
+                                                                                    <color key="textColor" name="RoutusSecondaryText" />
                                                                                     <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                                                 </label>
                                                                             </subviews>
@@ -174,7 +174,7 @@
                                             </tableView>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="아직 저장한 장소가 없어요" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-status">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleBody" />
-                                                <color key="textColor" systemColor="secondaryLabelColor" />
+                                                <color key="textColor" name="RoutusSecondaryText" />
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                         </subviews>
@@ -196,7 +196,7 @@
                                                 <subviews>
                                                     <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="선택 0개" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorites-count">
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="textColor" systemColor="labelColor" />
+                                                        <color key="textColor" name="RoutusText" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                     </label>
                                                     <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorites-footer-spacer">
@@ -254,7 +254,16 @@
     </scenes>
     <resources>
         <namedColor name="RoutusCanvas">
-            <color red="0.972" green="0.951" blue="0.907" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.3725490" green="0.3803922" blue="0.3176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.1490196" green="0.1607843" blue="0.1137255" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusTint">
+            <color red="0.2274510" green="0.3960784" blue="0.0941176" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>
         <systemColor name="labelColor">
             <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />

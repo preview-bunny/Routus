@@ -22,14 +22,14 @@
                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                         <subviews>
                                             <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="question-card">
-                                                <color key="backgroundColor" red="0.976" green="0.94" blue="0.867" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                <color key="backgroundColor" name="RoutusCard" />
                                                 <subviews>
                                                     <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="7" distribution="fill" id="question-text">
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <subviews>
                                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="지금, 어떤 시간을&#10;보내고 싶나요?" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="question-title">
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
-                                                                <color key="textColor" red="0.2" green="0.17" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                                <color key="textColor" name="RoutusText" />
                                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                             </label>
                                                         </subviews>
@@ -44,7 +44,7 @@
                                             </view>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="남은 시간" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-032-id">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
-                                                <color key="textColor" systemColor="labelColor" />
+                                                <color key="textColor" name="RoutusText" />
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="time-control">
@@ -62,7 +62,7 @@
                                             </segmentedControl>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="예산 (1인 기준)" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-035-id">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
-                                                <color key="textColor" systemColor="labelColor" />
+                                                <color key="textColor" name="RoutusText" />
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="budget-control">
@@ -80,12 +80,12 @@
                                             </segmentedControl>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="하고 싶은 것" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-038-id">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
-                                                <color key="textColor" systemColor="labelColor" />
+                                                <color key="textColor" name="RoutusText" />
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="여러 개를 선택할 수 있어요." textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-039-id">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                <color key="textColor" systemColor="secondaryLabelColor" />
+                                                <color key="textColor" name="RoutusSecondaryText" />
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="7" distribution="fillEqually" id="rts-040-id">
@@ -170,7 +170,7 @@
                                     <constraint firstAttribute="height" id="rts-009-id" constant="52" />
                                 </constraints>
                                 <buttonConfiguration key="configuration" style="filled" title="이 조건으로 추천받기" cornerStyle="large">
-                                    <color key="baseBackgroundColor" red="0.29" green="0.39" blue="0.15" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                    <color key="baseBackgroundColor" name="RoutusAccent" />
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                 </buttonConfiguration>
                                 <connections>
@@ -210,8 +210,20 @@
         </scene>
     </scenes>
     <resources>
+        <namedColor name="RoutusAccent">
+            <color red="0.2901961" green="0.4627451" blue="0.1176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
         <namedColor name="RoutusCanvas">
-            <color red="0.972" green="0.951" blue="0.907" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusCard">
+            <color red="1.0000000" green="0.9921569" blue="0.9647059" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.3725490" green="0.3803922" blue="0.3176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.1490196" green="0.1607843" blue="0.1137255" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>
         <systemColor name="labelColor">
             <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />

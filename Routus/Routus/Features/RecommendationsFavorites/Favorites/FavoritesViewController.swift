@@ -17,9 +17,9 @@ final class FavoritesViewController: UIViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.view.backgroundColor = .recommendationCanvas
+    self.view.backgroundColor = .routusCanvas
     var edit = UIButton.Configuration.glass()
-    edit.baseForegroundColor = .recommendationTint
+    edit.baseForegroundColor = .routusTint
     self.editButton.configuration = edit
     var delete = UIButton.Configuration.prominentGlass()
     delete.title = "삭제"

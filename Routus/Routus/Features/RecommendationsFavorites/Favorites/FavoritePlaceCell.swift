@@ -51,7 +51,7 @@ final class FavoritePlaceCell: UITableViewCell {
     let symbol = isMarked ? "checkmark.square.fill" : "square"
     let configuration = UIImage.SymbolConfiguration(pointSize: 21, weight: .medium)
     self.selectionView.image = UIImage(systemName: symbol, withConfiguration: configuration)
-    self.selectionView.tintColor = isMarked ? .recommendationTint : .tertiaryLabel
+    self.selectionView.tintColor = isMarked ? .routusTint : .tertiaryLabel
     self.accessibilityTraits = isEditing && isMarked ? [.button, .selected] : .button
   }
 

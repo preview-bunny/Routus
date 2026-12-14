@@ -11,8 +11,8 @@ final class FavoritesCategoryCell: UICollectionViewCell {
 
   func configure(title: String, isActive: Bool) {
     self.titleLabel.text = title
-    self.titleLabel.textColor = isActive ? .white : .label
-    self.contentView.backgroundColor = isActive ? .recommendationAccent : .recommendationPill
+    self.titleLabel.textColor = isActive ? .white : .routusText
+    self.contentView.backgroundColor = isActive ? .routusAccent : .routusPill
     self.accessibilityLabel = title
     self.accessibilityTraits = isActive ? [.button, .selected] : .button
   }

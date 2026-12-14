@@ -14,15 +14,15 @@ final class QuickSearchConditionsViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     self.navigationItem.title = "AI 추천"
-    self.view.backgroundColor = .recommendationCanvas
-    self.questionCard.backgroundColor = .recommendationPaper
+    self.view.backgroundColor = .routusCanvas
+    self.questionCard.backgroundColor = .routusCard
     self.questionCard.layer.cornerRadius = 14
-    self.questionLabel.textColor = .label
-    self.timeControl.selectedSegmentTintColor = .recommendationPill
-    self.budgetControl.selectedSegmentTintColor = .recommendationPill
+    self.questionLabel.textColor = .routusText
+    self.timeControl.selectedSegmentTintColor = .routusPill
+    self.budgetControl.selectedSegmentTintColor = .routusPill
     var submit = UIButton.Configuration.prominentGlass()
     submit.title = "이 조건으로 추천받기"
-    submit.baseBackgroundColor = .recommendationAccent
+    submit.baseBackgroundColor = .routusAccent
     self.submitButton.configuration = submit
     self.updateSelections()
   }
@@ -57,8 +57,8 @@ final class QuickSearchConditionsViewController: UIViewController {
     for button in self.activityButtons {
       guard let activity = RecommendationCriteria.Activity(rawValue: button.tag) else { continue }
       let isSelected = self.viewModel.criteria.activities.contains(activity)
-      button.backgroundColor = isSelected ? .recommendationAccent : .recommendationPill
-      button.setTitleColor(isSelected ? .white : .label, for: .normal)
+      button.backgroundColor = isSelected ? .routusAccent : .routusPill
+      button.setTitleColor(isSelected ? .white : .routusText, for: .normal)
       button.layer.cornerRadius = 16
       if isSelected {
         button.accessibilityTraits.insert(.selected)

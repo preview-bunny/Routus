@@ -18,7 +18,7 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     self.navigationItem.title = "AI 추천 결과"
-    self.view.backgroundColor = .recommendationCanvas
+    self.view.backgroundColor = .routusCanvas
     self.tableView.backgroundColor = .clear
     self.navigationItem.rightBarButtonItem = UIBarButtonItem(
       systemItem: .close,
@@ -30,7 +30,7 @@ final class RecommendationResultsPreviewViewController: UIViewController {
     more.title = "다른 추천 보기"
     more.image = UIImage(systemName: "arrow.clockwise")
     more.imagePadding = 7
-    more.baseForegroundColor = .recommendationTint
+    more.baseForegroundColor = .routusTint
     self.moreButton.configuration = more
     self.moreButton.isEnabled = self.places.count > self.pageSize
   }

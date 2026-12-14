@@ -58,7 +58,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
     let profile = UIStoryboard(name: "RecommendationFavoritesPreview", bundle: nil)
       .instantiateViewController(withIdentifier: "RecommendationPreviewProfile")
-    profile.view.backgroundColor = .recommendationCanvas
+    profile.view.backgroundColor = .routusCanvas
     let profileNavigation = UINavigationController(rootViewController: profile)
     profileNavigation.tabBarItem = UITabBarItem(
       title: "마이페이지",
@@ -67,7 +67,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
     )
 
     self.viewControllers = [self.navigation, saved, profileNavigation]
-    self.tabBar.tintColor = .recommendationTint
+    self.tabBar.tintColor = .routusTint
   }
 
   private func prepareSampleFavorites(in store: FavoritesStore) {
