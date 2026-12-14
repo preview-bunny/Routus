@@ -86,8 +86,8 @@ Routus 프로젝트의 Swift 코드를 작성하거나 수정할 때 StyleShare 
 
 - iOS 화면은 UIKit으로 구현하고 레이아웃과 화면 구성은 Xcode의 스토리보드에서 관리한다. 모달, 화면 이동, 복귀 상태는 [화면 구현 문서](docs/specs/screens.md)를 따른다.
 - 독립적으로 작업하는 화면은 기능 단위로 `.storyboard` 파일을 나누는 것을 기본으로 한다. 메인 지도와 빠른 검색 조건, 지역 선택, 장소 상세는 각각 `MainMap.storyboard`, `QuickSearchConditions.storyboard`, `RegionSelection.storyboard`, `PlaceDetail.storyboard`처럼 구분할 수 있다. 검색 결과, 지도만 보기, 길찾기 모드는 메인 지도 안의 상태로 구현한다.
-- 스토리보드 사이의 고정된 화면 전환은 **Storyboard Reference**를 사용한다. 대상 화면에 `Storyboard ID`를 지정하고, 참조에 대상 스토리보드와 해당 ID를 설정한 뒤 세그웨이(화면 전환)를 연결한다. [Apple Developer — 스토리보드 분리와 연결](https://developer.apple.com/documentation/technotes/tn3123-refactoring-your-storyboard)
-- 선택한 장소 전달이나 하단 시트 높이 설정이 필요한 전환은 아래 [MVVM-C 화면 전환 규칙](#화면-전환)을 따른다.
+- 스토리보드 사이에서 대상이 정해진 화면은 **Storyboard Reference**와 세그웨이(화면 전환)로 연결한다. 대상 화면에 `Storyboard ID`를 지정하고 참조에 대상 스토리보드와 해당 ID를 설정한다. 버튼이 전환을 시작하는 경우 버튼에서 참조로 세그웨이를 직접 연결한다. [Apple Developer — 스토리보드 분리와 연결](https://developer.apple.com/documentation/technotes/tn3123-refactoring-your-storyboard)
+- 선택한 장소 전달이나 하단 시트 높이 설정은 세그웨이의 전환 준비 단계에서 처리한다. [MVVM-C 화면 전환 규칙](#화면-전환)
 
 ## 앱 아키텍처 — MVVM-C
 
@@ -97,14 +97,15 @@ Routus 프로젝트의 Swift 코드를 작성하거나 수정할 때 StyleShare 
 | --- | --- |
 | **ViewController** | 스토리보드에 연결된 UIKit 화면을 관리한다. 버튼·지도·목록에서 받은 입력을 전달하고, ViewModel이 내보낸 상태를 검색창, 목록, 마커, 경로에 표시한다. 지도 SDK의 뷰와 제스처는 화면 쪽에서 다룬다. |
 | **ViewModel** | 화면에 보여줄 상태와 사용자 행동에 따른 상태 변경을 관리한다. 메인 지도 ViewModel은 기준 지역, 검색어와 조건, 검색 중·성공·0건·실패, 재시도에 사용할 입력, 지도만 보기, 길찾기 상태와 복귀 정보를 관리한다. 서비스로부터 받은 응답을 현재 상태에 반영한다. UIKit 화면 객체와 지도 SDK 객체 없이 동작하도록 Swift 값 타입으로 상태를 표현한다. |
-| **Coordinator** | 대상 화면을 준비하고 필요한 데이터와 ViewModel을 전달한다. 팝업·시트 표시와 닫기, 장소 상세로 이동, 길찾기 시작 시 기존 메인 지도로 복귀하는 화면 전환을 담당한다. 지도에 무엇을 다시 표시할지는 복귀 시점에 메인 지도 ViewModel의 상태를 적용한다. |
+| **Coordinator** | 세그웨이가 시작한 전환에서 대상 화면에 필요한 데이터와 ViewModel을 전달하고 표시 방식과 결과 처리 동작을 준비한다. 실행 시점에 대상이 결정되는 전환, 팝업 표시, 시트 닫기, 기존 메인 지도로의 복귀를 담당한다. 지도는 복귀 시점에 메인 지도 ViewModel의 상태를 적용한다. |
 | **서비스** | 위치 확인, 지역 검색, 장소 검색, 도보 경로 조회처럼 운영체제나 외부 데이터에 접근하는 작업을 맡는다. 결과와 실패를 앱에서 사용하는 데이터 타입으로 반환한다. ViewModel에 필요한 서비스를 전달하는 방식으로 구성해 실제 제공자 연동 전에도 샘플 데이터로 동작을 확인할 수 있게 한다. |
 
 ### 화면 전환
 
-- **Storyboard Reference**는 대상 화면과 전환 방식이 미리 정해진 스토리보드 간 고정 연결에 사용한다. 예를 들어 앱 진입 화면에서 메인 지도 화면을 고정으로 연결할 때 사용할 수 있다. [Apple Developer — 스토리보드 참조](https://developer.apple.com/documentation/technotes/tn3123-refactoring-your-storyboard)
-- **Coordinator**는 실행 시점에 화면에 값을 넘기거나 표시 방식과 복귀 순서를 정해야 할 때 사용한다. `AI 추천`이나 `조건 수정`에서 현재 적용 조건을 전달해 전체 화면 추천 조건 입력을 연다. 조건을 적용하면 기존 메인 지도로 돌아오고, 메인 지도 ViewModel의 결과 상태에 따라 추천 목록 시트를 표시한다. 지역 선택 시트는 UIKit 코드에서 높이를 설정해 표시한다. 장소 상세에는 선택한 장소를 전달해 네비게이션으로 열고, 길찾기를 시작할 때는 기존 메인 지도로 복귀한다. 필요한 화면은 `UIStoryboard`에서 불러온다. [Apple Developer — UIKit 화면 표시와 전환](https://developer.apple.com/documentation/uikit/showing-and-hiding-view-controllers)
-- 각 전환은 스토리보드 세그웨이와 Coordinator 중 하나가 실행한다. 검색 결과 표시, 지도만 보기, 길찾기 시작·종료 이후의 지도 갱신은 메인 지도 ViewModel의 상태 변경으로 처리한다. 복귀할 때는 [화면 구현 문서](docs/specs/screens.md)에 정리된 검색 결과, 지도 중심과 확대 정도, 목록의 표시 여부와 스크롤 위치를 복원한다.
+- **버튼에 직접 연결한 세그웨이**는 버튼을 누르면 UIKit이 자동으로 시작한다. 각 전환의 시작 지점은 한 곳으로 정한다. 코드에서 시작하는 세그웨이는 버튼에 직접 연결하지 않은 경우에만 `performSegue(withIdentifier:sender:)`로 실행한다. [Apple Developer — 스토리보드 참조](https://developer.apple.com/documentation/technotes/tn3123-refactoring-your-storyboard)
+- **ViewController**는 `prepare(for:sender:)`에서 세그웨이의 대상 화면과 전환에 필요한 입력을 **Coordinator**에 전달한다. Coordinator는 대상 화면에 데이터와 ViewModel을 주입하고, 표시 옵션과 제출·선택·취소 후 동작을 설정한다. [Apple Developer — UIKit 화면 표시와 전환](https://developer.apple.com/documentation/uikit/showing-and-hiding-view-controllers)
+- 메인 지도의 검색 진입 요소와 `지역 직접 선택` 버튼은 각각 장소 검색과 지역 선택 시트로 연결한다. Coordinator는 장소 검색에 현재 검색어를 전달하고 제출 결과를 지도에 반영한다. 지역 선택에서는 시트의 중간·큰 높이를 설정하고 선택한 지역과 좌표를 지도에 전달한다. `AI 추천`과 `조건 수정`에서도 현재 적용 조건을 같은 방식으로 전달한다.
+- 실행 시점에 대상 화면이 결정되거나 기존 화면으로 복귀하는 흐름은 Coordinator가 수행한다. 검색 결과 표시, 지도만 보기, 길찾기 시작·종료 이후의 지도 갱신은 메인 지도 ViewModel의 상태 변경으로 처리한다. 복귀할 때는 [화면 구현 문서](docs/specs/screens.md)에 정리된 검색 결과, 지도 중심과 확대 정도, 목록의 표시 여부와 스크롤 위치를 복원한다.
 
 ### 기능별 폴더 배치 예시
 
