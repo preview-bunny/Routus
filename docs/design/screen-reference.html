@@ -53,6 +53,14 @@
   .patch-recommendation-title { left: 53.075328%; top: 71.113155%; width: 3.800968%; height: 1.379945%; background: linear-gradient(#fcf8f1, #faf6ef); }
   .patch-recommendation-category { left: 52.315135%; top: 73.873045%; width: 2.418798%; height: 1.655934%; background: linear-gradient(#fdf8ed, #fcf6ed); }
   .patch-favorites-back { left: 74.291638%; top: 58.509660%; width: 0.967519%; height: 1.379945%; background: linear-gradient(#fcf9f1, #fcf8f0); }
+  .palette-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:12px; }
+  .swatch { overflow:hidden; border:1px solid var(--line); border-radius:9px; break-inside:avoid; }
+  .swatch-color { display:block; height:54px; background:var(--swatch); border-bottom:1px solid var(--line); }
+  .swatch figcaption { display:grid; gap:3px; margin:0; padding:9px 10px 10px; }
+  .swatch strong { color:var(--ink); font-size:.92rem; }
+  .swatch code { color:var(--ink); font-size:.83rem; }
+  .directions-card .card-layout { grid-template-columns:minmax(260px,390px) minmax(0,1fr); }
+  .directions-preview { display:block; width:100%; height:auto; aspect-ratio:9/17; min-height:430px; border:1px solid var(--line); border-radius:12px; background:#faf7ec; }
   .concept { padding:14px; background:var(--green-light); border-radius:9px; color:var(--green); }
   .concept ol { padding-left:1.3em; margin:9px 0 0; }
   .concept li + li { margin-top:6px; }
@@ -88,6 +96,7 @@
     main { padding:18px 14px; }
     .card-layout figure { max-width:238px; margin:0 auto 15px; }
     .overview th,.overview td { padding:6px; }
+    .directions-card .card-layout figure { max-width:390px; }
   }
   @media print {
     body,.card { background:white; }
@@ -96,7 +105,8 @@
     .card { padding:6mm 0 0; margin:0; border:0; }
     .card + .card { break-before:page; }
     .card-layout { display:grid; grid-template-columns:47mm 1fr; gap:6mm; }
-    .art,.patch { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .art,.patch,.swatch-color { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .directions-card .card-layout { grid-template-columns:64mm 1fr; }
     tr,figure,dl { break-inside:avoid; }
   }
 </style>
@@ -106,8 +116,9 @@
 <div class="frame">
   <aside>
     <p class="brand">틈, 어디?</p>
-    <nav aria-label="화면 목차">
+    <nav aria-label="디자인 문서 목차">
       <a href="#overview">전체 시안과 화면 목록</a>
+      <a href="#palette">앱 색상 팔레트</a>
       <div class="nav-secondary"></div>
       <a href="#S1"><span class="nav-marker">S1</span>메인 지도</a><a href="#S1-1"><span class="nav-marker">S1-1</span>위치 권한 안내</a><a href="#S1-2"><span class="nav-marker">S1-2</span>장소 검색</a><a href="#S1-3"><span class="nav-marker">S1-3</span>검색 결과 시트</a><a href="#S1-4"><span class="nav-marker">S1-4</span>장소 상세</a><a href="#S1-5"><span class="nav-marker">S1-5</span>지역 선택 시트</a><a href="#S1-6"><span class="nav-marker">S1-6</span>도보 길찾기</a><a href="#S2"><span class="nav-marker">S2</span>AI 추천 조건 입력</a><a href="#S2-1"><span class="nav-marker">S2-1</span>로그인</a><a href="#S2-2"><span class="nav-marker">S2-2</span>AI 추천 목록</a><a href="#S2-3"><span class="nav-marker">S2-3</span>추천 상세</a><a href="#S3"><span class="nav-marker">S3</span>즐겨찾기</a><a href="#S4"><span class="nav-marker">S4</span>마이페이지</a>
     </nav>
@@ -123,12 +134,75 @@
       <h2 id="overview-title">전체 시안과 화면 목록</h2>
       <figure class="overview-figure">
         <div class="art" role="img" aria-label="틈, 어디? 최신 디자인 전체 시안 11개 화면" style="--ratio:1447/1087;--left:0.000000%;--top:0.000000%;--width:100.000000%;--height:100.000000%"><div class="board" aria-hidden="true"><span class="patch patch-recommendation-title"></span><span class="patch patch-recommendation-category"></span><span class="patch patch-favorites-back"></span></div></div>
-        <figcaption>최신 디자인 시안 11개 화면. 화면 ID는 이 문서에서 항목을 찾기 위한 참조이며, 지역 선택과 길찾기는 동작 명세를 별도로 제공한다.</figcaption>
+        <figcaption>최신 디자인 시안 11개 화면. 화면 ID는 이 문서에서 항목을 찾기 위한 참조이며, 지역 선택은 동작 명세를, 도보 길찾기는 별도 HTML 시안을 제공한다.</figcaption>
       </figure>
       <h3>화면 ID</h3>
       <div class="table-wrap">
-        <table aria-label="화면 ID와 구현 범위"><thead><tr><th scope="col">ID</th><th scope="col">화면</th><th scope="col">시안</th><th scope="col">표시 방식</th></tr></thead><tbody><tr><th scope="row"><a href="#S1">S1</a></th><td>메인 지도</td><td>03</td><td>지도 탭의 기본 화면</td></tr><tr><th scope="row"><a href="#S1-1">S1-1</a></th><td>위치 권한 안내</td><td>01</td><td>지도 위 앱 안내 → iOS 권한 팝업</td></tr><tr><th scope="row"><a href="#S1-2">S1-2</a></th><td>장소 검색</td><td>04</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S1-3">S1-3</a></th><td>검색 결과 시트</td><td>05</td><td>지도 탭에 포함된 하단 시트</td></tr><tr><th scope="row"><a href="#S1-4">S1-4</a></th><td>장소 상세</td><td>06</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S1-5">S1-5</a></th><td>지역 선택 시트</td><td>—</td><td>UIKit 시스템 하단 시트</td></tr><tr><th scope="row"><a href="#S1-6">S1-6</a></th><td>도보 길찾기</td><td>—</td><td>메인 지도 상태 변경</td></tr><tr><th scope="row"><a href="#S2">S2</a></th><td>AI 추천 조건 입력</td><td>07</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S2-1">S2-1</a></th><td>로그인</td><td>02</td><td>후속 범위</td></tr><tr><th scope="row"><a href="#S2-2">S2-2</a></th><td>AI 추천 목록</td><td>08</td><td>지도 탭에 포함된 하단 시트</td></tr><tr><th scope="row"><a href="#S2-3">S2-3</a></th><td>추천 상세</td><td>09</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S3">S3</a></th><td>즐겨찾기</td><td>10</td><td>즐겨찾기 탭의 첫 화면</td></tr><tr><th scope="row"><a href="#S4">S4</a></th><td>마이페이지</td><td>11</td><td>마이페이지 탭의 첫 화면</td></tr></tbody></table>
+        <table aria-label="화면 ID와 구현 범위"><thead><tr><th scope="col">ID</th><th scope="col">화면</th><th scope="col">시안</th><th scope="col">표시 방식</th></tr></thead><tbody><tr><th scope="row"><a href="#S1">S1</a></th><td>메인 지도</td><td>03</td><td>지도 탭의 기본 화면</td></tr><tr><th scope="row"><a href="#S1-1">S1-1</a></th><td>위치 권한 안내</td><td>01</td><td>지도 위 앱 안내 → iOS 권한 팝업</td></tr><tr><th scope="row"><a href="#S1-2">S1-2</a></th><td>장소 검색</td><td>04</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S1-3">S1-3</a></th><td>검색 결과 시트</td><td>05</td><td>지도 탭에 포함된 하단 시트</td></tr><tr><th scope="row"><a href="#S1-4">S1-4</a></th><td>장소 상세</td><td>06</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S1-5">S1-5</a></th><td>지역 선택 시트</td><td>—</td><td>UIKit 시스템 하단 시트</td></tr><tr><th scope="row"><a href="#S1-6">S1-6</a></th><td>도보 길찾기</td><td><a href="#S1-6">별도 HTML 시안</a></td><td>메인 지도 상태 변경</td></tr><tr><th scope="row"><a href="#S2">S2</a></th><td>AI 추천 조건 입력</td><td>07</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S2-1">S2-1</a></th><td>로그인</td><td>02</td><td>후속 범위</td></tr><tr><th scope="row"><a href="#S2-2">S2-2</a></th><td>AI 추천 목록</td><td>08</td><td>지도 탭에 포함된 하단 시트</td></tr><tr><th scope="row"><a href="#S2-3">S2-3</a></th><td>추천 상세</td><td>09</td><td>네비게이션 전체 화면</td></tr><tr><th scope="row"><a href="#S3">S3</a></th><td>즐겨찾기</td><td>10</td><td>즐겨찾기 탭의 첫 화면</td></tr><tr><th scope="row"><a href="#S4">S4</a></th><td>마이페이지</td><td>11</td><td>마이페이지 탭의 첫 화면</td></tr></tbody></table>
       </div>
+    </section>
+    <section class="card" id="palette" aria-labelledby="palette-title">
+      <h2 id="palette-title">앱 색상 팔레트</h2>
+      <p class="card-summary">기본 화면과 도보 길찾기에 사용할 밝은 모드의 참조 색상이다. 지도 배경의 세부 색상은 제공자 스타일에 따라 달라질 수 있다.</p>
+      <h3>기본 화면과 조작</h3>
+      <div class="palette-grid">
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#FAF7EC" aria-hidden="true"></span>
+          <figcaption><strong>앱 배경</strong><code>#FAF7EC</code><span>기본 화면과 하단 시트</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#FFFDF6" aria-hidden="true"></span>
+          <figcaption><strong>입력·카드 배경</strong><code>#FFFDF6</code><span>검색 입력, 주소 정보, 지도 위 카드</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#26291D" aria-hidden="true"></span>
+          <figcaption><strong>기본 텍스트</strong><code>#26291D</code><span>제목과 주요 정보</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#5F6151" aria-hidden="true"></span>
+          <figcaption><strong>보조 텍스트</strong><code>#5F6151</code><span>주소와 부가 설명</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#E5DFD0" aria-hidden="true"></span>
+          <figcaption><strong>구분선</strong><code>#E5DFD0</code><span>카드 테두리와 영역 구분</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#4A761E" aria-hidden="true"></span>
+          <figcaption><strong>기본 초록</strong><code>#4A761E</code><span>주요 버튼과 강조 요소</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#3A6518" aria-hidden="true"></span>
+          <figcaption><strong>진한 초록</strong><code>#3A6518</code><span>밝은 배경 위 보조 버튼 텍스트</span></figcaption>
+        </figure>
+      </div>
+      <h3>지도와 길찾기</h3>
+      <div class="palette-grid">
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#EFEDDD" aria-hidden="true"></span>
+          <figcaption><strong>지도 바탕</strong><code>#EFEDDD</code><span>지도 기본 지면</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#DBE6C6" aria-hidden="true"></span>
+          <figcaption><strong>공원</strong><code>#DBE6C6</code><span>지도에서 녹지를 표시</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#CCDFE3" aria-hidden="true"></span>
+          <figcaption><strong>하천</strong><code>#CCDFE3</code><span>지도에서 물 영역을 표시</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#60982F" aria-hidden="true"></span>
+          <figcaption><strong>도보 경로</strong><code>#60982F</code><span>현재 표시 중인 도보 경로선</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#358BC7" aria-hidden="true"></span>
+          <figcaption><strong>출발·현재 위치</strong><code>#358BC7</code><span>출발 지점과 현재 위치</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <span class="swatch-color" style="--swatch:#C65345" aria-hidden="true"></span>
+          <figcaption><strong>도착지</strong><code>#C65345</code><span>선택한 목적지 핀</span></figcaption>
+        </figure>
+      </div>
+      <p class="check">기본 화면의 색상은 전체 시안의 아이보리·초록 계열을 바탕으로 정리했고, 구체적인 색상값은 <a href="teum-eodi-6-1-directions.html">도보 길찾기 HTML 시안</a>에서 가져왔다.</p>
     </section>
     <section class="card" id="S1" aria-labelledby="S1-title">
       <div class="card-heading"><h2 id="S1-title"><span class="badge">S1</span>메인 지도</h2><span class="source-index">시안 03</span></div>
@@ -214,7 +288,7 @@
           <div class="table-wrap"><table aria-label="장소 상세 화면 요소와 동작"><thead><tr><th scope="col">화면 요소</th><th scope="col">동작</th></tr></thead><tbody>
             <tr><th scope="row">상세 구성 · 시안 예시</th><td>대표 사진 위에 뒤로 버튼과 하트 아이콘이 있다. 장소 소개와 방문 정보는 종이 형태의 정보 영역에 표시한다.</td></tr>
             <tr><th scope="row">위치와 길찾기 · 시안 예시</th><td>미니 지도에는 장소 핀을, 그 아래에는 가로형 ‘길찾기’ 버튼을 표시한다.</td></tr>
-            <tr><th scope="row">장소 기본 정보</th><td>대표 사진, 이름, 카테고리, 소개, 평점과 리뷰 수를 표시한다.</td></tr><tr><th scope="row">방문 정보</th><td>주소, 영업시간, 가격, 검색 기준점과의 직선거리를 표시한다. 확인할 수 없는 텍스트 정보는 정보 없음으로 보여준다.</td></tr><tr><th scope="row">미니 지도</th><td>선택한 장소의 위치를 표시한다.</td></tr><tr><th scope="row">즐겨찾기</th><td>장소 ID당 한 항목으로 저장한다. 이미 저장된 활동 이름을 유지한다.</td></tr><tr><th scope="row">길찾기·뒤로</th><td>길찾기는 현재 위치 확인 후 메인 지도에서 시작한다. 뒤로 가면 진입했던 결과 시트나 즐겨찾기 목록을 복원한다.</td></tr></tbody></table></div>
+            <tr><th scope="row">장소 기본 정보</th><td>대표 사진, 이름, 카테고리, 소개, 평점과 리뷰 수를 표시한다.</td></tr><tr><th scope="row">방문 정보</th><td>주소, 영업시간, 가격, 검색 기준점과의 직선거리를 표시한다. 확인할 수 없는 텍스트 정보는 정보 없음으로 보여준다.</td></tr><tr><th scope="row">미니 지도</th><td>선택한 장소의 위치를 표시한다.</td></tr><tr><th scope="row">즐겨찾기</th><td>장소 ID당 한 항목으로 저장한다. 이미 저장된 활동 이름을 유지한다.</td></tr><tr><th scope="row">길찾기·뒤로</th><td>길찾기를 누르면 현재 위치를 확인한 뒤 지도 탭의 <a href="#S1-6">S1-6 도보 길찾기</a>를 연다. 뒤로 가면 진입했던 결과 시트나 즐겨찾기 목록을 복원한다.</td></tr></tbody></table></div>
           <p class="check"><strong>구현 시 확인</strong> 검색 목록에서 열고 돌아왔을 때 지도 위치, 결과와 목록 스크롤 위치가 유지된다.</p>
           <p class="decision"><strong>미결정</strong> 사진, 평점, 리뷰 수, 주소·영업시간·가격 데이터의 출처.</p>
           <h3>연관 화면</h3>
@@ -237,14 +311,20 @@
         </div>
       </div>
     </section>
-<section class="card" id="S1-6" aria-labelledby="S1-6-title">
-      <div class="card-heading"><h2 id="S1-6-title"><span class="badge">S1-6</span>도보 길찾기</h2><span class="source-index">동작 명세</span></div>
-      <p class="card-summary">장소·추천 상세에서 지도 탭의 길찾기 모드로 돌아온다.</p>
+<section class="card directions-card" id="S1-6" aria-labelledby="S1-6-title">
+      <div class="card-heading"><h2 id="S1-6-title"><span class="badge">S1-6</span>도보 길찾기</h2><span class="source-index">별도 HTML 시안</span></div>
+      <p class="card-summary">장소 상세(S1-4) 또는 추천 상세(S2-3)에서 길찾기를 누르면, 현재 위치를 확인한 뒤 지도 탭에 도보 경로를 표시한다.</p>
       <div class="card-layout">
-        <figure><div class="concept"><strong>화면 전환</strong><ol><li>현재 위치·목적지 확인</li><li>메인 지도에 도보 경로 표시</li><li>안내 종료 · 상세 진입 전 지도 복원</li></ol></div><figcaption>현재 화면 명세의 흐름</figcaption></figure>
+        <figure>
+          <iframe class="directions-preview" src="teum-eodi-6-1-directions.html"
+            title="도보 길찾기 시안 · 출발지와 목적지, 지도 경로, 거리·예상 시간"
+            loading="lazy" sandbox="allow-scripts"></iframe>
+          <figcaption><a href="teum-eodi-6-1-directions.html">도보 길찾기 시안을 전체 화면으로 보기</a></figcaption>
+        </figure>
         <div>
           <dl class="meta"><div><dt>표시 방식</dt><dd>메인 지도 상태 변경</dd></div><div><dt>하단 탭 바</dt><dd>표시 · 지도 탭 활성</dd></div></dl>
           <div class="table-wrap"><table aria-label="도보 길찾기 화면 요소와 동작"><thead><tr><th scope="col">화면 요소</th><th scope="col">동작</th></tr></thead><tbody><tr><th scope="row">출발지·목적지</th><td>현재 위치와 선택한 한 장소를 사용한다. 현재 위치를 확보할 수 없으면 상세 화면에 남는다.</td></tr><tr><th scope="row">안내 지도</th><td>경로, 거리, 예상 시간과 안내 종료를 표시한다. 탐색 버튼·결과 시트·일반 결과 마커를 숨긴다.</td></tr><tr><th scope="row">조회 실패</th><td>같은 목적지의 경로를 다시 시도하거나 안내를 종료한다.</td></tr><tr><th scope="row">안내 종료</th><td>지도에서 시작한 경우 상세 진입 전 지도 범위, 결과 순서, 마커, 시트 상태와 스크롤 위치를 되돌린다.</td></tr></tbody></table></div>
+          <p class="check"><strong>시안 참고</strong> 주소와 경로는 예시다. 앱은 상세에서 길찾기를 누르면 경로를 조회하고, 지도 탭에서 결과와 안내 종료를 표시한다. 시안의 미리보기와 안내 시작 버튼은 예시 경로를 살펴보는 조작이다.</p>
           <p class="check"><strong>구현 시 확인</strong> 종료 후 늦게 도착한 경로 응답은 표시하지 않는다. 종료 자체로 장소 검색을 다시 실행하지 않는다.</p>
           <p class="decision"><strong>미결정</strong> 도보 경로 제공자와 즐겨찾기에서 출발한 길찾기의 종료 후 복귀 탭.</p>
           <h3>연관 화면</h3>
@@ -319,7 +399,7 @@
             <tr><th scope="row">활동 사진과 조작 · 시안 예시</th><td>대표 사진 위에 뒤로 버튼과 하트 아이콘이 보인다. 활동명은 ‘한강 노을 산책 코스’, 목적 태그는 ‘산책’과 ‘힐링’이 예시다.</td></tr>
             <tr><th scope="row">추천 이유와 예상치 · 시안 예시</th><td>‘이렇게 추천했어요!’ 아래에 추천 이유를 표시한다. 소요 시간 ‘약 1시간’과 비용 ‘약 0원’은 시안의 값이다.</td></tr>
             <tr><th scope="row">미니 지도 · 시안 예시</th><td>위치 핀과 점선이 보이고 하단에 길찾기 버튼이 있다. 조회한 실제 도보 경로는 길찾기를 시작한 뒤 메인 지도에 표시한다.</td></tr>
-            <tr><th scope="row">추천 활동</th><td>장소와 그곳에서 할 수 있는 활동 하나를 표시한다.</td></tr><tr><th scope="row">추천 이유·시간·비용</th><td>제공 가능한 추천 이유, 예상 소요 시간과 비용을 보여준다.</td></tr><tr><th scope="row">미니 지도·길찾기</th><td>장소 위치를 확인하고 현재 위치에서 출발하는 도보 길찾기를 시작한다.</td></tr><tr><th scope="row">즐겨찾기</th><td>같은 장소의 저장 항목에 추천 활동 이름을 함께 표시한다.</td></tr><tr><th scope="row">뒤로</th><td>추천 목록과 보던 스크롤 위치로 돌아간다.</td></tr></tbody></table></div>
+            <tr><th scope="row">추천 활동</th><td>장소와 그곳에서 할 수 있는 활동 하나를 표시한다.</td></tr><tr><th scope="row">추천 이유·시간·비용</th><td>제공 가능한 추천 이유, 예상 소요 시간과 비용을 보여준다.</td></tr><tr><th scope="row">미니 지도·길찾기</th><td>길찾기를 누르면 현재 위치를 확인한 뒤 지도 탭의 <a href="#S1-6">S1-6 도보 길찾기</a>를 연다.</td></tr><tr><th scope="row">즐겨찾기</th><td>같은 장소의 저장 항목에 추천 활동 이름을 함께 표시한다.</td></tr><tr><th scope="row">뒤로</th><td>추천 목록과 보던 스크롤 위치로 돌아간다.</td></tr></tbody></table></div>
           <p class="check"><strong>구현 시 확인</strong> 상세에서 탭 바를 숨기고, 뒤로 가면 지도와 추천 목록의 상태를 복원한다.</p>
 
           <h3>연관 화면</h3>
