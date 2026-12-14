@@ -31,6 +31,9 @@
                                     <color key="baseBackgroundColor" name="RecommendationEntryCard"/>
                                     <directionalEdgeInsets key="contentInsets" top="14" leading="16" bottom="32" trailing="14"/>
                                 </buttonConfiguration>
+                                <connections>
+                                    <action selector="recommendationButtonDidTap:" destination="PrM-00-001" eventType="touchUpInside" id="recommend-tap"/>
+                                </connections>
                             </button>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="arrow.right" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="map-recommend-arrow">
                                 <color key="tintColor" name="RoutusText"/>

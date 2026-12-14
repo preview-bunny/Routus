@@ -34,12 +34,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
   private func configureTabs(_ screens: RecommendationFavoritesScreens) {
     self.browse.onMapTap = { [weak self] in self?.toggleResultSheet() }
-    self.browse.navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: "AI 추천",
-      style: .plain,
-      target: self,
-      action: #selector(self.openConditionsButtonDidTap)
-    )
+    self.browse.onRequestRecommendation = { [weak self] in self?.restoreConditions() }
     self.navigation.tabBarItem = UITabBarItem(
       title: "지도",
       image: UIImage(systemName: "map"),
@@ -93,10 +88,6 @@ final class RecommendationFavoritesPreview: UITabBarController {
         // Favorites remains usable if the optional samples cannot be inserted.
       }
     }
-  }
-
-  @objc private func openConditionsButtonDidTap() {
-    self.restoreConditions()
   }
 
   private func makeConditions() -> QuickSearchConditionsViewController? {

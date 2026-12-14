@@ -4,6 +4,7 @@ import UIKit
 final class RecommendationPreviewMapViewController: UIViewController {
   @IBOutlet private weak var mapView: MKMapView!
 
+  var onRequestRecommendation: (() -> Void)?
   var onMapTap: (() -> Void)?
 
   override func viewDidLoad() {
@@ -23,6 +24,10 @@ final class RecommendationPreviewMapViewController: UIViewController {
       ),
       animated: false
     )
+  }
+
+  @IBAction private func recommendationButtonDidTap(_ sender: UIButton) {
+    self.onRequestRecommendation?()
   }
 
   func show(_ places: [Place]) {
