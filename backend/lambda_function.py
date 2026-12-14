@@ -2,6 +2,7 @@ import json
 from math import asin, cos, radians, sin, sqrt
 
 EARTH_RADIUS_METERS = 6_371_008.8
+DEFAULT_NEARBY_RADIUS_METERS = 500
 
 PLACES = [
     {"id": "sample-cafe-01", "name": "리프 카페", "category": "카페",
@@ -36,35 +37,52 @@ def distance_meters(origin_latitude, origin_longitude, latitude, longitude):
 def lambda_handler(event, context):
     try:
         request = json.loads(event["body"])
-        keyword = request["keyword"].strip().casefold()
+        mode = request["mode"]
+        if mode not in ("keyword", "nearby"):
+            raise ValueError("검색 모드를 확인해 주세요.")
+
         center = request["center"]
         lat, lon = center["latitude"], center["longitude"]
-
-        if request["mode"] != "keyword" or not keyword:
-            raise ValueError("검색 모드와 검색어를 확인해 주세요.")
         if not (
             type(lat) in (int, float) and -90 <= lat <= 90
             and type(lon) in (int, float) and -180 <= lon <= 180
         ):
             raise ValueError("기준 좌표를 확인해 주세요.")
-        filters = request.get("filters", {})
-        if not isinstance(filters, dict) or filters.keys() - {"maxDistanceMeters"}:
-            raise ValueError("지원하는 검색 필터를 확인해 주세요.")
-        max_distance = filters.get("maxDistanceMeters")
-        if max_distance is not None and (type(max_distance) is not int or max_distance < 0):
-            raise ValueError("최대 이동 거리는 0 이상의 정수여야 합니다.")
+
+        keyword = None
+        if mode == "nearby":
+            if request.keys() - {"mode", "center"}:
+                raise ValueError("가까운 곳 검색에는 기준 좌표만 보내 주세요.")
+            max_distance = DEFAULT_NEARBY_RADIUS_METERS
+        else:
+            keyword = request["keyword"].strip().casefold()
+            if not keyword:
+                raise ValueError("검색어를 입력해 주세요.")
+            filters = request.get("filters", {})
+            if not isinstance(filters, dict) or filters.keys() - {"maxDistanceMeters"}:
+                raise ValueError("지원하는 검색 필터를 확인해 주세요.")
+            max_distance = filters.get("maxDistanceMeters")
+            if max_distance is not None and (type(max_distance) is not int or max_distance < 0):
+                raise ValueError("최대 이동 거리는 0 이상의 정수여야 합니다.")
     except (KeyError, TypeError, ValueError, AttributeError):
         return response(400, {"error": {
             "code": "invalid_request",
             "message": "검색 모드, 검색어, 기준 좌표, 필터를 확인해 주세요.",
         }})
 
-    places = []
+    matches = []
     for place in PLACES:
-        if keyword not in place["name"].casefold() and keyword not in place["category"].casefold():
+        if keyword is not None and (
+            keyword not in place["name"].casefold() and keyword not in place["category"].casefold()
+        ):
             continue
         distance = distance_meters(lat, lon, place["latitude"], place["longitude"])
         if max_distance is not None and distance > max_distance:
             continue
-        places.append({**place, "distanceMeters": round(distance)})
+        matches.append((distance, place))
+
+    if mode == "nearby":
+        matches.sort(key=lambda match: match[0])
+
+    places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
     return response(200, {"places": places})
