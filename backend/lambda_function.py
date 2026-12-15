@@ -16,6 +16,7 @@ LOGGER = logging.getLogger(__name__)
 EARTH_RADIUS_METERS = 6_371_008.8
 DEFAULT_NEARBY_RADIUS_METERS = 500
 DEFAULT_PLACES_S3_KEY = "demo/seongsu.json"
+MAX_RECOMMENDATION_CANDIDATES = 20
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_GENERATE_CONTENT_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
@@ -165,7 +166,7 @@ def request_recommendations(places, context):
                 "parts": [{"text": json.dumps(candidates, ensure_ascii=False)}],
             }],
             "generationConfig": {
-                "maxOutputTokens": 1024,
+                "maxOutputTokens": 4096,
                 "responseMimeType": "application/json",
                 "responseJsonSchema": RECOMMENDATION_SCHEMA,
             },
@@ -177,10 +178,21 @@ def request_recommendations(places, context):
     try:
         with urlopen(request, timeout=GEMINI_TIMEOUT_SECONDS) as upstream:
             payload = json.load(upstream)
+            metadata = payload if isinstance(payload, dict) else {}
+            response_candidates = metadata.get("candidates")
+            first_candidate = (
+                response_candidates[0]
+                if isinstance(response_candidates, list) and response_candidates
+                else {}
+            )
             log_recommendation(
                 context, "gemini_http_response",
-                geminiResponseID=payload.get("responseId") if isinstance(payload, dict) else None,
+                geminiResponseID=metadata.get("responseId"),
                 httpStatus=upstream.status,
+                finishReason=(
+                    first_candidate.get("finishReason") if isinstance(first_candidate, dict) else None
+                ),
+                placeCount=len(places),
             )
             return payload
     except HTTPError as error:
@@ -302,8 +314,10 @@ def lambda_handler(event, context):
             continue
         matches.append((distance, place))
 
-    if mode == "nearby":
+    if mode in ("conditions", "nearby"):
         matches.sort(key=lambda match: match[0])
+    if mode == "conditions":
+        matches = matches[:MAX_RECOMMENDATION_CANDIDATES]
 
     places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
     if mode == "conditions" and places:
