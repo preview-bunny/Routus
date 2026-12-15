@@ -827,18 +827,12 @@ final class MainMapViewController: UIViewController {
     guard self.announcedStepIndex != step.index else { return }
     self.announcedStepIndex = step.index
 
-    /// 안내 문구와 같은 방향을 나타내는 화살표 또는 목적지 표시다.
-    let symbol: String
-    switch step.direction {
-    case .left: symbol = "arrow.turn.up.left"
-    case .right: symbol = "arrow.turn.up.right"
-    case .reverse: symbol = "arrow.uturn.down"
-    case .straight: symbol = "arrow.up"
-    case .destination: symbol = "flag.checkered"
-    }
     /// 작은 화면에서도 방향을 구별하기 쉬운 굵은 아이콘이다.
     let configuration = UIImage.SymbolConfiguration(pointSize: 36, weight: .bold)
-    self.directionsIcon.image = UIImage(systemName: symbol, withConfiguration: configuration)
+    self.directionsIcon.image = UIImage(
+      systemName: step.direction.symbolName,
+      withConfiguration: configuration
+    )
     UIAccessibility.post(notification: .announcement, argument: step.title)
   }
 

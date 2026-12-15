@@ -494,6 +494,32 @@ final class MainMapCoordinator: NSObject {
     map.showRegionSelection(query: query)
   }
 
+  /// 길찾기 화면 위에 경로 상세 시트를 열고 안내 시작 동작을 연결한다.
+  ///
+  /// - Parameters:
+  ///   - details: 지도에 표시된 도보 경로의 요약과 구간 정보다.
+  ///   - presenter: 시트 아래에 유지할 길찾기 화면이다.
+  ///   - onStart: 현재 위치를 다시 확인하고 안내를 시작할 동작이다.
+  static func presentRouteDetails(
+    _ details: WalkingRouteDetails,
+    from presenter: WalkingDirectionsViewController,
+    onStart: (() -> Void)?
+  ) {
+    /// 길찾기와 같은 스토리보드에서 불러온 상세 화면이다.
+    guard let sheet = presenter.storyboard?.instantiateViewController(
+      withIdentifier: "WalkingRouteDetails"
+    ) as? WalkingRouteDetailsViewController else {
+      assertionFailure("경로 상세 스토리보드 연결을 확인해 주세요.")
+      return
+    }
+    sheet.details = details
+    sheet.onStart = onStart
+    sheet.modalPresentationStyle = .pageSheet
+    sheet.sheetPresentationController?.detents = [.medium(), .large()]
+    sheet.sheetPresentationController?.prefersGrabberVisible = true
+    presenter.present(sheet, animated: true)
+  }
+
   /// 지도 탭 없이 실행한 장소 상세에서도 안내 시작 시 전체 화면 지도를 즉시 표시한다.
   ///
   /// - Parameters:
@@ -503,7 +529,7 @@ final class MainMapCoordinator: NSObject {
     _ editor: WalkingDirectionsViewController,
     detail: PlaceDetailViewModel
   ) {
-    /// 경로 미리보기와 안내 지도에서 함께 사용할 서비스다.
+    /// 길찾기와 안내 지도에서 함께 사용할 서비스다.
     let dependencies = AppDependencies()
     /// 정확한 좌표가 없으면 길찾기 화면에서 상세 주소를 조회한다.
     let destination = detail.destinationCoordinate.map { detail.destination(at: $0) }
@@ -538,7 +564,7 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
-  /// 선택한 장소를 도착지로 설정하고 길안내 미리보기 화면을 엽니다.
+  /// 선택한 장소를 도착지로 설정하고 길찾기 화면을 엽니다.
   ///
   /// - Parameter place: 상세 화면에서 선택한 최초 목적지입니다.
   func startWalkingRoute(to place: Place) {
