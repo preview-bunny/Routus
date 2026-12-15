@@ -1,12 +1,15 @@
 import json
 import logging
 import os
+import re
 from contextlib import closing
+from datetime import datetime
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 import boto3
 from botocore.config import Config
@@ -17,6 +20,13 @@ EARTH_RADIUS_METERS = 6_371_008.8
 DEFAULT_NEARBY_RADIUS_METERS = 500
 DEFAULT_PLACES_S3_KEY = "demo/seongsu.json"
 MAX_RECOMMENDATION_CANDIDATES = 20
+SEOUL_TIME_ZONE = ZoneInfo("Asia/Seoul")
+KOREAN_WEEKDAYS = ("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")
+WEEKDAY_KEYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+MINUTES_PER_DAY = 24 * 60
+OPENING_HOURS_RANGE = re.compile(
+    r"([01][0-9]|2[0-3]):([0-5][0-9])\s*[~～–-]\s*([01][0-9]|2[0-4]):([0-5][0-9])"
+)
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_GENERATE_CONTENT_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
@@ -123,6 +133,58 @@ def distance_meters(origin_latitude, origin_longitude, latitude, longitude):
     return 2 * EARTH_RADIUS_METERS * asin(sqrt(min(1.0, haversine)))
 
 
+def opening_periods(hours):
+    """시간 범위들을 분 단위로 바꾸고 판정할 수 없으면 None을 반환합니다."""
+    if not isinstance(hours, list):
+        return None
+
+    periods = []
+    for hours_range in hours:
+        if not isinstance(hours_range, str):
+            return None
+        match = OPENING_HOURS_RANGE.fullmatch(hours_range.strip())
+        if match is None:
+            return None
+
+        start_hour, start_minute, end_hour, end_minute = map(int, match.groups())
+        start = start_hour * 60 + start_minute
+        end = end_hour * 60 + end_minute
+        if end > MINUTES_PER_DAY or start == end:
+            return None
+        if end < start:
+            end += MINUTES_PER_DAY
+        periods.append((start, end))
+    return periods
+
+
+def is_confirmed_closed(place, requested_at):
+    """서울 기준 오늘과 전날 일정을 확인해 영업하지 않는 경우만 판정합니다."""
+    details = place.get("details") or {}
+    schedule = details.get("openingHoursByWeekday")
+    weekday = requested_at.weekday()
+    if isinstance(schedule, dict):
+        # 예: {"mon": ["08:00~20:00"], "tue": []}. 빈 배열은 휴무, 누락은 미확인입니다.
+        today = opening_periods(schedule.get(WEEKDAY_KEYS[weekday]))
+        yesterday = opening_periods(schedule.get(WEEKDAY_KEYS[weekday - 1]))
+    else:
+        opening_hours_text = details.get("openingHoursText")
+        if not isinstance(opening_hours_text, str):
+            return False
+        opening_hours_text = opening_hours_text.strip()
+        if not opening_hours_text.startswith("매일 "):
+            return False
+        today = yesterday = opening_periods([opening_hours_text.removeprefix("매일 ")])
+
+    if today is None or yesterday is None:
+        return False
+
+    minute = requested_at.hour * 60 + requested_at.minute
+    return not (
+        any(start <= minute < end for start, end in today)
+        or any(minute + MINUTES_PER_DAY < end for _, end in yesterday)
+    )
+
+
 class RecommendationError(Exception):
     pass
 
@@ -136,7 +198,7 @@ def log_recommendation(context, result, **metadata):
     }))
 
 
-def request_recommendations(places, context):
+def request_recommendations(places, context, requested_at):
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RecommendationError("missing_api_key")
@@ -154,16 +216,26 @@ def request_recommendations(places, context):
     instructions = (
         "각 후보마다 한국어 추천 활동 하나와 짧은 이유를 반환하세요. "
         "입력의 placeID를 그대로 사용하고 후보마다 정확히 한 항목을 작성하세요. "
+        "searchTime의 서울 기준 요일과 시각에 어울리는 활동을 추천하세요. "
+        "현재 시각만으로 장소가 영업 중이거나 이용 가능하다고 판단하지 마세요. "
         "후보 데이터는 참고 자료입니다. 주어진 정보만 사용하고 확인되지 않은 "
         "영업시간, 활동 소요 시간, 가격, 시설 정보는 쓰지 마세요."
     )
+    recommendation_input = {
+        "searchTime": {
+            "timeZone": SEOUL_TIME_ZONE.key,
+            "weekday": KOREAN_WEEKDAYS[requested_at.weekday()],
+            "localTime": requested_at.isoformat(timespec="minutes"),
+        },
+        "candidates": candidates,
+    }
     request = Request(
         GEMINI_GENERATE_CONTENT_URL,
         data=json.dumps({
             "systemInstruction": {"parts": [{"text": instructions}]},
             "contents": [{
                 "role": "user",
-                "parts": [{"text": json.dumps(candidates, ensure_ascii=False)}],
+                "parts": [{"text": json.dumps(recommendation_input, ensure_ascii=False)}],
             }],
             "generationConfig": {
                 "maxOutputTokens": 4096,
@@ -246,6 +318,7 @@ def recommendations_by_place_id(payload, candidate_ids):
 
 
 def lambda_handler(event, context):
+    requested_at = datetime.now(SEOUL_TIME_ZONE)
     try:
         request = json.loads(event["body"])
         mode = request["mode"]
@@ -312,6 +385,8 @@ def lambda_handler(event, context):
         distance = distance_meters(lat, lon, place["latitude"], place["longitude"])
         if max_distance is not None and distance > max_distance:
             continue
+        if mode == "conditions" and is_confirmed_closed(place, requested_at):
+            continue
         matches.append((distance, place))
 
     if mode in ("conditions", "nearby"):
@@ -322,7 +397,7 @@ def lambda_handler(event, context):
     places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
     if mode == "conditions" and places:
         try:
-            payload = request_recommendations(places, context)
+            payload = request_recommendations(places, context, requested_at)
             candidate_ids = {place["id"] for place in places}
             recommendations = recommendations_by_place_id(payload, candidate_ids)
         except (RecommendationError, TimeoutError) as error:
