@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="screen-vc">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="Named colors" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+    </dependencies>
+    <scenes>
+        <scene sceneID="rts-001-id">
+            <objects>
+                <viewController storyboardIdentifier="QuickSearchConditions" id="screen-vc" customClass="QuickSearchConditionsViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="screen-root">
+                        <rect key="frame" x="0" y="0" width="393" height="852" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                        <subviews>
+                            <scrollView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" clipsSubviews="YES" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" id="screen-scroll">
+                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                <subviews>
+                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="17" distribution="fill" id="screen-stack">
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                        <subviews>
+                                            <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="question-card">
+                                                <color key="backgroundColor" name="RoutusCard" />
+                                                <subviews>
+                                                    <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="7" distribution="fill" id="question-text">
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                        <subviews>
+                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="지금, 어떤 시간을&#10;보내고 싶나요?" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="question-title">
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
+                                                                <color key="textColor" name="RoutusText" />
+                                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                            </label>
+                                                        </subviews>
+                                                    </stackView>
+                                                </subviews>
+                                                <constraints>
+                                                    <constraint firstAttribute="top" id="rts-028-id" firstItem="question-text" secondItem="question-card" secondAttribute="top" constant="28" />
+                                                    <constraint firstAttribute="leading" id="rts-029-id" firstItem="question-text" secondItem="question-card" secondAttribute="leading" constant="18" />
+                                                    <constraint firstAttribute="bottom" id="rts-030-id" firstItem="question-card" secondItem="question-text" secondAttribute="bottom" constant="30" priority="999" />
+                                                    <constraint firstAttribute="trailing" id="rts-031-id" firstItem="question-card" secondItem="question-text" secondAttribute="trailing" constant="18" />
+                                                </constraints>
+                                            </view>
+                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="남은 시간" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-032-id">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                <color key="textColor" name="RoutusText" />
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                            </label>
+                                            <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="time-control">
+                                                <constraints>
+                                                    <constraint firstAttribute="height" id="rts-033-id" constant="37" />
+                                                </constraints>
+                                                <segments>
+                                                    <segment title="30분" />
+                                                    <segment title="1시간" />
+                                                    <segment title="2시간+" />
+                                                </segments>
+                                                <connections>
+                                                    <action selector="timeDidChange:" destination="screen-vc" eventType="valueChanged" id="rts-034-id" />
+                                                </connections>
+                                            </segmentedControl>
+                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="예산 (1인 기준)" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-035-id">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                <color key="textColor" name="RoutusText" />
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                            </label>
+                                            <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="budget-control">
+                                                <constraints>
+                                                    <constraint firstAttribute="height" id="rts-036-id" constant="37" />
+                                                </constraints>
+                                                <segments>
+                                                    <segment title="~1만 원" />
+                                                    <segment title="1~3만 원" />
+                                                    <segment title="3만 원 초과" />
+                                                </segments>
+                                                <connections>
+                                                    <action selector="budgetDidChange:" destination="screen-vc" eventType="valueChanged" id="rts-037-id" />
+                                                </connections>
+                                            </segmentedControl>
+                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="하고 싶은 것" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-038-id">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                <color key="textColor" name="RoutusText" />
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                            </label>
+                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="여러 개를 선택할 수 있어요." textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-039-id">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                <color key="textColor" name="RoutusSecondaryText" />
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                            </label>
+                                            <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="7" distribution="fillEqually" id="rts-040-id">
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                <subviews>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="0" id="activity-0">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="rts-041-id" constant="44" />
+                                                        </constraints>
+                                                        <state key="normal" title="휴식" />
+                                                        <connections>
+                                                            <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-042-id" />
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="1" id="activity-1">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="rts-043-id" constant="44" />
+                                                        </constraints>
+                                                        <state key="normal" title="데이트" />
+                                                        <connections>
+                                                            <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-044-id" />
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="2" id="activity-2">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="rts-045-id" constant="44" />
+                                                        </constraints>
+                                                        <state key="normal" title="혼자만의 시간" />
+                                                        <connections>
+                                                            <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-046-id" />
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="7" distribution="fillEqually" id="rts-047-id">
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                <subviews>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="3" id="activity-3">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="rts-048-id" constant="44" />
+                                                        </constraints>
+                                                        <state key="normal" title="문화·전시" />
+                                                        <connections>
+                                                            <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-049-id" />
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="4" id="activity-4">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="rts-050-id" constant="44" />
+                                                        </constraints>
+                                                        <state key="normal" title="운동·산책" />
+                                                        <connections>
+                                                            <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-051-id" />
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="5" id="activity-5">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="rts-052-id" constant="44" />
+                                                        </constraints>
+                                                        <state key="normal" title="맛집 탐방" />
+                                                        <connections>
+                                                            <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-053-id" />
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="top" id="rts-004-id" firstItem="screen-stack" secondItem="scroll-content" secondAttribute="top" constant="12" />
+                                    <constraint firstAttribute="leading" id="rts-005-id" firstItem="screen-stack" secondItem="scroll-content" secondAttribute="leading" constant="20" />
+                                    <constraint firstAttribute="bottom" id="rts-006-id" firstItem="scroll-content" secondItem="screen-stack" secondAttribute="bottom" constant="20" />
+                                    <constraint firstAttribute="trailing" id="rts-007-id" firstItem="scroll-content" secondItem="screen-stack" secondAttribute="trailing" constant="20" />
+                                    <constraint firstAttribute="width" id="rts-008-id" firstItem="screen-stack" secondItem="scroll-frame" secondAttribute="width" constant="-40" />
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="scroll-content" />
+                                <viewLayoutGuide key="frameLayoutGuide" id="scroll-frame" />
+                            </scrollView>
+                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="submit-button">
+                                <constraints>
+                                    <constraint firstAttribute="height" id="rts-009-id" constant="52" />
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="이 조건으로 추천받기" cornerStyle="large">
+                                    <color key="baseBackgroundColor" name="RoutusAccent" />
+                                    <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="submitButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-010-id" />
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="screen-safe" />
+                        <color key="backgroundColor" name="RoutusCanvas" />
+                        <constraints>
+                            <constraint firstAttribute="leading" id="rts-011-id" firstItem="screen-scroll" secondItem="screen-safe" secondAttribute="leading" />
+                            <constraint firstAttribute="trailing" id="rts-012-id" firstItem="screen-scroll" secondItem="screen-safe" secondAttribute="trailing" />
+                            <constraint firstAttribute="top" id="rts-013-id" firstItem="screen-scroll" secondItem="screen-safe" secondAttribute="top" />
+                            <constraint firstAttribute="top" id="rts-014-id" firstItem="submit-button" secondItem="screen-scroll" secondAttribute="bottom" constant="8" />
+                            <constraint firstAttribute="leading" id="rts-015-id" firstItem="submit-button" secondItem="screen-safe" secondAttribute="leading" constant="20" />
+                            <constraint firstAttribute="trailing" id="rts-016-id" firstItem="screen-safe" secondItem="submit-button" secondAttribute="trailing" constant="20" />
+                            <constraint firstAttribute="bottom" id="rts-017-id" firstItem="screen-safe" secondItem="submit-button" secondAttribute="bottom" constant="10" />
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="AI 추천" id="rts-002-id" />
+                    <connections>
+                        <outlet property="timeControl" destination="time-control" id="rts-054-id" />
+                        <outlet property="budgetControl" destination="budget-control" id="rts-055-id" />
+                        <outlet property="submitButton" destination="submit-button" id="rts-056-id" />
+                        <outlet property="questionCard" destination="question-card" id="qa-card-out" />
+                        <outletCollection property="activityButtons" destination="activity-0" id="rts-057-id" />
+                        <outletCollection property="activityButtons" destination="activity-1" id="rts-058-id" />
+                        <outletCollection property="activityButtons" destination="activity-2" id="rts-059-id" />
+                        <outletCollection property="activityButtons" destination="activity-3" id="rts-060-id" />
+                        <outletCollection property="activityButtons" destination="activity-4" id="rts-061-id" />
+                        <outletCollection property="activityButtons" destination="activity-5" id="rts-062-id" />
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" sceneMemberID="firstResponder" id="rts-003-id" />
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <namedColor name="RoutusAccent">
+            <color red="0.2901961" green="0.4627451" blue="0.1176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusCanvas">
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusCard">
+            <color red="1.0000000" green="0.9921569" blue="0.9647059" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.3725490" green="0.3803922" blue="0.3176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.1490196" green="0.1607843" blue="0.1137255" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <systemColor name="labelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+    </resources>
+</document>

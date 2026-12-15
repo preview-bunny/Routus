@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="screen-vc">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="Named colors" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+    </dependencies>
+    <scenes>
+        <scene sceneID="rts-001-id">
+            <objects>
+                <viewController storyboardIdentifier="Favorites" id="screen-vc" customClass="FavoritesViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="screen-root">
+                        <rect key="frame" x="0" y="0" width="393" height="852" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                        <subviews>
+                            <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="0" distribution="fill" id="favorites-sections">
+                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                <subviews>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorites-header">
+                                        <constraints>
+                                            <constraint firstAttribute="height" id="rts-004-id" constant="50" />
+                                            <constraint firstAttribute="centerX" id="rts-007-id" firstItem="favorites-title" secondItem="favorites-header" secondAttribute="centerX" />
+                                            <constraint firstAttribute="centerY" id="rts-008-id" firstItem="favorites-title" secondItem="favorites-header" secondAttribute="centerY" />
+                                            <constraint firstAttribute="centerY" id="rts-009-id" firstItem="favorites-edit" secondItem="favorites-header" secondAttribute="centerY" />
+                                            <constraint firstAttribute="trailing" id="rts-010-id" firstItem="favorites-header" secondItem="favorites-edit" secondAttribute="trailing" constant="19" />
+                                            <constraint firstAttribute="leading" id="rts-011-id" relation="greaterThanOrEqual" firstItem="favorites-edit" secondItem="favorites-title" secondAttribute="trailing" constant="6" />
+                                        </constraints>
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                        <subviews>
+                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="즐겨찾기" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorites-title">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
+                                                <color key="textColor" name="RoutusText" />
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                            </label>
+                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="favorites-edit">
+                                                <constraints>
+                                                    <constraint firstAttribute="height" id="rts-005-id" constant="44" />
+                                                </constraints>
+                                                <state key="normal" title="편집" />
+                                                <connections>
+                                                    <action selector="editButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-006-id" />
+                                                </connections>
+                                                <color key="tintColor" name="RoutusTint" />
+                                            </button>
+                                        </subviews>
+                                    </view>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorites-filters">
+                                        <constraints>
+                                            <constraint firstAttribute="height" id="rts-012-id" constant="58" />
+                                            <constraint firstAttribute="top" id="rts-018-id" firstItem="favorites-categories" secondItem="favorites-filters" secondAttribute="top" constant="4" />
+                                            <constraint firstAttribute="leading" id="rts-019-id" firstItem="favorites-categories" secondItem="favorites-filters" secondAttribute="leading" constant="17" />
+                                            <constraint firstAttribute="bottom" id="rts-020-id" firstItem="favorites-filters" secondItem="favorites-categories" secondAttribute="bottom" constant="9" />
+                                            <constraint firstAttribute="trailing" id="rts-021-id" firstItem="favorites-filters" secondItem="favorites-categories" secondAttribute="trailing" constant="17" />
+                                        </constraints>
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                        <subviews>
+                                            <collectionView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" clipsSubviews="YES" showsHorizontalScrollIndicator="NO" dataMode="prototypes" id="favorites-categories">
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                <collectionViewFlowLayout key="collectionViewLayout" scrollDirection="horizontal" minimumLineSpacing="8" minimumInteritemSpacing="8" id="rts-013-id">
+                                                    <size key="itemSize" width="78" height="35" />
+                                                    <size key="headerReferenceSize" width="0" height="0" />
+                                                    <size key="footerReferenceSize" width="0" height="0" />
+                                                    <inset key="sectionInset" minX="0" minY="0" maxX="0" maxY="0" />
+                                                </collectionViewFlowLayout>
+                                                <cells>
+                                                    <collectionViewCell id="category-cell" reuseIdentifier="FavoritesCategoryCell" customClass="FavoritesCategoryCell" customModule="Routus" customModuleProvider="target">
+                                                        <rect key="frame" x="0" y="0" width="78" height="35" />
+                                                        <view key="contentView" opaque="NO" id="category-content">
+                                                            <rect key="frame" x="0" y="0" width="78" height="35" />
+                                                            <subviews>
+                                                                <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="전체" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="category-title">
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
+                                                                    <color key="textColor" name="RoutusText" />
+                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                </label>
+                                                            </subviews>
+                                                            <constraints>
+                                                                <constraint firstAttribute="top" id="rts-014-id" firstItem="category-title" secondItem="category-content" secondAttribute="top" />
+                                                                <constraint firstAttribute="leading" id="rts-015-id" firstItem="category-title" secondItem="category-content" secondAttribute="leading" constant="3" />
+                                                                <constraint firstAttribute="bottom" id="rts-016-id" firstItem="category-content" secondItem="category-title" secondAttribute="bottom" />
+                                                                <constraint firstAttribute="trailing" id="rts-017-id" firstItem="category-content" secondItem="category-title" secondAttribute="trailing" constant="3" />
+                                                            </constraints>
+                                                        </view>
+                                                        <connections>
+                                                            <outlet property="titleLabel" destination="category-title" id="rts-022-id" />
+                                                        </connections>
+                                                    </collectionViewCell>
+                                                </cells>
+                                                <connections>
+                                                    <outlet property="dataSource" destination="screen-vc" id="favorites-categories-dataSource" />
+                                                    <outlet property="delegate" destination="screen-vc" id="favorites-categories-delegate" />
+                                                </connections>
+                                            </collectionView>
+                                        </subviews>
+                                    </view>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorites-table-area">
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                        <subviews>
+                                            <tableView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" dataMode="prototypes" style="plain" rowHeight="-1" estimatedRowHeight="77" separatorStyle="none" id="favorites-table">
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                <prototypes>
+                                                    <tableViewCell contentMode="scaleToFill" selectionStyle="none" reuseIdentifier="FavoritePlaceCell" opaque="NO" id="favorite-cell" customClass="FavoritePlaceCell" customModule="Routus" customModuleProvider="target">
+                                                        <rect key="frame" x="0" y="0" width="393" height="77" />
+                                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="favorite-cell" id="favorite-content">
+                                                            <subviews>
+                                                                <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="12" distribution="fill" id="favorite-row" alignment="center">
+                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                    <subviews>
+                                                                        <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleAspectFill" clipsSubviews="YES" userInteractionEnabled="NO" id="favorite-photo">
+                                                                            <constraints>
+                                                                                <constraint firstAttribute="height" id="rts-023-id" constant="62" />
+                                                                                <constraint firstAttribute="width" id="rts-024-id" constant="71" />
+                                                                            </constraints>
+                                                                            <color key="backgroundColor" systemColor="secondarySystemBackgroundColor" />
+                                                                        </imageView>
+                                                                        <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="3" distribution="fill" id="rts-025-id">
+                                                                            <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                            <subviews>
+                                                                                <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="장소 이름" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-name">
+                                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                                                    <color key="textColor" name="RoutusText" />
+                                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                                </label>
+                                                                                <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="8" distribution="fill" id="favorite-metadata" alignment="firstBaseline">
+                                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                                    <subviews>
+                                                                                        <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="★ 4.7" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-rating" horizontalHuggingPriority="252">
+                                                                                            <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
+                                                                                            <color key="textColor" red="0.61" green="0.35" blue="0.08" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                                                            <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                                        </label>
+                                                                                        <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="300m" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-distance" horizontalHuggingPriority="251">
+                                                                                            <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
+                                                                                            <color key="textColor" name="RoutusSecondaryText" />
+                                                                                            <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                                        </label>
+                                                                                        <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorite-metadata-spacer">
+                                                                                            <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                                        </view>
+                                                                                    </subviews>
+                                                                                </stackView>
+                                                                                <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="추천 활동" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-activity">
+                                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote" />
+                                                                                    <color key="textColor" name="RoutusSecondaryText" />
+                                                                                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                                                </label>
+                                                                            </subviews>
+                                                                        </stackView>
+                                                                        <imageView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleAspectFit" clipsSubviews="YES" userInteractionEnabled="NO" id="favorite-check" image="square" catalog="system">
+                                                                            <constraints>
+                                                                                <constraint firstAttribute="height" id="rts-026-id" constant="26" priority="999" />
+                                                                                <constraint firstAttribute="width" id="rts-027-id" constant="27" priority="999" />
+                                                                            </constraints>
+                                                                        </imageView>
+                                                                    </subviews>
+                                                                </stackView>
+                                                            </subviews>
+                                                            <constraints>
+                                                                <constraint firstAttribute="top" id="rts-028-id" firstItem="favorite-row" secondItem="favorite-content" secondAttribute="top" constant="7" />
+                                                                <constraint firstAttribute="leading" id="rts-029-id" firstItem="favorite-row" secondItem="favorite-content" secondAttribute="leading" constant="18" />
+                                                                <constraint firstAttribute="bottom" id="rts-030-id" firstItem="favorite-content" secondItem="favorite-row" secondAttribute="bottom" constant="7" />
+                                                                <constraint firstAttribute="trailing" id="rts-031-id" firstItem="favorite-content" secondItem="favorite-row" secondAttribute="trailing" constant="20" />
+                                                            </constraints>
+                                                        </tableViewCellContentView>
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                        <connections>
+                                                            <outlet property="photoView" destination="favorite-photo" id="rts-032-id" />
+                                                            <outlet property="nameLabel" destination="favorite-name" id="rts-033-id" />
+                                                            <outlet property="activityLabel" destination="favorite-activity" id="rts-034-id" />
+                                                            <outlet property="ratingLabel" destination="favorite-rating" id="rts-035-id" />
+                                                            <outlet property="distanceLabel" destination="favorite-distance" id="rts-036-id" />
+                                                            <outlet property="selectionView" destination="favorite-check" id="rts-037-id" />
+                                                        </connections>
+                                                    </tableViewCell>
+                                                </prototypes>
+                                                <connections>
+                                                    <outlet property="dataSource" destination="screen-vc" id="favorites-table-dataSource" />
+                                                    <outlet property="delegate" destination="screen-vc" id="favorites-table-delegate" />
+                                                </connections>
+                                            </tableView>
+                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="아직 저장한 장소가 없어요" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorite-status">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody" />
+                                                <color key="textColor" name="RoutusSecondaryText" />
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                            </label>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="top" id="rts-038-id" firstItem="favorites-table" secondItem="favorites-table-area" secondAttribute="top" />
+                                            <constraint firstAttribute="leading" id="rts-039-id" firstItem="favorites-table" secondItem="favorites-table-area" secondAttribute="leading" />
+                                            <constraint firstAttribute="bottom" id="rts-040-id" firstItem="favorites-table-area" secondItem="favorites-table" secondAttribute="bottom" />
+                                            <constraint firstAttribute="trailing" id="rts-041-id" firstItem="favorites-table-area" secondItem="favorites-table" secondAttribute="trailing" />
+                                            <constraint firstAttribute="leading" id="rts-042-id" firstItem="favorite-status" secondItem="favorites-table-area" secondAttribute="leading" constant="24" />
+                                            <constraint firstAttribute="trailing" id="rts-043-id" firstItem="favorites-table-area" secondItem="favorite-status" secondAttribute="trailing" constant="24" />
+                                            <constraint firstAttribute="centerY" id="rts-044-id" firstItem="favorite-status" secondItem="favorites-table-area" secondAttribute="centerY" />
+                                        </constraints>
+                                    </view>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorites-editing-bar">
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                        <subviews>
+                                            <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="10" distribution="fill" id="favorites-footer" alignment="center">
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                <subviews>
+                                                    <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="선택 0개" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="favorites-count">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                        <color key="textColor" name="RoutusText" />
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                    </label>
+                                                    <view translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" id="favorites-footer-spacer">
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                    </view>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="favorites-delete">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="rts-049-id" constant="44" />
+                                                            <constraint firstAttribute="width" id="rts-051-id" constant="94" />
+                                                        </constraints>
+                                                        <buttonConfiguration key="configuration" style="filled" title="삭제" cornerStyle="large" image="trash" catalog="system" imagePadding="6">
+                                                            <color key="baseBackgroundColor" red="0.72" green="0.24" blue="0.20" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                            <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                        </buttonConfiguration>
+                                                        <connections>
+                                                            <action selector="deleteButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-050-id" />
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="top" id="rts-045-id" firstItem="favorites-footer" secondItem="favorites-editing-bar" secondAttribute="top" constant="5" />
+                                            <constraint firstAttribute="leading" id="rts-046-id" firstItem="favorites-footer" secondItem="favorites-editing-bar" secondAttribute="leading" constant="18" />
+                                            <constraint firstAttribute="bottom" id="rts-047-id" firstItem="favorites-editing-bar" secondItem="favorites-footer" secondAttribute="bottom" constant="5" priority="999" />
+                                            <constraint firstAttribute="trailing" id="rts-048-id" firstItem="favorites-editing-bar" secondItem="favorites-footer" secondAttribute="trailing" constant="18" />
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="screen-safe" />
+                        <color key="backgroundColor" name="RoutusCanvas" />
+                        <constraints>
+                            <constraint firstAttribute="top" id="rts-052-id" firstItem="favorites-sections" secondItem="screen-safe" secondAttribute="top" />
+                            <constraint firstAttribute="leading" id="rts-053-id" firstItem="favorites-sections" secondItem="screen-safe" secondAttribute="leading" />
+                            <constraint firstAttribute="bottom" id="rts-054-id" firstItem="screen-safe" secondItem="favorites-sections" secondAttribute="bottom" />
+                            <constraint firstAttribute="trailing" id="rts-055-id" firstItem="screen-safe" secondItem="favorites-sections" secondAttribute="trailing" />
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="rts-002-id" />
+                    <connections>
+                        <outlet property="tableView" destination="favorites-table" id="rts-056-id" />
+                        <outlet property="categoryView" destination="favorites-categories" id="rts-057-id" />
+                        <outlet property="statusLabel" destination="favorite-status" id="rts-058-id" />
+                        <outlet property="editButton" destination="favorites-edit" id="rts-059-id" />
+                        <outlet property="editingBar" destination="favorites-editing-bar" id="rts-060-id" />
+                        <outlet property="selectionLabel" destination="favorites-count" id="rts-061-id" />
+                        <outlet property="deleteButton" destination="favorites-delete" id="rts-062-id" />
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" sceneMemberID="firstResponder" id="rts-003-id" />
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <namedColor name="RoutusCanvas">
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.3725490" green="0.3803922" blue="0.3176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.1490196" green="0.1607843" blue="0.1137255" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusTint">
+            <color red="0.2274510" green="0.3960784" blue="0.0941176" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <systemColor name="labelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondarySystemBackgroundColor">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <image name="square" catalog="system" width="24" height="24" />
+        <image name="trash" catalog="system" width="24" height="24" />
+    </resources>
+</document>

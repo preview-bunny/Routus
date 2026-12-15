@@ -57,3 +57,12 @@ nonisolated struct Recommendation: Decodable, Equatable, Hashable, Sendable {
   let estimatedDurationSeconds: Int?
   let estimatedCostKRWPerPerson: Int?
 }
+
+// MARK: - Favorites persistence
+
+/// 즐겨찾기 저장소에서 장소를 기록하고 복원할 수 있게 한다.
+extension Place: Codable {}
+/// 즐겨찾기에 포함된 장소 부가 정보를 인코딩한다.
+extension PlaceDetails: Encodable {}
+/// 즐겨찾기와 함께 추천 활동을 인코딩한다.
+extension Recommendation: Encodable {}

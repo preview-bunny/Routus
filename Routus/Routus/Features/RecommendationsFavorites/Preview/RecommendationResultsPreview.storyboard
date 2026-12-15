@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="screen-vc">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--AI 추천 결과-->
+        <scene sceneID="rts-001-id">
+            <objects>
+                <viewController storyboardIdentifier="RecommendationResultsPreview" id="screen-vc" customClass="RecommendationResultsPreviewViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="screen-root">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <tableView opaque="NO" contentMode="scaleToFill" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="87" sectionHeaderHeight="22" sectionFooterHeight="22" translatesAutoresizingMaskIntoConstraints="NO" id="results-table">
+                                <rect key="frame" x="0.0" y="59" width="393" height="700"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <prototypes>
+                                    <tableViewCell opaque="NO" contentMode="scaleToFill" selectionStyle="default" indentationWidth="10" reuseIdentifier="RecommendationPreviewCell" id="result-cell" customClass="RecommendationPreviewCell" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="50.333333969116211" width="393" height="81"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="result-cell" id="result-content">
+                                            <rect key="frame" x="0.0" y="0.0" width="393" height="81"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                            <subviews>
+                                                <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="13" translatesAutoresizingMaskIntoConstraints="NO" id="result-row">
+                                                    <rect key="frame" x="18" y="8" width="357" height="65"/>
+                                                    <subviews>
+                                                        <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="result-photo">
+                                                            <rect key="frame" x="0.0" y="0.0" width="73" height="65"/>
+                                                            <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                                            <constraints>
+                                                                <constraint firstAttribute="height" constant="65" id="rts-004-id"/>
+                                                                <constraint firstAttribute="width" constant="73" id="rts-005-id"/>
+                                                            </constraints>
+                                                        </imageView>
+                                                        <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="rts-006-id">
+                                                            <rect key="frame" x="86" y="1.6666666666666643" width="214" height="62"/>
+                                                            <subviews>
+                                                                <label opaque="NO" contentMode="scaleToFill" text="추천 활동" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="result-title">
+                                                                    <rect key="frame" x="0.0" y="0.0" width="214" height="20.333333333333332"/>
+                                                                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                    <color key="textColor" name="RoutusText"/>
+                                                                </label>
+                                                                <label opaque="NO" contentMode="scaleToFill" text="장소 이름 · 분류" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="result-place">
+                                                                    <rect key="frame" x="0.0" y="24.333333333333336" width="214" height="18"/>
+                                                                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                    <color key="textColor" name="RoutusText"/>
+                                                                </label>
+                                                                <label opaque="NO" contentMode="scaleToFill" text="예상 시간과 비용" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="result-estimate">
+                                                                    <rect key="frame" x="0.0" y="46.333333333333336" width="214" height="15.666666666666664"/>
+                                                                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                                    <color key="textColor" name="RoutusSecondaryText"/>
+                                                                </label>
+                                                            </subviews>
+                                                            <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        </stackView>
+                                                        <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="result-heart">
+                                                            <rect key="frame" x="313" y="10.666666666666671" width="44" height="44"/>
+                                                            <constraints>
+                                                                <constraint firstAttribute="height" constant="44" id="heart-h"/>
+                                                                <constraint firstAttribute="width" constant="44" id="heart-w"/>
+                                                            </constraints>
+                                                            <connections>
+                                                                <action selector="favoriteButtonDidTap:" destination="result-cell" eventType="touchUpInside" id="heart-tap"/>
+                                                            </connections>
+                                                        </button>
+                                                    </subviews>
+                                                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                </stackView>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="result-row" firstAttribute="top" secondItem="result-content" secondAttribute="top" constant="8" id="rts-007-id"/>
+                                                <constraint firstItem="result-row" firstAttribute="leading" secondItem="result-content" secondAttribute="leading" constant="18" id="rts-008-id"/>
+                                                <constraint firstAttribute="bottom" secondItem="result-row" secondAttribute="bottom" constant="8" id="rts-009-id"/>
+                                                <constraint firstAttribute="trailing" secondItem="result-row" secondAttribute="trailing" constant="18" id="rts-010-id"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <connections>
+                                            <outlet property="estimateLabel" destination="result-estimate" id="rts-014-id"/>
+                                            <outlet property="favoriteButton" destination="result-heart" id="heart-out"/>
+                                            <outlet property="photoView" destination="result-photo" id="rts-011-id"/>
+                                            <outlet property="placeLabel" destination="result-place" id="rts-013-id"/>
+                                            <outlet property="titleLabel" destination="result-title" id="rts-012-id"/>
+                                        </connections>
+                                    </tableViewCell>
+                                </prototypes>
+                                <connections>
+                                    <outlet property="dataSource" destination="screen-vc" id="results-table-dataSource"/>
+                                    <outlet property="delegate" destination="screen-vc" id="results-table-delegate"/>
+                                </connections>
+                            </tableView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="results-more">
+                                <rect key="frame" x="18" y="764" width="357" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="rts-more-h"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="plain" image="arrow.clockwise" catalog="system" title="다른 추천 보기" imagePadding="7" cornerStyle="large"/>
+                                <connections>
+                                    <action selector="moreButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-more-act"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="screen-safe"/>
+                        <color key="backgroundColor" name="RoutusCanvas"/>
+                        <constraints>
+                            <constraint firstItem="results-table" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" id="rts-015-id"/>
+                            <constraint firstItem="results-table" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" id="rts-016-id"/>
+                            <constraint firstItem="results-more" firstAttribute="top" secondItem="results-table" secondAttribute="bottom" constant="5" id="rts-017-id"/>
+                            <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="results-table" secondAttribute="trailing" id="rts-018-id"/>
+                            <constraint firstItem="screen-safe" firstAttribute="bottom" secondItem="results-more" secondAttribute="bottom" constant="10" id="rts-more-b"/>
+                            <constraint firstItem="results-more" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="18" id="rts-more-l"/>
+                            <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="results-more" secondAttribute="trailing" constant="18" id="rts-more-r"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="AI 추천 결과" id="rts-002-id">
+                        <barButtonItem key="rightBarButtonItem" systemItem="done" id="results-close">
+                            <connections>
+                                <action selector="close" destination="screen-vc" id="results-close-action"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="moreButton" destination="results-more" id="rts-more-out"/>
+                        <outlet property="tableView" destination="results-table" id="rts-019-id"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="rts-003-id" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="140" y="125"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="arrow.clockwise" catalog="system" width="107" height="128"/>
+        <namedColor name="RoutusCanvas">
+            <color red="0.98039215686274506" green="0.96862745098039216" blue="0.92549019607843142" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.37254901960784315" green="0.38039215686274508" blue="0.31764705882352939" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.14901960784313725" green="0.16078431372549021" blue="0.11372549019607843" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <systemColor name="secondarySystemBackgroundColor">
+            <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
+</document>
