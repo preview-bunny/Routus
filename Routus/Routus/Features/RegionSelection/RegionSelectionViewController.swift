@@ -14,6 +14,10 @@ final class RegionSelectionViewController: UIViewController {
   private enum Metric {
     /// 입력이 멈춘 뒤 검색을 시작하기까지 기다리는 시간(나노초).
     static let debounceNanoseconds: UInt64 = 400_000_000
+    /// 손잡이 드래그로 높이를 변경하는 이동 기준(포인트).
+    static let dragThreshold: CGFloat = 36
+    /// 시트 높이 전환 시간(초).
+    static let resizeDuration: TimeInterval = 0.25
   }
 
   // MARK: Outlets
@@ -26,6 +30,13 @@ final class RegionSelectionViewController: UIViewController {
   @IBOutlet private weak var resultsTableView: UITableView!
   @IBOutlet private weak var messageLabel: UILabel!
   @IBOutlet private weak var loadingSpinner: UIActivityIndicatorView!
+
+  /// 화면 하단에 맞닿는 지역 선택 영역이다.
+  @IBOutlet private weak var sheetView: UIView!
+  /// 중간 높이와 큰 높이를 적용하는 시트 높이 제약이다.
+  @IBOutlet private weak var sheetHeightConstraint: NSLayoutConstraint!
+  /// 시트 높이를 바꾸는 터치·드래그 영역이다.
+  @IBOutlet private weak var sheetHandleButton: UIButton!
 
   // MARK: Dependencies
 
@@ -47,6 +58,11 @@ final class RegionSelectionViewController: UIViewController {
   /// 검색 요청을 구분하는 번호. 최신 요청만 반영하는 데 쓴다.
   private var searchGeneration = 0
 
+  /// 시트가 큰 높이로 펼쳐졌는지 나타낸다.
+  private var isSheetExpanded = false
+  /// 화면 크기가 바뀌었는지 확인할 직전 레이아웃의 최대 시트 높이다.
+  private var lastMaximumSheetHeight: CGFloat?
+
   /// 진행 중인 지역 검색을 취소한다.
   deinit {
     self.searchTask?.cancel()
@@ -57,9 +73,7 @@ final class RegionSelectionViewController: UIViewController {
   /// 화면이 메모리에 로드된 뒤 초기 설정을 한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.resultsTableView.bottomAnchor.constraint(
-      lessThanOrEqualTo: self.view.keyboardLayoutGuide.topAnchor
-    ).isActive = true
+    self.configureSheet()
     self.searchTextField.delegate = self
     self.searchTextField.addTarget(
       self,
@@ -85,6 +99,98 @@ final class RegionSelectionViewController: UIViewController {
 
     self.loadingSpinner.stopAnimating()
     self.showMessage("동네나 역 이름으로 검색해 보세요")
+  }
+
+  /// 화면 회전이나 안전 영역 변화에 맞춰 현재 단계의 시트 높이를 다시 계산한다.
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    /// 현재 화면에서 시트를 펼칠 수 있는 최대 높이다.
+    let maximum = self.maximumSheetHeight
+    guard self.lastMaximumSheetHeight != maximum else { return }
+
+    self.lastMaximumSheetHeight = maximum
+    self.sheetHeightConstraint.constant = self.sheetHeight(expanded: self.isSheetExpanded)
+  }
+
+  // MARK: Sheet
+
+  /// 시트의 위쪽 모서리와 손잡이, 키보드에 맞춘 목록 영역을 설정한다.
+  private func configureSheet() {
+    self.view.accessibilityViewIsModal = true
+    self.sheetView.layer.cornerRadius = 24
+    self.sheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+    self.sheetHandleButton.addGestureRecognizer(
+      UIPanGestureRecognizer(target: self, action: #selector(self.dragSheetHandle(_:)))
+    )
+    self.resultsTableView.bottomAnchor.constraint(
+      lessThanOrEqualTo: self.view.keyboardLayoutGuide.topAnchor
+    ).isActive = true
+  }
+
+  /// 상태 표시줄 아래부터 화면 맨 아래까지 사용할 수 있는 높이다.
+  private var maximumSheetHeight: CGFloat {
+    return max(0, self.view.bounds.height - self.view.safeAreaInsets.top - 12)
+  }
+
+  /// 현재 화면 크기에서 시트의 열림 단계에 맞는 높이를 계산한다.
+  ///
+  /// - Parameter expanded: 큰 높이로 펼칠지 여부다.
+  /// - Returns: 화면 하단에서부터 계산한 시트 높이(포인트)다.
+  private func sheetHeight(expanded: Bool) -> CGFloat {
+    /// 현재 화면에서 사용할 수 있는 최대 시트 높이다.
+    let maximum = self.maximumSheetHeight
+    return expanded ? maximum : min(maximum, max(260, maximum * 0.52))
+  }
+
+  /// 시트를 지정한 높이로 움직인다.
+  ///
+  /// - Parameter expanded: 큰 높이로 펼칠지 여부다.
+  private func setSheetExpanded(_ expanded: Bool) {
+    if !expanded {
+      self.searchTextField.resignFirstResponder()
+    }
+    self.isSheetExpanded = expanded
+    self.sheetHeightConstraint.constant = self.sheetHeight(expanded: expanded)
+    UIView.animate(withDuration: Metric.resizeDuration) {
+      self.view.layoutIfNeeded()
+    }
+  }
+
+  /// 손잡이를 탭하면 중간 높이와 큰 높이 사이를 전환한다.
+  ///
+  /// - Parameter sender: 시트 높이 전환 버튼이다.
+  @IBAction private func toggleSheetHeight(_ sender: UIButton) {
+    self.setSheetExpanded(!self.isSheetExpanded)
+  }
+
+  /// 손잡이 드래그에 맞춰 시트의 높이를 조정한다.
+  ///
+  /// - Parameter gesture: 손잡이의 세로 이동을 전달하는 제스처다.
+  @objc private func dragSheetHandle(_ gesture: UIPanGestureRecognizer) {
+    /// 손잡이를 누른 뒤 아래 방향으로 이동한 거리(포인트)다.
+    let offset = gesture.translation(in: self.view).y
+    switch gesture.state {
+    case .changed:
+      /// 드래그가 시작되기 전 시트 높이다.
+      let current = self.sheetHeight(expanded: self.isSheetExpanded)
+      self.sheetHeightConstraint.constant = min(
+        self.maximumSheetHeight,
+        max(min(180, self.maximumSheetHeight), current - offset)
+      )
+      self.view.layoutIfNeeded()
+    case .ended:
+      if offset < -Metric.dragThreshold {
+        self.setSheetExpanded(true)
+      } else if offset > Metric.dragThreshold, !self.isSheetExpanded {
+        self.onClose?()
+      } else {
+        self.setSheetExpanded(offset > Metric.dragThreshold ? false : self.isSheetExpanded)
+      }
+    case .cancelled, .failed:
+      self.setSheetExpanded(self.isSheetExpanded)
+    default:
+      break
+    }
   }
 
   // MARK: Actions
@@ -183,9 +289,7 @@ extension RegionSelectionViewController: UITextFieldDelegate {
   ///
   /// - Parameter textField: 편집을 시작한 지역 검색 입력칸이다.
   func textFieldDidBeginEditing(_ textField: UITextField) {
-    self.sheetPresentationController?.animateChanges {
-      self.sheetPresentationController?.selectedDetentIdentifier = .large
-    }
+    self.setSheetExpanded(true)
   }
 
   /// 검색 키를 누르면 키보드를 내린다.
