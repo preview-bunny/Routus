@@ -22,8 +22,10 @@ final class QuickSearchConditionsViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     self.questionCard.layer.cornerRadius = 14
-    self.timeControl.selectedSegmentTintColor = .routusPill
-    self.budgetControl.selectedSegmentTintColor = .routusPill
+    for control in [self.timeControl, self.budgetControl].compactMap({ $0 }) {
+      control.setTitleTextAttributes([.foregroundColor: UIColor.routusText], for: .normal)
+      control.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+    }
     /// 추천 제출 버튼의 글래스 스타일 설정이다.
     var submit = UIButton.Configuration.prominentGlass()
     submit.title = "이 조건으로 추천받기"
@@ -80,12 +82,18 @@ final class QuickSearchConditionsViewController: UIViewController {
       self.viewModel.criteria.budget?.rawValue ?? UISegmentedControl.noSegment
     self.submitButton.isEnabled = !self.viewModel.didSubmit && self.onSubmit != nil
 
+    /// 선택된 활동에 표시할 흰색 체크 아이콘이다.
+    let checkmark = UIImage(
+      systemName: "checkmark",
+      withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
+    )?.withTintColor(.white, renderingMode: .alwaysOriginal)
     for button in self.activityButtons {
       guard let activity = RecommendationCriteria.Activity(rawValue: button.tag) else { continue }
       /// 해당 활동을 현재 조건에서 선택했는지 나타낸다.
       let isSelected = self.viewModel.criteria.activities.contains(activity)
       button.backgroundColor = isSelected ? .routusAccent : .routusPill
       button.setTitleColor(isSelected ? .white : .routusText, for: .normal)
+      button.setImage(isSelected ? checkmark : nil, for: .normal)
       button.layer.cornerRadius = 16
       if isSelected {
         button.accessibilityTraits.insert(.selected)

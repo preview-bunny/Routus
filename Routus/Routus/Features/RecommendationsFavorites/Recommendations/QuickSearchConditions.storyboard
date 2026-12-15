@@ -48,6 +48,7 @@
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="time-control">
+                                                <color key="selectedSegmentTintColor" name="RoutusAccent" />
                                                 <constraints>
                                                     <constraint firstAttribute="height" id="rts-033-id" constant="37" />
                                                 </constraints>
@@ -66,6 +67,7 @@
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="budget-control">
+                                                <color key="selectedSegmentTintColor" name="RoutusAccent" />
                                                 <constraints>
                                                     <constraint firstAttribute="height" id="rts-036-id" constant="37" />
                                                 </constraints>
@@ -78,14 +80,9 @@
                                                     <action selector="budgetDidChange:" destination="screen-vc" eventType="valueChanged" id="rts-037-id" />
                                                 </connections>
                                             </segmentedControl>
-                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="하고 싶은 것" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-038-id">
+                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="하고 싶은 것 (복수 선택)" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-038-id">
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
                                                 <color key="textColor" name="RoutusText" />
-                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                            </label>
-                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="여러 개를 선택할 수 있어요." textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-039-id">
-                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                <color key="textColor" name="RoutusSecondaryText" />
                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                             </label>
                                             <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="7" distribution="fillEqually" id="rts-040-id">
