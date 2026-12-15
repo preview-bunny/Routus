@@ -28,7 +28,7 @@
 <scene sceneID="iQh-R2-xzl">
 <objects>
 <navigationController id="hxs-sK-O6u" sceneMemberID="viewController">
-<tabBarItem key="tabBarItem" title="홈" id="ALe-9h-c7p"/>
+<tabBarItem key="tabBarItem" title="지도" id="ALe-9h-c7p"/>
 <navigationBar key="navigationBar" contentMode="scaleToFill" id="uBl-ua-yDU">
 <autoresizingMask key="autoresizingMask"/>
 </navigationBar>
@@ -43,12 +43,12 @@
 <scene sceneID="2BI-dC-GYQ">
 <objects>
 <navigationController id="d5q-71-iH2" sceneMemberID="viewController">
-<tabBarItem key="tabBarItem" title="AI 루트" id="ncQ-3V-hgb"/>
+<tabBarItem key="tabBarItem" title="즐겨찾기" id="ncQ-3V-hgb"/>
 <navigationBar key="navigationBar" contentMode="scaleToFill" id="4Ih-jh-eCp">
 <autoresizingMask key="autoresizingMask"/>
 </navigationBar>
 <connections>
-<segue destination="Dk0-eZ-81n" kind="relationship" relationship="rootViewController" id="4EV-Ub-VM1"/>
+<segue destination="FavoritesStoryboardReference" kind="relationship" relationship="rootViewController" id="4EV-Ub-VM1"/>
 </connections>
 </navigationController>
 <placeholder placeholderIdentifier="IBFirstResponder" id="a9t-dc-4xa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -58,7 +58,7 @@
 <scene sceneID="us9-uN-av9">
 <objects>
 <navigationController id="U6T-ws-MtZ" sceneMemberID="viewController">
-<tabBarItem key="tabBarItem" title="마이" id="J5v-Th-hzl"/>
+<tabBarItem key="tabBarItem" title="마이페이지" id="J5v-Th-hzl"/>
 <navigationBar key="navigationBar" contentMode="scaleToFill" id="xef-DV-1Td">
 <autoresizingMask key="autoresizingMask"/>
 </navigationBar>
@@ -123,6 +123,22 @@
 </constraints>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="24"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
+<button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="MapRegionButton">
+<rect key="frame" x="247" y="115" width="130" height="44"/>
+<color key="backgroundColor" name="CardPaper"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<state key="normal" title="지역 직접 선택">
+<color key="titleColor" name="BrandGreen"/>
+</state>
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="MapRegionButtonHeight"/>
+<constraint firstAttribute="width" relation="greaterThanOrEqual" constant="130" id="MapRegionButtonWidth"/>
+</constraints>
+<connections>
+<segue destination="RegionStoryboardReference" kind="presentation" identifier="SelectMapRegion" modalPresentationStyle="pageSheet" id="MapRegionButtonSegue"/>
+</connections>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+</button>
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QfG-RJ-kwm">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -148,6 +164,32 @@
 <accessibility key="accessibilityConfiguration" label="검색 다시 시도"/>
 <connections>
 <action selector="searchRetryDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="JVk-1G-5Jc"/>
+</connections>
+</button>
+<button opaque="NO" contentMode="scaleToFill" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EmptyKeywordButton">
+<rect key="frame" x="0.0" y="0.0" width="76" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<state key="normal" title="장소 검색">
+<color key="titleColor" name="BrandGreen"/>
+</state>
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="EmptyKeywordButtonHeight"/>
+</constraints>
+<connections>
+<segue destination="SearchStoryboardReference" kind="show" identifier="EditPlaceSearch" id="EmptyKeywordButtonSegue"/>
+</connections>
+</button>
+<button opaque="NO" contentMode="scaleToFill" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EmptyConditionsButton">
+<rect key="frame" x="0.0" y="0.0" width="76" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<state key="normal" title="조건 수정">
+<color key="titleColor" name="BrandGreen"/>
+</state>
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="EmptyConditionsButtonHeight"/>
+</constraints>
+<connections>
+<segue destination="ConditionsStoryboardReference" kind="show" identifier="EditEmptyConditions" id="EmptyConditionsButtonSegue"/>
 </connections>
 </button>
 </subviews>
@@ -213,7 +255,7 @@
 </state>
 <accessibility key="accessibilityConfiguration" label="AI 추천"/>
 <connections>
-<action selector="aiRecommendDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="c3k-R5-veo"/>
+<segue destination="ConditionsStoryboardReference" kind="show" identifier="ShowRecommendationConditions" id="c3k-R5-veo"/>
 </connections>
 </button>
 </subviews>
@@ -386,6 +428,19 @@
 <color key="textColor" systemColor="labelColor"/>
 <nil key="highlightedColor"/>
 </label>
+<button opaque="NO" contentMode="scaleToFill" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="SheetConditionsButton">
+<rect key="frame" x="0.0" y="0.0" width="76" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<state key="normal" title="조건 수정">
+<color key="titleColor" name="BrandGreen"/>
+</state>
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="SheetConditionsButtonHeight"/>
+</constraints>
+<connections>
+<segue destination="ConditionsStoryboardReference" kind="show" identifier="EditRecommendationConditions" id="SheetConditionsButtonSegue"/>
+</connections>
+</button>
 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="PP7-kf-zun">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <state key="normal">
@@ -455,8 +510,24 @@
 <color key="textColor" systemColor="secondaryLabelColor"/>
 <nil key="highlightedColor"/>
 </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="추천 활동" lineBreakMode="tailTruncation" numberOfLines="2" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultActivityLabel">
+<rect key="frame" x="0.0" y="0.0" width="100" height="22"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<color key="textColor" name="BrandGreen"/>
+</label>
 </subviews>
 </stackView>
+<button opaque="NO" contentMode="scaleToFill" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultFavoriteButton">
+<rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+<color key="tintColor" name="BrandGreen"/>
+<constraints>
+<constraint firstAttribute="height" constant="44" id="ResultFavoriteHeight"/>
+<constraint firstAttribute="width" constant="0" id="ResultFavoriteWidth"/>
+</constraints>
+<connections>
+<action selector="favoriteDidTap:" destination="4Rm-kW-yX0" eventType="touchUpInside" id="ResultFavoriteAction"/>
+</connections>
+</button>
 </subviews>
 <constraints>
 <constraint firstItem="cjB-cl-fMU" firstAttribute="top" secondItem="XqU-LP-jmD" secondAttribute="top" constant="4" id="1uI-X4-rEy"/>
@@ -468,7 +539,9 @@
 <constraint firstItem="52x-7b-qXt" firstAttribute="top" relation="greaterThanOrEqual" secondItem="XqU-LP-jmD" secondAttribute="top" constant="12" id="PVV-XQ-YBz"/>
 <constraint firstItem="YBe-Tv-Nxx" firstAttribute="top" secondItem="XqU-LP-jmD" secondAttribute="top" constant="12" id="4ac-wL-nMR"/>
 <constraint firstItem="YBe-Tv-Nxx" firstAttribute="bottom" secondItem="XqU-LP-jmD" secondAttribute="bottom" constant="-12" id="ilT-yz-mk6"/>
-<constraint firstItem="YBe-Tv-Nxx" firstAttribute="trailing" secondItem="XqU-LP-jmD" secondAttribute="trailing" constant="-16" id="y6X-HE-LZx"/>
+<constraint firstItem="YBe-Tv-Nxx" firstAttribute="trailing" secondItem="ResultFavoriteButton" secondAttribute="leading" constant="-4" id="y6X-HE-LZx"/>
+<constraint firstItem="ResultFavoriteButton" firstAttribute="trailing" secondItem="XqU-LP-jmD" secondAttribute="trailing" constant="-12" id="ResultFavoriteTrailing"/>
+<constraint firstItem="ResultFavoriteButton" firstAttribute="centerY" secondItem="XqU-LP-jmD" secondAttribute="centerY" id="ResultFavoriteCenter"/>
 <constraint firstItem="YBe-Tv-Nxx" firstAttribute="leading" secondItem="52x-7b-qXt" secondAttribute="trailing" constant="12" id="ha1-yN-eWe"/>
 </constraints>
 </tableViewCellContentView>
@@ -478,6 +551,9 @@
 <outlet property="nameLabel" destination="SLO-nM-liu" id="bxP-PC-jE6"/>
 <outlet property="metaLabel" destination="Sff-R8-EF2" id="r01-6N-uNl"/>
 <outlet property="addressLabel" destination="28N-nY-Ppd" id="L3y-xs-KHd"/>
+<outlet property="activityLabel" destination="ResultActivityLabel" id="ResultActivityOutlet"/>
+<outlet property="favoriteButton" destination="ResultFavoriteButton" id="ResultFavoriteOutlet"/>
+<outlet property="favoriteButtonWidth" destination="ResultFavoriteWidth" id="ResultFavoriteWidthOutlet"/>
 </connections>
 </tableViewCell>
 </prototypes>
@@ -491,7 +567,9 @@
 <constraint firstItem="uYx-yY-kS3" firstAttribute="top" secondItem="9HW-HH-6jW" secondAttribute="bottom" constant="14" id="I5F-Kg-Eyl"/>
 <constraint firstItem="PP7-kf-zun" firstAttribute="trailing" secondItem="qDs-1N-vbu" secondAttribute="trailing" constant="-8" id="oWn-rU-ewq"/>
 <constraint firstItem="PP7-kf-zun" firstAttribute="centerY" secondItem="uYx-yY-kS3" secondAttribute="centerY" id="GGU-R2-xDr"/>
-<constraint firstItem="uYx-yY-kS3" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="PP7-kf-zun" secondAttribute="leading" constant="-8" id="Dll-nN-eVT"/>
+<constraint firstItem="uYx-yY-kS3" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="SheetConditionsButton" secondAttribute="leading" constant="-8" id="Dll-nN-eVT"/>
+<constraint firstItem="SheetConditionsButton" firstAttribute="centerY" secondItem="PP7-kf-zun" secondAttribute="centerY" id="SheetConditionsCenter"/>
+<constraint firstItem="SheetConditionsButton" firstAttribute="trailing" secondItem="PP7-kf-zun" secondAttribute="leading" constant="-8" id="SheetConditionsTrailing"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="top" secondItem="uYx-yY-kS3" secondAttribute="bottom" constant="10" id="iLN-oC-7iQ"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="leading" secondItem="qDs-1N-vbu" secondAttribute="leading" id="QTg-de-88a"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="trailing" secondItem="qDs-1N-vbu" secondAttribute="trailing" id="0Fv-5D-13F"/>
@@ -577,7 +655,9 @@
 <constraint firstItem="zYX-7e-e5U" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" constant="8" id="yoO-mr-ZMq"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="kfN-li-ML9"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="th1-jr-3b5"/>
-<constraint firstItem="QfG-RJ-kwm" firstAttribute="top" secondItem="zYX-7e-e5U" secondAttribute="bottom" constant="8" id="Z4V-Ot-nWx"/>
+<constraint firstItem="MapRegionButton" firstAttribute="top" secondItem="zYX-7e-e5U" secondAttribute="bottom" constant="8" id="MapRegionButtonTop"/>
+<constraint firstItem="MapRegionButton" firstAttribute="trailing" secondItem="zYX-7e-e5U" secondAttribute="trailing" id="MapRegionButtonTrailing"/>
+<constraint firstItem="QfG-RJ-kwm" firstAttribute="top" secondItem="MapRegionButton" secondAttribute="bottom" constant="8" id="Z4V-Ot-nWx"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="YTb-EQ-gIN"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="2i6-cp-nWq"/>
 <constraint firstItem="890-tF-Ljh" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="1Ia-2a-RQ0"/>
@@ -606,6 +686,11 @@
 <navigationItem key="navigationItem" id="P01-u0-uTL"/>
 <connections>
 <outlet property="mapContainerView" destination="I90-IJ-zLi" id="n35-oJ-9eN"/>
+<outlet property="regionButton" destination="MapRegionButton" id="MapRegionButtonOutlet"/>
+<outlet property="statusSearchButton" destination="EmptyKeywordButton" id="EmptyKeywordButtonOutlet"/>
+<outlet property="statusConditionsButton" destination="EmptyConditionsButton" id="EmptyConditionsButtonOutlet"/>
+<outlet property="sheetConditionsButton" destination="SheetConditionsButton" id="SheetConditionsButtonOutlet"/>
+<outlet property="searchBarPrompt" destination="7Ji-m2-P8k" id="MapSearchPromptOutlet"/>
 <outlet property="searchBarView" destination="zYX-7e-e5U" id="6AK-st-Mo6"/>
 <outlet property="locateButton" destination="YOj-LG-Mto" id="HVK-cU-yce"/>
 <outlet property="statusBannerView" destination="QfG-RJ-kwm" id="OqZ-vR-EbB"/>
@@ -625,7 +710,8 @@
 <outlet property="resultsTableView" destination="bIP-tD-5aa" id="96p-qb-DoG"/>
 <outlet property="dimView" destination="BLZ-Z8-awA" id="mCF-By-Pac"/>
 <outlet property="locationIntroCardView" destination="FCY-yq-MAz" id="GYk-vq-W8f"/>
-<segue destination="RegionStoryboardReference" kind="presentation" identifier="ShowRegionSelection" modalPresentationStyle="overFullScreen" modalTransitionStyle="crossDissolve" id="ShowRegionSelectionSegue"/>
+<segue destination="RecommendationStoryboardReference" kind="show" identifier="ShowRecommendationDetail" id="ShowRecommendationDetailSegue"/>
+<segue destination="RegionStoryboardReference" kind="presentation" identifier="ShowRegionSelection" modalPresentationStyle="pageSheet" id="ShowRegionSelectionSegue"/>
 <segue destination="DetailStoryboardReference" kind="show" identifier="ShowPlaceDetail" id="ShowDetailSegue"/>
 </connections>
 </viewController>
@@ -949,6 +1035,24 @@
 <objects>
 <viewControllerPlaceholder storyboardName="PlaceDetail" referencedIdentifier="PlaceDetail" id="DetailStoryboardReference" sceneMemberID="viewController"/>
 <placeholder placeholderIdentifier="IBFirstResponder" id="DetailStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+<scene sceneID="ConditionsStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="QuickSearchConditions" referencedIdentifier="QuickSearchConditions" id="ConditionsStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="ConditionsStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+<scene sceneID="RecommendationStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="RecommendationDetail" referencedIdentifier="RecommendationDetail" id="RecommendationStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="RecommendationStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+<scene sceneID="FavoritesStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="Favorites" referencedIdentifier="Favorites" id="FavoritesStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="FavoritesStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
 </objects>
 </scene>
 </scenes>

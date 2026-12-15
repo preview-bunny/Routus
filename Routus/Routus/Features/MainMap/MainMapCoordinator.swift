@@ -11,8 +11,6 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: Properties
 
-  /// 탭 전환은 `AppCoordinator`가 맡는다.
-  var onShowAIRoute: (() -> Void)?
   /// 홈 탭으로 전환을 요청하는 동작.
   var onShowHome: (() -> Void)?
 
@@ -32,6 +30,10 @@ final class MainMapCoordinator: NSObject {
   private var keywordLookupTask: Task<Void, Never>?
   /// 검색 화면의 뒤로 이동 애니메이션이 끝나기를 기다리는 상태다.
   private var isReturningFromKeywordSearch = false
+  /// 검색 입력 화면을 닫은 뒤 처리할 장소 검색 요청이다.
+  private var searchAfterReturn: PlaceSearchRequest?
+  /// 위치를 확인할 수 없을 때 지역 선택으로 이어갈 검색 입력이다.
+  private var pendingSearch: PlaceSearchRequest?
   /// 메인 지도로 복귀한 뒤 지역 선택 시트에 보여줄 검색 결과다.
   private var pendingRegionQuery: RegionSelectionQuery?
 
@@ -120,6 +122,7 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter status: 새 위치 권한 상태.
   private func locationAuthorizationDidChange(to status: CLAuthorizationStatus) {
+    guard self.locationTask == nil else { return }
     switch status {
     case .authorizedWhenInUse, .authorizedAlways:
       self.refreshCurrentLocation(moveCamera: true, showsErrors: false)
@@ -146,7 +149,10 @@ final class MainMapCoordinator: NSObject {
   /// `가까운 곳`. 현재 위치만 검색 기능에 전달한다.
   func searchNearby() {
     self.cancelKeywordLookup()
-    self.requestCurrentCoordinate(showsErrors: true) { [weak self] coordinate in
+    self.pendingSearch = nil
+    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
+      self?.searchNearby()
+    }) { [weak self] coordinate in
       self?.viewModel.searchNearby(from: coordinate)
     }
   }
@@ -169,14 +175,25 @@ final class MainMapCoordinator: NSObject {
   }
 
   /// 같은 요청이 겹치면 이전 요청은 취소하고 마지막 요청만 처리한다.
+  ///
+  /// - Parameters:
+  ///   - showsErrors: 위치 실패 시 경고를 표시할지 여부.
+  ///   - retry: 실패 안내에서 사용자가 다시 시도할 동작.
+  ///   - onSuccess: 현재 위치를 확인한 후 호출할 동작.
   private func requestCurrentCoordinate(
     showsErrors: Bool,
+    retry: (() -> Void)? = nil,
     onSuccess: @escaping (Coordinate) -> Void
   ) {
     self.locationTask?.cancel()
     self.locationTask = Task { [weak self] in
       guard let self = self else {
         return
+      }
+      defer {
+        if !Task.isCancelled {
+          self.locationTask = nil
+        }
       }
       do {
         /// 확인한 현재 위치 좌표.
@@ -188,34 +205,54 @@ final class MainMapCoordinator: NSObject {
       } catch is CancellationError {
         return
       } catch {
-        guard showsErrors else {
-          return
-        }
-        self.presentLocationProblem(error as? LocationError ?? .unavailable)
+        guard showsErrors, !Task.isCancelled else { return }
+        self.presentLocationProblem(error as? LocationError ?? .unavailable, retry: retry)
       }
     }
   }
 
   // MARK: - 화면 전환
 
-  /// AI 루트 탭으로 전환을 요청한다.
-  func showAIRoute() {
-    self.cancelKeywordLookup()
-    self.onShowAIRoute?()
-  }
-
-  /// 빈 입력칸으로 열리는 장소 검색 화면에 저장소와 제출·취소 동작을 전달한다.
+  /// 장소 검색 화면에 최근 기록, 초기 검색어와 제출·취소 동작을 전달한다.
   ///
-  /// - Parameter viewController: 스토리보드에서 생성한 장소 검색 화면이다.
+  /// - Parameter viewController: 스토리보드에서 생성한 장소 검색 화면.
   func preparePlaceSearch(_ viewController: PlaceSearchViewController) {
     self.cancelKeywordLookup()
+    self.locationTask?.cancel()
+    self.locationTask = nil
+    self.pendingSearch = nil
     viewController.recentSearchStore = self.dependencies.recentSearchStore
+    viewController.initialKeyword = self.viewModel.lastRequest?.keyword
     viewController.hidesBottomBarWhenPushed = true
     viewController.onSubmit = { [weak self] keyword in
       self?.submitKeywordSearch(keyword)
     }
     viewController.onBack = { [weak self] in
       self?.navigationController.popViewController(animated: true)
+    }
+  }
+
+  /// 적용했던 추천 조건과 해당 화면의 제출 동작을 연결한다.
+  ///
+  /// - Parameter viewController: 버튼의 세그웨이가 여는 추천 조건 화면.
+  func prepareRecommendationConditions(_ viewController: QuickSearchConditionsViewController) {
+    self.cancelKeywordLookup()
+    self.locationTask?.cancel()
+    self.locationTask = nil
+    self.pendingSearch = nil
+    viewController.viewModel = QuickSearchConditionsViewModel(
+      criteria: self.viewModel.recommendationCriteria
+    )
+    viewController.hidesBottomBarWhenPushed = true
+    viewController.onSubmit = { [weak self] criteria in
+      guard let self else { return }
+      self.viewModel.recommendationCriteria = criteria
+      self.searchAfterReturn = .conditions(
+        center: self.viewModel.searchCenter,
+        keyword: nil,
+        filters: criteria.filters
+      )
+      self.navigationController.popToRootViewController(animated: true)
     }
   }
 
@@ -229,24 +266,34 @@ final class MainMapCoordinator: NSObject {
     initialQuery: RegionSelectionQuery?
   ) {
     self.cancelKeywordLookup()
+    self.locationTask?.cancel()
+    self.locationTask = nil
+    viewController.modalPresentationStyle = .pageSheet
+    viewController.sheetPresentationController?.detents = [.medium(), .large()]
+    viewController.sheetPresentationController?.selectedDetentIdentifier = .medium
+    viewController.sheetPresentationController?.prefersGrabberVisible = true
     viewController.regionSearchService = self.dependencies.regionSearchService
     viewController.initialQuery = initialQuery
-    viewController.onSelect = { [weak self] region in
-      self?.navigationController.dismiss(animated: true)
-      self?.viewModel.selectRegion(region)
+    /// 위치를 확인하지 못해 이 시트에서 기준 지역을 선택해야 하는 요청이다.
+    let request = self.pendingSearch
+    self.pendingSearch = nil
+    viewController.onSelect = { [weak self, weak viewController] region in
+      guard let viewController, !viewController.isBeingDismissed else { return }
+      viewController.dismiss(animated: true) { [weak self] in
+        self?.viewModel.selectRegion(region, pendingRequest: request)
+      }
     }
-    viewController.onClose = { [weak self] in
-      self?.navigationController.dismiss(animated: true)
+    viewController.onClose = { [weak viewController] in
+      viewController?.dismiss(animated: true)
     }
-
   }
 
   /// 선택한 장소를 메인 지도에 정의된 상세 세그웨이로 전달한다.
   ///
   /// - Parameters:
   ///   - place: 목록이나 마커에서 선택한 장소다.
-  ///   - mode: 선택한 장소의 검색 모드다. 현재 연결된 상세 화면은 모든 모드에서 공유한다.
-  func openPlace(_ place: Place, mode _: PlaceSearchMode) {
+  ///   - mode: 선택한 결과가 표시된 검색 모드.
+  func openPlace(_ place: Place, mode: PlaceSearchMode) {
     /// 상세 세그웨이를 실행할 메인 지도 화면이다.
     guard let mainMapViewController = self.mainMapViewController,
           self.navigationController.topViewController === mainMapViewController
@@ -254,27 +301,77 @@ final class MainMapCoordinator: NSObject {
       return
     }
 
-    mainMapViewController.showPlaceDetail(for: place)
+    if mode == .conditions {
+      mainMapViewController.showRecommendationDetail(for: place)
+    } else {
+      mainMapViewController.showPlaceDetail(for: place)
+    }
   }
 
-  /// 탐색 상태를 보관하고 상세 화면에 선택한 장소를 전달한다.
+  /// 탐색 상태를 보관하고 일반 상세에 장소와 저장 동작을 전달한다.
   ///
   /// - Parameters:
-  ///   - viewController: 스토리보드에서 생성한 상세 화면이다.
-  ///   - place: 목록이나 마커에서 선택한 장소다.
-  func preparePlaceDetail(_ viewController: PlaceDetailViewController, place: Place) {
-    self.viewModel.prepareForDetailEntry()
+  ///   - viewController: 스토리보드에서 생성한 일반 상세 화면.
+  ///   - place: 검색 결과나 즐겨찾기에서 선택한 장소.
+  ///   - fromFavorites: 즐겨찾기 탭에서 상세를 열었는지 여부.
+  func preparePlaceDetail(
+    _ viewController: PlaceDetailViewController,
+    place: Place,
+    fromFavorites: Bool = false
+  ) {
+    if !fromFavorites {
+      self.viewModel.prepareForDetailEntry()
+    }
+    /// 지도와 즐겨찾기 탭이 공유하는 장소 저장소다.
+    let store = self.dependencies.favoritesStore
+    /// 상세를 열 때 이미 저장한 장소인지 나타낸다.
+    let isSaved = (try? store.loadFavorites().contains { $0.place.id == place.id }) ?? false
     viewController.hidesBottomBarWhenPushed = true
     viewController.configure(
-      with: PlaceDetailViewModel(
-        place: PlaceDetail(place),
-        distanceMeters: place.distanceMeters,
-        coordinate: (place.coordinate.latitude, place.coordinate.longitude)
-      ),
-      onStartWalkingRoute: { [weak self] _ in
-        self?.startWalkingRoute(to: place)
+      with: place,
+      isFavorite: isSaved,
+      onSaveFavorite: { try store.save($0, recommendation: nil) },
+      onStartWalkingRoute: { [weak self, weak viewController] place in
+        self?.startWalkingRoute(to: place, from: viewController?.navigationController)
       }
     )
+  }
+
+  /// 추천 상세에 장소, 추천 활동과 지도 복귀 동작을 연결한다.
+  ///
+  /// - Parameters:
+  ///   - viewController: 스토리보드에서 생성한 추천 상세 화면.
+  ///   - place: 선택한 추천 장소.
+  func prepareRecommendationDetail(
+    _ viewController: RecommendationDetailViewController,
+    place: Place
+  ) {
+    self.viewModel.prepareForDetailEntry()
+    viewController.hidesBottomBarWhenPushed = true
+    viewController.viewModel = RecommendationDetailViewModel(
+      place: place,
+      store: self.dependencies.favoritesStore
+    )
+    viewController.onStartWalkingRoute = { [weak self] place in
+      self?.startWalkingRoute(to: place)
+    }
+  }
+
+  /// 메인 지도에 표시할 즐겨찾기 상태를 읽는다.
+  ///
+  /// - Returns: 즐겨찾기에 저장한 장소와 추천 활동.
+  /// - Throws: 저장소를 읽지 못하면 발생한다.
+  func loadFavorites() throws -> [FavoritePlace] {
+    try self.dependencies.favoritesStore.loadFavorites()
+  }
+
+  /// 추천 결과에서 즐겨찾기 상태를 전환한다.
+  ///
+  /// - Parameter place: 저장하거나 취소할 추천 장소.
+  /// - Returns: 동작 이후 장소가 즐겨찾기에 남아 있으면 참.
+  /// - Throws: 저장소를 읽거나 갱신하지 못하면 발생한다.
+  func toggleFavorite(_ place: Place) throws -> Bool {
+    try self.dependencies.favoritesStore.toggleFavorite(place)
   }
 
   // MARK: - 검색과 길찾기
@@ -299,9 +396,12 @@ final class MainMapCoordinator: NSObject {
       /// 주소나 역 이름이 검색어와 일치하는 후보 목록이다.
       let matches = regions.filter { $0.matchesSearchKeyword(keyword) }
       if matches.isEmpty {
-        self.viewModel.submitSearch(
-          .keyword(center: self.viewModel.searchCenter, keyword: keyword, filters: SearchFilters())
+        self.searchAfterReturn = .keyword(
+          center: self.viewModel.searchCenter,
+          keyword: keyword,
+          filters: SearchFilters()
         )
+        self.submitPendingMapSearch()
       } else {
         self.pendingRegionQuery = RegionSelectionQuery(keyword: keyword, regions: matches)
         self.showPendingRegionSelection()
@@ -309,11 +409,42 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
+  /// 사용자가 고른 지역이나 확인한 현재 위치를 기준으로 검색 요청을 보낸다.
+  ///
+  /// - Parameter request: 적용한 검색어와 필터를 보관한 요청.
+  private func submitAtBrowsingCenter(_ request: PlaceSearchRequest) {
+    if self.viewModel.region != nil || self.viewModel.userCoordinate != nil {
+      self.pendingSearch = nil
+      self.viewModel.submitSearch(request.moving(to: self.viewModel.searchCenter))
+      return
+    }
+
+    self.pendingSearch = request
+    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
+      self?.submitAtBrowsingCenter(request)
+    }) { [weak self] coordinate in
+      guard let self else { return }
+      self.pendingSearch = nil
+      self.viewModel.updateUserCoordinate(coordinate)
+      self.viewModel.moveCamera(to: coordinate)
+      self.viewModel.submitSearch(request.moving(to: coordinate))
+    }
+  }
+
+  /// 지도 화면의 전환이 완료돼 검색 실패나 위치 권한을 안내할 수 있을 때 요청을 보낸다.
+  private func submitPendingMapSearch() {
+    guard !self.isReturningFromKeywordSearch,
+          let request = self.searchAfterReturn else { return }
+    self.searchAfterReturn = nil
+    self.submitAtBrowsingCenter(request)
+  }
+
   /// 취소하거나 새 검색을 시작할 때 이전 지역 후보 조회와 표시 예약을 지운다.
   private func cancelKeywordLookup() {
     self.keywordLookupTask?.cancel()
     self.keywordLookupTask = nil
     self.pendingRegionQuery = nil
+    self.searchAfterReturn = nil
   }
 
   /// 검색 화면을 닫았고 지도 탭이 보이는 경우에만 지역 선택 시트를 연다.
@@ -340,17 +471,19 @@ final class MainMapCoordinator: NSObject {
     map.showRegionSelection(query: query)
   }
 
-  /// 선택한 장소를 도착지로 설정하고 길안내 미리보기 화면을 엽니다.
+  /// 선택한 장소를 목적지로 사용해 도보 경로 편집 화면을 연다.
   ///
-  /// - Parameter place: 상세 화면에서 선택한 최초 목적지입니다.
-  func startWalkingRoute(to place: Place) {
-    guard !(self.navigationController.topViewController is WalkingDirectionsViewController) else {
-      return
-    }
+  /// - Parameters:
+  ///   - place: 상세 화면에서 선택한 목적지.
+  ///   - source: 상세 화면의 내비게이션 컨트롤러. 생략하면 지도 탭을 사용한다.
+  func startWalkingRoute(to place: Place, from source: UINavigationController? = nil) {
+    /// 상세에서 편집 화면으로 전환할 내비게이션 컨트롤러다.
+    let navigation = source ?? self.navigationController
+    guard !(navigation.topViewController is WalkingDirectionsViewController) else { return }
 
-    /// 선택한 장소를 전달할 길안내 스토리보드입니다.
+    /// 선택한 장소를 전달할 길안내 스토리보다.
     let storyboard = UIStoryboard(name: "WalkingDirections", bundle: nil)
-    /// 출발지와 도착지의 경로를 표시할 화면입니다.
+    /// 출발지와 도착지의 경로를 표시할 화면이다.
     guard let editor = storyboard.instantiateViewController(
       withIdentifier: "WalkingDirections"
     ) as? WalkingDirectionsViewController else {
@@ -359,7 +492,17 @@ final class MainMapCoordinator: NSObject {
     }
 
     editor.configure(dependencies: self.dependencies, destination: place)
-    self.navigationController.pushViewController(editor, animated: true)
+    editor.onStartRoute = { [weak self, weak navigation] origin, destination, route in
+      guard let self, let navigation else { return }
+      if navigation !== self.navigationController {
+        self.viewModel.prepareForDetailEntry()
+        navigation.popToRootViewController(animated: false)
+      }
+      self.viewModel.beginWalkingRoute(origin: origin, destination: destination, route: route)
+      self.onShowHome?()
+      self.navigationController.popToRootViewController(animated: true)
+    }
+    navigation.pushViewController(editor, animated: true)
   }
 
   // MARK: - 안내
@@ -368,11 +511,8 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameters:
   ///   - error: 알릴 위치 오류.
-  ///   - offersRegionSelection: 지역 직접 선택을 선택지로 보여줄지 여부.
-  private func presentLocationProblem(
-    _ error: LocationError,
-    offersRegionSelection: Bool = true
-  ) {
+  ///   - retry: 위치 확인을 다시 시도할 동작.
+  private func presentLocationProblem(_ error: LocationError, retry: (() -> Void)? = nil) {
     guard let presenter = self.topPresenter() else {
       return
     }
@@ -397,14 +537,16 @@ final class MainMapCoordinator: NSObject {
         preferredStyle: .alert
       )
       alert.addAction(UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
-        self?.refreshCurrentLocation(moveCamera: true, showsErrors: true)
+        if let retry {
+          retry()
+        } else {
+          self?.refreshCurrentLocation(moveCamera: true, showsErrors: true)
+        }
       })
     }
-    if offersRegionSelection {
-      alert.addAction(UIAlertAction(title: "지역 직접 선택", style: .default) { [weak self] _ in
-        self?.mainMapViewController?.showRegionSelection()
-      })
-    }
+    alert.addAction(UIAlertAction(title: "지역 직접 선택", style: .default) { [weak self] _ in
+      self?.mainMapViewController?.showRegionSelection()
+    })
     alert.addAction(UIAlertAction(title: "닫기", style: .cancel))
     presenter.present(alert, animated: true)
   }
@@ -451,6 +593,7 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     }
     self.isReturningFromKeywordSearch = false
     self.viewModel.restoreAfterDetail()
+    self.submitPendingMapSearch()
     self.showPendingRegionSelection()
   }
 }

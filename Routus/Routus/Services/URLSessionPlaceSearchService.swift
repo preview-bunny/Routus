@@ -4,7 +4,10 @@ protocol PlaceSearchService {
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse
 }
 
+/// 백엔드 장소 검색을 설정하거나 실행할 때 발생하는 오류다.
 enum PlaceSearchError: Error {
+  /// 앱 실행 환경에 추천 서버 주소가 설정되지 않았다.
+  case endpointUnavailable
   case nonHTTPResponse
   case httpStatus(Int)
 }

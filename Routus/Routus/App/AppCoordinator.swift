@@ -6,8 +6,8 @@ final class AppCoordinator {
   private enum Tab: Int {
     /// 메인 지도가 있는 홈 탭.
     case home
-    /// AI 루트 탭.
-    case aiRoute
+    /// 저장한 장소를 보여주는 즐겨찾기 탭.
+    case favorites
     /// 마이페이지 탭.
     case my
   }
@@ -29,7 +29,7 @@ final class AppCoordinator {
     self.dependencies = dependencies
   }
 
-  /// 탭 아이콘을 설정하고 홈 탭의 메인 지도 Coordinator를 연결한다.
+  /// 지도와 즐겨찾기 탭에 같은 저장소와 화면 전환을 연결한다.
   func start() {
     self.configureTabBarItems()
 
@@ -44,14 +44,19 @@ final class AppCoordinator {
       navigationController: homeNavigation,
       dependencies: self.dependencies
     )
-    coordinator.onShowAIRoute = { [weak self] in
-      self?.tabBarController.selectedIndex = Tab.aiRoute.rawValue
-    }
     coordinator.onShowHome = { [weak self] in
       self?.tabBarController.selectedIndex = Tab.home.rawValue
     }
     coordinator.start(with: mapViewController)
     self.mainMapCoordinator = coordinator
+
+    if let favorites = self.navigationController(for: .favorites)?
+      .viewControllers.first as? FavoritesViewController {
+      favorites.viewModel = FavoritesViewModel(store: self.dependencies.favoritesStore)
+      favorites.onPrepareDetail = { [weak coordinator] detail, place in
+        coordinator?.preparePlaceDetail(detail, place: place, fromFavorites: true)
+      }
+    }
   }
 
   // MARK: Private
@@ -73,9 +78,9 @@ final class AppCoordinator {
   private func configureTabBarItems() {
     /// 탭, 제목, 기본·선택 아이콘 이름 묶음 목록.
     let items: [(Tab, String, String, String)] = [
-      (.home, "홈", "map", "map.fill"),
-      (.aiRoute, "AI 루트", "sparkles", "sparkles"),
-      (.my, "마이", "person", "person.fill")
+      (.home, "지도", "map", "map.fill"),
+      (.favorites, "즐겨찾기", "heart", "heart.fill"),
+      (.my, "마이페이지", "person", "person.fill")
     ]
     for (tab, title, symbol, selectedSymbol) in items {
       self.navigationController(for: tab)?.tabBarItem = UITabBarItem(
