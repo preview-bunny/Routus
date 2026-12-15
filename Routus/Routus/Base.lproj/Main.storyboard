@@ -127,7 +127,6 @@
 <constraint firstAttribute="bottom" secondItem="Nav-st-Now" secondAttribute="bottom" id="Nav-no-Btm"/>
 <constraint firstItem="Nav-st-Now" firstAttribute="height" secondItem="Nav-rt-Txt" secondAttribute="height" multiplier="3" id="Nav-no-Rat"/>
 </constraints>
-<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="18"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="zYX-7e-e5U">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
@@ -755,13 +754,14 @@
 <viewLayoutGuide key="safeArea" id="3dj-t4-n3G"/>
 <color key="backgroundColor" name="BackgroundCream"/>
 <constraints>
-<constraint firstItem="I90-IJ-zLi" firstAttribute="top" secondItem="R1T-PI-xwE" secondAttribute="top" id="NdV-s9-j4i"/>
+<constraint firstItem="I90-IJ-zLi" firstAttribute="top" secondItem="R1T-PI-xwE" secondAttribute="top" priority="750" id="NdV-s9-j4i"/>
+<constraint firstItem="I90-IJ-zLi" firstAttribute="top" secondItem="Nav-st-Lst" secondAttribute="bottom" priority="250" id="Nav-map-top"/>
 <constraint firstItem="I90-IJ-zLi" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="6eG-PN-rEP"/>
 <constraint firstItem="I90-IJ-zLi" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="61t-Bi-moo"/>
 <constraint firstItem="I90-IJ-zLi" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="ECQ-NO-A1J"/>
-<constraint firstItem="Nav-st-Lst" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" constant="8" id="Nav-st-Top"/>
-<constraint firstItem="Nav-st-Lst" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="Nav-st-Lft"/>
-<constraint firstItem="Nav-st-Lst" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="Nav-st-Rgt"/>
+<constraint firstItem="Nav-st-Lst" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" id="Nav-st-Top"/>
+<constraint firstItem="Nav-st-Lst" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="Nav-st-Lft"/>
+<constraint firstItem="Nav-st-Lst" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="Nav-st-Rgt"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" constant="8" id="yoO-mr-ZMq"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="kfN-li-ML9"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="th1-jr-3b5"/>
@@ -821,6 +821,7 @@
 <outlet property="directionsIcon" destination="Nav-st-Ico" id="Nav-ic-Out"/>
 <outlet property="directionsMessage" destination="Nav-st-Txt" id="Nav-tx-Out"/>
 <outlet property="directionsCard" destination="Nav-st-Lst" id="Nav-ls-Out"/>
+<outlet property="guidanceMapTop" destination="Nav-map-top" id="Nav-map-out"/>
 <outlet property="directionsHeight" destination="Nav-st-Hgt" id="Nav-ht-Out"/>
 <outlet property="routePanelView" destination="e4K-hh-2iV" id="z0w-Ue-x8E"/>
 <outlet property="routeTitleLabel" destination="t2e-qh-esv" id="zdL-mi-8hX"/>

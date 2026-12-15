@@ -494,7 +494,7 @@ final class MainMapCoordinator: NSObject {
     map.showRegionSelection(query: query)
   }
 
-  /// 지도 탭 없이 직접 실행한 장소 상세에서도 동일한 도보 안내 지도를 연다.
+  /// 지도 탭 없이 실행한 장소 상세에서도 안내 시작 시 전체 화면 지도를 즉시 표시한다.
   ///
   /// - Parameters:
   ///   - editor: 상세에서 세그웨이로 열린 길찾기 화면이다.
@@ -534,7 +534,7 @@ final class MainMapCoordinator: NSObject {
         editor?.dismiss(animated: true)
       }
       map.modalPresentationStyle = .fullScreen
-      editor.present(map, animated: true)
+      editor.present(map, animated: false)
     }
   }
 
@@ -571,7 +571,7 @@ final class MainMapCoordinator: NSObject {
     navigation.pushViewController(editor, animated: true)
   }
 
-  /// 길안내 화면을 준비하고 안내를 시작하면 지도에 경로를 표시한다.
+  /// 길안내 화면을 준비하고 안내 시작 시 전환 애니메이션 없이 지도 탭을 표시한다.
   ///
   /// - Parameters:
   ///   - viewController: 안내 시작 동작을 연결할 길찾기 화면이다.
@@ -593,13 +593,16 @@ final class MainMapCoordinator: NSObject {
       }
       self.locationTask?.cancel()
       self.locationTask = nil
-      if navigation !== self.navigationController {
-        self.viewModel.prepareForDetailEntry()
-        navigation.popToRootViewController(animated: false)
+      UIView.performWithoutAnimation {
+        if navigation !== self.navigationController {
+          self.viewModel.prepareForDetailEntry()
+          navigation.popToRootViewController(animated: false)
+        }
+        self.viewModel.beginWalkingRoute(origin: origin, destination: destination, preview: route)
+        self.navigationController.popToRootViewController(animated: false)
+        self.onShowHome?()
+        self.navigationController.view.layoutIfNeeded()
       }
-      self.viewModel.beginWalkingRoute(origin: origin, destination: destination, preview: route)
-      self.onShowHome?()
-      self.navigationController.popToRootViewController(animated: true)
     }
   }
 

@@ -37,7 +37,7 @@ final class WalkingDirectionsViewModel {
 
   /// 상세 화면에서 선택한 장소입니다.
   let destination: Place?
-  /// 내 위치만 보는 동안 보관하는 이전 지도 범위와 미리보기 카드 표시 상태다.
+  /// 내 위치를 보는 동안 보관하는 이전 지도 범위와 미리보기 카드 표시 상태다.
   private(set) var savedRouteView: (camera: MapCamera, showsPreview: Bool)?
   /// 직접 선택한 검색 결과를 입력란별로 보관합니다.
   private var selections: [Field: Place] = [:]
