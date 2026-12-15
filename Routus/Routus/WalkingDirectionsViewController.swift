@@ -9,16 +9,9 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 상세 화면에서 선택하거나 직접 입력한 도착지를 표시합니다.
   @IBOutlet private weak var destinationField: UITextField!
 
-  /// 미리보기 중 출발 위치와 경로 요약을 보여주는 카드입니다.
-  @IBOutlet private weak var previewCard: UIView!
-  /// 경로 조회에 사용한 출발지 이름입니다.
-  @IBOutlet private weak var previewOrigin: UILabel!
-  /// 미리보기 경로의 도보 시간과 거리입니다.
-  @IBOutlet private weak var previewSummary: UILabel!
-
   /// 카카오맵을 배경에 표시하는 영역입니다.
   @IBOutlet private weak var mapView: UIView!
-  /// 미리보기와 안내 시작 버튼을 담는 하단 영역입니다.
+  /// 경로 상세와 안내 시작 버튼을 담는 하단 영역입니다.
   @IBOutlet private weak var routePanel: UIView!
 
   /// 내 위치 보기와 이전 경로 화면을 전환한다.
@@ -28,15 +21,15 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 지도를 한 단계 축소하는 버튼입니다.
   @IBOutlet private weak var zoomOutButton: UIButton!
 
-  /// 경로 미리보기를 요청하는 버튼입니다.
-  @IBOutlet private weak var previewButton: UIButton!
+  /// 경로 상세를 여는 버튼입니다.
+  @IBOutlet private weak var detailsButton: UIButton!
   /// 도보 안내 시작을 요청하는 버튼입니다.
   @IBOutlet private weak var startButton: UIButton!
 
   /// 현재 출발지와 목적지, 재사용할 수 있는 경로를 지도에 전달한다.
   var onStartGuidance: ((Coordinate, Place, WalkingRoute?) -> Void)?
-  /// 미리보기 조회에 성공한 출발지와 목적지, 경로를 보관한다.
-  private var preview: (origin: Coordinate, destination: Place, route: WalkingRoute)?
+  /// 조회에 성공한 출발지와 목적지, 경로를 보관한다.
+  private var cachedRoute: (origin: Coordinate, destination: Place, route: WalkingRoute)?
 
   // MARK: - 지도와 입력 상태
 
@@ -137,7 +130,7 @@ final class WalkingDirectionsViewController: UIViewController {
     guard self.destinationField.hasText, !self.originField.isEditing,
       !self.destinationField.isEditing else { return }
 
-    self.loadRoute(zoomToOrigin: false)
+    self.loadRoute(showDetails: false)
   }
 
   /// 화면을 떠날 때 조회와 지도 그리기를 중단합니다.
@@ -179,7 +172,6 @@ final class WalkingDirectionsViewController: UIViewController {
     self.addressCard.layer.cornerRadius = 14
     self.addressCard.layer.borderWidth = 1
     self.addressCard.layer.borderColor = UIColor.separator.cgColor
-    self.previewCard.layer.cornerRadius = 14
     self.routePanel.backgroundColor = DirectionsPalette.paper
     self.routePanel.layer.cornerRadius = 24
     self.routePanel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
@@ -196,14 +188,14 @@ final class WalkingDirectionsViewController: UIViewController {
     start.cornerStyle = .large
     self.startButton.configuration = start
 
-    /// 미리보기 버튼의 제목과 테두리 설정입니다.
-    var preview = UIButton.Configuration.bordered()
-    preview.title = "미리보기"
-    preview.cornerStyle = .large
-    preview.baseForegroundColor = DirectionsPalette.textGreen
-    preview.background.strokeColor = DirectionsPalette.textGreen
-    preview.background.strokeWidth = 1
-    self.previewButton.configuration = preview
+    /// 경로 상세 버튼의 제목과 테두리 설정입니다.
+    var details = UIButton.Configuration.bordered()
+    details.title = "경로 상세"
+    details.cornerStyle = .large
+    details.baseForegroundColor = DirectionsPalette.textGreen
+    details.background.strokeColor = DirectionsPalette.textGreen
+    details.background.strokeWidth = 1
+    self.detailsButton.configuration = details
   }
 
   /// 지도 조작 버튼에 아이콘과 접근성 이름을 적용합니다.
@@ -326,13 +318,7 @@ final class WalkingDirectionsViewController: UIViewController {
       /// 지도를 이동할 현재 위치를 확인한다.
       let coordinate = try await self.viewModel.locationService.currentCoordinate()
       try Task.checkCancellation()
-      self.camera = self.viewModel.focusOnLocation(
-        coordinate,
-        camera: self.camera,
-        showsPreview: !self.previewCard.isHidden
-      )
-      self.previewCard.isHidden = true
-      self.addressCard.isHidden = false
+      self.camera = self.viewModel.focusOnLocation(coordinate, camera: self.camera)
       self.content.currentLocation = coordinate
       self.map.apply(self.content)
       self.renderLocateButton()
@@ -340,12 +326,10 @@ final class WalkingDirectionsViewController: UIViewController {
     }
   }
 
-  /// 내 위치 보기 전에 표시하던 경로와 지도 범위, 미리보기 카드를 복원한다.
+  /// 내 위치 보기 직전의 지도 범위를 복원한다.
   private func restoreRouteView() {
     guard let saved = self.viewModel.restoreRouteView() else { return }
-    self.camera = saved.camera
-    self.previewCard.isHidden = !saved.showsPreview
-    self.addressCard.isHidden = saved.showsPreview
+    self.camera = saved
     self.map.apply(self.content)
     self.renderLocateButton()
     self.moveCamera()
@@ -365,62 +349,63 @@ final class WalkingDirectionsViewController: UIViewController {
   @IBAction private func startDirections() {
     self.view.endEditing(true)
     guard let onStartGuidance = self.onStartGuidance else { return }
-    /// 상세에서 넘겨받은 주소는 미리보기 조회가 끝나기 전에도 사용할 수 있다.
+    /// 상세에서 넘겨받은 주소는 경로 조회가 끝나기 전에도 사용할 수 있다.
     let address = self.destinationField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     self.performRequest(indicator: self.startButton) {
       do {
-        /// 출발지는 기기 위치를 사용하고 목적지는 미리보기 좌표를 우선한다.
+        /// 출발지는 기기 위치를 사용하고 목적지는 조회한 목적지 좌표를 우선한다.
         let (origin, destination) = try await self.viewModel.guidanceEndpoints(
-          preview: self.preview?.destination,
+          cachedDestination: self.cachedRoute?.destination,
           address: address
         )
         try Task.checkCancellation()
         /// 출발지가 달라진 경우에는 메인 지도에서 새 경로를 조회한다.
-        let route = self.preview.flatMap { preview in
-          preview.origin == origin && preview.destination == destination ? preview.route : nil
+        let route = self.cachedRoute.flatMap { cached in
+          cached.origin == origin && cached.destination == destination ? cached.route : nil
         }
         onStartGuidance(origin, destination, route)
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
         try Task.checkCancellation()
-        self.choose(field: field, candidates: candidates, zoomToOrigin: false, start: true)
+        self.choose(field: field, candidates: candidates, showDetails: false, start: true)
       }
     }
   }
 
-  /// 출발지 확대를 끝내고 입력란과 도보 경로 전체를 다시 표시합니다.
-  @IBAction private func closePreview() {
-    guard !self.previewCard.isHidden else { return }
-    self.cancelRequest()
-    self.previewCard.isHidden = true
-    self.addressCard.isHidden = false
-    self.showOverview()
-  }
-
-  /// 이미 표시한 경로가 있으면 다시 조회하지 않고 출발지를 확대합니다.
-  @IBAction private func previewDirections() {
-    self.restoreRouteView()
-    /// 조회에 성공한 기존 도보 경로입니다.
-    if let route = self.content.route, route.points != nil {
-      self.showPreview(at: route.origin)
-    } else {
-      self.loadRoute(zoomToOrigin: true)
+  /// 지도에 표시된 경로를 재사용하고 조회 실패 후에는 경로를 다시 요청한다.
+  @IBAction private func showRouteDetails() {
+    guard self.presentedViewController == nil else { return }
+    guard let cached = self.cachedRoute else {
+      self.loadRoute(showDetails: true)
+      return
     }
+
+    /// 현재 표시 중인 출발지와 실제 도보 응답으로 만든 상세 정보다.
+    let details = WalkingRouteDetails(
+      origin: self.originField.text ?? WalkingDirectionsViewModel.currentLocation,
+      destination: cached.destination.name,
+      route: cached.route
+    )
+    MainMapCoordinator.presentRouteDetails(
+      details,
+      from: self,
+      onStart: self.onStartGuidance == nil ? nil : { [weak self] in self?.startDirections() }
+    )
   }
 
   /// 위치를 확인하면 두 핀을 먼저 표시하고 도보 경로를 받아 선을 연결합니다.
   ///
-  /// - Parameter zoomToOrigin: 조회 후 출발지 중심의 미리보기를 열지 나타냅니다.
-  private func loadRoute(zoomToOrigin: Bool) {
+  /// - Parameter showDetails: 조회 성공 후 경로 상세 시트를 열지 나타낸다.
+  private func loadRoute(showDetails: Bool) {
     /// 공백을 제외한 출발지입니다.
     let from = self.originField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     /// 공백을 제외한 목적지입니다.
     let to = self.destinationField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    self.performRequest(indicator: self.previewButton) {
+    self.performRequest(indicator: self.detailsButton, showDetails: showDetails) {
       do {
         /// 입력한 출발지의 좌표와 도착 장소입니다.
         let (origin, destination) = try await self.viewModel.endpoints(from: from, to: to)
         try Task.checkCancellation()
-        self.preview = nil
+        self.cachedRoute = nil
         self.content.markers = []
         if self.viewModel.usesCurrentLocation(from) {
           self.content.currentLocation = origin
@@ -445,23 +430,14 @@ final class WalkingDirectionsViewController: UIViewController {
           throw error
         }
         try Task.checkCancellation()
-        self.preview = (origin, destination, route)
+        self.cachedRoute = (origin, destination, route)
         self.content.route?.points = route.coordinates
         self.map.apply(self.content)
-        self.previewOrigin.text = from
-        /// 경로 전체의 예상 도보 시간입니다.
-        let time = PlaceFormatters.walkingDurationText(seconds: route.expectedTravelTimeSeconds)
-        /// 직선거리와 구분한 실제 도보 거리입니다.
-        let distance = PlaceFormatters.distanceText(meters: route.distanceMeters)
-        self.previewSummary.text = "\(time) · \(distance)"
-        if zoomToOrigin {
-          self.showPreview(at: origin)
-        } else {
-          self.showOverview()
-        }
+        self.showOverview()
+        if showDetails { self.showRouteDetails() }
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
         try Task.checkCancellation()
-        self.choose(field: field, candidates: candidates, zoomToOrigin: zoomToOrigin)
+        self.choose(field: field, candidates: candidates, showDetails: showDetails)
       }
     }
   }
@@ -489,31 +465,17 @@ final class WalkingDirectionsViewController: UIViewController {
     self.map.fit(viewport)
   }
 
-  /// 출발지 주변의 도로가 보이도록 지도를 확대하고 요약 카드를 엽니다.
-  ///
-  /// - Parameter origin: 미리보기에서 화면 중앙에 표시할 출발 좌표입니다.
-  private func showPreview(at origin: Coordinate) {
-    self.addressCard.isHidden = true
-    self.previewCard.isHidden = false
-    self.camera = MapCamera(
-      center: origin,
-      zoomLevel: 18,
-      rotation: self.camera.rotation
-    )
-    self.moveCamera()
-  }
-
   /// 같은 이름의 여러 장소 중 실제로 사용할 위치를 선택합니다.
   ///
   /// - Parameters:
   ///   - field: 후보를 반영할 입력란입니다.
   ///   - candidates: 검색된 장소 목록입니다.
-  ///   - zoomToOrigin: 선택 후 출발지를 확대할지 나타냅니다.
+  ///   - showDetails: 선택 후 경로 상세 시트를 열지 나타낸다.
   ///   - start: 선택 직후 안내를 시작할지 나타낸다.
   private func choose(
     field: WalkingDirectionsViewModel.Field,
     candidates: [Place],
-    zoomToOrigin: Bool,
+    showDetails: Bool,
     start: Bool = false
   ) {
     /// 후보와 주소를 표시할 선택 창입니다.
@@ -536,7 +498,7 @@ final class WalkingDirectionsViewController: UIViewController {
           if start {
             self.startDirections()
           } else {
-            self.loadRoute(zoomToOrigin: zoomToOrigin)
+            self.loadRoute(showDetails: showDetails)
           }
         }
       )
@@ -558,17 +520,19 @@ final class WalkingDirectionsViewController: UIViewController {
     self.locateButton.isEnabled = true
     self.startButton.configuration?.showsActivityIndicator = false
     self.startButton.isEnabled = self.onStartGuidance != nil
-    self.previewButton.configuration?.showsActivityIndicator = false
-    self.previewButton.isEnabled = true
+    self.detailsButton.configuration?.showsActivityIndicator = false
+    self.detailsButton.isEnabled = true
   }
 
   /// 입력이 바뀌거나 화면을 닫으면 이전 요청의 결과를 무시합니다.
   ///
   /// - Parameters:
   ///   - indicator: 진행 상태를 표시할 버튼입니다.
+  ///   - showDetails: 위치 재시도 후 경로 상세를 열지 나타낸다.
   ///   - work: 현재 위치 확인이나 경로 조회를 수행하는 작업입니다.
   private func performRequest(
     indicator: UIButton? = nil,
+    showDetails: Bool = false,
     _ work: @escaping () async throws -> Void
   ) {
     self.view.endEditing(true)
@@ -576,7 +540,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.locateButton.isEnabled = false
     indicator?.configuration?.showsActivityIndicator = true
     self.startButton.isEnabled = self.onStartGuidance != nil && indicator !== self.startButton
-    self.previewButton.isEnabled = false
+    self.detailsButton.isEnabled = false
     self.request = Task {
       defer {
         if !Task.isCancelled { self.finishRequest() }
@@ -589,7 +553,7 @@ final class WalkingDirectionsViewController: UIViewController {
         case WalkingDirectionsViewModel.InputError.notFound(let field):
           self.showMessage("\(field.rawValue) 주소나 장소명을 확인해 주세요.")
         case let location as LocationError:
-          self.showLocationProblem(location, indicator: indicator)
+          self.showLocationProblem(location, indicator: indicator, showDetails: showDetails)
         case let service as ServiceError:
           self.showMessage(service.userMessage)
         default:
@@ -604,7 +568,12 @@ final class WalkingDirectionsViewController: UIViewController {
   /// - Parameters:
   ///   - error: 현재 위치를 받지 못한 이유다.
   ///   - indicator: 다시 실행할 위치 요청을 구분하는 버튼이다.
-  private func showLocationProblem(_ error: LocationError, indicator: UIButton?) {
+  ///   - showDetails: 위치 재시도 후 경로 상세를 열지 나타낸다.
+  private func showLocationProblem(
+    _ error: LocationError,
+    indicator: UIButton?,
+    showDetails: Bool
+  ) {
     /// 권한 상태에 따라 가능한 작업을 제공하는 경고 창이다.
     let alert = UIAlertController(
       title: error.userMessage,
@@ -628,7 +597,7 @@ final class WalkingDirectionsViewController: UIViewController {
             self?.startDirections()
           } else {
             self?.fillCurrentAddress()
-            self?.loadRoute(zoomToOrigin: false)
+            self?.loadRoute(showDetails: showDetails)
           }
         }
       )
@@ -678,7 +647,7 @@ extension WalkingDirectionsViewController: UITextFieldDelegate {
 
 /// 지도 이동과 탭을 길안내 화면에 반영합니다.
 extension WalkingDirectionsViewController: MapDisplayingDelegate {
-  /// 미리보기에서는 사용자가 지도를 자유롭게 움직일 수 있다.
+  /// 길찾기 화면에서는 사용자가 지도를 자유롭게 움직일 수 있다.
   ///
   /// - Parameter map: 사용자가 조작한 지도다.
   func mapDisplayWillMoveByUser(_ map: MapDisplaying) {}
@@ -730,7 +699,7 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
 enum DirectionsPalette {
   /// 안내 시작 버튼과 경로에 사용하는 녹색입니다.
   static let buttonGreen = UIColor(red: 0.29, green: 0.45, blue: 0.14, alpha: 1)
-  /// 화면 모드에 맞춰 조정하는 미리보기 글자와 테두리 색상입니다.
+  /// 화면 모드에 맞춰 조정하는 경로 상세 글자와 테두리 색상입니다.
   static let textGreen = UIColor { traits in
     traits.userInterfaceStyle == .dark
       ? UIColor(red: 0.73, green: 0.84, blue: 0.59, alpha: 1)

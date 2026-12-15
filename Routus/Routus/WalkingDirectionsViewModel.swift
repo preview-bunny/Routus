@@ -37,8 +37,8 @@ final class WalkingDirectionsViewModel {
 
   /// 상세 화면에서 선택한 장소입니다.
   let destination: Place?
-  /// 내 위치를 보는 동안 보관하는 이전 지도 범위와 미리보기 카드 표시 상태다.
-  private(set) var savedRouteView: (camera: MapCamera, showsPreview: Bool)?
+  /// 내 위치를 보는 동안 보관하는 이전 지도 범위다.
+  private(set) var savedRouteView: MapCamera?
   /// 직접 선택한 검색 결과를 입력란별로 보관합니다.
   private var selections: [Field: Place] = [:]
 
@@ -68,21 +68,19 @@ final class WalkingDirectionsViewModel {
   /// - Parameters:
   ///   - coordinate: 확인한 기기 위치다.
   ///   - camera: 전환 전 지도 중심, 확대 단계와 회전각이다.
-  ///   - showsPreview: 미리보기 카드가 열려 있는지 나타낸다.
   /// - Returns: 기존 확대 단계와 방향을 유지한 내 위치 카메라다.
   func focusOnLocation(
     _ coordinate: Coordinate,
-    camera: MapCamera,
-    showsPreview: Bool
+    camera: MapCamera
   ) -> MapCamera {
-    self.savedRouteView = (camera, showsPreview)
+    self.savedRouteView = camera
     return MapCamera(center: coordinate, zoomLevel: camera.zoomLevel, rotation: camera.rotation)
   }
 
   /// 내 위치 보기를 끝내고 이전 경로 화면 정보를 한 번만 반환한다.
   ///
-  /// - Returns: 복원할 지도와 카드 상태다. 내 위치 보기가 아니면 nil이다.
-  func restoreRouteView() -> (camera: MapCamera, showsPreview: Bool)? {
+  /// - Returns: 복원할 지도 범위다. 내 위치 보기가 아니면 nil이다.
+  func restoreRouteView() -> MapCamera? {
     defer { self.savedRouteView = nil }
     return self.savedRouteView
   }
@@ -119,18 +117,18 @@ final class WalkingDirectionsViewModel {
     return text == Self.currentLocation || text == self.locationAddress
   }
 
-  /// 미리보기나 상세의 좌표가 없을 때만 상세 주소를 검색해 안내 목적지를 정한다.
+  /// 기존 경로나 상세의 좌표가 없을 때만 상세 주소를 검색해 안내 목적지를 정한다.
   ///
   /// - Parameters:
-  ///   - preview: 미리보기에서 확인한 도착 장소다.
+  ///   - cachedDestination: 경로 조회에서 확인한 도착 장소다.
   ///   - address: 상세 화면에서 전달한 주소다.
   /// - Returns: 현재 위치와 도착 장소다.
   /// - Throws: 위치를 얻지 못하거나 주소 검색이 실패하면 오류를 던진다.
   func guidanceEndpoints(
-    preview: Place?,
+    cachedDestination: Place?,
     address: String
   ) async throws -> (origin: Coordinate, destination: Place) {
-    if let place = preview ?? self.destination {
+    if let place = cachedDestination ?? self.destination {
       return (try await self.locationService.currentCoordinate(), place)
     }
     return try await self.endpoints(from: Self.currentLocation, to: address)
@@ -209,5 +207,38 @@ final class WalkingDirectionsViewModel {
     guard let first = candidates.first else { throw InputError.notFound(field) }
     guard candidates.count == 1 else { throw InputError.choose(field, candidates) }
     return first
+  }
+}
+
+/// 경로 상세 시트에 표시할 전체 요약과 출발부터 도착까지의 안내다.
+struct WalkingRouteDetails {
+  /// 전체 도보 시간과 거리다.
+  let summary: String
+  /// 출발지 이름 또는 현재 위치 주소다.
+  let origin: String
+  /// 길찾기를 요청한 장소 이름이다.
+  let destination: String
+  /// 경로 시작부터 도착까지의 거리와 방향이다.
+  let steps: [WalkingInstruction]
+
+  /// 지도에 표시한 경로로 실시간 안내와 동일한 순서의 이동 동작을 계산한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 화면에 표시한 출발지다.
+  ///   - destination: 선택한 목적지 이름이다.
+  ///   - route: 좌표와 구간별 안내가 포함된 도보 경로다.
+  init(origin: String, destination: String, route: WalkingRoute) {
+    self.origin = origin
+    self.destination = destination
+    /// 경로 좌표와 제공자의 안내 문구를 함께 분석한 결과다.
+    var instructions = WalkingInstructions(route: route)
+    self.steps = instructions.remaining(fraction: 1)
+    /// 예상 시간이 없는 경우 임의의 시간을 표시하지 않는다.
+    let time = route.expectedTravelTimeSeconds > 0
+      ? PlaceFormatters.walkingDurationText(seconds: route.expectedTravelTimeSeconds)
+      : "도보 시간 정보 없음"
+    /// 도보 경로를 따라 측정한 총거리다.
+    let distance = PlaceFormatters.distanceText(meters: Int(instructions.total.rounded()))
+    self.summary = "\(time)  ·  \(distance)"
   }
 }
