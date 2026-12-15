@@ -34,8 +34,6 @@ final class MainMapCoordinator: NSObject {
   private var isReturningFromKeywordSearch = false
   /// 메인 지도로 복귀한 뒤 지역 선택 시트에 보여줄 검색 결과다.
   private var pendingRegionQuery: RegionSelectionQuery?
-  /// 현재 위치를 확인하는 동안 길찾기 버튼을 반복해서 눌러도 한 번만 시작한다.
-  private var isStartingRoute = false
 
   /// 내비게이션 컨트롤러와 서비스 묶음으로 Coordinator와 ViewModel을 만든다.
   ///
@@ -342,33 +340,26 @@ final class MainMapCoordinator: NSObject {
     map.showRegionSelection(query: query)
   }
 
-  /// 현재 위치를 확인한 뒤 지도 탭에서 도보 경로를 시작한다.
-  /// 위치를 확인하지 못하면 상세 화면에 남아 안내한다.
-  /// - Parameter place: 도보 길찾기의 목적지다.
+  /// 선택한 장소를 도착지로 설정하고 길안내 미리보기 화면을 엽니다.
+  ///
+  /// - Parameter place: 상세 화면에서 선택한 최초 목적지입니다.
   func startWalkingRoute(to place: Place) {
-    guard !self.isStartingRoute else {
+    guard !(self.navigationController.topViewController is WalkingDirectionsViewController) else {
       return
     }
-    self.isStartingRoute = true
-    Task { [weak self] in
-      guard let self = self else {
-        return
-      }
-      defer { self.isStartingRoute = false }
-      do {
-        /// 확인한 현재 위치. 길찾기의 출발지로 쓴다.
-        let origin = try await self.dependencies.locationService.currentCoordinate()
-        self.viewModel.updateUserCoordinate(origin)
-        self.viewModel.beginWalkingRoute(origin: origin, destination: place)
-        self.onShowHome?()
-        self.navigationController.popToRootViewController(animated: true)
-      } catch {
-        self.presentLocationProblem(
-          error as? LocationError ?? .unavailable,
-          offersRegionSelection: false
-        )
-      }
+
+    /// 선택한 장소를 전달할 길안내 스토리보드입니다.
+    let storyboard = UIStoryboard(name: "WalkingDirections", bundle: nil)
+    /// 출발지와 도착지의 경로를 표시할 화면입니다.
+    guard let editor = storyboard.instantiateViewController(
+      withIdentifier: "WalkingDirections"
+    ) as? WalkingDirectionsViewController else {
+      assertionFailure("길안내 화면의 스토리보드 연결을 확인해 주세요.")
+      return
     }
+
+    editor.configure(dependencies: self.dependencies, destination: place)
+    self.navigationController.pushViewController(editor, animated: true)
   }
 
   // MARK: - 안내

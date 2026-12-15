@@ -31,6 +31,10 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     static let originStyle = "originStyle"
     /// 도착지 마커 스타일 ID.
     static let destinationStyle = "destinationStyle"
+    /// 길안내에서 출발 지점에 표시할 핀 스타일입니다.
+    static let departurePin = "departurePin"
+    /// 길안내에서 도착 지점에 표시할 핀 스타일입니다.
+    static let arrivalPin = "arrivalPin"
     /// 현재 위치 점 POI의 ID.
     static let currentLocationPoi = "currentLocationPoi"
     /// 출발지 마커 POI의 ID.
@@ -313,13 +317,13 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
 
     self.addEndpoint(
-      styleID: Identifier.originStyle,
+      styleID: route.isPreview ? Identifier.departurePin : Identifier.originStyle,
       poiID: Identifier.originPoi,
       coordinate: route.origin,
       layer: endpointLayer
     )
     self.addEndpoint(
-      styleID: Identifier.destinationStyle,
+      styleID: route.isPreview ? Identifier.arrivalPin : Identifier.destinationStyle,
       poiID: Identifier.destinationPoi,
       coordinate: route.destination,
       layer: endpointLayer
@@ -339,7 +343,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     options.segments = [
       RouteSegment(
         points: points.map { MapPoint(longitude: $0.longitude, latitude: $0.latitude) },
-        styleIndex: 0
+        styleIndex: route.isPreview ? 1 : 0
       )
     ]
     routeLayer.addRoute(option: options)?.show()
@@ -413,6 +417,25 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       to: labelManager
     )
 
+    self.addPoiStyle(
+      Identifier.departurePin,
+      image: self.routePin(
+        title: "출발",
+        color: UIColor(red: 0.09, green: 0.55, blue: 0.3, alpha: 1)
+      ),
+      anchor: CGPoint(x: 0.5, y: 1),
+      to: labelManager
+    )
+    self.addPoiStyle(
+      Identifier.arrivalPin,
+      image: self.routePin(
+        title: "도착",
+        color: UIColor(red: 0.88, green: 0.23, blue: 0.16, alpha: 1)
+      ),
+      anchor: CGPoint(x: 0.5, y: 1),
+      to: labelManager
+    )
+
     self.addLabelLayer(Identifier.routeEndpointLayer, zOrder: 10_002, to: labelManager)
     self.addLabelLayer(Identifier.markerLayer, zOrder: 10_003, to: labelManager)
     self.addLabelLayer(Identifier.currentLocationLayer, zOrder: 10_004, to: labelManager)
@@ -429,10 +452,74 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         level: 0
       )
     ])
-    routeManager.addRouteStyleSet(
-      RouteStyleSet(styleID: Identifier.routeStyleSet, styles: [style])
+    /// 미리보기에는 흰색 진행 방향 표시를 넣은 파란 경로선을 사용합니다.
+    let preview = RouteStyle(styles: [
+      PerLevelRouteStyle(
+        width: 24,
+        color: UIColor(red: 0.18, green: 0.42, blue: 0.95, alpha: 1),
+        strokeWidth: 4,
+        strokeColor: UIColor(red: 0.09, green: 0.25, blue: 0.61, alpha: 1),
+        level: 0,
+        patternIndex: 0
+      )
+    ])
+    /// 기본 경로와 미리보기 경로에 각각 적용할 스타일입니다.
+    let styles = RouteStyleSet(styleID: Identifier.routeStyleSet, styles: [style, preview])
+    /// 출발지에서 목적지 방향으로 반복되는 화살표입니다.
+    let arrow = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in
+      /// 경로선 위에 그릴 화살촉의 윤곽입니다.
+      let path = UIBezierPath()
+      path.move(to: CGPoint(x: 1, y: 7))
+      path.addLine(to: CGPoint(x: 4, y: 1))
+      path.addLine(to: CGPoint(x: 7, y: 7))
+      path.addLine(to: CGPoint(x: 4, y: 5.5))
+      path.close()
+      UIColor.white.withAlphaComponent(0.85).setFill()
+      path.fill()
+    }
+    styles.addPattern(
+      RoutePattern(pattern: arrow, distance: 48, symbol: nil, pinStart: false, pinEnd: false)
     )
+    routeManager.addRouteStyleSet(styles)
     _ = routeManager.addRouteLayer(layerID: Identifier.routeLayer, zOrder: 10_001)
+  }
+
+  /// 핀의 뾰족한 끝을 경로 좌표에 맞추고 원 안에 지점의 역할을 적습니다.
+  ///
+  /// - Parameters:
+  ///   - title: 핀에 표시할 출발 또는 도착 문구입니다.
+  ///   - color: 출발과 도착을 구분하는 배경색입니다.
+  /// - Returns: 지도 좌표 위에 표시할 핀 이미지입니다.
+  private func routePin(title: String, color: UIColor) -> UIImage {
+    return UIGraphicsImageRenderer(size: CGSize(width: 44, height: 54)).image { _ in
+      /// 원형 머리와 아래쪽 꼭짓점을 연결한 핀의 외곽선입니다.
+      let pin = UIBezierPath()
+      pin.addArc(
+        withCenter: CGPoint(x: 22, y: 22),
+        radius: 20,
+        startAngle: 0.22 * .pi,
+        endAngle: 0.78 * .pi,
+        clockwise: false
+      )
+      pin.addLine(to: CGPoint(x: 22, y: 52))
+      pin.close()
+      color.setFill()
+      pin.fill()
+      UIColor.white.setStroke()
+      pin.lineWidth = 2
+      pin.lineJoinStyle = .round
+      pin.stroke()
+
+      /// 지도 배경과 무관하게 읽을 수 있도록 색을 고정한 글자입니다.
+      let label = NSAttributedString(
+        string: title,
+        attributes: [
+          .font: UIFont.systemFont(ofSize: 13, weight: .bold),
+          .foregroundColor: UIColor.white
+        ]
+      )
+      label.draw(at: CGPoint(x: 22 - label.size().width / 2, y: 22 - label.size().height / 2))
+    }
   }
 
   /// 이미지 하나로 이루어진 마커 스타일을 등록한다.

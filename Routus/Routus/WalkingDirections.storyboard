@@ -15,10 +15,7 @@
                         <rect key="frame" x="0" y="0" width="393" height="852" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                         <subviews>
-                            <imageView id="editor-map" translatesAutoresizingMaskIntoConstraints="NO" userLabel="편집용 배경 지도" image="WalkingDirectionsMapPreview" clipsSubviews="YES" contentMode="scaleAspectFill" userInteractionEnabled="NO">
-                                <rect key="frame" x="0" y="0" width="393" height="852" />
-                            </imageView>
-                            <view id="walking-map" translatesAutoresizingMaskIntoConstraints="NO" userLabel="실행용 도보 경로 지도" userInteractionEnabled="NO" opaque="NO" customClass="WalkingDirectionsPreviewMapView" customModule="Routus" customModuleProvider="target">
+                            <view id="walking-map" translatesAutoresizingMaskIntoConstraints="NO" userLabel="카카오맵">
                                 <rect key="frame" x="0" y="0" width="393" height="852" />
                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                             </view>
@@ -47,57 +44,69 @@
                                 </constraints>
                             </view>
                             <view id="walking-address-card" translatesAutoresizingMaskIntoConstraints="NO" userLabel="출발·도착 주소">
-                                <rect key="frame" x="14" y="119" width="365" height="79" />
+                                <rect key="frame" x="14" y="119" width="365" height="115" />
                                 <color key="backgroundColor" red="1" green="0.99" blue="0.96" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                 <subviews>
                                     <stackView id="address-stack" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" axis="vertical">
-                                        <rect key="frame" x="13" y="13" width="339" height="53" />
+                                        <rect key="frame" x="13" y="13" width="339" height="89" />
                                         <subviews>
-                                            <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="firstBaseline">
-                                                <rect key="frame" x="0" y="0" width="339" height="18" />
+                                            <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
+                                                <rect key="frame" x="0" y="0" width="339" height="36" />
                                                 <subviews>
-                                                    <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="예시 경로 · 출발 주소" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="0" y="0" width="65" height="18" />
+                                                    <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="출발" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
+                                                        <rect key="frame" x="0" y="9" width="45" height="18" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <color key="textColor" systemColor="labelColor" />
                                                         <constraints>
-                                                            <constraint id="origin-heading-width" constant="65" firstAttribute="width" />
+                                                            <constraint id="origin-heading-width" constant="45" firstAttribute="width" />
                                                         </constraints>
                                                     </label>
-                                                    <label id="origin-title" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="현재 위치" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="72" y="0" width="267" height="18" />
+                                                    <textField id="origin-title" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="roundedRect" placeholder="출발지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES">
+                                                        <rect key="frame" x="52" y="0" width="287" height="36" />
+                                                        <constraints>
+                                                            <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="36" />
+                                                        </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                        <color key="textColor" systemColor="labelColor" />
-                                                    </label>
+                                                        <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="next" />
+                                                        <connections>
+                                                            <outlet property="delegate" destination="directions-vc" id="delegate-origin-title" />
+                                                            <action selector="finishEditing:" destination="directions-vc" eventType="editingDidEndOnExit" id="done-origin-title" />
+                                                        </connections>
+                                                    </textField>
                                                 </subviews>
                                             </stackView>
                                             <view id="address-divider" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="26" width="339" height="1" />
+                                                <rect key="frame" x="0" y="44" width="339" height="1" />
                                                 <color key="backgroundColor" systemColor="separatorColor" />
                                                 <constraints>
                                                     <constraint id="divider-height" constant="1" firstAttribute="height" />
                                                 </constraints>
                                             </view>
-                                            <stackView id="arrival-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="firstBaseline">
-                                                <rect key="frame" x="0" y="35" width="339" height="18" />
+                                            <stackView id="arrival-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
+                                                <rect key="frame" x="0" y="53" width="339" height="36" />
                                                 <subviews>
-                                                    <label id="arrival-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="도착 주소" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="0" y="0" width="65" height="18" />
+                                                    <label id="arrival-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="도착" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
+                                                        <rect key="frame" x="0" y="9" width="45" height="18" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <color key="textColor" systemColor="labelColor" />
                                                         <constraints>
-                                                            <constraint id="arrival-heading-width" constant="65" firstAttribute="width" />
+                                                            <constraint id="arrival-heading-width" constant="45" firstAttribute="width" />
                                                         </constraints>
                                                     </label>
-                                                    <label id="destination-address" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="서울 성동구 성수동1가" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="72" y="0" width="267" height="18" />
+                                                    <textField id="destination-address" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="roundedRect" placeholder="도착지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES">
+                                                        <rect key="frame" x="52" y="0" width="287" height="36" />
+                                                        <constraints>
+                                                            <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="36" />
+                                                        </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                        <color key="textColor" systemColor="labelColor" />
-                                                    </label>
+                                                        <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="done" />
+                                                        <connections>
+                                                            <outlet property="delegate" destination="directions-vc" id="delegate-destination-address" />
+                                                            <action selector="finishEditing:" destination="directions-vc" eventType="editingDidEndOnExit" id="done-destination-address" />
+                                                        </connections>
+                                                    </textField>
                                                 </subviews>
                                             </stackView>
                                         </subviews>
@@ -115,6 +124,56 @@
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
                             </view>
+                            <stackView id="preview-card" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" alignment="center" spacing="12" layoutMarginsRelativeArrangement="YES" userLabel="출발지 미리보기">
+                                <rect key="frame" x="14" y="119" width="365" height="115" />
+                                <subviews>
+                                    <imageView id="preview-pin" translatesAutoresizingMaskIntoConstraints="NO" image="mappin.circle.fill" catalog="system" contentMode="scaleAspectFit" userInteractionEnabled="NO">
+                                        <rect key="frame" x="16" y="36" width="42" height="42" />
+                                        <color key="tintColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                        <constraints>
+                                            <constraint id="preview-pin-width" firstAttribute="width" constant="42"/>
+                                            <constraint id="preview-pin-height" firstAttribute="height" constant="42"/>
+                                        </constraints>
+                                    </imageView>
+                                    <stackView id="preview-text" translatesAutoresizingMaskIntoConstraints="NO" axis="vertical" spacing="5">
+                                        <rect key="frame" x="70" y="32" width="223" height="51"/>
+                                        <subviews>
+                                            <label id="preview-origin" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="출발지" numberOfLines="2" lineBreakMode="tailTruncation" adjustsFontForContentSizeCategory="YES">
+                                                <rect key="frame" x="0" y="0" width="223" height="25"/>
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                            </label>
+                                            <label id="preview-summary" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="도보 시간 및 거리" adjustsFontForContentSizeCategory="YES">
+                                                <rect key="frame" x="0" y="30" width="223" height="21"/>
+                                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                    <button id="preview-close" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+                                        <rect key="frame" x="305" y="35" width="44" height="44"/>
+                                        <constraints>
+                                            <constraint id="preview-close-width" firstAttribute="width" constant="44"/>
+                                            <constraint id="preview-close-height" firstAttribute="height" constant="44"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="tinted" image="xmark" catalog="system" cornerStyle="capsule">
+                                            <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                            <color key="baseBackgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </buttonConfiguration>
+                                        <accessibility key="accessibilityConfiguration" label="미리보기 닫기"/>
+                                        <connections>
+                                            <action selector="closePreview" destination="directions-vc" eventType="touchUpInside" id="preview-close-action"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <color key="backgroundColor" red="0.18" green="0.41" blue="0.96" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint id="preview-min-height" firstAttribute="height" relation="greaterThanOrEqual" constant="106"/>
+                                </constraints>
+                                <edgeInsets key="layoutMargins" top="12" left="16" bottom="12" right="16"/>
+                            </stackView>
                             <stackView id="walking-controls" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" userLabel="지도 버튼" axis="vertical">
                                 <rect key="frame" x="334" y="591" width="44" height="148" />
                                 <subviews>
@@ -186,7 +245,7 @@
                                                             </backgroundConfiguration>
                                                         </buttonConfiguration>
                                                         <connections>
-                                                            <action selector="showPreviewUnavailable" destination="directions-vc" eventType="touchUpInside" id="walking-preview-action" />
+                                                            <action selector="previewDirections" destination="directions-vc" eventType="touchUpInside" id="walking-preview-action" />
                                                         </connections>
                                                         <constraints>
                                                             <constraint id="walking-preview-min-height" constant="46" relation="greaterThanOrEqual" firstAttribute="height" />
@@ -225,16 +284,15 @@
                             </view>
                         </subviews>
                         <constraints>
-                            <constraint id="preview-map-top" constant="0" firstItem="editor-map" firstAttribute="top" secondItem="walking-root" secondAttribute="top" />
-                            <constraint id="preview-map-leading" constant="0" firstItem="editor-map" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" />
-                            <constraint id="preview-map-bottom" constant="0" firstItem="editor-map" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" />
-                            <constraint id="preview-map-trailing" constant="0" firstItem="editor-map" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" />
                             <constraint id="runtime-map-top" constant="0" firstItem="walking-map" firstAttribute="top" secondItem="walking-root" secondAttribute="top" />
                             <constraint id="runtime-map-leading" constant="0" firstItem="walking-map" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" />
                             <constraint id="runtime-map-bottom" constant="0" firstItem="walking-map" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" />
                             <constraint id="runtime-map-trailing" constant="0" firstItem="walking-map" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" />
                             <constraint id="back-top" constant="8" firstItem="walking-back-circle" firstAttribute="top" secondItem="walking-safe" secondAttribute="top" />
                             <constraint id="back-left" constant="14" firstItem="walking-back-circle" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
+                            <constraint id="preview-card-top" firstItem="preview-card" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" />
+                            <constraint id="preview-card-leading" firstItem="preview-card" firstAttribute="leading" secondItem="walking-address-card" secondAttribute="leading" />
+                            <constraint id="preview-card-trailing" firstItem="preview-card" firstAttribute="trailing" secondItem="walking-address-card" secondAttribute="trailing" />
                             <constraint id="address-top" constant="8" firstItem="walking-address-card" firstAttribute="top" secondItem="walking-back-circle" secondAttribute="bottom" />
                             <constraint id="address-left" constant="14" firstItem="walking-address-card" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
                             <constraint id="address-right" constant="-14" firstItem="walking-address-card" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
@@ -247,8 +305,12 @@
                         <viewLayoutGuide key="safeArea" id="walking-safe" />
                     </view>
                     <connections>
+                        <outlet property="previewCard" destination="preview-card" id="out-preview-card" />
+                        <outlet property="previewOrigin" destination="preview-origin" id="out-preview-origin" />
+                        <outlet property="previewSummary" destination="preview-summary" id="out-preview-summary" />
                         <outlet property="addressCard" destination="walking-address-card" id="out-walking-address-card" />
-                        <outlet property="destinationAddressLabel" destination="destination-address" id="out-destination-address" />
+                        <outlet property="originField" destination="origin-title" id="out-origin-field" />
+                        <outlet property="destinationField" destination="destination-address" id="out-destination-address" />
                         <outlet property="mapView" destination="walking-map" id="out-walking-map" />
                         <outlet property="routePanel" destination="walking-panel" id="out-walking-panel" />
                         <outlet property="standaloneBackControl" destination="walking-back-circle" id="out-walking-back-circle" />
@@ -265,7 +327,8 @@
         </scene>
     </scenes>
     <resources>
-        <image name="WalkingDirectionsMapPreview" width="393" height="852" />
+        <image name="mappin.circle.fill" catalog="system" width="128" height="128"/>
+        <image name="xmark" catalog="system" width="128" height="128"/>
         <image name="chevron.left" catalog="system" width="128" height="128" />
         <image name="minus" catalog="system" width="128" height="128" />
         <image name="plus" catalog="system" width="128" height="128" />

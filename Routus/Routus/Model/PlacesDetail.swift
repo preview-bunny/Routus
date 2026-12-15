@@ -68,7 +68,7 @@ let samplePlaces: [PlaceDetail] = [
     category: "카페",
     purpose: .rest,
     details: .init(
-      address: "서울 성동구 성수동1가",
+      address: "서울 강남구 강남대로110길 51",
       summary: "햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요.",
       imageURL: nil,
       rating: 4.7,
