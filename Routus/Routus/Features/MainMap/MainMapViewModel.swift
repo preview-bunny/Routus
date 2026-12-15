@@ -48,10 +48,10 @@ final class MainMapViewModel {
 
   /// 탐색 화면의 복귀 위치와 구분해서 보관하는 안내 중 카메라다.
   private(set) var routeCamera: MapCamera?
-  /// 내 위치만 보기 직전의 경로 중심, 확대 단계와 회전각이다.
+  /// 내 위치 보기 직전의 경로 중심, 확대 단계와 회전각이다.
   private var savedGuidanceCamera: MapCamera?
-  /// 경로와 양쪽 핀을 잠시 숨기고 내 위치만 표시하는 상태다.
-  private(set) var showsLocationOnly = false
+  /// 경로를 유지하면서 현재 위치를 중심으로 지도를 보는 상태다.
+  private(set) var isLocationFocused = false
   /// 위치 갱신 후에도 유지할 따라가기 확대 단계다.
   private var followingZoomLevel = 18
   /// 경로 위의 진행률과 도착 상태다.
@@ -528,29 +528,28 @@ final class MainMapViewModel {
     }
   }
 
-  /// 전체 경로와 같은 방향을 유지하며 현재 위치를 확대한다.
+  /// 현재 지도 방향을 유지하며 현재 위치를 확대한다.
   ///
   /// - Parameter coordinate: 사용자가 걷고 있는 위치다.
-  /// - Returns: 출발지에서 목적지를 바라보는 카메라다.
+  /// - Returns: 기기 위치를 중심으로 하는 카메라다.
   private func followingCamera(at coordinate: Coordinate) -> MapCamera {
-    /// 안내 중 현재 위치에 맞출 카메라다.
-    var camera = MapCamera(center: coordinate, zoomLevel: self.followingZoomLevel)
-    if case let .loaded(origin, place, _) = self.routeState {
-      camera.rotation = origin.bearing(to: place.coordinate)
-    }
-    return camera
+    return MapCamera(
+      center: coordinate,
+      zoomLevel: self.followingZoomLevel,
+      rotation: self.routeCamera?.rotation ?? 0
+    )
   }
 
-  /// 안내와 위치 수신을 유지하면서 내 위치만 보기와 직전 경로 화면을 전환한다.
+  /// 안내와 위치 수신을 유지하면서 내 위치 보기와 직전 경로 화면을 전환한다.
   func toggleGuidanceLocation() {
     guard let progress = self.progress, let coordinate = self.userCoordinate else { return }
-    if self.showsLocationOnly {
+    if self.isLocationFocused {
       self.pendingCameraTarget = self.savedGuidanceCamera
       self.routeCamera = self.savedGuidanceCamera
       self.clearLocationFocus()
     } else {
       self.savedGuidanceCamera = self.routeCamera
-      self.showsLocationOnly = true
+      self.isLocationFocused = true
       self.isFollowing = !progress.hasArrived
       self.followingZoomLevel = 18
       self.routeCamera = self.followingCamera(at: coordinate)
@@ -571,9 +570,9 @@ final class MainMapViewModel {
     self.notify()
   }
 
-  /// 내 위치만 보기 상태와 이전 카메라를 비운다.
+  /// 내 위치 보기 상태와 이전 카메라를 비운다.
   private func clearLocationFocus() {
-    self.showsLocationOnly = false
+    self.isLocationFocused = false
     self.isFollowing = false
     self.savedGuidanceCamera = nil
   }

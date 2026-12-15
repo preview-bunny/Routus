@@ -55,6 +55,8 @@ final class MainMapViewController: UIViewController {
   @IBOutlet private weak var routeZoomOutButton: UIButton!
   /// 출발과 도착, 다음 이동 방향을 보여주는 안내창이다.
   @IBOutlet private weak var directionsCard: UIView!
+  /// 안내 중 지도 상단을 고정 헤더 아래에 맞추는 제약이다.
+  @IBOutlet private weak var guidanceMapTop: NSLayoutConstraint!
   /// 안내창 위쪽 4분의 1에 표시하는 출발과 도착 정보다.
   @IBOutlet private weak var directionsHeader: UILabel!
   /// 진행 방향이나 도착을 나타내는 아이콘이다.
@@ -128,6 +130,8 @@ final class MainMapViewController: UIViewController {
   private var isSheetShown = false
   /// 스크롤 위치를 복원하는 중인지 여부.
   private var isRestoringScrollOffset = false
+  /// 지도 화면 전환이 끝나 실제 지도 크기로 경로를 맞출 수 있는 상태다.
+  private var isMapVisible = false
   /// 지도 범위를 이미 맞춘 경로를 구분하는 키.
   private var fittedRouteKey: String?
   /// 첫 표시를 Coordinator에 알렸는지 여부.
@@ -184,6 +188,7 @@ final class MainMapViewController: UIViewController {
   /// - Parameter animated: 애니메이션을 적용할지 여부.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
+    self.isMapVisible = true
     self.viewModel.setMapActive(UIApplication.shared.applicationState == .active)
     self.fitRouteIfNeeded()
     guard !self.hasNotifiedFirstAppearance else {
@@ -207,7 +212,7 @@ final class MainMapViewController: UIViewController {
     self.directionsHeight.constant = size.height >= 700 ? 128 : 96
     guard self.viewModel.isRouteActive else { return }
     coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-      guard let self, !self.viewModel.showsLocationOnly else { return }
+      guard let self, !self.viewModel.isLocationFocused else { return }
       self.fittedRouteKey = nil
       self.fitRouteIfNeeded()
     }
@@ -218,6 +223,7 @@ final class MainMapViewController: UIViewController {
   /// - Parameter animated: 애니메이션을 적용할지 여부.
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
+    self.isMapVisible = false
     self.viewModel.setMapActive(false)
     self.mapDisplay.setActive(false)
     self.removeAppActivityObservers()
@@ -279,7 +285,7 @@ final class MainMapViewController: UIViewController {
 
   // MARK: Actions
 
-  /// 일반 지도는 현재 위치로 이동하고 안내 중에는 내 위치만 보기를 전환한다.
+  /// 일반 지도는 현재 위치로 이동하고 안내 중에는 내 위치 보기를 전환한다.
   ///
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func locateButtonDidTap(_ sender: UIButton) {
@@ -464,13 +470,12 @@ final class MainMapViewController: UIViewController {
     return MapContent(
       markers: markers,
       currentLocation: self.viewModel.userCoordinate,
-      route: self.makeRoutePath(),
-      hidesRoute: self.viewModel.showsLocationOnly
+      route: self.makeRoutePath()
     )
   }
 
   /// 길찾기 상태로 지도에 그릴 경로를 만든다.
-  /// - Returns: 내 위치만 보기에서도 유지할 경로다. 안내를 종료하면 nil이다.
+  /// - Returns: 내 위치 보기에서도 유지할 경로다. 안내를 종료하면 nil이다.
   private func makeRoutePath() -> MapRoutePath? {
     switch self.viewModel.routeState {
     case .idle:
@@ -488,13 +493,15 @@ final class MainMapViewController: UIViewController {
     }
   }
 
-  /// 경로가 처음 표시될 때와 경로가 도착했을 때만 한 번씩 범위를 맞춘다.
+  /// 지도가 화면에 나타나고 경로 응답을 받은 뒤 전체 범위를 한 번만 맞춘다.
   private func fitRouteIfNeeded() {
-    guard !self.viewModel.showsLocationOnly else { return }
+    guard self.isMapVisible, !self.viewModel.isLocationFocused else { return }
     switch self.viewModel.routeState {
     case .idle:
       self.fittedRouteKey = nil
-    case let .loading(origin, destination), let .failed(origin, destination):
+    case .loading:
+      self.fittedRouteKey = nil
+    case let .failed(origin, destination):
       self.fitRoute(
         key: "pending-" + destination.id,
         origin: origin,
@@ -515,28 +522,30 @@ final class MainMapViewController: UIViewController {
   ///
   /// - Parameters:
   ///   - key: 표시 중인 경로를 구분할 값이다.
-  ///   - origin: 아래쪽에 표시할 출발지다.
-  ///   - place: 위쪽에 표시할 목적지다.
+  ///   - origin: 도보 출발지다.
+  ///   - place: 도보 목적지다.
   ///   - points: 구간별 경로 좌표다.
   private func fitRoute(key: String, origin: Coordinate, place: Place, points: [Coordinate]) {
     guard self.fittedRouteKey != key, self.view.window != nil,
       self.navigationController == nil || self.navigationController?.topViewController === self
     else { return }
     self.view.layoutIfNeeded()
-    /// 상단 안내창과 목적지 마커가 겹치지 않게 여백을 둔다.
-    let top = self.view.safeAreaInsets.top + 64 + self.directionsHeight.constant
+    /// 헤더와 하단 패널의 배치가 끝난 뒤 확정된 지도 크기다.
+    let size = self.mapContainerView.bounds.size
+    guard size.width > 0, size.height > 0 else { return }
     /// 지도 좌표계에서 하단 패널이 차지하는 영역이다.
     let panel = self.routePanelView.convert(self.routePanelView.bounds, to: self.mapContainerView)
     /// 하단 패널의 높이와 출발 마커 간격을 합친 아래 여백(포인트)이다.
-    let bottom = self.mapContainerView.bounds.height - panel.minY + 32
+    let bottom = size.height - panel.minY + 32
     self.fittedRouteKey = key
     self.mapDisplay.fit(
       WalkingViewport(
+        mode: .guidance,
         origin: origin,
         destination: place.coordinate,
         points: points,
-        size: self.mapContainerView.bounds.size,
-        top: top,
+        size: size,
+        top: 64,
         bottom: bottom,
         side: 76
       )
@@ -556,6 +565,8 @@ final class MainMapViewController: UIViewController {
     self.regionButton.isHidden = !isChromeVisible
     self.cardsStackView.isHidden = !isChromeVisible || self.viewModel.isResultsSheetVisible
 
+    self.directionsCard.isHidden = !isRouteActive
+    self.guidanceMapTop.priority = isRouteActive ? UILayoutPriority(999) : .defaultLow
     self.routePanelView.isHidden = !isRouteActive
   }
 
@@ -766,17 +777,51 @@ final class MainMapViewController: UIViewController {
     }
   }
 
-  /// 출발과 도착을 위에 두고 현재 위치에서 필요한 다음 동작만 크게 표시한다.
+  /// 안내 중 헤더 높이를 유지하면서 현재 보행 동작이나 경로 상태를 표시한다.
   private func renderInstructions() {
-    guard case let .loaded(_, destination, _) = self.viewModel.routeState,
-      let progress = self.viewModel.progress, !progress.isOffRoute,
-      self.viewModel.trackingMessage == nil, let step = progress.upcoming.first else {
-      self.directionsCard.isHidden = true
+    switch self.viewModel.routeState {
+    case .idle:
       self.announcedStepIndex = nil
+      return
+    case let .loading(_, destination):
+      self.showGuidanceStatus(destination, message: "경로를 찾고 있어요")
+    case let .failed(_, destination):
+      self.showGuidanceStatus(destination, message: "경로를 확인해 주세요")
+    case let .loaded(_, destination, _):
+      self.renderNextStep(to: destination)
+    }
+  }
+
+  /// 방향을 안내할 수 없을 때 이전 화살표를 지우고 상태를 표시한다.
+  ///
+  /// - Parameters:
+  ///   - destination: 현재 안내 중인 목적지다.
+  ///   - message: 안내 헤더에 표시할 문구다.
+  private func showGuidanceStatus(_ destination: Place, message: String) {
+    self.announcedStepIndex = nil
+    self.directionsHeader.text = "출발  →  \(destination.name) 도착"
+    self.directionsIcon.image = UIImage(systemName: "mappin.circle.fill")
+    self.directionsMessage.text = message
+  }
+
+  /// 현재 위치에서 다음 동작까지의 거리와 이동 방향을 표시한다.
+  ///
+  /// - Parameter destination: 현재 경로의 도착 장소다.
+  private func renderNextStep(to destination: Place) {
+    guard let progress = self.viewModel.progress else { return }
+    if progress.hasArrived {
+      self.showGuidanceStatus(destination, message: "목적지에 도착했어요!")
+      return
+    }
+    guard !progress.isOffRoute, self.viewModel.trackingMessage == nil,
+      let step = progress.upcoming.first else {
+      /// 위치 확인 중에는 지나간 방향 안내를 남기지 않는다.
+      let message = self.viewModel.trackingMessage
+        ?? (progress.isOffRoute ? "경로에서 벗어났어요." : "목적지까지 이동하세요")
+      self.showGuidanceStatus(destination, message: message)
       return
     }
 
-    self.directionsCard.isHidden = false
     self.directionsHeader.text = "출발  →  \(destination.name) 도착"
     self.directionsMessage.text = step.title
     guard self.announcedStepIndex != step.index else { return }
@@ -816,9 +861,9 @@ final class MainMapViewController: UIViewController {
     self.locateButton.isHidden = self.viewModel.isRouteActive
     self.routeControls.isHidden = self.viewModel.progress == nil
     /// 길찾기 미리보기와 동일한 색과 동작을 제공한다.
-    let active = self.viewModel.showsLocationOnly
+    let active = self.viewModel.isLocationFocused
     self.routeLocateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
-    self.routeLocateButton.accessibilityLabel = "내 위치만 보기"
+    self.routeLocateButton.accessibilityLabel = "내 위치 보기"
     self.routeLocateButton.accessibilityValue = active ? "켬" : "끔"
     self.routeLocateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."
     self.renderRouteZoomButtons()
