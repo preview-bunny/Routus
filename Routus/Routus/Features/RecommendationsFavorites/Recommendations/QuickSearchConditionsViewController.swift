@@ -22,6 +22,7 @@ final class QuickSearchConditionsViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     self.questionCard.layer.cornerRadius = 14
+    /// 선택 상태에 따라 글자색을 지정할 시간과 예산 컨트롤이다.
     for control in [self.timeControl, self.budgetControl].compactMap({ $0 }) {
       control.setTitleTextAttributes([.foregroundColor: UIColor.routusText], for: .normal)
       control.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
