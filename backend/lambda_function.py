@@ -3,7 +3,7 @@ import logging
 import os
 import re
 from contextlib import closing
-from datetime import datetime
+from datetime import date, datetime
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
@@ -77,7 +77,7 @@ def is_valid_coordinate(latitude, longitude):
     )
 
 
-def load_places():
+def load_place_data():
     bucket = os.getenv("PLACES_S3_BUCKET", "").strip()
     key = os.getenv("PLACES_S3_KEY", DEFAULT_PLACES_S3_KEY).strip()
     if not bucket or not key:
@@ -112,11 +112,42 @@ def load_places():
         places.append({
             field: place[field]
             for field in (
-                "id", "name", "category", "latitude", "longitude", "details", "indoorOutdoor"
+                "id", "name", "category", "latitude", "longitude", "details", "indoorOutdoor",
+                "hoursSource",
             )
             if field in place
         })
-    return places
+    return places, data.get("events")
+
+
+def event_titles_for_date(events, search_date):
+    """기간이 확인된 행사 장소와 해당 날짜에 진행 중인 행사 제목을 반환합니다."""
+    scheduled_place_ids = set()
+    active_titles = {}
+    if not isinstance(events, list):
+        return scheduled_place_ids, active_titles
+
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        place_id, title = event.get("placeID"), event.get("title")
+        if not isinstance(place_id, str) or not place_id.strip():
+            continue
+        if not isinstance(title, str) or not title.strip():
+            continue
+        try:
+            starts_on = date.fromisoformat(event.get("startsOn"))
+            ends_on = date.fromisoformat(event.get("endsOn"))
+        except (TypeError, ValueError):
+            continue
+        if starts_on > ends_on:
+            continue
+
+        scheduled_place_ids.add(place_id)
+        if starts_on <= search_date <= ends_on:
+            active_titles.setdefault(place_id, []).append(title)
+
+    return scheduled_place_ids, active_titles
 
 
 def response(status_code, content):
@@ -239,7 +270,7 @@ def log_recommendation(context, result, **metadata):
     }))
 
 
-def request_recommendations(places, context, requested_at, is_raining):
+def request_recommendations(places, context, requested_at, is_raining, event_titles_by_place):
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RecommendationError("missing_api_key")
@@ -254,10 +285,16 @@ def request_recommendations(places, context, requested_at, is_raining):
         }
         for place in places
     ]
+    for candidate in candidates:
+        titles = event_titles_by_place.get(candidate["placeID"])
+        if titles:
+            candidate["activeEventTitles"] = titles
     instructions = (
         "각 후보마다 한국어 추천 활동 하나와 짧은 이유를 반환하세요. "
         "입력의 placeID를 그대로 사용하고 후보마다 정확히 한 항목을 작성하세요. "
         "searchTime의 서울 기준 요일과 시각에 어울리는 활동을 추천하세요. "
+        "activeEventTitles에 행사가 있으면 그중 하나를 추천 활동으로 우선 고려하세요. "
+        "목록에 없는 행사는 언급하지 마세요. "
         "weather가 있고 isRaining이 true이면 비에 맞는 활동을 제안하고, "
         "isIndoor가 true인 후보는 실내에서 할 수 있는 활동을 추천하세요. "
         "현재 시각만으로 장소가 영업 중이거나 이용 가능하다고 판단하지 마세요. "
@@ -412,7 +449,7 @@ def lambda_handler(event, context):
         }})
 
     try:
-        source_places = load_places()
+        source_places, events = load_place_data()
     except (BotoCoreError, ClientError, ValueError):
         LOGGER.exception("place_data_unavailable")
         return response(503, {"error": {
@@ -420,12 +457,26 @@ def lambda_handler(event, context):
             "message": "장소 데이터를 불러오지 못했어요.",
         }})
 
+    scheduled_place_ids, active_event_titles = set(), {}
+    if mode == "conditions":
+        scheduled_place_ids, active_event_titles = event_titles_for_date(events, requested_at.date())
+
     matches = []
+    matched_event_titles = {}
     for place in source_places:
+        place_id = place["id"]
+        titles = active_event_titles.get(place_id, [])
+        if (
+            place.get("hoursSource") == "eventSchedule"
+            and place_id in scheduled_place_ids and not titles
+        ):
+            continue
         if keyword is not None and (
             keyword not in place["name"].casefold() and keyword not in place["category"].casefold()
         ):
-            continue
+            titles = [title for title in titles if keyword in title.casefold()]
+            if not titles:
+                continue
         if max_budget is not None:
             details = place.get("details") or {}
             price = details.get("priceKRWPerPerson")
@@ -437,6 +488,8 @@ def lambda_handler(event, context):
         if mode == "conditions" and is_confirmed_closed(place, requested_at):
             continue
         matches.append((distance, place))
+        if titles:
+            matched_event_titles[place_id] = titles
 
     if mode in ("conditions", "nearby"):
         matches.sort(key=lambda match: match[0])
@@ -459,7 +512,9 @@ def lambda_handler(event, context):
             isRaining=is_raining,
         )
         try:
-            payload = request_recommendations(places, context, requested_at, is_raining)
+            payload = request_recommendations(
+                places, context, requested_at, is_raining, matched_event_titles
+            )
             candidate_ids = {place["id"] for place in places}
             recommendations = recommendations_by_place_id(payload, candidate_ids)
         except (RecommendationError, TimeoutError) as error:
@@ -477,4 +532,5 @@ def lambda_handler(event, context):
         log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
     for place in places:
         place.pop("indoorOutdoor", None)
+        place.pop("hoursSource", None)
     return response(200, {"places": places})
