@@ -20,10 +20,25 @@ final class FavoritesViewController: UIViewController {
   /// 즐겨찾기 목록과 편집 상태를 관리한다.
   var viewModel: FavoritesViewModel?
 
+  /// 목록에서 연 일반 상세에 선택한 장소를 전달한다.
+  var onPrepareDetail: ((PlaceDetailViewController, Place) -> Void)?
+
   /// 현재 필터를 적용해 표시할 즐겨찾기다.
   private var favorites: [FavoritePlace] { self.viewModel?.visibleFavorites ?? [] }
   /// 전체 항목을 포함해 표시할 카테고리 목록이다.
   private var categories: [String?] { self.viewModel?.categories ?? [nil] }
+
+  /// 저장한 장소의 상세 화면에 선택한 장소를 연결한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 상세 화면을 여는 스토리보드 전환.
+  ///   - sender: 목록에서 선택한 장소.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard let detail = segue.destination as? PlaceDetailViewController,
+          let place = sender as? Place else { return }
+    self.onPrepareDetail?(detail, place)
+  }
 
   /// 필터와 목록 및 편집 버튼을 초기화한다.
   override func viewDidLoad() {
@@ -183,16 +198,21 @@ extension FavoritesViewController: UITableViewDataSource {
 
 /// 행 선택과 스와이프 삭제를 처리한다.
 extension FavoritesViewController: UITableViewDelegate {
-  /// 편집 중에만 삭제 대상의 선택을 전환한다.
+  /// 편집 중이면 삭제 대상을 고르고, 평소에는 선택한 장소의 상세를 연다.
   ///
   /// - Parameters:
   ///   - tableView: 장소 목록을 표시하는 테이블 뷰.
   ///   - indexPath: 대상 항목의 섹션과 위치.
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
-    guard self.viewModel?.isEditing == true else { return }
     /// 사용자가 누른 행의 장소다.
     let place = self.favorites[indexPath.row].place
+    guard self.viewModel?.isEditing == true else {
+      if self.onPrepareDetail != nil {
+        self.performSegue(withIdentifier: "ShowFavoritePlace", sender: place)
+      }
+      return
+    }
     self.viewModel?.toggleSelection(place.id)
     /// 체크 표시를 갱신할 현재 셀이다.
     let cell = tableView.cellForRow(at: indexPath) as? FavoritePlaceCell

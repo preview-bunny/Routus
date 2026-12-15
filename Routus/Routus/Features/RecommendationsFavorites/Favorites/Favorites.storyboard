@@ -254,9 +254,16 @@
                         <outlet property="editingBar" destination="favorites-editing-bar" id="rts-060-id" />
                         <outlet property="selectionLabel" destination="favorites-count" id="rts-061-id" />
                         <outlet property="deleteButton" destination="favorites-delete" id="rts-062-id" />
+                        <segue destination="FavoriteDetailReference" kind="show" identifier="ShowFavoritePlace" id="ShowFavoritePlaceSegue"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" sceneMemberID="firstResponder" id="rts-003-id" />
+            </objects>
+        </scene>
+        <scene sceneID="FavoriteDetailReferenceScene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="PlaceDetail" referencedIdentifier="PlaceDetail" id="FavoriteDetailReference" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="FavoriteDetailReferenceResponder" sceneMemberID="firstResponder"/>
             </objects>
         </scene>
     </scenes>

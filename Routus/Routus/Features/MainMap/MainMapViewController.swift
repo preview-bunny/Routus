@@ -20,6 +20,10 @@ final class MainMapViewController: UIViewController {
   /// 카카오맵을 붙이는 영역.
   @IBOutlet private weak var mapContainerView: UIView!
   @IBOutlet private weak var searchBarView: UIView!
+  /// 지도 상단에 검색어 또는 장소 검색 안내를 표시한다.
+  @IBOutlet private weak var searchBarPrompt: UILabel!
+  /// 검색 기준 지역을 직접 선택하는 버튼이다.
+  @IBOutlet private weak var regionButton: UIButton!
   @IBOutlet private weak var locateButton: UIButton!
   @IBOutlet private weak var cardsStackView: UIStackView!
 
@@ -33,6 +37,11 @@ final class MainMapViewController: UIViewController {
   @IBOutlet private weak var statusSpinner: UIActivityIndicatorView!
   @IBOutlet private weak var statusLabel: UILabel!
   @IBOutlet private weak var statusRetryButton: UIButton!
+
+  /// 0건 안내에서 장소 검색 화면을 여는 버튼이다.
+  @IBOutlet private weak var statusSearchButton: UIButton!
+  /// 추천 0건 안내에서 조건을 수정하는 버튼이다.
+  @IBOutlet private weak var statusConditionsButton: UIButton!
 
   // MARK: Outlets - 길찾기
 
@@ -80,6 +89,9 @@ final class MainMapViewController: UIViewController {
   @IBOutlet private weak var sheetCloseButton: UIButton!
   @IBOutlet private weak var resultsTableView: UITableView!
 
+  /// 추천 결과를 보고 적용한 조건을 다시 편집하는 버튼이다.
+  @IBOutlet private weak var sheetConditionsButton: UIButton!
+
   // MARK: Outlets - 위치 권한 안내
 
   /// 첫 실행 위치 권한 안내 카드.
@@ -104,8 +116,14 @@ final class MainMapViewController: UIViewController {
   private var announcedStepIndex: Int?
   /// 결과 목록에 현재 표시 중인 장소.
   private var renderedPlaces: [Place] = []
+  /// 추천 행에 저장 상태를 표시하는 데 사용할 즐겨찾기 목록이다.
+  private var savedFavorites: [FavoritePlace] = []
+  /// 추천 저장과 취소 결과를 잠시 표시한다.
+  private let favoriteToast = FavoriteToast()
   /// 목록에 선택 표시를 한 장소 ID.
   private var renderedSelectedPlaceID: String?
+  /// 현재 행을 구성할 때 사용한 검색 모드다.
+  private var renderedResultMode: PlaceSearchMode?
   /// 결과 시트가 화면에 보이는 상태인지 여부.
   private var isSheetShown = false
   /// 스크롤 위치를 복원하는 중인지 여부.
@@ -146,6 +164,7 @@ final class MainMapViewController: UIViewController {
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
     self.mapDisplay.setActive(true)
     self.observeAppActivity()
+    self.refreshFavoriteRows()
   }
 
   /// 화면이 나타난 직후에 필요한 동작을 시작한다.
@@ -205,6 +224,11 @@ final class MainMapViewController: UIViewController {
     switch segue.destination {
     case let search as PlaceSearchViewController:
       self.coordinator?.preparePlaceSearch(search)
+    case let conditions as QuickSearchConditionsViewController:
+      self.coordinator?.prepareRecommendationConditions(conditions)
+    case let recommendation as RecommendationDetailViewController:
+      guard let place = sender as? Place else { return }
+      self.coordinator?.prepareRecommendationDetail(recommendation, place: place)
     case let regionSelection as RegionSelectionViewController:
       self.coordinator?.prepareRegionSelection(
         regionSelection,
@@ -234,6 +258,13 @@ final class MainMapViewController: UIViewController {
     self.performSegue(withIdentifier: "ShowPlaceDetail", sender: place)
   }
 
+  /// 추천 결과에 연결된 장소와 활동의 상세 화면을 연다.
+  ///
+  /// - Parameter place: 결과 목록이나 마커에서 선택한 장소.
+  func showRecommendationDetail(for place: Place) {
+    self.performSegue(withIdentifier: "ShowRecommendationDetail", sender: place)
+  }
+
   // MARK: Actions
 
   /// 일반 지도는 현재 위치로 이동하고 안내 중에는 내 위치만 보기를 전환한다.
@@ -255,13 +286,6 @@ final class MainMapViewController: UIViewController {
     /// 확대는 한 단계 증가하고 축소는 한 단계 감소한다.
     let delta = sender === self.routeZoomInButton ? 1 : -1
     self.viewModel.zoomRoute(by: delta, within: self.mapDisplay.zoomRange)
-  }
-
-  /// AI 루트 탭으로 이동한다.
-  ///
-  /// - Parameter sender: 동작을 일으킨 버튼.
-  @IBAction private func aiRecommendDidTap(_ sender: UIButton) {
-    self.coordinator?.showAIRoute()
   }
 
   /// 현재 위치를 기준으로 가까운 곳을 검색한다.
@@ -515,6 +539,9 @@ final class MainMapViewController: UIViewController {
     let isRouteActive = self.viewModel.isRouteActive
 
     self.searchBarView.isHidden = !isChromeVisible
+    self.searchBarPrompt.text = self.viewModel.lastRequest?.keyword ?? "지금, 어디서 뭐 할까?"
+    self.regionButton.accessibilityValue = self.viewModel.region?.name
+    self.regionButton.isHidden = !isChromeVisible
     self.cardsStackView.isHidden = !isChromeVisible
 
     self.routePanelView.isHidden = !isRouteActive
@@ -530,6 +557,8 @@ final class MainMapViewController: UIViewController {
     }
     self.statusBannerView.isHidden = false
     self.statusRetryButton.isHidden = true
+    self.statusSearchButton.isHidden = true
+    self.statusConditionsButton.isHidden = true
     self.statusSpinner.stopAnimating()
 
     switch banner {
@@ -537,9 +566,18 @@ final class MainMapViewController: UIViewController {
       self.statusSpinner.startAnimating()
       self.statusLabel.text = "검색 중이에요"
     case let .empty(mode):
-      self.statusLabel.text = mode == .nearby
-        ? "근처에 표시할 장소가 없어요. 장소 검색을 이용해 보세요."
-        : "검색 결과가 없어요. 다른 검색어로 다시 찾아보세요."
+      self.statusSearchButton.isHidden = mode == .conditions
+      self.statusConditionsButton.isHidden = mode != .conditions
+      switch mode {
+      case .keyword:
+        self.statusSearchButton.setTitle("검색어 수정", for: .normal)
+        self.statusLabel.text = "검색 결과가 없어요."
+      case .conditions:
+        self.statusLabel.text = "조건에 맞는 장소가 없어요."
+      case .nearby:
+        self.statusSearchButton.setTitle("장소 검색", for: .normal)
+        self.statusLabel.text = "근처에 표시할 장소가 없어요."
+      }
     case let .failed(message, hasPreviousResults):
       self.statusRetryButton.isHidden = false
       self.statusLabel.text = hasPreviousResults
@@ -564,11 +602,13 @@ final class MainMapViewController: UIViewController {
     /// 선택된 장소 ID.
     let selectedID = self.viewModel.selectedPlaceID
 
-    if places != self.renderedPlaces {
+    /// 행의 상세 종류와 저장 동작에 사용할 결과 모드다.
+    let mode = self.viewModel.resultMode
+    if places != self.renderedPlaces || mode != self.renderedResultMode {
       self.renderedPlaces = places
+      self.renderedResultMode = mode
       self.renderedSelectedPlaceID = selectedID
-      self.resultsTableView.reloadData()
-      self.restoreScrollOffset()
+      self.reloadResultRows()
     } else if selectedID != self.renderedSelectedPlaceID {
       self.updateSelection(from: self.renderedSelectedPlaceID, to: selectedID)
       self.renderedSelectedPlaceID = selectedID
@@ -578,6 +618,7 @@ final class MainMapViewController: UIViewController {
       self.restoreScrollOffset()
     }
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
+    self.sheetConditionsButton.isHidden = self.viewModel.resultMode != .conditions
     self.setSheetVisible(self.viewModel.isResultsSheetVisible)
   }
 
@@ -609,6 +650,40 @@ final class MainMapViewController: UIViewController {
     }
   }
 
+  /// 표시 중인 추천 행이 다른 화면에서 변경한 즐겨찾기 상태를 반영하게 한다.
+  private func refreshFavoriteRows() {
+    self.savedFavorites = (try? self.coordinator?.loadFavorites()) ?? []
+    guard self.viewModel.resultMode == .conditions, !self.renderedPlaces.isEmpty else { return }
+    self.reloadResultRows()
+  }
+
+  /// 목록이 새로 배치되는 동안 보관한 스크롤 위치를 덮어쓰지 않고 행을 갱신한다.
+  private func reloadResultRows() {
+    self.isRestoringScrollOffset = true
+    self.resultsTableView.reloadData()
+    self.restoreScrollOffset()
+  }
+
+  /// 선택한 추천 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
+  ///
+  /// - Parameter place: 즐겨찾기에 추가하거나 삭제할 장소.
+  private func toggleFavorite(_ place: Place) {
+    do {
+      guard let saved = try self.coordinator?.toggleFavorite(place) else { return }
+      self.refreshFavoriteRows()
+      self.favoriteToast.show(saved: saved, in: self.view)
+    } catch {
+      /// 저장소에서 변경에 실패했을 때 표시하는 안내다.
+      let alert = UIAlertController(
+        title: "즐겨찾기를 변경하지 못했어요",
+        message: nil,
+        preferredStyle: .alert
+      )
+      alert.addAction(UIAlertAction(title: "확인", style: .default))
+      self.present(alert, animated: true)
+    }
+  }
+
   /// 결과 목록의 스크롤 위치를 ViewModel에 보관한 값으로 되돌린다.
   private func restoreScrollOffset() {
     self.isRestoringScrollOffset = true
@@ -617,11 +692,14 @@ final class MainMapViewController: UIViewController {
     let offset = CGPoint(x: 0, y: self.viewModel.resultsScrollOffset)
     /// 스크롤할 수 있는 최대 위치.
     let maxOffset = max(
-      self.resultsTableView.contentSize.height - self.resultsTableView.bounds.height,
-      0
+      self.resultsTableView.contentSize.height - self.resultsTableView.bounds.height
+        + self.resultsTableView.adjustedContentInset.bottom,
+      -self.resultsTableView.adjustedContentInset.top
     )
+    /// 목록 상단까지 내릴 수 있는 최소 스크롤 위치다.
+    let minOffset = -self.resultsTableView.adjustedContentInset.top
     self.resultsTableView.setContentOffset(
-      CGPoint(x: 0, y: min(offset.y, maxOffset)),
+      CGPoint(x: 0, y: max(minOffset, min(offset.y, maxOffset))),
       animated: false
     )
     self.isRestoringScrollOffset = false
@@ -640,6 +718,7 @@ final class MainMapViewController: UIViewController {
 
     if isVisible {
       self.resultsSheetView.isHidden = false
+      self.restoreScrollOffset()
       self.resultsSheetView.alpha = 0
       self.resultsSheetView.transform = hiddenTransform
     }
@@ -860,7 +939,16 @@ extension MainMapViewController: UITableViewDataSource {
     }
     /// 행에 표시할 장소.
     let place = self.renderedPlaces[indexPath.row]
-    cell.configure(with: place, isSelected: place.id == self.viewModel.selectedPlaceID)
+    /// 추천 행에서만 제공하는 즐겨찾기 동작이다.
+    let onFavorite: (() -> Void)? = self.viewModel.resultMode == .conditions
+      ? { [weak self] in self?.toggleFavorite(place) }
+      : nil
+    cell.configure(
+      with: place,
+      isSelected: place.id == self.viewModel.selectedPlaceID,
+      isSaved: self.savedFavorites.contains { $0.includes(place) },
+      onFavorite: onFavorite
+    )
     return cell
   }
 }
@@ -878,7 +966,7 @@ extension MainMapViewController: UITableViewDelegate {
     tableView.deselectRow(at: indexPath, animated: true)
     self.coordinator?.openPlace(
       self.renderedPlaces[indexPath.row],
-      mode: self.viewModel.lastRequest?.mode ?? .keyword
+      mode: self.viewModel.resultMode ?? .keyword
     )
   }
 
@@ -886,8 +974,8 @@ extension MainMapViewController: UITableViewDelegate {
   ///
   /// - Parameter scrollView: 스크롤이 일어난 스크롤 뷰.
   func scrollViewDidScroll(_ scrollView: UIScrollView) {
-    guard scrollView === self.resultsTableView, !self.isRestoringScrollOffset,
-      !self.viewModel.isRouteActive else {
+    guard scrollView === self.resultsTableView, self.viewModel.isResultsSheetVisible,
+      !self.isRestoringScrollOffset, !self.viewModel.isRouteActive else {
       return
     }
     self.viewModel.resultsScrollOffset = Double(scrollView.contentOffset.y)
@@ -912,21 +1000,14 @@ extension MainMapViewController: MapDisplayingDelegate {
     self.render()
   }
 
-  /// 처음 탭한 마커는 선택하고, 선택된 마커를 다시 탭하면 상세를 연다.
+  /// 마커와 같은 식별자를 가진 장소의 상세를 연다.
   ///
   /// - Parameters:
   ///   - map: 이벤트를 보낸 지도 표시 객체.
   ///   - id: 탭한 마커의 장소 ID.
   func mapDisplay(_ map: MapDisplaying, didTapMarkerWith id: String) {
-    guard let place = self.viewModel.places.first(where: { $0.id == id }) else {
-      return
-    }
-    // 처음 탭하면 선택하고, 선택된 마커를 다시 탭하면 상세를 연다.
-    if self.viewModel.selectedPlaceID == id {
-      self.coordinator?.openPlace(place, mode: self.viewModel.lastRequest?.mode ?? .keyword)
-    } else {
-      self.viewModel.selectPlace(id: id)
-    }
+    guard let place = self.viewModel.places.first(where: { $0.id == id }) else { return }
+    self.coordinator?.openPlace(place, mode: self.viewModel.resultMode ?? .keyword)
   }
 
   /// 빈 지도 탭을 ViewModel의 상태 전환으로 전달한다.

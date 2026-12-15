@@ -32,6 +32,14 @@ final class QuickSearchConditionsViewController: UIViewController {
     self.updateSelections()
   }
 
+  /// 이전 지도 화면으로 취소할 수 있게 시스템 내비게이션 바를 표시한다.
+  ///
+  /// - Parameter animated: 전환에 애니메이션을 적용할지 여부.
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    self.navigationController?.setNavigationBarHidden(false, animated: animated)
+  }
+
   /// 선택한 시간 구간을 조건에 반영한다.
   ///
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.

@@ -23,6 +23,8 @@ final class PlaceSearchViewController: UIViewController {
 
   /// 최근 검색어 저장소. Coordinator가 전달한다.
   var recentSearchStore: RecentSearchStore!
+  /// 지도에서 마지막으로 적용한 검색어로 초기 입력을 채운다.
+  var initialKeyword: String?
   /// 검색어를 확정했을 때 호출하는 동작.
   var onSubmit: ((String) -> Void)?
   /// 뒤로 가기를 눌렀을 때 호출하는 동작.
@@ -43,7 +45,7 @@ final class PlaceSearchViewController: UIViewController {
 
     self.searchTextField.delegate = self
     self.searchTextField.returnKeyType = .search
-    self.searchTextField.text = nil
+    self.searchTextField.text = self.initialKeyword
 
     self.recentTableView.dataSource = self
     self.recentTableView.delegate = self

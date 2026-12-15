@@ -358,6 +358,7 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 출발지를 다시 확인하고 동일한 미리보기 경로가 있으면 지도에 함께 전달한다.
   @IBAction private func startDirections() {
+    self.view.endEditing(true)
     guard let onStartGuidance = self.onStartGuidance else { return }
     self.restoreRouteView()
     /// 상세에서 넘겨받은 주소는 미리보기 조회가 끝나기 전에도 사용할 수 있다.
