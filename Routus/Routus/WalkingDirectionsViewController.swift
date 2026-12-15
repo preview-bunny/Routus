@@ -26,7 +26,7 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 닫기 영역을 숨길 때 여백도 제거하는 높이 제약입니다.
   @IBOutlet private weak var standaloneBackHeight: NSLayoutConstraint!
 
-  /// 내 위치만 보기와 이전 경로 화면을 전환한다.
+  /// 내 위치 보기와 이전 경로 화면을 전환한다.
   @IBOutlet private weak var locateButton: UIButton!
   /// 지도를 한 단계 확대하는 버튼입니다.
   @IBOutlet private weak var zoomInButton: UIButton!
@@ -96,7 +96,6 @@ final class WalkingDirectionsViewController: UIViewController {
       ? self.destinationAddress : self.viewModel.destinationText
     self.destinationField.accessibilityLabel = "도착지"
     self.map.delegate = self
-    self.map.attach(to: self.mapView)
     /// 상세에서 전달받아 지도에 표시할 목적지입니다.
     if let place = self.viewModel.destination {
       self.camera.center = place.coordinate
@@ -104,9 +103,6 @@ final class WalkingDirectionsViewController: UIViewController {
         MapMarker(id: place.id, coordinate: place.coordinate, isSelected: true)
       ]
     }
-    self.fillCurrentAddress()
-    self.map.apply(self.content)
-    self.map.moveCamera(to: self.camera, animated: false)
     self.renderZoomButtons()
   }
 
@@ -120,7 +116,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.standaloneBackControl.isHidden = !isStandalone
     self.standaloneBackHeight.constant = isStandalone ? 44 : 0
     self.navigationController?.setNavigationBarHidden(false, animated: animated)
-    self.map.setActive(true)
+    if !self.needsInitialRoute { self.resumeMap() }
     NotificationCenter.default.addObserver(
       self,
       selector: #selector(self.pauseMap),
@@ -135,13 +131,18 @@ final class WalkingDirectionsViewController: UIViewController {
     )
   }
 
-  /// 지도 크기와 입력란이 확정되면 출발지와 도착지를 잇는 경로를 표시합니다.
+  /// 화면 전환이 끝나면 지도 엔진을 준비하고 도보 경로를 조회한다.
   ///
   /// - Parameter animated: 전환에 애니메이션을 적용했는지 나타냅니다.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     guard self.needsInitialRoute else { return }
     self.needsInitialRoute = false
+    self.map.attach(to: self.mapView)
+    self.map.moveCamera(to: self.camera, animated: false)
+    self.map.apply(self.content)
+    self.resumeMap()
+    self.fillCurrentAddress()
     guard self.destinationField.hasText, !self.originField.isEditing,
       !self.destinationField.isEditing else { return }
 
@@ -258,6 +259,13 @@ final class WalkingDirectionsViewController: UIViewController {
     self.showMessage("출발지와 도착지 수정 기능은 아직 준비 중이에요.")
   }
 
+  /// 출발지와 도착지를 유지하고 전환 기능의 준비 상태를 알린다.
+  @IBAction private func swapEndpoints() {
+    guard self.presentedViewController == nil else { return }
+    self.view.endEditing(true)
+    self.showMessage("아직 준비중입니다.")
+  }
+
   /// 현재 중심에서 지도를 한 단계 확대합니다.
   @IBAction private func zoomIn() {
     self.camera.zoomLevel += 1
@@ -279,8 +287,12 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 확대 단계가 범위를 벗어나지 않도록 버튼을 갱신합니다.
   private func renderZoomButtons() {
-    self.zoomOutButton.isEnabled = self.camera.zoomLevel > 1
-    self.zoomInButton.isEnabled = self.camera.zoomLevel < 21
+    /// 지도 준비 전에는 두 버튼을 비활성화한다.
+    let range = self.map.zoomRange
+    self.zoomOutButton.isEnabled = range.contains(self.camera.zoomLevel)
+      && self.camera.zoomLevel > range.lowerBound
+    self.zoomInButton.isEnabled = range.contains(self.camera.zoomLevel)
+      && self.camera.zoomLevel < range.upperBound
   }
 
   /// 현재 위치의 주소를 채우되 내 위치 보기로 전환한 지도는 덮어쓰지 않는다.
@@ -305,7 +317,7 @@ final class WalkingDirectionsViewController: UIViewController {
     }
   }
 
-  /// 경로와 출발지를 변경하지 않고 내 위치만 보는 화면을 켜거나 끈다.
+  /// 경로와 출발지를 변경하지 않고 내 위치를 보는 화면을 켜거나 끈다.
   @IBAction private func locate() {
     if self.viewModel.savedRouteView != nil {
       self.restoreRouteView()
@@ -313,7 +325,7 @@ final class WalkingDirectionsViewController: UIViewController {
     }
 
     self.performRequest(indicator: self.locateButton) {
-      /// 위치 확인에 성공한 뒤에만 경로를 가리고 버튼을 파란색으로 전환한다.
+      /// 지도를 이동할 현재 위치를 확인한다.
       let coordinate = try await self.viewModel.locationService.currentCoordinate()
       try Task.checkCancellation()
       self.camera = self.viewModel.focusOnLocation(
@@ -323,13 +335,8 @@ final class WalkingDirectionsViewController: UIViewController {
       )
       self.previewCard.isHidden = true
       self.addressCard.isHidden = false
-      /// 기존 경로를 유지한 채 지도에서 선과 핀만 일시적으로 숨긴다.
-      let focused = MapContent(
-        currentLocation: coordinate,
-        route: self.content.route,
-        hidesRoute: true
-      )
-      self.map.apply(focused)
+      self.content.currentLocation = coordinate
+      self.map.apply(self.content)
       self.renderLocateButton()
       self.moveCamera()
     }
@@ -348,10 +355,10 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 조준점 아이콘의 색과 화면 읽기용 상태를 내 위치 보기와 일치시킨다.
   private func renderLocateButton() {
-    /// 내 위치만 표시하는 동안 켜지는 상태다.
+    /// 내 위치를 중심으로 보는 동안 켜지는 상태다.
     let active = self.viewModel.savedRouteView != nil
     self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
-    self.locateButton.accessibilityLabel = "내 위치만 보기"
+    self.locateButton.accessibilityLabel = "내 위치 보기"
     self.locateButton.accessibilityValue = active ? "켬" : "끔"
     self.locateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."
   }
@@ -427,13 +434,19 @@ final class WalkingDirectionsViewController: UIViewController {
           points: nil
         )
         self.map.apply(self.content)
-        self.showOverview()
 
         /// 두 지점 사이의 실제 도보 경로입니다.
-        let route = try await self.viewModel.routeService.route(
-          from: origin,
-          to: destination.coordinate
-        )
+        let route: WalkingRoute
+        do {
+          route = try await self.viewModel.routeService.route(
+            from: origin,
+            to: destination.coordinate
+          )
+        } catch {
+          try Task.checkCancellation()
+          self.showOverview()
+          throw error
+        }
         try Task.checkCancellation()
         self.preview = (origin, destination, route)
         self.content.route?.points = route.coordinates
@@ -460,7 +473,7 @@ final class WalkingDirectionsViewController: UIViewController {
   private func showOverview() {
     /// 조회 중에도 두 끝점의 좌표를 제공하는 경로입니다.
     guard let route = self.content.route else { return }
-    /// 미리보기와 안내 지도 모두 도착지가 출발지 위에 놓이도록 맞춘다.
+    /// 출발지와 도착지를 포함해 북쪽을 위로 둔 경로 범위를 구한다.
     let viewport = WalkingViewport(
       origin: route.origin,
       destination: route.destination,
@@ -482,7 +495,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.camera = MapCamera(
       center: origin,
       zoomLevel: 18,
-      rotation: self.content.route.map { origin.bearing(to: $0.destination) } ?? 0
+      rotation: self.camera.rotation
     )
     self.moveCamera()
   }

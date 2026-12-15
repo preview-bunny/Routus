@@ -207,7 +207,7 @@ final class MainMapViewController: UIViewController {
     self.directionsHeight.constant = size.height >= 700 ? 128 : 96
     guard self.viewModel.isRouteActive else { return }
     coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-      guard let self, !self.viewModel.showsLocationOnly else { return }
+      guard let self, !self.viewModel.isLocationFocused else { return }
       self.fittedRouteKey = nil
       self.fitRouteIfNeeded()
     }
@@ -279,7 +279,7 @@ final class MainMapViewController: UIViewController {
 
   // MARK: Actions
 
-  /// 일반 지도는 현재 위치로 이동하고 안내 중에는 내 위치만 보기를 전환한다.
+  /// 일반 지도는 현재 위치로 이동하고 안내 중에는 내 위치 보기를 전환한다.
   ///
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func locateButtonDidTap(_ sender: UIButton) {
@@ -464,13 +464,12 @@ final class MainMapViewController: UIViewController {
     return MapContent(
       markers: markers,
       currentLocation: self.viewModel.userCoordinate,
-      route: self.makeRoutePath(),
-      hidesRoute: self.viewModel.showsLocationOnly
+      route: self.makeRoutePath()
     )
   }
 
   /// 길찾기 상태로 지도에 그릴 경로를 만든다.
-  /// - Returns: 내 위치만 보기에서도 유지할 경로다. 안내를 종료하면 nil이다.
+  /// - Returns: 내 위치 보기에서도 유지할 경로다. 안내를 종료하면 nil이다.
   private func makeRoutePath() -> MapRoutePath? {
     switch self.viewModel.routeState {
     case .idle:
@@ -488,13 +487,15 @@ final class MainMapViewController: UIViewController {
     }
   }
 
-  /// 경로가 처음 표시될 때와 경로가 도착했을 때만 한 번씩 범위를 맞춘다.
+  /// 경로 응답을 받은 뒤 전체 범위를 한 번만 맞춘다.
   private func fitRouteIfNeeded() {
-    guard !self.viewModel.showsLocationOnly else { return }
+    guard !self.viewModel.isLocationFocused else { return }
     switch self.viewModel.routeState {
     case .idle:
       self.fittedRouteKey = nil
-    case let .loading(origin, destination), let .failed(origin, destination):
+    case .loading:
+      self.fittedRouteKey = nil
+    case let .failed(origin, destination):
       self.fitRoute(
         key: "pending-" + destination.id,
         origin: origin,
@@ -515,8 +516,8 @@ final class MainMapViewController: UIViewController {
   ///
   /// - Parameters:
   ///   - key: 표시 중인 경로를 구분할 값이다.
-  ///   - origin: 아래쪽에 표시할 출발지다.
-  ///   - place: 위쪽에 표시할 목적지다.
+  ///   - origin: 도보 출발지다.
+  ///   - place: 도보 목적지다.
   ///   - points: 구간별 경로 좌표다.
   private func fitRoute(key: String, origin: Coordinate, place: Place, points: [Coordinate]) {
     guard self.fittedRouteKey != key, self.view.window != nil,
@@ -816,9 +817,9 @@ final class MainMapViewController: UIViewController {
     self.locateButton.isHidden = self.viewModel.isRouteActive
     self.routeControls.isHidden = self.viewModel.progress == nil
     /// 길찾기 미리보기와 동일한 색과 동작을 제공한다.
-    let active = self.viewModel.showsLocationOnly
+    let active = self.viewModel.isLocationFocused
     self.routeLocateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
-    self.routeLocateButton.accessibilityLabel = "내 위치만 보기"
+    self.routeLocateButton.accessibilityLabel = "내 위치 보기"
     self.routeLocateButton.accessibilityValue = active ? "켬" : "끔"
     self.routeLocateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."
     self.renderRouteZoomButtons()

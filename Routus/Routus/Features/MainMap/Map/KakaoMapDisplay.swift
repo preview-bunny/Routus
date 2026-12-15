@@ -75,8 +75,6 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   private var pendingCamera: (camera: MapCamera, animated: Bool)?
   /// 지도 준비 전에 받은 경로 표시 범위다.
   private var pendingFit: WalkingViewport?
-  /// 화면 위쪽의 실제 방위각을 확인해 지도 회전 좌표계에 맞추는 부호다.
-  private var rotationSign = 1.0
   /// 장소 ID별로 지도에 올린 마커 POI.
   private var markerPois: [String: Poi] = [:]
   /// 카메라가 마지막으로 움직인 시각.
@@ -144,6 +142,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     self.isActive = isActive
     if isActive {
       self.controller?.activateEngine()
+      self.flushPendingContent()
     } else {
       self.controller?.pauseEngine()
     }
@@ -170,14 +169,20 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
     /// 카메라가 이동할 지도 지점.
     let target = MapPoint(longitude: camera.center.longitude, latitude: camera.center.latitude)
-    /// 카메라를 옮기는 정보.
-    let update = CameraUpdate.make(
-      target: target,
-      zoomLevel: camera.zoomLevel,
-      rotation: camera.rotation * self.rotationSign,
-      tilt: 0,
-      mapView: map
-    )
+    /// 확대 단계만 바뀔 때에는 지도 엔진의 현재 회전각과 기울기를 그대로 둔다.
+    let update: CameraUpdate
+    if !map.viewRect.isEmpty, map.rotationAngle == camera.rotation,
+      self.currentCamera(of: map).center == camera.center {
+      update = CameraUpdate.make(zoomLevel: camera.zoomLevel, mapView: map)
+    } else {
+      update = CameraUpdate.make(
+        target: target,
+        zoomLevel: camera.zoomLevel,
+        rotation: camera.rotation,
+        tilt: 0,
+        mapView: map
+      )
+    }
     if animated {
       /// 카메라 애니메이션 옵션.
       let options = CameraAnimationOptions(
@@ -191,16 +196,16 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
-  /// 회전한 경로의 폭과 높이가 모두 들어가는 가장 가까운 확대 수준을 선택한다.
+  /// 전체 경로의 폭과 높이가 모두 들어가는 가장 가까운 확대 수준을 선택한다.
   ///
-  /// - Parameter viewport: 출발지와 목적지 방향으로 계산한 표시 범위다.
+  /// - Parameter viewport: 북쪽을 위로 두고 계산한 표시 범위다.
   func fit(_ viewport: WalkingViewport) {
     guard let map = self.kakaoMap, !map.viewRect.isEmpty else {
       self.pendingCamera = nil
       self.pendingFit = viewport
       return
     }
-    /// 회전된 범위의 가로세로 폭을 나타내는 기준점이다.
+    /// 경로 범위의 가로세로 폭을 나타내는 기준점이다.
     let points = viewport.bounds.map { MapPoint(longitude: $0.longitude, latitude: $0.latitude) }
     /// 표시 가능한 가장 가까운 확대 단계다.
     let maximum = min(map.cameraMaxLevel, Metric.fitMaximumLevel)
@@ -209,35 +214,29 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     while level > map.cameraMinLevel && !map.canShow(mapPoints: points, atLevel: level) {
       level -= 1
     }
-    /// 이동과 회전을 동시에 적용할 카메라다.
-    let camera = MapCamera(center: viewport.center, zoomLevel: level, rotation: viewport.rotation)
+    /// 전체 경로를 한 번에 표시할 카메라다.
+    let camera = MapCamera(center: viewport.center, zoomLevel: level)
     self.moveCamera(to: camera, animated: false)
-
-    /// 실제 지도의 위쪽이 목표 방향과 반대로 회전한 경우에만 한 번 보정한다.
-    let observed = self.currentCamera(of: map).rotation
-    if abs(sin(camera.rotation)) > 0.05,
-      cos(observed - camera.rotation) < 0.995,
-      cos(observed + camera.rotation) > 0.999 {
-      self.rotationSign *= -1
-      self.moveCamera(to: camera, animated: false)
-    }
   }
 
   // MARK: Private - 내용 반영
 
   /// 보관해 둔 내용을 지도에 반영한다.
   private func flushPendingContent() {
-    guard let map = self.kakaoMap else {
-      return
-    }
+    guard self.isActive, let map = self.kakaoMap else { return }
     /// 지도에 반영할 내용.
     let content = self.pendingContent
-    guard content != self.appliedContent else {
-      return
+    if content.route?.points != nil, content.route == self.appliedContent.route {
+      /// 엔진 재개 후 기존 선이 사라졌다면 같은 좌표로 다시 그린다.
+      let layer = map.getRouteManager().getRouteLayer(layerID: Identifier.routeLayer)
+      if layer?.getRoute(routeID: Identifier.routeID) == nil {
+        self.appliedContent.route = nil
+      }
     }
+    guard content != self.appliedContent else { return }
     self.applyMarkers(content.markers, to: map)
     self.applyCurrentLocation(content.currentLocation, to: map)
-    self.applyRoute(content.route, hidden: content.hidesRoute, to: map)
+    self.applyRoute(content.route, to: map)
     self.appliedContent = content
   }
 
@@ -318,26 +317,24 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     layer.addPoi(option: options, at: position)?.show()
   }
 
-  /// 내 위치 보기 전환 시 레이어만 숨기고 경로가 바뀔 때만 선과 핀을 교체한다.
+  /// 경로가 바뀌면 선과 양쪽 핀을 교체하고 위치 이동 중에는 유지한다.
   ///
   /// - Parameters:
   ///   - route: 지도에 보관할 경로다. nil이면 경로를 제거한다.
-  ///   - hidden: 경로선과 양쪽 핀을 일시적으로 숨길지 나타낸다.
   ///   - map: 경로를 표시하는 카카오맵이다.
-  private func applyRoute(_ route: MapRoutePath?, hidden: Bool, to map: KakaoMap) {
-    /// 현재 위치 갱신과 경로 자체의 변경을 구분한다.
-    let changed = route != self.appliedContent.route
-    guard changed || hidden != self.appliedContent.hidesRoute else { return }
-
-    /// 기존 경로선이 등록된 레이어다.
-    let routeLayer = map.getRouteManager().getRouteLayer(layerID: Identifier.routeLayer)
+  private func applyRoute(_ route: MapRoutePath?, to map: KakaoMap) {
+    guard route != self.appliedContent.route else { return }
+    /// 경로선 레이어를 관리하는 지도 객체다.
+    let manager = map.getRouteManager()
+    /// 엔진이 이전 레이어를 제거한 경우 다시 등록한다.
+    let routeLayer = manager.getRouteLayer(layerID: Identifier.routeLayer)
+      ?? manager.addRouteLayer(layerID: Identifier.routeLayer, zOrder: 10_001)
     /// 출발과 도착 풍선 핀을 보관하는 레이어다.
     let endpointLayer = map.getLabelManager().getLabelLayer(
       layerID: Identifier.routeEndpointLayer
     )
-    routeLayer?.visible = !hidden
-    endpointLayer?.visible = !hidden
-    guard changed else { return }
+    routeLayer?.visible = true
+    endpointLayer?.visible = true
 
     routeLayer?.clearAllRoutes()
     endpointLayer?.clearAllItems()
@@ -568,15 +565,11 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     let rect = map.viewRect
     /// 지도 뷰 중앙에 해당하는 지리 좌표.
     let center = map.getPosition(CGPoint(x: rect.midX, y: rect.midY)).wgsCoord
-    /// 화면 위쪽을 지도 좌표로 변환해 실제 진행 방향과 일치시키는 기준점이다.
-    let top = map.getPosition(CGPoint(x: rect.midX, y: rect.midY - rect.height / 4)).wgsCoord
-    /// 지도의 중심 좌표다.
-    let coordinate = Coordinate(latitude: center.latitude, longitude: center.longitude)
-    /// 화면 중심에서 위쪽을 향하는 방위각(라디안)이다.
-    let rotation = coordinate.bearing(
-      to: Coordinate(latitude: top.latitude, longitude: top.longitude)
+    return MapCamera(
+      center: Coordinate(latitude: center.latitude, longitude: center.longitude),
+      zoomLevel: map.zoomLevel,
+      rotation: map.rotationAngle
     )
-    return MapCamera(center: coordinate, zoomLevel: map.zoomLevel, rotation: rotation)
   }
 
   /// 마커 탭이 이어서 들어오지 않으면 빈 곳 탭을 전달하도록 예약한다.
@@ -608,16 +601,19 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
 extension KakaoMapDisplay: MapControllerDelegate {
   /// 엔진이 준비되면 기본 위치에 지도 뷰를 추가한다.
   func addViews() {
+    /// 최초 화면에서 요청한 위치를 사용해 기본 지역을 거쳐 이동하지 않는다.
+    let center = self.pendingFit?.center ?? self.pendingCamera?.camera.center
+      ?? MapCamera.defaultCenter
     /// 지도의 초기 중심 지점.
     let position = MapPoint(
-      longitude: MapCamera.defaultCenter.longitude,
-      latitude: MapCamera.defaultCenter.latitude
+      longitude: center.longitude,
+      latitude: center.latitude
     )
     /// 지도 뷰 생성 정보.
     let info = MapviewInfo(
       viewName: Identifier.viewName,
       defaultPosition: position,
-      defaultLevel: MapCamera.defaultZoomLevel
+      defaultLevel: self.pendingCamera?.camera.zoomLevel ?? MapCamera.defaultZoomLevel
     )
     self.controller?.addView(info)
   }
@@ -634,13 +630,14 @@ extension KakaoMapDisplay: MapControllerDelegate {
     map.eventDelegate = self
     map.viewRect = self.viewContainer?.bounds ?? .zero
     self.kakaoMap = map
+    self.appliedContent = MapContent()
+    self.markerPois.removeAll()
     self.prepareStylesAndLayers(on: map)
 
     if let pending = self.pendingCamera {
       self.moveCamera(to: pending.camera, animated: false)
       self.pendingCamera = nil
     }
-    self.flushPendingContent()
     if let viewport = self.pendingFit {
       self.pendingFit = nil
       self.fit(viewport)
@@ -648,6 +645,7 @@ extension KakaoMapDisplay: MapControllerDelegate {
     if self.isActive {
       self.controller?.activateEngine()
     }
+    self.flushPendingContent()
     self.delegate?.mapDisplayDidBecomeReady(self)
   }
 

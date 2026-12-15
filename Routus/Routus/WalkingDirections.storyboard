@@ -48,10 +48,10 @@
                                 <color key="backgroundColor" red="1" green="0.99" blue="0.96" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                 <subviews>
                                     <stackView id="address-stack" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" axis="vertical">
-                                        <rect key="frame" x="13" y="13" width="339" height="89" />
+                                        <rect key="frame" x="13" y="13" width="291" height="89" />
                                         <subviews>
                                             <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="0" width="339" height="36" />
+                                                <rect key="frame" x="0" y="0" width="291" height="36" />
                                                 <subviews>
                                                     <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="출발" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
                                                         <rect key="frame" x="0" y="9" width="45" height="18" />
@@ -63,7 +63,7 @@
                                                         </constraints>
                                                     </label>
                                                     <textField id="origin-title" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="roundedRect" placeholder="출발지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="52" y="0" width="287" height="36" />
+                                                        <rect key="frame" x="52" y="0" width="239" height="36" />
                                                         <constraints>
                                                             <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="36" />
                                                         </constraints>
@@ -77,14 +77,14 @@
                                                 </subviews>
                                             </stackView>
                                             <view id="address-divider" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="44" width="339" height="1" />
+                                                <rect key="frame" x="0" y="44" width="291" height="1" />
                                                 <color key="backgroundColor" systemColor="separatorColor" />
                                                 <constraints>
                                                     <constraint id="divider-height" constant="1" firstAttribute="height" />
                                                 </constraints>
                                             </view>
                                             <stackView id="arrival-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="53" width="339" height="36" />
+                                                <rect key="frame" x="0" y="53" width="291" height="36" />
                                                 <subviews>
                                                     <label id="arrival-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="도착" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
                                                         <rect key="frame" x="0" y="9" width="45" height="18" />
@@ -96,7 +96,7 @@
                                                         </constraints>
                                                     </label>
                                                     <textField id="destination-address" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="roundedRect" placeholder="도착지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="52" y="0" width="287" height="36" />
+                                                        <rect key="frame" x="52" y="0" width="239" height="36" />
                                                         <constraints>
                                                             <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="36" />
                                                         </constraints>
@@ -111,12 +111,28 @@
                                             </stackView>
                                         </subviews>
                                     </stackView>
+                                    <button id="swap-endpoints" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" userLabel="출발지와 도착지 전환">
+                                        <rect key="frame" x="310" y="35.5" width="44" height="44" />
+                                        <buttonConfiguration key="configuration" style="plain" image="arrow.up.arrow.down" catalog="system">
+                                            <color key="baseForegroundColor" red="0.13" green="0.31" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                        </buttonConfiguration>
+                                        <accessibility key="accessibilityConfiguration" label="출발지와 도착지 전환" />
+                                        <connections>
+                                            <action selector="swapEndpoints" destination="directions-vc" eventType="touchUpInside" id="swap-endpoints-action" />
+                                        </connections>
+                                        <constraints>
+                                            <constraint id="swap-width" firstAttribute="width" constant="44" />
+                                            <constraint id="swap-height" firstAttribute="height" constant="44" />
+                                        </constraints>
+                                    </button>
                                 </subviews>
                                 <constraints>
                                     <constraint id="address-inset-top" constant="13" firstItem="address-stack" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" />
                                     <constraint id="address-inset-leading" constant="13" firstItem="address-stack" firstAttribute="leading" secondItem="walking-address-card" secondAttribute="leading" />
                                     <constraint id="address-inset-bottom" constant="-13" firstItem="address-stack" firstAttribute="bottom" secondItem="walking-address-card" secondAttribute="bottom" />
-                                    <constraint id="address-inset-trailing" constant="-13" firstItem="address-stack" firstAttribute="trailing" secondItem="walking-address-card" secondAttribute="trailing" />
+                                    <constraint id="address-swap-gap" constant="6" firstItem="swap-endpoints" firstAttribute="leading" secondItem="address-stack" secondAttribute="trailing" />
+                                    <constraint id="address-swap-center" firstItem="swap-endpoints" firstAttribute="centerY" secondItem="walking-address-card" secondAttribute="centerY" />
+                                    <constraint id="address-inset-trailing" constant="-11" firstItem="swap-endpoints" firstAttribute="trailing" secondItem="walking-address-card" secondAttribute="trailing" />
                                 </constraints>
                                 <userDefinedRuntimeAttributes>
                                     <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
@@ -328,6 +344,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="arrow.up.arrow.down" catalog="system" width="128" height="128" />
         <image name="mappin.circle.fill" catalog="system" width="128" height="128"/>
         <image name="xmark" catalog="system" width="128" height="128"/>
         <image name="chevron.left" catalog="system" width="128" height="128" />

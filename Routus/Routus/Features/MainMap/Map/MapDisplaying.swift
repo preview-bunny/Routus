@@ -30,8 +30,6 @@ nonisolated struct MapContent: Equatable, Sendable {
   var currentLocation: Coordinate?
   /// 표시할 도보 경로. 없으면 nil이다.
   var route: MapRoutePath?
-  /// 내 위치만 보는 동안 경로 데이터는 보관하고 선과 양쪽 핀만 숨긴다.
-  var hidesRoute = false
 }
 
 // MARK: - 지도 표시 계약
@@ -105,7 +103,7 @@ protocol MapDisplaying: AnyObject {
   ///   - animated: 애니메이션을 적용할지 여부.
   func moveCamera(to camera: MapCamera, animated: Bool)
 
-  /// 진행 방향을 위로 놓고 전체 도보 경로를 보여준다.
+  /// 북쪽을 위로 놓고 전체 도보 경로를 보여준다.
   ///
   /// - Parameter viewport: 안내창을 제외한 공간에 맞춘 경로 표시 범위다.
   func fit(_ viewport: WalkingViewport)
