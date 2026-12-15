@@ -39,14 +39,19 @@ final class FavoriteToast {
     toast.translatesAutoresizingMaskIntoConstraints = false
 
     view.addSubview(toast)
-    NSLayoutConstraint.activate([
-      toast.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
-      toast.leadingAnchor.constraint(
-        greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor,
-        constant: 16
-      ),
-      toast.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
-    ])
+    NSLayoutConstraint.activate(
+      [
+        toast.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
+        toast.leadingAnchor.constraint(
+          greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor,
+          constant: 16
+        ),
+        toast.bottomAnchor.constraint(
+          equalTo: view.safeAreaLayoutGuide.bottomAnchor,
+          constant: -16
+        ),
+      ]
+    )
     self.currentToast = toast
     UIAccessibility.post(notification: .announcement, argument: message)
 

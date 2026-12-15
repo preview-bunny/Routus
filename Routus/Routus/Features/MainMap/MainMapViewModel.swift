@@ -46,7 +46,27 @@ final class MainMapViewModel {
   /// 상세 화면으로 이동하기 직전에 보관한 탐색 상태.
   private(set) var detailEntrySnapshot: MapBrowsingSnapshot?
 
+  /// 탐색 화면의 복귀 위치와 구분해서 보관하는 안내 중 카메라다.
+  private(set) var routeCamera: MapCamera?
+  /// 내 위치만 보기 직전의 경로 중심, 확대 단계와 회전각이다.
+  private var savedGuidanceCamera: MapCamera?
+  /// 경로와 양쪽 핀을 잠시 숨기고 내 위치만 표시하는 상태다.
+  private(set) var showsLocationOnly = false
+  /// 위치 갱신 후에도 유지할 따라가기 확대 단계다.
+  private var followingZoomLevel = 18
+  /// 경로 위의 진행률과 도착 상태다.
+  private(set) var progress: WalkingRouteProgress?
+  /// 안내 중 위치를 얻지 못했을 때 표시할 문구다.
+  private(set) var trackingMessage: String?
+  /// 사용자가 현재 위치 따라가기를 선택했는지 나타낸다.
+  private(set) var isFollowing = false
+
   // MARK: Private state
+
+  /// 일회성 검색 위치와 별도로 안내 중에만 사용하는 위치 서비스다.
+  private let tracker: WalkingLocationTracking
+  /// 지도가 전경에 보이는 동안에만 위치를 수신한다.
+  private var isMapActive = false
 
   /// 진행 중인 검색 작업.
   private var searchTask: Task<Void, Never>?
@@ -66,7 +86,13 @@ final class MainMapViewModel {
   /// - Parameters:
   ///   - placeSearchService: 장소 검색 서비스.
   ///   - walkingRouteService: 도보 경로 조회 서비스.
-  init(placeSearchService: PlaceSearchService, walkingRouteService: WalkingRouteService) {
+  ///   - tracker: 안내 중 현재 좌표를 연속으로 전달하는 서비스다.
+  init(
+    placeSearchService: PlaceSearchService,
+    walkingRouteService: WalkingRouteService,
+    tracker: WalkingLocationTracking = WalkingLocationTracker()
+  ) {
+    self.tracker = tracker
     self.placeSearchService = placeSearchService
     self.walkingRouteService = walkingRouteService
   }
@@ -199,12 +225,32 @@ final class MainMapViewModel {
     self.notify()
   }
 
-  /// 사용자가 지도를 움직인 뒤의 카메라를 보관한다. 길찾기 중에는 덮어쓰지 않는다.
+  /// 안내 중에는 탐색 화면으로 돌아갈 때 쓸 카메라를 따로 유지한다.
+  ///
+  /// - Parameter camera: 지도 이동이 끝난 시점의 카메라다.
   func updateCamera(_ camera: MapCamera) {
-    guard !self.isRouteActive else {
-      return
+    if self.isRouteActive {
+      self.routeCamera = camera
+    } else {
+      self.camera = camera
     }
-    self.camera = camera
+  }
+
+  /// 안내 중 중심과 방향을 유지한 채 확대 단계를 바꾼다.
+  ///
+  /// - Parameters:
+  ///   - delta: 올리거나 내릴 확대 단계 수다.
+  ///   - range: 지도에서 허용하는 확대 단계 범위다.
+  func zoomRoute(by delta: Int, within range: ClosedRange<Int>) {
+    guard self.progress != nil, var target = self.routeCamera else { return }
+    /// 지도에서 지원하는 범위 안으로 제한한 확대 단계다.
+    let level = min(range.upperBound, max(range.lowerBound, target.zoomLevel + delta))
+    guard level != target.zoomLevel else { return }
+    target.zoomLevel = level
+    if self.isFollowing { self.followingZoomLevel = level }
+    self.routeCamera = target
+    self.pendingCameraTarget = target
+    self.notify()
   }
 
   /// 대기 중인 지도 이동 요청을 꺼내고 비운다.
@@ -380,21 +426,28 @@ final class MainMapViewModel {
   /// - Parameters:
   ///   - origin: 출발지 좌표.
   ///   - destination: 도착지 장소.
-  ///   - route: 편집 화면에서 조회한 경로. 없으면 서비스에서 조회한다.
-  func beginWalkingRoute(origin: Coordinate, destination: Place, route: WalkingRoute? = nil) {
+  ///   - preview: 동일한 출발지와 목적지로 조회한 미리보기 경로다.
+  func beginWalkingRoute(origin: Coordinate, destination: Place, preview: WalkingRoute? = nil) {
+    self.resetGuidance()
+    self.userCoordinate = origin
     self.routeTask?.cancel()
+    self.routeTask = nil
     self.routeGeneration += 1
     /// 이번 경로 요청의 번호.
     let generation = self.routeGeneration
 
     self.selectedPlaceID = nil
     self.routeFailureMessage = nil
-    if let route {
-      self.routeState = .loaded(origin: origin, destination: destination, route: route)
-      self.notify()
+    self.routeState = .loading(origin: origin, destination: destination)
+    if let preview {
+      self.finishRoute(
+        generation: generation,
+        origin: origin,
+        destination: destination,
+        route: preview
+      )
       return
     }
-    self.routeState = .loading(origin: origin, destination: destination)
     self.notify()
 
     self.routeTask = Task { [weak self] in
@@ -436,6 +489,7 @@ final class MainMapViewModel {
 
   /// 안내를 종료하고 상세 진입 전의 탐색 상태로 돌아간다. 검색은 다시 실행하지 않는다.
   func endWalkingRoute() {
+    self.resetGuidance()
     self.routeTask?.cancel()
     self.routeTask = nil
     // 늦게 도착한 경로 응답을 무시한다.
@@ -458,6 +512,109 @@ final class MainMapViewModel {
     self.restore(snapshot)
     self.detailEntrySnapshot = nil
     self.notify()
+  }
+
+  // MARK: - 실시간 도보 안내
+
+  /// 탭 이동과 앱 비활성화 때 경로는 유지하고 위치 수신만 멈춘다.
+  ///
+  /// - Parameter active: 지도 탭이 전경에 표시되는지 나타낸다.
+  func setMapActive(_ active: Bool) {
+    self.isMapActive = active
+    if active {
+      self.resumeTrackingIfNeeded()
+    } else {
+      self.tracker.stop()
+    }
+  }
+
+  /// 전체 경로와 같은 방향을 유지하며 현재 위치를 확대한다.
+  ///
+  /// - Parameter coordinate: 사용자가 걷고 있는 위치다.
+  /// - Returns: 출발지에서 목적지를 바라보는 카메라다.
+  private func followingCamera(at coordinate: Coordinate) -> MapCamera {
+    /// 안내 중 현재 위치에 맞출 카메라다.
+    var camera = MapCamera(center: coordinate, zoomLevel: self.followingZoomLevel)
+    if case let .loaded(origin, place, _) = self.routeState {
+      camera.rotation = origin.bearing(to: place.coordinate)
+    }
+    return camera
+  }
+
+  /// 안내와 위치 수신을 유지하면서 내 위치만 보기와 직전 경로 화면을 전환한다.
+  func toggleGuidanceLocation() {
+    guard let progress = self.progress, let coordinate = self.userCoordinate else { return }
+    if self.showsLocationOnly {
+      self.pendingCameraTarget = self.savedGuidanceCamera
+      self.routeCamera = self.savedGuidanceCamera
+      self.clearLocationFocus()
+    } else {
+      self.savedGuidanceCamera = self.routeCamera
+      self.showsLocationOnly = true
+      self.isFollowing = !progress.hasArrived
+      self.followingZoomLevel = 18
+      self.routeCamera = self.followingCamera(at: coordinate)
+      self.pendingCameraTarget = self.routeCamera
+    }
+    self.notify()
+  }
+
+  /// 직접 움직인 지도는 그대로 두고 위치 갱신에 따른 자동 이동만 멈춘다.
+  func pauseFollowing() {
+    self.isFollowing = false
+  }
+
+  /// 전체 경로 버튼은 이전 확대 범위 대신 경로 전체를 다시 맞춘다.
+  func showRouteOverview() {
+    self.clearLocationFocus()
+    self.pendingCameraTarget = nil
+    self.notify()
+  }
+
+  /// 내 위치만 보기 상태와 이전 카메라를 비운다.
+  private func clearLocationFocus() {
+    self.showsLocationOnly = false
+    self.isFollowing = false
+    self.savedGuidanceCamera = nil
+  }
+
+  /// 경로가 준비되고 도착하기 전인 경우에만 위치를 받는다.
+  private func resumeTrackingIfNeeded() {
+    guard self.isMapActive, self.progress?.hasArrived == false else { return }
+    /// 이전 경로에서 지연된 위치를 제외하기 위한 요청 번호다.
+    let generation = self.routeGeneration
+    self.tracker.start { [weak self] result in
+      guard let self, self.isMapActive, generation == self.routeGeneration,
+        self.progress?.hasArrived == false else { return }
+      switch result {
+      case let .success(fix):
+        self.trackingMessage = fix.accuracy > 30 ? "정확한 위치를 확인하고 있어요." : nil
+        self.progress?.update(at: fix.coordinate, accuracy: fix.accuracy, date: fix.date)
+        if fix.accuracy <= 30 {
+          self.userCoordinate = fix.coordinate
+          if self.isFollowing {
+            self.pendingCameraTarget = self.followingCamera(at: fix.coordinate)
+          }
+        }
+        if self.progress?.hasArrived == true {
+          self.isFollowing = false
+          self.tracker.stop()
+        }
+      case let .failure(error):
+        self.trackingMessage = error.userMessage
+      }
+      self.notify()
+    }
+  }
+
+  /// 종료하거나 새 경로를 요청할 때 이전 추적 상태를 비운다.
+  private func resetGuidance() {
+    self.tracker.stop()
+    self.clearLocationFocus()
+    self.routeCamera = nil
+    self.trackingMessage = nil
+    self.progress = nil
+    self.pendingCameraTarget = nil
   }
 
   // MARK: Private - 검색 결과 반영
@@ -536,6 +693,8 @@ final class MainMapViewModel {
       return
     }
     self.routeState = .loaded(origin: origin, destination: destination, route: route)
+    self.progress = WalkingRouteProgress(route: route, destination: destination.coordinate)
+    self.resumeTrackingIfNeeded()
     self.notify()
   }
 

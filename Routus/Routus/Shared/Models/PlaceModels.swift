@@ -79,6 +79,8 @@ nonisolated struct WalkingRoute: Equatable, Sendable {
   let distanceMeters: Int
   /// 예상 도보 이동 시간(초).
   let expectedTravelTimeSeconds: Int
+  /// 중복 좌표를 제거한 경로의 시작점 인덱스별 도보 안내 문구다.
+  var guidanceByIndex: [Int: String] = [:]
 }
 
 // MARK: - PlaceSearchRequest 보조

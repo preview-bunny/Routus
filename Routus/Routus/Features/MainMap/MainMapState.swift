@@ -15,6 +15,8 @@ nonisolated struct MapCamera: Equatable, Sendable {
   var center: Coordinate
   /// 지도 확대 수준. 클수록 더 확대된 상태다.
   var zoomLevel: Int
+  /// 북쪽 기준 시계 방향으로 잰 지도 각도(라디안)다.
+  var rotation: Double = 0
 }
 
 // MARK: - 검색 상태

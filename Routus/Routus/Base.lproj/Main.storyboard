@@ -81,6 +81,54 @@
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <color key="backgroundColor" name="BackgroundCream"/>
 </view>
+<view hidden="YES" clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-st-Lst" userLabel="실시간 도보 안내">
+<rect key="frame" x="16" y="68" width="361" height="128"/>
+<subviews>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="출발  →  도착" textAlignment="center" lineBreakMode="middleTruncation" minimumScaleFactor="0.8" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-rt-Txt">
+<rect key="frame" x="0" y="0" width="361" height="32"/>
+<color key="backgroundColor" name="CardPaper"/>
+<fontDescription key="fontDescription" type="system" weight="semibold" pointSize="16"/>
+<color key="textColor" name="BrandGreen"/>
+</label>
+<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-st-Now" userLabel="다음 방향과 거리">
+<rect key="frame" x="0" y="32" width="361" height="96"/>
+<subviews>
+<imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-st-Ico">
+<rect key="frame" x="18" y="27" width="42" height="42"/>
+<color key="tintColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="80m 직진 후 우회전" textAlignment="center" lineBreakMode="tailTruncation" minimumScaleFactor="0.55" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-st-Txt">
+<rect key="frame" x="72" y="0" width="271" height="96"/>
+<fontDescription key="fontDescription" type="system" weight="bold" pointSize="28"/>
+<color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+</label>
+</subviews>
+<color key="backgroundColor" name="BrandGreen"/>
+<constraints>
+<constraint firstItem="Nav-st-Ico" firstAttribute="leading" secondItem="Nav-st-Now" secondAttribute="leading" constant="18" id="Nav-ic-Lft"/>
+<constraint firstItem="Nav-st-Ico" firstAttribute="centerY" secondItem="Nav-st-Now" secondAttribute="centerY" id="Nav-ic-Ctr"/>
+<constraint firstItem="Nav-st-Ico" firstAttribute="width" constant="42" id="Nav-ic-Wdt"/>
+<constraint firstItem="Nav-st-Ico" firstAttribute="height" constant="42" id="Nav-ic-Hgt"/>
+<constraint firstItem="Nav-st-Txt" firstAttribute="leading" secondItem="Nav-st-Ico" secondAttribute="trailing" constant="12" id="Nav-tx-Lft"/>
+<constraint firstAttribute="trailing" secondItem="Nav-st-Txt" secondAttribute="trailing" constant="18" id="Nav-tx-Rgt"/>
+<constraint firstItem="Nav-st-Txt" firstAttribute="top" secondItem="Nav-st-Now" secondAttribute="top" id="Nav-tx-Top"/>
+<constraint firstAttribute="bottom" secondItem="Nav-st-Txt" secondAttribute="bottom" id="Nav-tx-Btm"/>
+</constraints>
+</view>
+</subviews>
+<constraints>
+<constraint firstAttribute="height" constant="128" id="Nav-st-Hgt"/>
+<constraint firstItem="Nav-rt-Txt" firstAttribute="top" secondItem="Nav-st-Lst" secondAttribute="top" id="Nav-rt-Top"/>
+<constraint firstItem="Nav-rt-Txt" firstAttribute="leading" secondItem="Nav-st-Lst" secondAttribute="leading" id="Nav-rt-Lft"/>
+<constraint firstAttribute="trailing" secondItem="Nav-rt-Txt" secondAttribute="trailing" id="Nav-rt-Rgt"/>
+<constraint firstItem="Nav-st-Now" firstAttribute="top" secondItem="Nav-rt-Txt" secondAttribute="bottom" id="Nav-no-Top"/>
+<constraint firstItem="Nav-st-Now" firstAttribute="leading" secondItem="Nav-st-Lst" secondAttribute="leading" id="Nav-no-Lft"/>
+<constraint firstAttribute="trailing" secondItem="Nav-st-Now" secondAttribute="trailing" id="Nav-no-Rgt"/>
+<constraint firstAttribute="bottom" secondItem="Nav-st-Now" secondAttribute="bottom" id="Nav-no-Btm"/>
+<constraint firstItem="Nav-st-Now" firstAttribute="height" secondItem="Nav-rt-Txt" secondAttribute="height" multiplier="3" id="Nav-no-Rat"/>
+</constraints>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="18"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+</view>
 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="zYX-7e-e5U">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -204,6 +252,56 @@
 </constraints>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
+<stackView hidden="YES" id="walking-controls" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" userLabel="지도 버튼" axis="vertical">
+<rect key="frame" x="334" y="591" width="44" height="148" />
+<subviews>
+<button id="walking-locate" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+<rect key="frame" x="0" y="0" width="44" height="44" />
+<buttonConfiguration key="configuration" style="filled" cornerStyle="capsule" image="scope" catalog="system">
+<color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+<color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+</buttonConfiguration>
+<accessibility key="accessibilityConfiguration" label="현재 위치 따라가기" />
+<connections>
+<action selector="locateButtonDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="walking-locate-action" />
+</connections>
+<constraints>
+<constraint id="walking-locate-height" constant="44" firstAttribute="height" />
+</constraints>
+</button>
+<button id="walking-zoom-in" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+<rect key="frame" x="0" y="52" width="44" height="44" />
+<buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="plus" catalog="system">
+<color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+<color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+</buttonConfiguration>
+<accessibility key="accessibilityConfiguration" label="지도 확대" />
+<connections>
+<action selector="routeZoomDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="walking-zoom-in-action" />
+</connections>
+<constraints>
+<constraint id="walking-zoom-in-height" constant="44" firstAttribute="height" />
+</constraints>
+</button>
+<button id="walking-zoom-out" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+<rect key="frame" x="0" y="104" width="44" height="44" />
+<buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="minus" catalog="system">
+<color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+<color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+</buttonConfiguration>
+<accessibility key="accessibilityConfiguration" label="지도 축소" />
+<connections>
+<action selector="routeZoomDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="walking-zoom-out-action" />
+</connections>
+<constraints>
+<constraint id="walking-zoom-out-height" constant="44" firstAttribute="height" />
+</constraints>
+</button>
+</subviews>
+<constraints>
+<constraint id="map-controls-width" constant="44" firstAttribute="width" />
+</constraints>
+</stackView>
 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="YOj-LG-Mto">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <color key="backgroundColor" name="CardPaper"/>
@@ -220,9 +318,6 @@
 <action selector="locateButtonDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="R9C-3Z-wYJ"/>
 </connections>
 </button>
-<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="0" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="890-tF-Ljh">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<subviews>
 <stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="12" alignment="fill" distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="Ywp-p0-FE1">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -332,7 +427,7 @@
 </view>
 </subviews>
 </stackView>
-<view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="e4K-hh-2iV">
+<view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="e4K-hh-2iV" userLabel="도보 안내 하단 패널">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
 <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="10" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="5Ez-AC-kEN">
@@ -362,6 +457,19 @@
 <stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="12" alignment="fill" distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="0EK-iX-spw">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ovw-rt-Btn">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="backgroundColor" name="ChipBackground"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+<state key="normal" title="전체 경로">
+<color key="titleColor" name="BrandGreen"/>
+</state>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+<accessibility key="accessibilityConfiguration" label="전체 경로 보기"/>
+<connections>
+<action selector="routeOverviewDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="Ovw-rt-Act"/>
+</connections>
+</button>
 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Feo-Pv-uwd">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <color key="backgroundColor" name="ChipBackground"/>
@@ -396,17 +504,16 @@
 </subviews>
 </stackView>
 </subviews>
-<color key="backgroundColor" name="CardPaper"/>
+<color key="backgroundColor" name="BackgroundCream"/>
 <constraints>
-<constraint firstItem="5Ez-AC-kEN" firstAttribute="top" secondItem="e4K-hh-2iV" secondAttribute="top" constant="16" id="Mkd-5g-ose"/>
-<constraint firstItem="5Ez-AC-kEN" firstAttribute="leading" secondItem="e4K-hh-2iV" secondAttribute="leading" constant="16" id="uYO-TZ-Z1E"/>
-<constraint firstItem="5Ez-AC-kEN" firstAttribute="bottom" secondItem="e4K-hh-2iV" secondAttribute="bottom" constant="-16" id="Nuw-97-pUN"/>
-<constraint firstItem="5Ez-AC-kEN" firstAttribute="trailing" secondItem="e4K-hh-2iV" secondAttribute="trailing" constant="-16" id="ajc-dL-Mn8"/>
+<constraint firstItem="5Ez-AC-kEN" firstAttribute="top" secondItem="e4K-hh-2iV" secondAttribute="top" constant="14" id="Mkd-5g-ose"/>
+<constraint firstItem="5Ez-AC-kEN" firstAttribute="leading" secondItem="e4K-hh-2iV" secondAttribute="leading" constant="15" id="uYO-TZ-Z1E"/>
+<constraint firstItem="5Ez-AC-kEN" firstAttribute="bottom" secondItem="Rte-pn-Saf" secondAttribute="bottom" constant="-12" id="Nuw-97-pUN"/>
+<constraint firstItem="5Ez-AC-kEN" firstAttribute="trailing" secondItem="e4K-hh-2iV" secondAttribute="trailing" constant="-15" id="ajc-dL-Mn8"/>
 </constraints>
-<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="20"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+<viewLayoutGuide key="safeArea" id="Rte-pn-Saf"/>
+<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="24"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
-</subviews>
-</stackView>
 <view hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ResultsSheetContentGuide" userLabel="결과 시트 표시 영역">
 <rect key="frame" x="0.0" y="400" width="393" height="390"/>
 </view>
@@ -652,6 +759,9 @@
 <constraint firstItem="I90-IJ-zLi" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="6eG-PN-rEP"/>
 <constraint firstItem="I90-IJ-zLi" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="61t-Bi-moo"/>
 <constraint firstItem="I90-IJ-zLi" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="ECQ-NO-A1J"/>
+<constraint firstItem="Nav-st-Lst" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" constant="8" id="Nav-st-Top"/>
+<constraint firstItem="Nav-st-Lst" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="Nav-st-Lft"/>
+<constraint firstItem="Nav-st-Lst" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="Nav-st-Rgt"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" constant="8" id="yoO-mr-ZMq"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="kfN-li-ML9"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="th1-jr-3b5"/>
@@ -660,11 +770,16 @@
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="top" secondItem="MapRegionButton" secondAttribute="bottom" constant="8" id="Z4V-Ot-nWx"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="YTb-EQ-gIN"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="2i6-cp-nWq"/>
-<constraint firstItem="890-tF-Ljh" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="1Ia-2a-RQ0"/>
-<constraint firstItem="890-tF-Ljh" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" constant="-12" id="8V1-so-k8K"/>
-<constraint firstItem="890-tF-Ljh" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="mDB-rX-1E1"/>
+<constraint firstItem="e4K-hh-2iV" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="Rte-pn-Lft"/>
+<constraint firstItem="e4K-hh-2iV" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="Rte-pn-Rgt"/>
+<constraint firstItem="e4K-hh-2iV" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="Rte-pn-Btm"/>
+<constraint firstItem="Ywp-p0-FE1" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="1Ia-2a-RQ0"/>
+<constraint firstItem="Ywp-p0-FE1" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" constant="-12" id="8V1-so-k8K"/>
+<constraint firstItem="Ywp-p0-FE1" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="mDB-rX-1E1"/>
+<constraint firstItem="walking-controls" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-15" id="map-controls-right"/>
+<constraint firstItem="walking-controls" firstAttribute="bottom" secondItem="e4K-hh-2iV" secondAttribute="top" constant="-12" id="map-controls-bottom"/>
 <constraint firstItem="YOj-LG-Mto" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="2WY-hr-0xZ"/>
-<constraint firstItem="YOj-LG-Mto" firstAttribute="bottom" secondItem="890-tF-Ljh" secondAttribute="top" constant="-12" id="SEi-iz-mUf"/>
+<constraint firstItem="YOj-LG-Mto" firstAttribute="bottom" secondItem="Ywp-p0-FE1" secondAttribute="top" constant="-12" id="SEi-iz-mUf"/>
 <constraint firstItem="qDs-1N-vbu" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="CfH-Je-9Un"/>
 <constraint firstItem="qDs-1N-vbu" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="PsP-PA-NGV"/>
 <constraint firstItem="qDs-1N-vbu" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="gjw-xJ-7hA"/>
@@ -692,16 +807,26 @@
 <outlet property="sheetConditionsButton" destination="SheetConditionsButton" id="SheetConditionsButtonOutlet"/>
 <outlet property="searchBarPrompt" destination="7Ji-m2-P8k" id="MapSearchPromptOutlet"/>
 <outlet property="searchBarView" destination="zYX-7e-e5U" id="6AK-st-Mo6"/>
+<outlet property="routeControls" destination="walking-controls" id="out-route-controls"/>
+<outlet property="routeLocateButton" destination="walking-locate" id="out-route-locate"/>
+<outlet property="routeZoomInButton" destination="walking-zoom-in" id="out-route-in"/>
+<outlet property="routeZoomOutButton" destination="walking-zoom-out" id="out-route-out"/>
 <outlet property="locateButton" destination="YOj-LG-Mto" id="HVK-cU-yce"/>
 <outlet property="statusBannerView" destination="QfG-RJ-kwm" id="OqZ-vR-EbB"/>
 <outlet property="statusSpinner" destination="jUe-Na-Gyb" id="dpY-Zl-e4l"/>
 <outlet property="statusLabel" destination="vMs-JY-Fai" id="Ncq-PD-Xhw"/>
 <outlet property="statusRetryButton" destination="Y66-Am-YsB" id="toT-PY-nqO"/>
 <outlet property="cardsStackView" destination="Ywp-p0-FE1" id="ceW-KE-c6o"/>
+<outlet property="directionsHeader" destination="Nav-rt-Txt" id="Nav-rt-Out"/>
+<outlet property="directionsIcon" destination="Nav-st-Ico" id="Nav-ic-Out"/>
+<outlet property="directionsMessage" destination="Nav-st-Txt" id="Nav-tx-Out"/>
+<outlet property="directionsCard" destination="Nav-st-Lst" id="Nav-ls-Out"/>
+<outlet property="directionsHeight" destination="Nav-st-Hgt" id="Nav-ht-Out"/>
 <outlet property="routePanelView" destination="e4K-hh-2iV" id="z0w-Ue-x8E"/>
 <outlet property="routeTitleLabel" destination="t2e-qh-esv" id="zdL-mi-8hX"/>
 <outlet property="routeInfoLabel" destination="INF-MY-Ndg" id="Oxo-f7-NbR"/>
 <outlet property="routeSpinner" destination="HGa-c5-1Rm" id="Oz4-GH-oyg"/>
+<outlet property="routeOverviewButton" destination="Ovw-rt-Btn" id="Ovw-rt-Out"/>
 <outlet property="routeRetryButton" destination="Feo-Pv-uwd" id="Ppd-4S-aGK"/>
 <outlet property="routeEndButton" destination="1Hb-cQ-EWN" id="A4j-Nt-NQV"/>
 <outlet property="resultsSheetView" destination="qDs-1N-vbu" id="dp0-RZ-glU"/>
@@ -1057,6 +1182,9 @@
 </scene>
 </scenes>
 <resources>
+<image name="minus" catalog="system" width="128" height="128" />
+<image name="plus" catalog="system" width="128" height="128" />
+<image name="scope" catalog="system" width="128" height="128" />
 <image name="arrow.right" catalog="system" width="128" height="128"/>
 <image name="chevron.right" catalog="system" width="128" height="128"/>
 <image name="clock.arrow.trianglehead.counterclockwise.rotate.90" catalog="system" width="128" height="128"/>

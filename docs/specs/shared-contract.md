@@ -44,7 +44,7 @@ protocol FavoritesStore {
 | `PlaceDetails` | `address: String?`, `summary: String?`, `imageURL: URL?`, `rating: Double?`, `reviewCount: Int?`, `openingHoursText: String?`, `priceKRWPerPerson: Int?`. |
 | `Recommendation` | `activityName: String`, `reason: String`, `estimatedDurationSeconds: Int?`, `estimatedCostKRWPerPerson: Int?`. |
 | `FavoritePlace` | `place: Place`, `recommendation: Recommendation?`. 저장할 활동은 별도 필드의 값을 사용. |
-| `WalkingRoute` | `coordinates: [Coordinate]`, `distanceMeters: Int`, `expectedTravelTimeSeconds: Int`. |
+| `WalkingRoute` | `coordinates: [Coordinate]`, `distanceMeters: Int`, `expectedTravelTimeSeconds: Int`, `guidanceByIndex: [Int: String]`. 구간 시작 좌표의 순번별 안내 문구이며 기본값은 빈 사전이다. |
 
 ## 검색과 경로 상태
 

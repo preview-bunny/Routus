@@ -16,6 +16,32 @@ struct PlaceDetailViewModel {
   /// 숫자를 한국어 표기 방식으로 표시하기 위한 지역 설정입니다.
   private let locale = Locale(identifier: "ko_KR")
 
+  /// 상세에 전달된 좌표를 우선하고 행정 구역 중심은 목적지에서 제외한다.
+  var destinationCoordinate: Coordinate? {
+    if let point = self.coordinate {
+      return Coordinate(latitude: point.latitude, longitude: point.longitude)
+    }
+    guard self.place.isApproximateLocation != true,
+      let latitude = self.place.latitude, let longitude = self.place.longitude else { return nil }
+    return Coordinate(latitude: latitude, longitude: longitude)
+  }
+
+  /// 상세의 장소 정보와 주소로 확인한 좌표를 하나의 목적지로 묶는다.
+  ///
+  /// - Parameter coordinate: 장소 또는 상세 주소에서 얻은 좌표다.
+  /// - Returns: 안내할 장소의 이름과 주소를 유지한 목적지다.
+  func destination(at coordinate: Coordinate) -> Place {
+    return Place(
+      id: self.place.id,
+      name: self.place.name,
+      category: self.place.category,
+      coordinate: coordinate,
+      distanceMeters: self.distanceMeters,
+      details: self.place.details,
+      recommendation: nil
+    )
+  }
+
   /// 평점과 리뷰 수 중 제공된 항목을 조합한 문구입니다.
   var ratingText: String {
     /// 소수점 아래 한 자리까지 표시한 평점입니다.
@@ -446,18 +472,8 @@ final class PlaceDetailViewController: UIViewController {
     /// 좌표가 없을 때 검색할 주소입니다.
     let address = viewModel.place.details?.address?
       .trimmingCharacters(in: .whitespacesAndNewlines)
-    /// 검색 기준점과 구분되는 목적지 좌표입니다.
-    var coordinate: Coordinate?
-    /// 상세 화면에 별도로 전달된 우선 좌표입니다.
-    if let point = viewModel.coordinate {
-      coordinate = Coordinate(latitude: point.latitude, longitude: point.longitude)
-    } else if viewModel.place.isApproximateLocation != true,
-      /// 행정 구역 중심이 아닌 장소의 위도이며 단위는 도입니다.
-      let latitude = viewModel.place.latitude,
-      /// 장소의 경도이며 단위는 도입니다.
-      let longitude = viewModel.place.longitude {
-      coordinate = Coordinate(latitude: latitude, longitude: longitude)
-    }
+    /// 미니 지도와 안내에 공통으로 사용할 정확한 장소 좌표다.
+    let coordinate = viewModel.destinationCoordinate
     guard coordinate != nil || address?.isEmpty == false else {
       self.mapMessageLabel.text = "위치 정보 없음"
       return
@@ -511,16 +527,16 @@ final class PlaceDetailViewController: UIViewController {
     self.mapCallout.isHidden = true
   }
 
-  /// 길안내 입력 화면에 선택한 장소의 주소를 전달합니다.
+  /// 단독으로 연 장소 상세에서도 목적지와 안내 시작 동작을 연결한다.
   ///
   /// - Parameters:
   ///   - segue: 스토리보드에서 실행한 화면 전환입니다.
   ///   - sender: 전환을 요청한 객체입니다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    /// 메인 지도와 별도로 연 길안내 입력 화면입니다.
-    let preview = segue.destination as? WalkingDirectionsViewController
-    preview?.destinationAddress = self.viewModel?.place.details?.address
+    guard let editor = segue.destination as? WalkingDirectionsViewController,
+      let detail = self.viewModel else { return }
+    MainMapCoordinator.prepareStandaloneDirections(editor, detail: detail)
   }
 
   /// 이전 화면으로 돌아가거나 모달을 닫을 수 있는지 나타냅니다.

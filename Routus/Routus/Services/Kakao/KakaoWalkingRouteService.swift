@@ -33,8 +33,16 @@ nonisolated struct KakaoWalkingRouteResponse: Decodable {
 
   /// 도보 경로 구간 안의 안내 단계 한 개.
   struct Step: Decodable {
+    /// 이 구간의 시작점에서 수행할 동작이다.
+    let properties: StepProperties?
     /// 안내 단계가 지나는 좌표.
     let path: Path?
+  }
+
+  /// 도보 안내에 필요한 구간별 부가 정보다.
+  struct StepProperties: Decodable {
+    /// 회전이나 횡단보도 등 해당 단계의 안내 문구다.
+    let guidance: String?
   }
 
   /// 안내 단계가 지나는 좌표 목록.
@@ -99,35 +107,30 @@ nonisolated struct KakaoWalkingRouteService: WalkingRouteService {
       throw ServiceError.noRoute
     }
 
-    /// 모든 안내 단계의 좌표를 이은 목록.
-    let points = (route.legs ?? [])
-      .flatMap { $0.steps ?? [] }
-      .flatMap { $0.path?.points ?? [] }
-      .compactMap { pair -> Coordinate? in
-        guard pair.count >= 2 else {
-          return nil
+    /// 구간 경계에서 같은 점을 두 번 기록하지 않은 경로다.
+    var points: [Coordinate] = []
+    /// 경로의 각 단계가 시작하는 지점과 안내 문구다.
+    var guidance: [Int: String] = [:]
+    for step in (route.legs ?? []).flatMap({ $0.steps ?? [] }) {
+      /// 유효한 첫 좌표에만 구간 안내를 붙인다.
+      var isFirst = true
+      for pair in step.path?.points ?? [] where pair.count >= 2 {
+        /// 응답의 경도와 위도 순서를 앱 좌표로 변환한다.
+        let point = Coordinate(latitude: pair[1], longitude: pair[0])
+        if points.last != point { points.append(point) }
+        if isFirst, let text = step.properties?.guidance, !text.isEmpty {
+          guidance[points.count - 1] = text
         }
-        return Coordinate(latitude: pair[1], longitude: pair[0])
+        isFirst = false
       }
-
-    guard points.count >= 2 else {
-      throw ServiceError.noRoute
     }
+    guard points.count >= 2 else { throw ServiceError.noRoute }
 
     return WalkingRoute(
-      coordinates: Self.removingConsecutiveDuplicates(points),
+      coordinates: points,
       distanceMeters: route.properties?.totalDistance ?? 0,
-      expectedTravelTimeSeconds: route.properties?.totalTime ?? 0
+      expectedTravelTimeSeconds: route.properties?.totalTime ?? 0,
+      guidanceByIndex: guidance
     )
-  }
-
-  /// 단계 경계에서 겹치는 좌표를 제거한다.
-  private static func removingConsecutiveDuplicates(_ points: [Coordinate]) -> [Coordinate] {
-    /// 중복을 제거한 좌표 목록.
-    var result: [Coordinate] = []
-    for point in points where result.last != point {
-      result.append(point)
-    }
-    return result
   }
 }

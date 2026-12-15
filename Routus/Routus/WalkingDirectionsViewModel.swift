@@ -37,6 +37,8 @@ final class WalkingDirectionsViewModel {
 
   /// 상세 화면에서 선택한 장소입니다.
   let destination: Place?
+  /// 내 위치만 보는 동안 보관하는 이전 지도 범위와 미리보기 카드 표시 상태다.
+  private(set) var savedRouteView: (camera: MapCamera, showsPreview: Bool)?
   /// 직접 선택한 검색 결과를 입력란별로 보관합니다.
   private var selections: [Field: Place] = [:]
 
@@ -59,6 +61,30 @@ final class WalkingDirectionsViewModel {
     self.regions = dependencies.regionSearchService
     self.places = dependencies.placeSearchService
     self.destination = destination
+  }
+
+  /// 기존 경로 화면을 보관하고 현재 위치에 맞춘 카메라를 만든다.
+  ///
+  /// - Parameters:
+  ///   - coordinate: 확인한 기기 위치다.
+  ///   - camera: 전환 전 지도 중심, 확대 단계와 회전각이다.
+  ///   - showsPreview: 미리보기 카드가 열려 있는지 나타낸다.
+  /// - Returns: 기존 확대 단계와 방향을 유지한 내 위치 카메라다.
+  func focusOnLocation(
+    _ coordinate: Coordinate,
+    camera: MapCamera,
+    showsPreview: Bool
+  ) -> MapCamera {
+    self.savedRouteView = (camera, showsPreview)
+    return MapCamera(center: coordinate, zoomLevel: camera.zoomLevel, rotation: camera.rotation)
+  }
+
+  /// 내 위치 보기를 끝내고 이전 경로 화면 정보를 한 번만 반환한다.
+  ///
+  /// - Returns: 복원할 지도와 카드 상태다. 내 위치 보기가 아니면 nil이다.
+  func restoreRouteView() -> (camera: MapCamera, showsPreview: Bool)? {
+    defer { self.savedRouteView = nil }
+    return self.savedRouteView
   }
 
   /// 후보에서 선택한 장소를 해당 입력란에 연결합니다.
@@ -93,6 +119,23 @@ final class WalkingDirectionsViewModel {
     return text == Self.currentLocation || text == self.locationAddress
   }
 
+  /// 미리보기나 상세의 좌표가 없을 때만 상세 주소를 검색해 안내 목적지를 정한다.
+  ///
+  /// - Parameters:
+  ///   - preview: 미리보기에서 확인한 도착 장소다.
+  ///   - address: 상세 화면에서 전달한 주소다.
+  /// - Returns: 현재 위치와 도착 장소다.
+  /// - Throws: 위치를 얻지 못하거나 주소 검색이 실패하면 오류를 던진다.
+  func guidanceEndpoints(
+    preview: Place?,
+    address: String
+  ) async throws -> (origin: Coordinate, destination: Place) {
+    if let place = preview ?? self.destination {
+      return (try await self.locationService.currentCoordinate(), place)
+    }
+    return try await self.endpoints(from: Self.currentLocation, to: address)
+  }
+
   /// 현재 위치를 요청한 경우에만 위치 권한을 확인합니다.
   ///
   /// - Parameters:
@@ -107,7 +150,7 @@ final class WalkingDirectionsViewModel {
     guard !from.isEmpty else { throw InputError.notFound(.origin) }
     guard !to.isEmpty else { throw InputError.notFound(.destination) }
 
-    /// 기기 위치 또는 직접 입력한 장소의 좌표다.
+    /// 기기 위치 또는 직접 입력한 장소의 좌표입니다.
     let origin: Coordinate
     if self.usesCurrentLocation(from) {
       origin = try await self.locationService.currentCoordinate()
