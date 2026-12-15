@@ -52,26 +52,31 @@ final class RecommendationPreviewCell: UITableViewCell {
   ///
   /// - Parameter place: 화면에 표시하거나 저장할 장소.
   func configure(with place: Place) {
-    self.titleLabel.text = place.recommendation?.activityName ?? place.name
-    self.placeLabel.text = place.recommendation == nil
-      ? place.category
-      : "\(place.name) · \(place.category)"
-    self.estimateLabel.text = self.estimate(for: place.recommendation)
+    /// 응답에 추천이 들어오기 전 미리보기에서 사용할 예시다.
+    let example = place.recommendation == nil
+    /// 활동, 시간, 비용을 표시할 추천 데이터다.
+    let recommendation = place.recommendation
+      ?? SamplePlaceSearchService.exampleRecommendation(for: place.category)
+    self.titleLabel.text = recommendation.activityName
+    self.placeLabel.text = "\(place.name) · \(place.category)"
+    /// 확인 가능한 시간과 비용을 조합한 문구다.
+    let estimate = self.estimate(for: recommendation)
+    self.estimateLabel.text = example ? "예시 · \(estimate)" : estimate
     self.estimateLabel.isHidden = self.estimateLabel.text?.isEmpty ?? true
-    self.loadPhoto(place.details?.imageURL)
+    self.loadPhoto(for: place)
   }
 
   /// 확인 가능한 시간과 비용을 한 줄로 조합한다.
   ///
   /// - Parameter recommendation: 장소에 연결된 추천 활동. 일반 장소에는 값이 없을 수 있다.
   /// - Returns: 시간과 비용 중 제공된 값들을 이어 붙인 문자열.
-  private func estimate(for recommendation: Recommendation?) -> String {
+  private func estimate(for recommendation: Recommendation) -> String {
     /// 분 단위로 올림한 예상 소요 시간 문구다.
-    let duration = recommendation?.estimatedDurationSeconds.map { seconds in
+    let duration = recommendation.estimatedDurationSeconds.map { seconds in
       "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
     }
     /// 원 단위의 1인 예상 비용 문구다.
-    let cost = recommendation?.estimatedCostKRWPerPerson.map { cost in
+    let cost = recommendation.estimatedCostKRWPerPerson.map { cost in
       "1인 \(cost.formatted())원"
     }
     return [duration, cost].compactMap { $0 }.joined(separator: " · ")
@@ -79,11 +84,14 @@ final class RecommendationPreviewCell: UITableViewCell {
 
   /// 이전 사진 요청을 취소하고 현재 장소 사진을 불러온다.
   ///
-  /// - Parameter url: 장소 사진을 가리키는 주소.
-  private func loadPhoto(_ url: URL?) {
+  /// - Parameter place: 사진을 표시할 장소.
+  private func loadPhoto(for place: Place) {
     self.photoTask?.cancel()
-    self.photoView.image = PlacePhoto.placeholder
-    guard let url else { return }
+    self.photoView.image = PlacePhoto.bundled(
+      category: place.category,
+      url: place.details?.imageURL
+    )
+    guard let url = place.details?.imageURL else { return }
     self.photoTask = Task { [weak self] in
       guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
       self?.photoView.image = image

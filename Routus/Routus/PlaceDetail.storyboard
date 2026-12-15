@@ -335,7 +335,9 @@
                                     <constraint firstAttribute="height" constant="44" id="detail-favorite-height"/>
                                     <constraint firstAttribute="width" constant="44" id="detail-favorite-width"/>
                                 </constraints>
-                                <state key="normal" image="heart" catalog="system"/>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                    <color key="baseBackgroundColor" systemColor="systemBackgroundColor"/>
+                                </buttonConfiguration>
                                 <connections>
                                     <action selector="saveFavorite" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-favorite-action"/>
                                 </connections>
@@ -403,7 +405,6 @@
         <image name="chevron.left" catalog="system" width="93" height="128"/>
         <image name="clock" catalog="system" width="128" height="128"/>
         <image name="fork.knife" catalog="system" width="91" height="128"/>
-        <image name="heart" catalog="system" width="128" height="111"/>
         <image name="map" catalog="system" width="128" height="116"/>
         <image name="mappin.and.ellipse" catalog="system" width="106" height="128"/>
         <image name="ruler" catalog="system" width="128" height="61"/>

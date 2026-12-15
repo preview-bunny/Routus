@@ -32,21 +32,18 @@ struct RecommendationFavoritesScreens {
   /// - Parameters:
   ///   - place: 화면에 표시하거나 저장할 장소.
   ///   - previewRouteOrigin: 미리보기 도보 경로의 출발 좌표.
-  ///   - onStartWalkingRoute: 현재 장소로 길찾기를 시작할 때 실행할 동작.
   /// - Returns: 추천 상세 화면.
   func recommendation(
     place: Place,
-    previewRouteOrigin: Coordinate? = nil,
-    onStartWalkingRoute: @escaping (Place) -> Void
+    previewRouteOrigin: Coordinate? = nil
   ) -> RecommendationDetailViewController {
     /// 추천 상세 장면이 있는 스토리보드다.
     let storyboard = UIStoryboard(name: "RecommendationDetail", bundle: nil)
-    /// 추천 정보와 길찾기 동작을 연결할 화면이다.
+    /// 추천 정보와 경로 미리보기 출발점을 연결할 화면이다.
     let controller = storyboard.instantiateViewController(identifier: "RecommendationDetail")
       as RecommendationDetailViewController
     controller.viewModel = RecommendationDetailViewModel(place: place, store: self.store)
     controller.previewRouteOrigin = previewRouteOrigin
-    controller.onStartWalkingRoute = onStartWalkingRoute
     controller.hidesBottomBarWhenPushed = true
     return controller
   }

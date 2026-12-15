@@ -217,7 +217,8 @@ final class RecommendationFavoritesPreview: UITabBarController {
     let controller = screens.recommendation(
       place: place,
       previewRouteOrigin: SamplePlaceSearchService.center
-    ) { [weak self] destination in
+    )
+    controller.onPreviewWalkingRoute = { [weak self] destination in
       self?.resultSheet?.presentedViewController?.showRoutusMessage(
         "길찾기",
         message: "\(destination.name)의 도보 안내는 지도 통합 시 제공돼요."

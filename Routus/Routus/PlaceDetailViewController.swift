@@ -136,7 +136,9 @@ final class PlaceDetailViewController: UIViewController {
   private var viewModel: PlaceDetailViewModel?
 
   /// 선택한 장소의 저장을 요청하고 실패 시 오류를 전달하는 함수입니다.
-  private var onSaveFavorite: ((PlaceDetail) throws -> Void)?
+  private var onToggleFavorite: ((PlaceDetail) throws -> Bool)?
+  /// 저장과 취소 결과를 짧게 표시합니다.
+  private let favoriteToast = FavoriteToast()
   /// 선택한 목적지까지 도보 길찾기를 요청하는 함수입니다.
   private var onStartWalkingRoute: ((PlaceDetail) -> Void)?
 
@@ -211,31 +213,22 @@ final class PlaceDetailViewController: UIViewController {
   /// - Parameters:
   ///   - place: 검색 또는 즐겨찾기에서 선택한 장소입니다.
   ///   - isFavorite: 이미 즐겨찾기에 저장한 장소인지 나타냅니다.
-  ///   - onSaveFavorite: 원본 장소를 저장하고 실패 시 오류를 던지는 함수입니다.
+  ///   - onToggleFavorite: 원본 장소의 저장 여부를 전환하고 새 상태를 반환합니다.
   ///   - onStartWalkingRoute: 원본 장소까지 도보 길찾기를 요청하는 함수입니다.
   func configure(
     with place: Place,
     isFavorite: Bool = false,
-    onSaveFavorite: @escaping (Place) throws -> Void,
+    onToggleFavorite: @escaping (Place) throws -> Bool,
     onStartWalkingRoute: @escaping (Place) -> Void
   ) {
-    /// 미니 지도 조회 전에도 선택한 장소의 좌표를 유지하는 상세 정보입니다.
-    let detail = PlaceDetail(
-      id: place.id,
-      name: place.name,
-      category: place.category,
-      purpose: nil,
-      details: place.details,
-      latitude: place.coordinate.latitude,
-      longitude: place.coordinate.longitude
-    )
     self.configure(
       with: PlaceDetailViewModel(
-        place: detail,
+        place: PlaceDetail(place),
         distanceMeters: place.distanceMeters,
+        coordinate: (place.coordinate.latitude, place.coordinate.longitude),
         isFavorite: isFavorite
       ),
-      onSaveFavorite: { _ in try onSaveFavorite(place) },
+      onToggleFavorite: { _ in try onToggleFavorite(place) },
       onStartWalkingRoute: { _ in onStartWalkingRoute(place) }
     )
   }
@@ -244,15 +237,15 @@ final class PlaceDetailViewController: UIViewController {
   ///
   /// - Parameters:
   ///   - viewModel: 상세 화면에 표시할 장소와 상태입니다.
-  ///   - onSaveFavorite: 장소를 저장하고 실패 시 오류를 던지는 함수입니다.
+  ///   - onToggleFavorite: 장소의 저장 여부를 전환하고 새 상태를 반환합니다.
   ///   - onStartWalkingRoute: 길찾기 요청을 처리하며 생략하면 길안내 입력 화면을 직접 엽니다.
   func configure(
     with viewModel: PlaceDetailViewModel,
-    onSaveFavorite: ((PlaceDetail) throws -> Void)? = nil,
+    onToggleFavorite: ((PlaceDetail) throws -> Bool)? = nil,
     onStartWalkingRoute: ((PlaceDetail) -> Void)? = nil
   ) {
     self.viewModel = viewModel
-    self.onSaveFavorite = onSaveFavorite
+    self.onToggleFavorite = onToggleFavorite
     self.onStartWalkingRoute = onStartWalkingRoute
     if self.isViewLoaded {
       self.render()
@@ -366,25 +359,19 @@ final class PlaceDetailViewController: UIViewController {
     self.renderMap(for: viewModel)
   }
 
-  /// 저장 여부에 따라 하트 모양과 버튼 사용 가능 여부를 갱신합니다.
+  /// 저장 여부에 따라 빨간 하트 모양과 접근성 안내를 갱신합니다.
   ///
   /// - Parameter isSaved: 이미 즐겨찾기에 저장했는지 나타냅니다.
   private func renderFavorite(isSaved: Bool) {
-    self.favoriteButton.configuration = self.photoButtonConfiguration(
-      symbol: isSaved ? "heart.fill" : "heart",
-      tint: .systemRed
-    )
-
-    /// 화면 읽기 기능으로 안내할 즐겨찾기 상태입니다.
-    let label = isSaved ? "즐겨찾기 저장됨" : "즐겨찾기에 저장"
-    self.favoriteButton.accessibilityLabel = label
-    self.favoriteButton.isUserInteractionEnabled = !isSaved
-    if isSaved {
-      self.favoriteButton.accessibilityTraits.insert(.notEnabled)
-    }
-    else {
-      self.favoriteButton.accessibilityTraits.remove(.notEnabled)
-    }
+    /// 저장 여부에 해당하는 하트 아이콘 이름입니다.
+    let symbol = isSaved ? "heart.fill" : "heart"
+    /// 스토리보드의 버튼에 적용할 빨간 하트 이미지입니다.
+    let image = UIImage(systemName: symbol)?
+      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+    self.favoriteButton.configuration?.preferredSymbolConfigurationForImage =
+      UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+    self.favoriteButton.configuration?.image = image
+    self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 
   /// 기본 이미지를 먼저 표시하고 대표 사진을 받으면 교체합니다.
@@ -395,23 +382,21 @@ final class PlaceDetailViewController: UIViewController {
 
     /// 사진이 없거나 불러오지 못한 경우 사용할 기본 이미지 이름입니다.
     let assetName = place.purpose?.imageAssetName ?? "PlaceDetailRest"
-    self.heroImageView.image = UIImage(named: assetName)
-    self.heroImageView.accessibilityLabel = "\(place.name) 대표 사진"
+    self.heroImageView.image = PlacePhoto.bundled(
+      category: place.category,
+      url: place.details?.imageURL,
+      defaultAsset: assetName
+    )
+    self.heroImageView.accessibilityLabel = "\(place.name) 임시 사진"
 
     /// 대표 사진을 내려받을 주소입니다.
     guard let url = place.details?.imageURL else { return }
     self.photoTask = Task { [weak self] in
-      /// 대표 사진의 원본 데이터와 서버 응답입니다.
-      guard let (data, response) = try? await URLSession.shared.data(from: url),
-        /// 다운로드 성공 여부를 판별할 HTTP 응답입니다.
-        let httpResponse = response as? HTTPURLResponse,
-        (200..<300).contains(httpResponse.statusCode),
-        !Task.isCancelled,
-        /// 다운로드한 데이터에서 읽은 대표 사진입니다.
-        let image = UIImage(data: data) else {
-        return
-      }
+      guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
       self?.heroImageView.image = image
+      if url.scheme != "routus-sample" {
+        self?.heroImageView.accessibilityLabel = "\(place.name) 대표 사진"
+      }
     }
   }
 
@@ -559,22 +544,24 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 즐겨찾기 저장에 성공한 경우에만 화면을 저장 상태로 바꿉니다.
+  /// 저장소에서 상태 전환이 성공하면 하트와 안내를 갱신합니다.
   @IBAction private func saveFavorite() {
     /// 즐겨찾기에 저장할 장소입니다.
     guard let place = self.viewModel?.place else { return }
 
-    /// 호출한 화면에서 전달한 저장 함수입니다.
-    guard let onSaveFavorite = self.onSaveFavorite else {
-      self.showMessage("지금은 즐겨찾기에 저장할 수 없어요.")
+    /// 호출한 화면에서 전달한 저장 상태 전환 함수입니다.
+    guard let onToggleFavorite = self.onToggleFavorite else {
+      self.showMessage("지금은 즐겨찾기를 변경할 수 없어요.")
       return
     }
     do {
-      try onSaveFavorite(place)
-      self.viewModel?.isFavorite = true
-      self.renderFavorite(isSaved: true)
+      /// 상태 전환 후 실제로 저장되어 있는지 나타냅니다.
+      let isSaved = try onToggleFavorite(place)
+      self.viewModel?.isFavorite = isSaved
+      self.renderFavorite(isSaved: isSaved)
+      self.favoriteToast.show(saved: isSaved, in: self.view)
     } catch {
-      self.showMessage("즐겨찾기에 저장하지 못했어요. 다시 시도해 주세요.")
+      self.showMessage("즐겨찾기를 변경하지 못했어요. 다시 시도해 주세요.")
     }
   }
 

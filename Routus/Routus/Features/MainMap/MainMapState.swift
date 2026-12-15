@@ -67,6 +67,8 @@ nonisolated struct MapBrowsingSnapshot: Equatable, Sendable {
   var selectedPlaceID: String?
   /// 상세 진입 전의 결과 목록 스크롤 위치.
   var resultsScrollOffset: Double
+  /// 상세 진입 전의 추천 결과 묶음.
+  var recommendationPage: RecommendationResultsPage
 }
 
 // MARK: - 화면 표시용 값

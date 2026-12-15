@@ -6,8 +6,8 @@ final class AppCoordinator {
   private enum Tab: Int {
     /// 메인 지도가 있는 홈 탭.
     case home
-    /// AI 루트 탭.
-    case aiRoute
+    /// 즐겨찾기 탭.
+    case favorites
     /// 마이페이지 탭.
     case my
   }
@@ -31,8 +31,6 @@ final class AppCoordinator {
 
   /// 탭 아이콘을 설정하고 홈 탭의 메인 지도 Coordinator를 연결한다.
   func start() {
-    self.configureTabBarItems()
-
     guard let homeNavigation = self.navigationController(for: .home),
           let mapViewController = homeNavigation.viewControllers.first as? MainMapViewController
     else {
@@ -44,17 +42,33 @@ final class AppCoordinator {
       navigationController: homeNavigation,
       dependencies: self.dependencies
     )
-    coordinator.onShowAIRoute = { [weak self] in
-      self?.tabBarController.selectedIndex = Tab.aiRoute.rawValue
-    }
     coordinator.onShowHome = { [weak self] in
       self?.tabBarController.selectedIndex = Tab.home.rawValue
     }
     coordinator.start(with: mapViewController)
     self.mainMapCoordinator = coordinator
+    self.installFavoritesTab(using: coordinator)
+    self.configureTabBarItems()
   }
 
   // MARK: Private
+
+  /// 가운데 탭에 즐겨찾기를 연결하고 목록에서 선택한 장소의 상세를 엽니다.
+  ///
+  /// - Parameter coordinator: 공통 장소 상세에 데이터와 길찾기 동작을 전달합니다.
+  private func installFavoritesTab(using coordinator: MainMapCoordinator) {
+    /// 즐겨찾기 탭의 내비게이션과 목록을 구성한 스토리보드입니다.
+    let storyboard = UIStoryboard(name: "Favorites", bundle: nil)
+    /// 즐겨찾기 목록에서 열었던 상세를 같은 탭에 쌓는 내비게이션입니다.
+    guard let navigation = storyboard.instantiateInitialViewController()
+      as? UINavigationController,
+          let favorites = navigation.topViewController as? FavoritesViewController else { return }
+    if case let .success(store) = self.dependencies.favoritesStore {
+      favorites.viewModel = FavoritesViewModel(store: store)
+    }
+    favorites.coordinator = coordinator
+    self.tabBarController.viewControllers?[Tab.favorites.rawValue] = navigation
+  }
 
   /// 탭에 해당하는 내비게이션 컨트롤러를 찾는다.
   ///
@@ -74,8 +88,8 @@ final class AppCoordinator {
     /// 탭, 제목, 기본·선택 아이콘 이름 묶음 목록.
     let items: [(Tab, String, String, String)] = [
       (.home, "홈", "map", "map.fill"),
-      (.aiRoute, "AI 루트", "sparkles", "sparkles"),
-      (.my, "마이", "person", "person.fill")
+      (.favorites, "즐겨찾기", "heart", "heart.fill"),
+      (.my, "마이페이지", "person", "person.fill")
     ]
     for (tab, title, symbol, selectedSymbol) in items {
       self.navigationController(for: tab)?.tabBarItem = UITabBarItem(

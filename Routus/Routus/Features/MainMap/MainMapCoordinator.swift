@@ -11,8 +11,6 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: Properties
 
-  /// 탭 전환은 `AppCoordinator`가 맡는다.
-  var onShowAIRoute: (() -> Void)?
   /// 홈 탭으로 전환을 요청하는 동작.
   var onShowHome: (() -> Void)?
 
@@ -34,6 +32,8 @@ final class MainMapCoordinator: NSObject {
   private var isReturningFromKeywordSearch = false
   /// 메인 지도로 복귀한 뒤 지역 선택 시트에 보여줄 검색 결과다.
   private var pendingRegionQuery: RegionSelectionQuery?
+  /// 마지막으로 제출한 추천 조건이며 다음 입력 화면에 복원한다.
+  private var recommendationCriteria = RecommendationCriteria()
 
   /// 내비게이션 컨트롤러와 서비스 묶음으로 Coordinator와 ViewModel을 만든다.
   ///
@@ -72,6 +72,7 @@ final class MainMapCoordinator: NSObject {
     viewController.viewModel = self.viewModel
     viewController.coordinator = self
     viewController.mapDisplay = self.dependencies.makeMapDisplay()
+    viewController.favoritesStore = try? self.dependencies.favoritesStore.get()
 
     self.navigationController.delegate = self
     self.navigationController.setNavigationBarHidden(true, animated: false)
@@ -198,10 +199,26 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: - 화면 전환
 
-  /// AI 루트 탭으로 전환을 요청한다.
-  func showAIRoute() {
+  /// 이전 조건을 채운 추천 입력을 열고 기존 지도에서 조건 검색을 실행한다.
+  func showRecommendationConditions() {
+    guard let map = self.mainMapViewController,
+          self.navigationController.topViewController === map else { return }
+    guard let store = try? self.dependencies.favoritesStore.get() else {
+      map.showRoutusMessage("추천 화면을 준비하지 못했어요")
+      return
+    }
     self.cancelKeywordLookup()
-    self.onShowAIRoute?()
+    /// 마지막으로 적용한 조건을 채운 입력 화면이다.
+    let conditions = RecommendationFavoritesScreens(store: store)
+      .conditions(criteria: self.recommendationCriteria) { [weak self] criteria in
+        guard let self else { return }
+        self.recommendationCriteria = criteria
+        self.navigationController.popViewController(animated: true)
+        self.viewModel.submitSearch(
+          .conditions(center: self.viewModel.searchCenter, keyword: nil, filters: criteria.filters)
+        )
+      }
+    self.navigationController.pushViewController(conditions, animated: true)
   }
 
   /// 빈 입력칸으로 열리는 장소 검색 화면에 저장소와 제출·취소 동작을 전달한다.
@@ -241,12 +258,24 @@ final class MainMapCoordinator: NSObject {
 
   }
 
-  /// 선택한 장소를 메인 지도에 정의된 상세 세그웨이로 전달한다.
+  /// 선택한 장소와 검색 모드에 맞는 상세 화면을 연다.
   ///
   /// - Parameters:
-  ///   - place: 목록이나 마커에서 선택한 장소다.
-  ///   - mode: 선택한 장소의 검색 모드다. 현재 연결된 상세 화면은 모든 모드에서 공유한다.
-  func openPlace(_ place: Place, mode _: PlaceSearchMode) {
+  ///   - place: 지도 결과나 즐겨찾기에서 선택한 장소다.
+  ///   - mode: 장소가 나온 검색 모드다. 즐겨찾기는 일반 상세를 여는 `.keyword`를 사용한다.
+  func openPlace(_ place: Place, mode: PlaceSearchMode) {
+    /// 현재 탭에서 장소 상세를 열 내비게이션이다.
+    let activeNavigation = self.navigationController.tabBarController?.selectedViewController
+      as? UINavigationController ?? self.navigationController
+    if activeNavigation !== self.navigationController {
+      guard mode == .keyword,
+            let favorites = activeNavigation.topViewController as? FavoritesViewController else {
+        return
+      }
+      favorites.showPlaceDetail(for: place)
+      return
+    }
+
     /// 상세 세그웨이를 실행할 메인 지도 화면이다.
     guard let mainMapViewController = self.mainMapViewController,
           self.navigationController.topViewController === mainMapViewController
@@ -254,7 +283,17 @@ final class MainMapCoordinator: NSObject {
       return
     }
 
-    mainMapViewController.showPlaceDetail(for: place)
+    if mode == .conditions, let store = try? self.dependencies.favoritesStore.get() {
+      self.viewModel.prepareForDetailEntry()
+      /// 선택한 후보와 공용 저장소를 연결한 추천 상세다.
+      let detail = RecommendationFavoritesScreens(store: store).recommendation(place: place)
+      detail.onPrepareWalkingDirections = { [weak self] directions, destination in
+        self?.configureWalkingDirections(directions, destination: destination)
+      }
+      self.navigationController.pushViewController(detail, animated: true)
+    } else {
+      mainMapViewController.showPlaceDetail(for: place)
+    }
   }
 
   /// 탐색 상태를 보관하고 상세 화면에 선택한 장소를 전달한다.
@@ -264,15 +303,27 @@ final class MainMapCoordinator: NSObject {
   ///   - place: 목록이나 마커에서 선택한 장소다.
   func preparePlaceDetail(_ viewController: PlaceDetailViewController, place: Place) {
     self.viewModel.prepareForDetailEntry()
+    self.configurePlaceDetail(viewController, place: place)
+  }
+
+  /// 지도와 즐겨찾기에서 여는 공통 장소 상세에 저장·길찾기 동작을 연결한다.
+  ///
+  /// - Parameters:
+  ///   - viewController: 선택한 장소를 표시할 공통 상세 화면.
+  ///   - place: 사용자가 선택한 장소.
+  func configurePlaceDetail(_ viewController: PlaceDetailViewController, place: Place) {
+    /// 여러 화면에서 쓰는 즐겨찾기 저장소의 초기화 결과다.
+    let store = self.dependencies.favoritesStore
+    /// 이 장소 ID가 기존 즐겨찾기에 포함되어 있는지 나타낸다.
+    let isFavorite = (try? store.get().loadFavorites().contains { $0.place.id == place.id })
+      ?? false
     viewController.hidesBottomBarWhenPushed = true
     viewController.configure(
-      with: PlaceDetailViewModel(
-        place: PlaceDetail(place),
-        distanceMeters: place.distanceMeters,
-        coordinate: (place.coordinate.latitude, place.coordinate.longitude)
-      ),
-      onStartWalkingRoute: { [weak self] _ in
-        self?.startWalkingRoute(to: place)
+      with: place,
+      isFavorite: isFavorite,
+      onToggleFavorite: { try store.get().toggleFavorite($0) },
+      onStartWalkingRoute: { [weak self, weak viewController] place in
+        self?.startWalkingRoute(to: place, in: viewController?.navigationController)
       }
     )
   }
@@ -344,7 +395,18 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter place: 상세 화면에서 선택한 최초 목적지입니다.
   func startWalkingRoute(to place: Place) {
-    guard !(self.navigationController.topViewController is WalkingDirectionsViewController) else {
+    self.startWalkingRoute(to: place, in: nil)
+  }
+
+  /// 기존 길안내 화면을 장소 상세와 같은 내비게이션에서 엽니다.
+  ///
+  /// - Parameters:
+  ///   - place: 상세 화면에서 선택한 최초 목적지입니다.
+  ///   - navigation: 출발 탭의 내비게이션이며 생략하면 홈 탭을 사용합니다.
+  private func startWalkingRoute(to place: Place, in navigation: UINavigationController?) {
+    /// 길안내에서 뒤로 갈 때 원래 상세로 돌아가기 위한 내비게이션입니다.
+    let navigation = navigation ?? self.navigationController
+    guard !(navigation.topViewController is WalkingDirectionsViewController) else {
       return
     }
 
@@ -358,8 +420,20 @@ final class MainMapCoordinator: NSObject {
       return
     }
 
-    editor.configure(dependencies: self.dependencies, destination: place)
-    self.navigationController.pushViewController(editor, animated: true)
+    self.configureWalkingDirections(editor, destination: place)
+    navigation.pushViewController(editor, animated: true)
+  }
+
+  /// 길안내 화면에 선택한 목적지와 기존 앱 서비스를 전달한다.
+  ///
+  /// - Parameters:
+  ///   - viewController: 팀원이 구현한 공통 길안내 화면이다.
+  ///   - destination: 상세에서 선택한 도착 장소다.
+  private func configureWalkingDirections(
+    _ viewController: WalkingDirectionsViewController,
+    destination: Place
+  ) {
+    viewController.configure(dependencies: self.dependencies, destination: destination)
   }
 
   // MARK: - 안내
