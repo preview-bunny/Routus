@@ -21,15 +21,6 @@ final class WalkingDirectionsViewModel {
   /// 기기 위치를 출발지로 사용할 때 표시하는 문구입니다.
   static let currentLocation = "현재 위치"
 
-  // TODO: 실제 위치 연동을 복원할 때 초기값을 nil로 변경하고 강남역 좌표를 제거합니다.
-  /// 첫 진입 시에만 사용하는 테스트 출발지입니다.
-  ///
-  /// nil이면 기기 위치로 시작하며 출발지를 수정하면 임시 설정을 해제합니다.
-  private(set) var temporaryOrigin: (name: String, coordinate: Coordinate)? = (
-    name: "강남역",
-    coordinate: Coordinate(latitude: 37.497930, longitude: 127.027580)
-  )
-
   /// 기기 좌표의 주소를 조회하는 서비스입니다.
   private let addressService = KakaoLocationAddressService()
   /// 사용자가 직접 입력한 주소와 구별할 기기 위치의 표시 주소입니다.
@@ -46,6 +37,8 @@ final class WalkingDirectionsViewModel {
 
   /// 상세 화면에서 선택한 장소입니다.
   let destination: Place?
+  /// 내 위치만 보는 동안 보관하는 이전 지도 범위와 미리보기 카드 표시 상태다.
+  private(set) var savedRouteView: (camera: MapCamera, showsPreview: Bool)?
   /// 직접 선택한 검색 결과를 입력란별로 보관합니다.
   private var selections: [Field: Place] = [:]
 
@@ -70,6 +63,30 @@ final class WalkingDirectionsViewModel {
     self.destination = destination
   }
 
+  /// 기존 경로 화면을 보관하고 현재 위치에 맞춘 카메라를 만든다.
+  ///
+  /// - Parameters:
+  ///   - coordinate: 확인한 기기 위치다.
+  ///   - camera: 전환 전 지도 중심, 확대 단계와 회전각이다.
+  ///   - showsPreview: 미리보기 카드가 열려 있는지 나타낸다.
+  /// - Returns: 기존 확대 단계와 방향을 유지한 내 위치 카메라다.
+  func focusOnLocation(
+    _ coordinate: Coordinate,
+    camera: MapCamera,
+    showsPreview: Bool
+  ) -> MapCamera {
+    self.savedRouteView = (camera, showsPreview)
+    return MapCamera(center: coordinate, zoomLevel: camera.zoomLevel, rotation: camera.rotation)
+  }
+
+  /// 내 위치 보기를 끝내고 이전 경로 화면 정보를 한 번만 반환한다.
+  ///
+  /// - Returns: 복원할 지도와 카드 상태다. 내 위치 보기가 아니면 nil이다.
+  func restoreRouteView() -> (camera: MapCamera, showsPreview: Bool)? {
+    defer { self.savedRouteView = nil }
+    return self.savedRouteView
+  }
+
   /// 후보에서 선택한 장소를 해당 입력란에 연결합니다.
   ///
   /// - Parameters:
@@ -77,7 +94,6 @@ final class WalkingDirectionsViewModel {
   ///   - field: 출발지 또는 도착지 입력란 이름입니다.
   func select(_ place: Place?, for field: Field) {
     if field == .origin {
-      self.temporaryOrigin = nil
       self.locationAddress = nil
     }
     self.selections[field] = place
@@ -103,6 +119,23 @@ final class WalkingDirectionsViewModel {
     return text == Self.currentLocation || text == self.locationAddress
   }
 
+  /// 미리보기나 상세의 좌표가 없을 때만 상세 주소를 검색해 안내 목적지를 정한다.
+  ///
+  /// - Parameters:
+  ///   - preview: 미리보기에서 확인한 도착 장소다.
+  ///   - address: 상세 화면에서 전달한 주소다.
+  /// - Returns: 현재 위치와 도착 장소다.
+  /// - Throws: 위치를 얻지 못하거나 주소 검색이 실패하면 오류를 던진다.
+  func guidanceEndpoints(
+    preview: Place?,
+    address: String
+  ) async throws -> (origin: Coordinate, destination: Place) {
+    if let place = preview ?? self.destination {
+      return (try await self.locationService.currentCoordinate(), place)
+    }
+    return try await self.endpoints(from: Self.currentLocation, to: address)
+  }
+
   /// 현재 위치를 요청한 경우에만 위치 권한을 확인합니다.
   ///
   /// - Parameters:
@@ -117,12 +150,9 @@ final class WalkingDirectionsViewModel {
     guard !from.isEmpty else { throw InputError.notFound(.origin) }
     guard !to.isEmpty else { throw InputError.notFound(.destination) }
 
-    /// 임시 출발지, 기기 위치 또는 직접 입력한 장소의 좌표입니다.
+    /// 기기 위치 또는 직접 입력한 장소의 좌표입니다.
     let origin: Coordinate
-    /// 장소명 재검색 없이 사용할 초기 출발지입니다.
-    if let initial = self.temporaryOrigin, initial.name == from {
-      origin = initial.coordinate
-    } else if self.usesCurrentLocation(from) {
+    if self.usesCurrentLocation(from) {
       origin = try await self.locationService.currentCoordinate()
     } else {
       origin = try await self.resolve(

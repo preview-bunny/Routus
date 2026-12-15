@@ -315,6 +315,7 @@
                         <outlet property="routePanel" destination="walking-panel" id="out-walking-panel" />
                         <outlet property="standaloneBackControl" destination="walking-back-circle" id="out-walking-back-circle" />
                         <outlet property="standaloneBackHeight" destination="standalone-back-height" id="out-standalone-back-height" />
+                        <outlet property="locateButton" destination="walking-locate" id="out-walking-locate" />
                         <outlet property="zoomInButton" destination="walking-zoom-in" id="out-walking-zoom-in" />
                         <outlet property="zoomOutButton" destination="walking-zoom-out" id="out-walking-zoom-out" />
                         <outlet property="previewButton" destination="walking-preview" id="out-walking-preview" />

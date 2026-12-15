@@ -29,7 +29,7 @@ final class CoreLocationService: NSObject, LocationService, LocationAuthorizing 
   override init() {
     super.init()
     self.manager.delegate = self
-    self.manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    self.manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
   }
 
   // MARK: LocationAuthorizing
@@ -63,7 +63,7 @@ final class CoreLocationService: NSObject, LocationService, LocationAuthorizing 
       break
     }
 
-    if let cached = self.manager.location,
+    if let cached = self.manager.location, (0...30).contains(cached.horizontalAccuracy),
        abs(cached.timestamp.timeIntervalSinceNow) < Self.cachedLocationMaxAge {
       return Coordinate(
         latitude: cached.coordinate.latitude,
