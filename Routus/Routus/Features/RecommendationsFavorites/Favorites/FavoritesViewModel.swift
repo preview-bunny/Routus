@@ -20,14 +20,24 @@ struct FavoritesViewModel {
   /// 전체와 기본 분류 및 추가 분류를 표시 순서대로 제공한다.
   var categories: [String?] {
     /// 기본 분류 외에 저장한 장소에서 발견한 분류다.
-    let extra = Set(self.favorites.map(\.place.category)).subtracting(Self.defaultCategories)
+    let extra = Set(self.favorites.map { Self.filterName(for: $0.place.category) })
+      .subtracting(Self.defaultCategories)
     return [nil] + (Self.defaultCategories + extra.sorted()).map(Optional.some)
   }
 
   /// 현재 카테고리에 해당하는 즐겨찾기다.
   var visibleFavorites: [FavoritePlace] {
     guard let category = self.category else { return self.favorites }
-    return self.favorites.filter { $0.place.category == category }
+    return self.favorites.filter { Self.filterName(for: $0.place.category) == category }
+  }
+
+  /// 카페·산책·전시의 세부 이름을 같은 필터에 묶고 저장한 원본 이름은 유지한다.
+  ///
+  /// - Parameter category: 저장 장소가 가진 원래 카테고리다.
+  /// - Returns: 해당 장소를 표시할 필터 이름이다.
+  private static func filterName(for category: String) -> String {
+    PlaceCategoryGroup(category: category)?.favoritesFilterName
+      ?? category.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
   /// 현재 목록에서 편집을 시작할 수 있는지 나타낸다.

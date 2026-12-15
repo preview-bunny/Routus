@@ -8,20 +8,29 @@ struct RecommendationDetailViewModel {
   /// 현재 장소의 저장 상태를 조회하고 변경하는 저장소다.
   let store: FavoritesEditingStore
 
-  /// 추천 활동이 있으면 활동명으로 표시할 제목이다.
-  var title: String { self.place.recommendation?.activityName ?? self.place.name }
+  /// 이 상세에 예시 추천을 표시하는지 나타낸다.
+  var showsExample: Bool { self.place.recommendation == nil }
+  /// 실제 응답을 우선하고 수신 전에는 화면에 예시만 표시한다.
+  private var displayRecommendation: Recommendation {
+    self.place.recommendation ?? SamplePlaceSearchService.exampleRecommendation(
+      for: self.place.category
+    )
+  }
+
+  /// 추천 활동명으로 표시할 제목이다.
+  var title: String { self.displayRecommendation.activityName }
   /// 추천 이유를 우선해 표시할 상세 설명이다.
-  var reason: String? { self.place.recommendation?.reason ?? self.place.details?.summary }
+  var reason: String { self.displayRecommendation.reason }
 
   /// 예상 소요 시간을 분 단위로 표시한 문구다.
   var duration: String? {
-    guard let seconds = self.place.recommendation?.estimatedDurationSeconds else { return nil }
+    guard let seconds = self.displayRecommendation.estimatedDurationSeconds else { return nil }
     return "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
   }
 
   /// 예상 비용을 원 단위로 표시한 1인 비용 문구다.
   var cost: String? {
-    guard let cost = self.place.recommendation?.estimatedCostKRWPerPerson else { return nil }
+    guard let cost = self.displayRecommendation.estimatedCostKRWPerPerson else { return nil }
     return "1인 \(cost.formatted())원"
   }
 

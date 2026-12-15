@@ -45,16 +45,21 @@ final class FavoritePlaceCell: UITableViewCell {
     self.activityLabel.text = favorite.recommendation?.activityName
     self.activityLabel.isHidden = self.activityLabel.text?.isEmpty ?? true
 
-    self.ratingLabel.text = place.details?.rating.map {
-      "★ \($0.formatted(.number.precision(.fractionLength(1))))"
-    }
-    self.ratingLabel.isHidden = self.ratingLabel.text == nil
+    /// 평점 수신 전에는 배치를 확인할 수 있도록 예시 평점을 보여준다.
+    let rating = place.details?.rating ?? SamplePlaceSearchService.exampleRating
+    /// 표시할 별점과 한 자리 소수 문구다.
+    let ratingText = "★ \(rating.formatted(.number.precision(.fractionLength(1))))"
+    self.ratingLabel.text = place.details?.rating == nil ? "\(ratingText) 예시" : ratingText
+    self.ratingLabel.isHidden = false
     self.distanceLabel.text = place.distanceMeters.map { self.distanceText($0) }
     self.distanceLabel.isHidden = self.distanceLabel.text == nil
     self.showSelection(isEditing: isEditing, isMarked: isMarked)
 
     self.photoTask?.cancel()
-    self.photoView.image = PlacePhoto.placeholder
+    self.photoView.image = PlacePhoto.bundled(
+      category: place.category,
+      url: place.details?.imageURL
+    )
     guard let url = place.details?.imageURL else { return }
     self.photoTask = Task { [weak self] in
       guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }

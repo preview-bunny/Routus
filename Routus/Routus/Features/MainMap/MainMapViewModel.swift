@@ -78,6 +78,8 @@ final class MainMapViewModel {
   private var routeGeneration = 0
   /// 직전에 성공한 결과와 그 기준점. 같은 지역에서 실패했을 때 `이전 검색 결과`로 보여준다.
   private var lastSuccess: (request: PlaceSearchRequest, places: [Place])?
+  /// 현재 표시할 추천 결과 묶음이다.
+  private var recommendationPage = RecommendationResultsPage()
 
   /// 검색과 경로 서비스를 받아 ViewModel을 만든다.
   ///
@@ -108,8 +110,21 @@ final class MainMapViewModel {
     return self.routeState != .idle
   }
 
-  /// 보관 중인 검색 결과. 길찾기 중에도 유지한다.
+  /// 목록과 마커에 표시할 결과다. 추천에서는 현재 묶음만 돌려준다.
   var places: [Place] {
+    /// 조회에서 받은 전체 장소다.
+    let places = self.allPlaces
+    return self.resultMode == .conditions ? self.recommendationPage.places(in: places) : places
+  }
+
+  /// 같은 추천 결과에 다음 묶음이 있는지 나타낸다.
+  var canShowMoreRecommendations: Bool {
+    self.resultMode == .conditions
+      && self.recommendationPage.canAdvance(count: self.allPlaces.count)
+  }
+
+  /// 현재 검색 응답에서 받은 전체 후보이며 길찾기 중에도 유지한다.
+  private var allPlaces: [Place] {
     switch self.searchState {
     case let .results(_, places):
       return places
@@ -160,8 +175,8 @@ final class MainMapViewModel {
       return "가까운 곳"
     case let .keyword(_, keyword, _):
       return keyword
-    case let .conditions(_, keyword, _):
-      return keyword ?? "추천 결과"
+    case .conditions:
+      return "AI 추천 결과"
     case nil:
       return "검색 결과"
     }
@@ -269,6 +284,7 @@ final class MainMapViewModel {
     let generation = self.searchGeneration
 
     self.lastRequest = request
+    self.recommendationPage = RecommendationResultsPage()
     if request.mode != .nearby {
       self.lastRegionalRequest = request
     }
@@ -344,6 +360,15 @@ final class MainMapViewModel {
 
   // MARK: Input - 결과 시트와 마커
 
+  /// 네트워크 재요청 없이 현재 검색의 다음 추천 묶음을 표시한다.
+  func showMoreRecommendations() {
+    guard self.canShowMoreRecommendations else { return }
+    self.recommendationPage.advance(count: self.allPlaces.count)
+    self.selectedPlaceID = nil
+    self.resultsScrollOffset = 0
+    self.notify()
+  }
+
   /// 결과 시트를 접는다. 결과와 마커는 유지한다.
   func closeSheet() {
     self.isSheetOpen = false
@@ -372,7 +397,7 @@ final class MainMapViewModel {
     self.notify()
   }
 
-  /// 지도의 빈 곳을 탭했을 때의 상태 전환.
+  /// 지도 빈 곳을 탭하면 결과 시트를 접거나 복원한다. 결과가 없으면 지도만 보기를 전환한다.
   func handleBlankMapTap() {
     guard !self.isRouteActive else {
       return
@@ -384,19 +409,8 @@ final class MainMapViewModel {
       return
     }
 
-    if self.isChromeHidden {
-      // 지도만 보기 → 기존 결과 시트와 탐색 요소 복원
-      self.isChromeHidden = false
-      self.isSheetOpen = true
-    } else if self.isSheetOpen {
-      // 시트가 열린 상태 → 지도만 보기
-      self.isSheetOpen = false
-      self.isChromeHidden = true
-      self.selectedPlaceID = nil
-    } else {
-      // 시트만 접힌 상태 → 같은 목록 다시 열기
-      self.isSheetOpen = true
-    }
+    self.isChromeHidden = false
+    self.isSheetOpen.toggle()
     self.notify()
   }
 
@@ -713,7 +727,8 @@ final class MainMapViewModel {
       isSheetOpen: self.isSheetOpen,
       isChromeHidden: self.isChromeHidden,
       selectedPlaceID: self.selectedPlaceID,
-      resultsScrollOffset: self.resultsScrollOffset
+      resultsScrollOffset: self.resultsScrollOffset,
+      recommendationPage: self.recommendationPage
     )
   }
 
@@ -734,7 +749,9 @@ final class MainMapViewModel {
       self.isChromeHidden = snapshot.isChromeHidden
       self.selectedPlaceID = snapshot.selectedPlaceID
       self.resultsScrollOffset = snapshot.resultsScrollOffset
+      self.recommendationPage = snapshot.recommendationPage
     }
+
     self.camera = snapshot.camera
     self.pendingCameraTarget = snapshot.camera
   }

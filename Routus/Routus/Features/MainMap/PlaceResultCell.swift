@@ -5,32 +5,51 @@ final class PlaceResultCell: UITableViewCell {
   /// 셀 재사용 식별자.
   static let reuseIdentifier = "PlaceResultCell"
 
-  /// 장소 주소.
-  /// 카테고리와 직선거리.
-  /// 장소 이름.
-  /// 카테고리를 나타내는 아이콘.
   /// 지도에서 선택된 장소를 표시하는 배경.
   @IBOutlet private weak var selectionHighlightView: UIView!
+  /// 장소 사진을 표시하는 이미지 뷰.
   @IBOutlet private weak var iconImageView: UIImageView!
+  /// 장소 이름.
   @IBOutlet private weak var nameLabel: UILabel!
+  /// 카테고리와 직선거리.
   @IBOutlet private weak var metaLabel: UILabel!
+  /// 장소 주소.
   @IBOutlet private weak var addressLabel: UILabel!
 
   /// 추천 결과에 연결된 활동 이름을 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
-  /// 추천 장소를 즐겨찾기에 추가하거나 취소한다.
+  /// 결과 행의 장소를 즐겨찾기에 추가하거나 취소한다.
   @IBOutlet private weak var favoriteButton: UIButton!
-  /// 추천 외 목록에서는 즐겨찾기 버튼 자리를 접는다.
+  /// 하트 동작을 제공하지 않는 행에서 버튼 자리의 너비를 조정한다.
   @IBOutlet private weak var favoriteButtonWidth: NSLayoutConstraint!
 
   /// 현재 셀의 장소를 저장하거나 취소하는 동작이다.
   private var onFavorite: (() -> Void)?
+  /// 재사용 전에 취소할 장소 사진 조회 작업이다.
+  private var photoTask: Task<Void, Never>?
 
   /// 스토리보드에서 셀을 불러온 뒤 배경과 선택 스타일을 설정한다.
   override func awakeFromNib() {
     super.awakeFromNib()
     self.backgroundColor = .clear
     self.selectionStyle = .none
+    self.iconImageView.contentMode = .scaleAspectFill
+    if let container = self.iconImageView.superview {
+      container.clipsToBounds = true
+      NSLayoutConstraint.activate([
+        self.iconImageView.widthAnchor.constraint(equalTo: container.widthAnchor),
+        self.iconImageView.heightAnchor.constraint(equalTo: container.heightAnchor)
+      ])
+    }
+  }
+
+  /// 재사용 전에 이전 장소의 하트 동작과 사진 조회를 해제한다.
+  override func prepareForReuse() {
+    super.prepareForReuse()
+    self.onFavorite = nil
+    self.photoTask?.cancel()
+    self.iconImageView.image = nil
+    self.accessibilityCustomActions = nil
   }
 
   /// 장소 정보와 선택 상태를 행에 표시한다.
@@ -39,7 +58,7 @@ final class PlaceResultCell: UITableViewCell {
   ///   - place: 표시할 장소.
   ///   - isSelected: 지도에서 선택된 장소인지 여부.
   ///   - isSaved: 즐겨찾기에 저장됐는지 여부.
-  ///   - onFavorite: 추천 행의 즐겨찾기 버튼을 눌렀을 때 실행할 동작.
+  ///   - onFavorite: 결과 행의 즐겨찾기 버튼을 눌렀을 때 실행할 동작.
   func configure(
     with place: Place,
     isSelected: Bool,
@@ -53,7 +72,7 @@ final class PlaceResultCell: UITableViewCell {
     self.favoriteButton.isHidden = onFavorite == nil
     self.showFavorite(isSaved: isSaved)
     self.nameLabel.text = place.name
-    self.iconImageView.image = UIImage(systemName: Self.symbolName(for: place.category))
+    self.loadPhoto(for: place)
 
     // 거리는 검색 기준점에서 장소까지의 직선거리다.
     /// 카테고리와 거리를 이어 붙일 항목 목록.
@@ -90,14 +109,14 @@ final class PlaceResultCell: UITableViewCell {
   ///
   /// - Parameter isSaved: 현재 장소가 즐겨찾기에 저장됐는지 여부.
   private func showFavorite(isSaved: Bool) {
-    self.favoriteButton.setImage(
-      UIImage(systemName: isSaved ? "heart.fill" : "heart"),
-      for: .normal
-    )
+    /// 빨간색으로 표시할 현재 저장 상태의 하트 이미지다.
+    let image = UIImage(systemName: isSaved ? "heart.fill" : "heart")?
+      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+    self.favoriteButton.setImage(image, for: .normal)
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 추가"
   }
 
-  /// 추천 행의 저장 또는 취소를 요청한다.
+  /// 결과 행의 저장 또는 취소를 요청한다.
   ///
   /// - Parameter sender: 사용자가 누른 즐겨찾기 버튼.
   @IBAction private func favoriteDidTap(_ sender: UIButton) {
@@ -109,17 +128,19 @@ final class PlaceResultCell: UITableViewCell {
     self.selectionHighlightView.isHidden = !isSelected
   }
 
-  /// 카테고리에 어울리는 SF Symbol 이름을 고른다.
+  /// 사진을 받기 전 카테고리별 임시 사진을 표시한다.
   ///
-  /// - Parameter category: 장소 카테고리 이름.
-  /// - Returns: 카테고리에 맞는 SF Symbol 이름.
-  private static func symbolName(for category: String) -> String {
-    switch category {
-    case "카페", "커피전문점": return "cup.and.saucer.fill"
-    case "미술관", "박물관", "전시", "문화시설": return "building.columns.fill"
-    case "공원", "산책로": return "leaf.fill"
-    case "한식", "양식", "일식", "중식", "분식", "음식점": return "fork.knife"
-    default: return "mappin.and.ellipse"
+  /// - Parameter place: 행에 표시할 장소다.
+  private func loadPhoto(for place: Place) {
+    self.photoTask?.cancel()
+    self.iconImageView.image = PlacePhoto.bundled(
+      category: place.category,
+      url: place.details?.imageURL
+    )
+    guard let url = place.details?.imageURL else { return }
+    self.photoTask = Task { [weak self] in
+      guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
+      self?.iconImageView.image = image
     }
   }
 }
