@@ -16,6 +16,7 @@ LOGGER = logging.getLogger(__name__)
 EARTH_RADIUS_METERS = 6_371_008.8
 DEFAULT_NEARBY_RADIUS_METERS = 500
 DEFAULT_PLACES_S3_KEY = "demo/seongsu.json"
+MAX_RECOMMENDATION_CANDIDATES = 20
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_GENERATE_CONTENT_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
@@ -302,8 +303,10 @@ def lambda_handler(event, context):
             continue
         matches.append((distance, place))
 
-    if mode == "nearby":
+    if mode in ("conditions", "nearby"):
         matches.sort(key=lambda match: match[0])
+    if mode == "conditions":
+        matches = matches[:MAX_RECOMMENDATION_CANDIDATES]
 
     places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
     if mode == "conditions" and places:
