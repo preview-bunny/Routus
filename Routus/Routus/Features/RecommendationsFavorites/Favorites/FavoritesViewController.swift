@@ -22,6 +22,9 @@ final class FavoritesViewController: UIViewController {
   /// 선택한 장소를 공통 상세 화면에 연결하는 코디네이터다.
   weak var coordinator: MainMapCoordinator?
 
+  /// 목록에서 연 일반 상세에 선택한 장소를 전달한다.
+  var onPrepareDetail: ((PlaceDetailViewController, Place) -> Void)?
+
   /// 현재 필터를 적용해 표시할 즐겨찾기다.
   private var favorites: [FavoritePlace] { self.viewModel?.visibleFavorites ?? [] }
   /// 전체 항목을 포함해 표시할 카테고리 목록이다.

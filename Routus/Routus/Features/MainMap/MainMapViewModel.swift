@@ -25,6 +25,10 @@ final class MainMapViewModel {
   private(set) var region: SearchRegion?
   /// 마지막으로 보낸 검색 요청.
   private(set) var lastRequest: PlaceSearchRequest?
+  /// 마지막으로 적용한 추천 입력 화면의 선택값이다.
+  var recommendationCriteria = RecommendationCriteria()
+  /// 지역이 바뀌면 재실행할 마지막 키워드 또는 추천 요청이다.
+  private var lastRegionalRequest: PlaceSearchRequest?
   /// 확인한 사용자의 현재 위치.
   private(set) var userCoordinate: Coordinate?
   /// 결과 시트가 열려 있는지 여부.
@@ -114,6 +118,18 @@ final class MainMapViewModel {
       return previousResults ?? []
     case .idle, .loading, .empty:
       return []
+    }
+  }
+
+  /// 현재 목록에 보이는 장소를 조회한 검색 모드다.
+  var resultMode: PlaceSearchMode? {
+    switch self.searchState {
+    case let .results(mode, _):
+      return mode
+    case .failed(_, .some(_)):
+      return self.lastSuccess?.request.mode
+    default:
+      return nil
     }
   }
 
@@ -235,6 +251,9 @@ final class MainMapViewModel {
 
     self.lastRequest = request
     self.recommendationPage = RecommendationResultsPage()
+    if request.mode != .nearby {
+      self.lastRegionalRequest = request
+    }
     self.lastErrorMessage = nil
     self.selectedPlaceID = nil
     self.searchState = .loading(request: request)
@@ -266,13 +285,21 @@ final class MainMapViewModel {
     self.submitSearch(request)
   }
 
-  /// 새 기준 지역을 적용한다. 이전 검색이 있으면 같은 검색어와 조건으로 다시 검색한다.
-  func selectRegion(_ region: SearchRegion) {
+  /// 지역을 바꾸고 키워드나 조건 검색이 있었으면 새 좌표로 다시 실행한다.
+  ///
+  /// - Parameters:
+  ///   - region: 사용자가 고른 검색 기준 지역.
+  ///   - pendingRequest: 위치 확인에 실패해 첫 제출을 기다리던 검색 요청.
+  func selectRegion(_ region: SearchRegion, pendingRequest: PlaceSearchRequest? = nil) {
+    guard self.region?.center != region.center || pendingRequest != nil else {
+      self.region = region
+      self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
+      return
+    }
     self.region = region
     self.lastSuccess = nil
-    self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
 
-    if let request = self.lastRequest, request.mode != .nearby {
+    if let request = pendingRequest ?? self.lastRegionalRequest {
       self.submitSearch(request.moving(to: region.center))
     } else {
       self.searchTask?.cancel()
@@ -280,16 +307,21 @@ final class MainMapViewModel {
       self.searchGeneration += 1
       self.lastRequest = nil
       self.searchState = .idle
-      self.notify()
+      self.selectedPlaceID = nil
+      self.isSheetOpen = false
+      self.isChromeHidden = false
+      self.resultsScrollOffset = 0
     }
+    self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
   }
 
-  /// 현재 위치를 기준으로 가까운 곳을 검색한다. 수동 지역 선택은 해제한다.
+  /// 수동 검색 지역을 유지하면서 현재 위치를 기준으로 가까운 곳을 검색한다.
+  ///
+  /// - Parameter coordinate: 현재 위치의 위도와 경도.
   func searchNearby(from coordinate: Coordinate) {
-    self.region = nil
     self.userCoordinate = coordinate
-    self.moveCamera(to: coordinate, zoomLevel: MapCamera.defaultZoomLevel)
     self.submitSearch(.nearby(center: coordinate))
+    self.moveCamera(to: coordinate, zoomLevel: MapCamera.defaultZoomLevel)
   }
 
   // MARK: Input - 결과 시트와 마커
@@ -360,7 +392,8 @@ final class MainMapViewModel {
   /// - Parameters:
   ///   - origin: 출발지 좌표.
   ///   - destination: 도착지 장소.
-  func beginWalkingRoute(origin: Coordinate, destination: Place) {
+  ///   - route: 편집 화면에서 조회한 경로. 없으면 서비스에서 조회한다.
+  func beginWalkingRoute(origin: Coordinate, destination: Place, route: WalkingRoute? = nil) {
     self.routeTask?.cancel()
     self.routeGeneration += 1
     /// 이번 경로 요청의 번호.
@@ -368,6 +401,11 @@ final class MainMapViewModel {
 
     self.selectedPlaceID = nil
     self.routeFailureMessage = nil
+    if let route {
+      self.routeState = .loaded(origin: origin, destination: destination, route: route)
+      self.notify()
+      return
+    }
     self.routeState = .loading(origin: origin, destination: destination)
     self.notify()
 
@@ -476,12 +514,16 @@ final class MainMapViewModel {
     }
     /// 같은 지역에서 직전에 성공한 결과.
     let previous: [Place]?
-    if let success = self.lastSuccess, success.center == request.center {
+    if let success = self.lastSuccess, success.request.center == request.center {
       previous = success.places
     } else {
       previous = nil
     }
-    self.lastErrorMessage = (error as? ServiceError)?.userMessage
+    if let searchError = error as? PlaceSearchError, case .endpointUnavailable = searchError {
+      self.lastErrorMessage = "추천 서버 주소를 확인해 주세요."
+    } else {
+      self.lastErrorMessage = (error as? ServiceError)?.userMessage
+    }
     self.searchState = .failed(request: request, previousResults: previous)
     self.isSheetOpen = previous != nil
     self.notify()
@@ -543,22 +585,30 @@ final class MainMapViewModel {
     )
   }
 
-  /// 스냅샷의 탐색 상태를 되돌린다. 진행 중이던 검색은 취소한다.
+  /// 상세 진입 직전의 지도 범위와 탐색 상태를 되돌린다.
+  ///
+  /// 조회 중에 즐겨찾기에서 길찾기를 열었다면 진행 중인 검색을 이어간다.
   ///
   /// - Parameter snapshot: 되돌릴 탐색 상태.
   private func restore(_ snapshot: MapBrowsingSnapshot) {
     // 진행 중이던 검색은 상태를 덮어쓰지 않도록 취소한다.
     self.searchTask?.cancel()
     self.searchGeneration += 1
-
-    self.region = snapshot.region
-    self.lastRequest = snapshot.lastRequest
-    self.searchState = snapshot.searchState
-    self.isSheetOpen = snapshot.isSheetOpen
-    self.isChromeHidden = snapshot.isChromeHidden
-    self.selectedPlaceID = snapshot.selectedPlaceID
-    self.resultsScrollOffset = snapshot.resultsScrollOffset
-    self.recommendationPage = snapshot.recommendationPage
+    
+    switch snapshot.searchState {
+    case .loading:
+      break
+    default:
+      self.region = snapshot.region
+      self.lastRequest = snapshot.lastRequest
+      self.searchState = snapshot.searchState
+      self.isSheetOpen = snapshot.isSheetOpen
+      self.isChromeHidden = snapshot.isChromeHidden
+      self.selectedPlaceID = snapshot.selectedPlaceID
+      self.resultsScrollOffset = snapshot.resultsScrollOffset
+      self.recommendationPage = snapshot.recommendationPage
+    }
+    
     self.camera = snapshot.camera
     self.pendingCameraTarget = snapshot.camera
   }

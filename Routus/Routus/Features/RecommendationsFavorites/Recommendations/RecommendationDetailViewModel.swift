@@ -39,7 +39,7 @@ struct RecommendationDetailViewModel {
   /// - Returns: 현재 장소가 저장돼 있으면 참.
   /// - Throws: 저장소에서 즐겨찾기를 조회하지 못하면 발생한다.
   func isSaved() throws -> Bool {
-    try self.store.loadFavorites().contains { $0.place.id == self.place.id }
+    try self.store.isFavorite(self.place)
   }
 
   /// 현재 장소의 저장 상태를 전환한다.

@@ -6,7 +6,7 @@ final class AppCoordinator {
   private enum Tab: Int {
     /// 메인 지도가 있는 홈 탭.
     case home
-    /// 즐겨찾기 탭.
+    /// 저장한 장소를 보여주는 즐겨찾기 탭.
     case favorites
     /// 마이페이지 탭.
     case my
@@ -29,7 +29,7 @@ final class AppCoordinator {
     self.dependencies = dependencies
   }
 
-  /// 탭 아이콘을 설정하고 홈 탭의 메인 지도 Coordinator를 연결한다.
+  /// 지도와 즐겨찾기 탭에 같은 저장소와 화면 전환을 연결한다.
   func start() {
     guard let homeNavigation = self.navigationController(for: .home),
           let mapViewController = homeNavigation.viewControllers.first as? MainMapViewController
@@ -87,7 +87,7 @@ final class AppCoordinator {
   private func configureTabBarItems() {
     /// 탭, 제목, 기본·선택 아이콘 이름 묶음 목록.
     let items: [(Tab, String, String, String)] = [
-      (.home, "홈", "map", "map.fill"),
+      (.home, "지도", "map", "map.fill"),
       (.favorites, "즐겨찾기", "heart", "heart.fill"),
       (.my, "마이페이지", "person", "person.fill")
     ]
