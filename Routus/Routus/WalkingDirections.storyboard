@@ -290,6 +290,16 @@
                         <rect key="frame" x="0" y="0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="details-grabber">
+                                <rect key="frame" x="157" y="0" width="79" height="44"/>
+                                <buttonConfiguration key="configuration" style="plain" image="minus" catalog="system">
+                                    <color key="baseForegroundColor" systemColor="secondaryLabelColor"/>
+                                </buttonConfiguration>
+                                <accessibility key="accessibilityConfiguration" label="경로 상세 높이 전환"/>
+                                <connections>
+                                    <action selector="toggleHeight" destination="details-vc" eventType="touchUpInside" id="details-resize"/>
+                                </connections>
+                            </button>
                             <label opaque="NO" text="경로 상세" translatesAutoresizingMaskIntoConstraints="NO" id="details-title">
                                 <rect key="frame" x="20" y="79" width="305" height="24"/>
                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -328,6 +338,10 @@
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="details-safe"/>
                         <constraints>
+                            <constraint firstItem="details-grabber" firstAttribute="centerX" secondItem="details-root" secondAttribute="centerX" id="grabber-center"/>
+                            <constraint firstItem="details-grabber" firstAttribute="top" secondItem="details-root" secondAttribute="top" id="grabber-top"/>
+                            <constraint firstItem="details-grabber" firstAttribute="width" constant="80" id="grabber-width"/>
+                            <constraint firstItem="details-grabber" firstAttribute="height" constant="44" id="grabber-height"/>
                             <constraint firstItem="details-close" firstAttribute="top" secondItem="details-safe" secondAttribute="top" constant="14" id="details-close-top"/>
                             <constraint firstItem="details-close" firstAttribute="trailing" secondItem="details-safe" secondAttribute="trailing" constant="-16" id="details-close-right"/>
                             <constraint firstItem="details-title" firstAttribute="leading" secondItem="details-safe" secondAttribute="leading" constant="20" id="details-title-left"/>
@@ -365,6 +379,9 @@
         <image name="scope" catalog="system" width="128" height="128" />
         <systemColor name="labelColor">
             <color red="0" green="0" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.24" green="0.24" blue="0.26" alpha="0.6" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="separatorColor">
             <color red="0.86" green="0.85" blue="0.81" alpha="1" colorSpace="custom" customColorSpace="sRGB" />

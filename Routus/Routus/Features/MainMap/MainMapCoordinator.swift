@@ -494,7 +494,7 @@ final class MainMapCoordinator: NSObject {
     map.showRegionSelection(query: query)
   }
 
-  /// 길찾기 화면 위에 경로 상세 시트를 열고 안내 시작 동작을 연결한다.
+  /// 길찾기 화면 너비에 맞춰 경로 상세 시트를 열고 안내 시작 동작을 연결한다.
   ///
   /// - Parameters:
   ///   - details: 지도에 표시된 도보 경로의 요약과 구간 정보다.
@@ -514,9 +514,8 @@ final class MainMapCoordinator: NSObject {
     }
     sheet.details = details
     sheet.onStart = onStart
-    sheet.modalPresentationStyle = .pageSheet
-    sheet.sheetPresentationController?.detents = [.medium(), .large()]
-    sheet.sheetPresentationController?.prefersGrabberVisible = true
+    sheet.modalPresentationStyle = .custom
+    sheet.transitioningDelegate = sheet
     presenter.present(sheet, animated: true)
   }
 
