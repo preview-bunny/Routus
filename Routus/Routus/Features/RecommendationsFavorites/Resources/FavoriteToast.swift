@@ -1,6 +1,6 @@
 import UIKit
 
-/// 즐겨찾기 변경 결과를 화면 하단에 잠시 표시한다.
+/// 즐겨찾기 변경 결과를 화면 상단에 잠시 표시한다.
 @MainActor
 final class FavoriteToast {
   /// 현재 화면에 붙어 있는 안내다.
@@ -46,9 +46,9 @@ final class FavoriteToast {
           greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor,
           constant: 16
         ),
-        toast.bottomAnchor.constraint(
-          equalTo: view.safeAreaLayoutGuide.bottomAnchor,
-          constant: -16
+        toast.topAnchor.constraint(
+          equalTo: view.safeAreaLayoutGuide.topAnchor,
+          constant: 16
         ),
       ]
     )
