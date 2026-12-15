@@ -114,6 +114,18 @@ final class MainMapViewController: UIViewController {
   private var lastAnnouncedBanner: StatusBanner?
   /// 지도 오류를 알리는 문구.
   private var mapMessageLabel: UILabel?
+  /// 추천 결과 시트 아래에서 다음 후보 묶음을 여는 버튼이다.
+  private lazy var moreRecommendationsButton: UIButton = {
+    /// 공통 시트가 추천 결과를 보여줄 때 사용하는 버튼 설정이다.
+    var configuration = UIButton.Configuration.glass()
+    configuration.title = "다른 추천 보기"
+    configuration.image = UIImage(systemName: "arrow.clockwise")
+    configuration.imagePadding = 7
+    configuration.baseForegroundColor = .routusTint
+    return UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
+      self?.viewModel.showMoreRecommendations()
+    })
+  }()
 
   // MARK: Lifecycle
 
@@ -434,7 +446,7 @@ final class MainMapViewController: UIViewController {
     self.searchBarPrompt.text = self.viewModel.lastRequest?.keyword ?? "지금, 어디서 뭐 할까?"
     self.regionButton.accessibilityValue = self.viewModel.region?.name
     self.regionButton.isHidden = !isChromeVisible
-    self.cardsStackView.isHidden = !isChromeVisible
+    self.cardsStackView.isHidden = !isChromeVisible || self.viewModel.isResultsSheetVisible
 
     self.routePanelView.isHidden = !isRouteActive
   }
@@ -502,8 +514,24 @@ final class MainMapViewController: UIViewController {
     }
 
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
+    self.renderMoreRecommendations()
     self.sheetConditionsButton.isHidden = self.viewModel.resultMode != .conditions
     self.setSheetVisible(self.viewModel.isResultsSheetVisible)
+  }
+
+  /// 추천 결과에서만 다른 묶음으로 이동하는 버튼을 붙인다.
+  private func renderMoreRecommendations() {
+    guard self.viewModel.resultMode == .conditions else {
+      self.resultsTableView.tableFooterView = nil
+      return
+    }
+    self.moreRecommendationsButton.isEnabled = self.viewModel.canShowMoreRecommendations
+    guard self.resultsTableView.tableFooterView !== self.moreRecommendationsButton else { return }
+    self.moreRecommendationsButton.frame.size = CGSize(
+      width: self.resultsTableView.bounds.width,
+      height: 48
+    )
+    self.resultsTableView.tableFooterView = self.moreRecommendationsButton
   }
 
   /// 선택된 장소가 바뀌면 행 표시를 바꾸고 해당 행으로 스크롤한다.
@@ -534,10 +562,10 @@ final class MainMapViewController: UIViewController {
     }
   }
 
-  /// 표시 중인 추천 행이 다른 화면에서 변경한 즐겨찾기 상태를 반영하게 한다.
+  /// 다른 화면에서 변경한 즐겨찾기 상태를 결과 행에 반영한다.
   private func refreshFavoriteRows() {
     self.savedFavorites = (try? self.coordinator?.loadFavorites()) ?? []
-    guard self.viewModel.resultMode == .conditions, !self.renderedPlaces.isEmpty else { return }
+    guard !self.renderedPlaces.isEmpty else { return }
     self.reloadResultRows()
   }
 
@@ -548,7 +576,7 @@ final class MainMapViewController: UIViewController {
     self.restoreScrollOffset()
   }
 
-  /// 선택한 추천 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
+  /// 선택한 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
   ///
   /// - Parameter place: 즐겨찾기에 추가하거나 삭제할 장소.
   private func toggleFavorite(_ place: Place) {
@@ -597,6 +625,7 @@ final class MainMapViewController: UIViewController {
       return
     }
     self.isSheetShown = isVisible
+    self.resultsSheetView.isUserInteractionEnabled = isVisible
     /// 시트를 숨길 때의 이동 변환.
     let hiddenTransform = CGAffineTransform(translationX: 0, y: Metric.sheetHiddenOffset)
 
@@ -606,15 +635,19 @@ final class MainMapViewController: UIViewController {
       self.resultsSheetView.alpha = 0
       self.resultsSheetView.transform = hiddenTransform
     }
-    UIView.animate(withDuration: Metric.animationDuration, animations: {
+    UIView.animate(
+      withDuration: Metric.animationDuration,
+      delay: 0,
+      options: [.beginFromCurrentState, .allowUserInteraction]
+    ) {
       self.resultsSheetView.alpha = isVisible ? 1 : 0
       self.resultsSheetView.transform = isVisible ? .identity : hiddenTransform
-    }, completion: { _ in
+    } completion: { _ in
       // 애니메이션이 끝나기 전에 상태가 바뀌었다면 최신 상태를 유지한다.
       if self.isSheetShown == isVisible {
         self.resultsSheetView.isHidden = !isVisible
       }
-    })
+    }
   }
 
   /// 길찾기 상태에 맞게 경로 패널의 문구와 버튼을 갱신한다.
@@ -733,15 +766,11 @@ extension MainMapViewController: UITableViewDataSource {
     }
     /// 행에 표시할 장소.
     let place = self.renderedPlaces[indexPath.row]
-    /// 추천 행에서만 제공하는 즐겨찾기 동작이다.
-    let onFavorite: (() -> Void)? = self.viewModel.resultMode == .conditions
-      ? { [weak self] in self?.toggleFavorite(place) }
-      : nil
     cell.configure(
       with: place,
       isSelected: place.id == self.viewModel.selectedPlaceID,
       isSaved: self.savedFavorites.contains { $0.includes(place) },
-      onFavorite: onFavorite
+      onFavorite: { [weak self] in self?.toggleFavorite(place) }
     )
     return cell
   }

@@ -15,17 +15,15 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   var store: FavoritesEditingStore!
   /// 현재 즐겨찾기에 저장된 장소 식별자다.
   private var savedIDs: Set<String> = []
-  /// 현재 페이지의 첫 번째 장소 인덱스다.
-  private var pageStart = 0
-  /// 한 페이지에 표시하는 최대 장소 수다.
-  private let pageSize = 3
+  /// 현재 표시하는 추천 묶음이다.
+  private var page = RecommendationResultsPage()
 
   /// 즐겨찾기 변경 결과를 표시하는 안내다.
   private let favoriteToast = FavoriteToast()
 
   /// 현재 페이지에서 볼 수 있는 추천 장소들이다.
   private var visiblePlaces: [Place] {
-    Array(self.places.dropFirst(self.pageStart).prefix(self.pageSize))
+    self.page.places(in: self.places)
   }
 
   /// 목록과 닫기 및 다른 추천 보기 버튼을 구성한다.
@@ -38,7 +36,7 @@ final class RecommendationResultsPreviewViewController: UIViewController {
     more.imagePadding = 7
     more.baseForegroundColor = .routusTint
     self.moreButton.configuration = more
-    self.moreButton.isEnabled = self.places.count > self.pageSize
+    self.moreButton.isEnabled = self.page.canAdvance(count: self.places.count)
   }
 
   /// 즐겨찾기 저장 상태를 다시 읽어 목록의 하트를 갱신한다.
@@ -58,10 +56,8 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   ///
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func moreButtonDidTap(_ sender: UIButton) {
-    guard self.places.count > self.pageSize else { return }
-    /// 다음 페이지의 첫 번째 후보 인덱스다.
-    let nextStart = self.pageStart + self.pageSize
-    self.pageStart = nextStart < self.places.count ? nextStart : 0
+    guard self.page.canAdvance(count: self.places.count) else { return }
+    self.page.advance(count: self.places.count)
     self.tableView.reloadData()
     self.tableView.setContentOffset(.zero, animated: false)
   }

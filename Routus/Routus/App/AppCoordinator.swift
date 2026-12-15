@@ -31,8 +31,6 @@ final class AppCoordinator {
 
   /// 지도와 즐겨찾기 탭에 같은 저장소와 화면 전환을 연결한다.
   func start() {
-    self.configureTabBarItems()
-
     guard let homeNavigation = self.navigationController(for: .home),
           let mapViewController = homeNavigation.viewControllers.first as? MainMapViewController
     else {
@@ -49,17 +47,22 @@ final class AppCoordinator {
     }
     coordinator.start(with: mapViewController)
     self.mainMapCoordinator = coordinator
-
-    if let favorites = self.navigationController(for: .favorites)?
-      .viewControllers.first as? FavoritesViewController {
-      favorites.viewModel = FavoritesViewModel(store: self.dependencies.favoritesStore)
-      favorites.onPrepareDetail = { [weak coordinator] detail, place in
-        coordinator?.preparePlaceDetail(detail, place: place, fromFavorites: true)
-      }
-    }
+    self.installFavoritesTab(using: coordinator)
+    self.configureTabBarItems()
   }
 
   // MARK: Private
+
+  /// 가운데 탭에 즐겨찾기를 연결하고 목록에서 선택한 장소의 상세를 엽니다.
+  ///
+  /// - Parameter coordinator: 공통 장소 상세에 데이터와 길찾기 동작을 전달합니다.
+  private func installFavoritesTab(using coordinator: MainMapCoordinator) {
+    /// 메인 스토리보드의 참조가 생성한 즐겨찾기 목록입니다.
+    guard let favorites = self.navigationController(for: .favorites)?
+      .viewControllers.first as? FavoritesViewController else { return }
+    favorites.viewModel = FavoritesViewModel(store: self.dependencies.favoritesStore)
+    favorites.coordinator = coordinator
+  }
 
   /// 탭에 해당하는 내비게이션 컨트롤러를 찾는다.
   ///
@@ -78,7 +81,7 @@ final class AppCoordinator {
   private func configureTabBarItems() {
     /// 탭, 제목, 기본·선택 아이콘 이름 묶음 목록.
     let items: [(Tab, String, String, String)] = [
-      (.home, "지도", "map", "map.fill"),
+      (.home, "홈", "map", "map.fill"),
       (.favorites, "즐겨찾기", "heart", "heart.fill"),
       (.my, "마이페이지", "person", "person.fill")
     ]

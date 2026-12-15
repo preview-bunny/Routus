@@ -6,8 +6,34 @@ struct SamplePlaceSearchService: PlaceSearchService {
   /// 샘플 장소 좌표의 기준점인 성수 지역 중심이다.
   static let center = Coordinate(latitude: 37.5446, longitude: 127.0561)
 
+  /// 즐겨찾기 배치를 확인할 때 사용할 예시 평점이다.
+  static let exampleRating = 4.7
+
   /// 샘플 추천에 적용할 시간과 예산 및 활동 조건이다.
   var criteria = RecommendationCriteria()
+
+  /// 카테고리별 샘플에서 추천 화면에 표시할 예시를 가져온다.
+  ///
+  /// - Parameter category: 현재 추천 후보의 장소 카테고리다.
+  /// - Returns: 화면 표시용 예시 추천이며, 분류가 확인되면 해당 샘플을 사용한다.
+  static func exampleRecommendation(for category: String) -> Recommendation {
+    guard let categoryGroup = PlaceCategoryGroup(category: category),
+          let group = self.groups.first(where: { $0.image == categoryGroup.rawValue }),
+          let venue = group.venues.first else {
+      return Recommendation(
+        activityName: "주변 장소 둘러보기",
+        reason: "잠깐 들러 주변 분위기를 둘러보는 활동 예시예요.",
+        estimatedDurationSeconds: 30 * 60,
+        estimatedCostKRWPerPerson: 5_000
+      )
+    }
+    return Recommendation(
+      activityName: group.activityName,
+      reason: group.reason,
+      estimatedDurationSeconds: venue.minutes * 60,
+      estimatedCostKRWPerPerson: venue.price
+    )
+  }
 
   /// 요청에 맞는 장소를 기준점에서 가까운 순으로 조회한다.
   ///

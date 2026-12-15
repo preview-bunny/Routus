@@ -7,8 +7,6 @@ import UIKit
 final class RecommendationDetailViewController: UIViewController {
   /// 장소의 대표 사진을 표시한다.
   @IBOutlet private weak var photoView: UIImageView!
-  /// 사진이 없는 경우 조정할 상단 영역의 높이다.
-  @IBOutlet private weak var heroHeight: NSLayoutConstraint!
   /// 상세 본문을 담는 영역이다.
   @IBOutlet private weak var bodyView: UIView!
   /// 추천 활동을 제목으로 표시한다.
@@ -46,8 +44,10 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 추천 상세에 표시할 장소와 저장 상태를 제공한다.
   var viewModel: RecommendationDetailViewModel?
-  /// 선택한 장소로 길찾기 시작을 요청한다.
-  var onStartWalkingRoute: ((Place) -> Void)?
+  /// 스토리보드로 열린 길안내에 목적지와 서비스 연결을 요청한다.
+  var onPrepareWalkingDirections: ((WalkingDirectionsViewController, Place) -> Void)?
+  /// 독립 미리보기에서 길찾기 대신 기존 안내를 표시한다.
+  var onPreviewWalkingRoute: ((Place) -> Void)?
   /// 미리보기 경로의 출발 좌표다.
   var previewRouteOrigin: Coordinate?
   /// 대표 사진을 불러오는 작업이다.
@@ -74,22 +74,23 @@ final class RecommendationDetailViewController: UIViewController {
     self.placeLabel.isHidden = viewModel.place.name == viewModel.title
     self.categoryLabel.text = viewModel.place.category
     self.categoryPill.isHidden = viewModel.place.category.isEmpty
-    self.reasonCard.isHidden = viewModel.reason?.isEmpty ?? true
+    self.reasonCard.isHidden = viewModel.reason.isEmpty
     self.reasonLabel.text = viewModel.reason
-    if viewModel.place.recommendation == nil {
-      self.reasonTitleLabel.text = "장소 소개"
+    if viewModel.showsExample {
+      self.reasonTitleLabel.text = "추천 예시"
     }
     self.durationLabel.text = viewModel.duration
     self.durationRow.isHidden = viewModel.duration == nil
     self.costLabel.text = viewModel.cost
     self.costRow.isHidden = viewModel.cost == nil
-    self.walkingButton.isEnabled = self.onStartWalkingRoute != nil
+    self.walkingButton.isEnabled =
+      self.onPrepareWalkingDirections != nil || self.onPreviewWalkingRoute != nil
     self.refreshFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
     self.showLocation(viewModel.place)
     if let origin = self.previewRouteOrigin {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
     }
-    self.loadPhoto(viewModel.place.details?.imageURL)
+    self.loadPhoto(for: viewModel.place)
   }
 
   /// 상세 화면의 자체 뒤로 가기 버튼을 사용하도록 내비게이션 바를 숨긴다.
@@ -149,12 +150,35 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
-  /// 현재 장소를 길찾기 시작 동작에 전달한다.
+  /// 추천 상세에서 길안내를 열 수 있는지 확인하고 미리보기에서는 기존 안내를 사용한다.
   ///
-  /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
-  @IBAction private func walkingButtonDidTap(_ sender: UIButton) {
-    guard let place = self.viewModel?.place else { return }
-    self.onStartWalkingRoute?(place)
+  /// - Parameters:
+  ///   - identifier: 스토리보드에 설정한 전환 식별자다.
+  ///   - sender: 전환을 시작한 버튼이다.
+  /// - Returns: 길안내 세그웨이를 실행할 수 있으면 참이다.
+  override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
+    guard identifier == "ShowRecommendationWalkingDirections" else {
+      return super.shouldPerformSegue(withIdentifier: identifier, sender: sender)
+    }
+    guard let place = self.viewModel?.place else { return false }
+    if let onPreviewWalkingRoute = self.onPreviewWalkingRoute {
+      onPreviewWalkingRoute(place)
+      return false
+    }
+    return self.onPrepareWalkingDirections != nil
+  }
+
+  /// 스토리보드 참조로 생성한 길안내에 선택한 장소를 전달한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 준비 중인 스토리보드 화면 전환이다.
+  ///   - sender: 전환을 시작한 버튼이다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard segue.identifier == "ShowRecommendationWalkingDirections",
+          let directions = segue.destination as? WalkingDirectionsViewController,
+          let place = self.viewModel?.place else { return }
+    self.onPrepareWalkingDirections?(directions, place)
   }
 
   /// 저장 여부에 따라 하트 이미지와 접근성 이름을 갱신한다.
@@ -281,16 +305,15 @@ final class RecommendationDetailViewController: UIViewController {
     self.mapView.accessibilityLabel = "\(place.name) 위치"
   }
 
-  /// 대표 사진을 불러오거나 사진 영역의 높이를 줄인다.
+  /// 임시 사진을 먼저 표시하고 대표 사진을 받으면 교체한다.
   ///
-  /// - Parameter url: 장소 사진을 가리키는 주소.
-  private func loadPhoto(_ url: URL?) {
-    self.photoView.image = PlacePhoto.placeholder
-    guard let url else {
-      self.photoView.isHidden = true
-      self.heroHeight.constant = 130
-      return
-    }
+  /// - Parameter place: 사진을 표시할 장소다.
+  private func loadPhoto(for place: Place) {
+    self.photoView.image = PlacePhoto.bundled(
+      category: place.category,
+      url: place.details?.imageURL
+    )
+    guard let url = place.details?.imageURL else { return }
     self.photoTask = Task { [weak self] in
       guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
       self?.photoView.image = image
