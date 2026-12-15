@@ -202,9 +202,11 @@ final class RecommendationFavoritesPreview: UITabBarController {
   private func showSearchMessage(_ title: String) {
     /// 조건 입력으로 돌아가는 동작이 있는 안내 창이다.
     let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
-    alert.addAction(UIAlertAction(title: "조건 다시 보기", style: .default) { [weak self] _ in
-      self?.restoreConditions()
-    })
+    alert.addAction(
+      UIAlertAction(title: "조건 다시 보기", style: .default) { [weak self] _ in
+        self?.restoreConditions()
+      }
+    )
     self.browse.present(alert, animated: true)
   }
 

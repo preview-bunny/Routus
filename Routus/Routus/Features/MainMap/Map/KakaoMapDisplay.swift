@@ -120,12 +120,14 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     let mapView = KMViewContainer()
     mapView.translatesAutoresizingMaskIntoConstraints = false
     containerView.addSubview(mapView)
-    NSLayoutConstraint.activate([
-      mapView.topAnchor.constraint(equalTo: containerView.topAnchor),
-      mapView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-      mapView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-      mapView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-    ])
+    NSLayoutConstraint.activate(
+      [
+        mapView.topAnchor.constraint(equalTo: containerView.topAnchor),
+        mapView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+        mapView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+        mapView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
+      ]
+    )
     self.viewContainer = mapView
 
     /// 컨테이너 뷰에 연결한 카카오맵 컨트롤러.
@@ -446,16 +448,18 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     /// 경로선 스타일과 레이어를 관리하는 경로 관리자.
     let routeManager = map.getRouteManager()
     /// 미리보기와 실시간 안내에 공통으로 쓰는 파란 경로선과 흰색 방향 표시다.
-    let style = RouteStyle(styles: [
-      PerLevelRouteStyle(
-        width: 24,
-        color: UIColor(red: 0.18, green: 0.42, blue: 0.95, alpha: 1),
-        strokeWidth: 4,
-        strokeColor: UIColor(red: 0.09, green: 0.25, blue: 0.61, alpha: 1),
-        level: 0,
-        patternIndex: 0
-      )
-    ])
+    let style = RouteStyle(
+      styles: [
+        PerLevelRouteStyle(
+          width: 24,
+          color: UIColor(red: 0.18, green: 0.42, blue: 0.95, alpha: 1),
+          strokeWidth: 4,
+          strokeColor: UIColor(red: 0.09, green: 0.25, blue: 0.61, alpha: 1),
+          level: 0,
+          patternIndex: 0
+        )
+      ]
+    )
     /// 모든 도보 경로에 적용할 단일 스타일 묶음이다.
     let styles = RouteStyleSet(styleID: Identifier.routeStyleSet, styles: [style])
     /// 출발지에서 목적지 방향으로 반복되는 화살표입니다.

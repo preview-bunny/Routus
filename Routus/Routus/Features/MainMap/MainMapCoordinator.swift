@@ -335,8 +335,10 @@ final class MainMapCoordinator: NSObject {
     }
 
     /// 지도 화면이 속한 탭 컨트롤러다.
-    if let tabs = self.navigationController.tabBarController,
-       tabs.selectedViewController !== self.navigationController {
+    if
+      let tabs = self.navigationController.tabBarController,
+      tabs.selectedViewController !== self.navigationController
+    {
       return
     }
 
@@ -442,9 +444,11 @@ final class MainMapCoordinator: NSObject {
         preferredStyle: .alert
       )
       if error == .denied {
-        alert.addAction(UIAlertAction(title: "설정 열기", style: .default) { _ in
-          self.openSettings()
-        })
+        alert.addAction(
+          UIAlertAction(title: "설정 열기", style: .default) { _ in
+            self.openSettings()
+          }
+        )
       }
     case .unavailable:
       alert = UIAlertController(
@@ -452,14 +456,18 @@ final class MainMapCoordinator: NSObject {
         message: "잠시 후 다시 시도하거나 지역을 직접 선택해 주세요.",
         preferredStyle: .alert
       )
-      alert.addAction(UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
-        self?.refreshCurrentLocation(moveCamera: true, showsErrors: true)
-      })
+      alert.addAction(
+        UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
+          self?.refreshCurrentLocation(moveCamera: true, showsErrors: true)
+        }
+      )
     }
     if offersRegionSelection {
-      alert.addAction(UIAlertAction(title: "지역 직접 선택", style: .default) { [weak self] _ in
-        self?.mainMapViewController?.showRegionSelection()
-      })
+      alert.addAction(
+        UIAlertAction(title: "지역 직접 선택", style: .default) { [weak self] _ in
+          self?.mainMapViewController?.showRegionSelection()
+        }
+      )
     }
     alert.addAction(UIAlertAction(title: "닫기", style: .cancel))
     presenter.present(alert, animated: true)

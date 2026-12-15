@@ -509,18 +509,20 @@ final class WalkingDirectionsViewController: UIViewController {
     for place in candidates {
       /// 같은 이름의 장소를 구분할 주소를 포함한 제목입니다.
       let title = [place.name, place.details?.address].compactMap { $0 }.joined(separator: " · ")
-      alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
-        guard let self else { return }
-        self.viewModel.select(place, for: field)
-        /// 사용자가 선택한 위치를 표시할 입력란입니다.
-        let input = field == .origin ? self.originField : self.destinationField
-        input?.text = place.name
-        if start {
-          self.startDirections()
-        } else {
-          self.loadRoute(zoomToOrigin: zoomToOrigin)
+      alert.addAction(
+        UIAlertAction(title: title, style: .default) { [weak self] _ in
+          guard let self else { return }
+          self.viewModel.select(place, for: field)
+          /// 사용자가 선택한 위치를 표시할 입력란입니다.
+          let input = field == .origin ? self.originField : self.destinationField
+          input?.text = place.name
+          if start {
+            self.startDirections()
+          } else {
+            self.loadRoute(zoomToOrigin: zoomToOrigin)
+          }
         }
-      })
+      )
     }
     alert.addAction(UIAlertAction(title: "취소", style: .cancel))
     self.present(alert, animated: true)
@@ -593,22 +595,26 @@ final class WalkingDirectionsViewController: UIViewController {
       preferredStyle: .alert
     )
     if error == .denied {
-      alert.addAction(UIAlertAction(title: "설정 열기", style: .default) { _ in
-        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-        UIApplication.shared.open(url)
-      })
-    } else if error == .unavailable {
-      alert.addAction(UIAlertAction(title: "현재 위치 다시 확인", style: .default) {
-        [weak self] _ in
-        if indicator === self?.locateButton {
-          self?.locate()
-        } else if indicator === self?.startButton {
-          self?.startDirections()
-        } else {
-          self?.fillCurrentAddress()
-          self?.loadRoute(zoomToOrigin: false)
+      alert.addAction(
+        UIAlertAction(title: "설정 열기", style: .default) { _ in
+          guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+          UIApplication.shared.open(url)
         }
-      })
+      )
+    } else if error == .unavailable {
+      alert.addAction(
+        UIAlertAction(title: "현재 위치 다시 확인", style: .default) {
+          [weak self] _ in
+          if indicator === self?.locateButton {
+            self?.locate()
+          } else if indicator === self?.startButton {
+            self?.startDirections()
+          } else {
+            self?.fillCurrentAddress()
+            self?.loadRoute(zoomToOrigin: false)
+          }
+        }
+      )
     }
     alert.addAction(UIAlertAction(title: "닫기", style: .cancel))
     self.present(alert, animated: true)

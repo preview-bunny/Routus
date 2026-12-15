@@ -126,8 +126,10 @@ final class RecommendationDetailViewController: UIViewController {
   ///
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func backButtonDidTap(_ sender: UIButton) {
-    if let navigationController = self.navigationController,
-       navigationController.viewControllers.first !== self {
+    if
+      let navigationController = self.navigationController,
+      navigationController.viewControllers.first !== self
+    {
       navigationController.popViewController(animated: true)
     } else {
       self.dismiss(animated: true)

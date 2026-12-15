@@ -96,9 +96,11 @@ struct SamplePlaceSearchService: PlaceSearchService {
         )
       }
     }
-    return PlaceSearchResponse(places: places.sorted {
-      ($0.distanceMeters ?? 0, $0.id) < ($1.distanceMeters ?? 0, $1.id)
-    })
+    return PlaceSearchResponse(
+      places: places.sorted {
+        ($0.distanceMeters ?? 0, $0.id) < ($1.distanceMeters ?? 0, $1.id)
+      }
+    )
   }
 
   /// 장소가 남은 시간과 최소 예산 및 활동 조건에 맞는지 판별한다.

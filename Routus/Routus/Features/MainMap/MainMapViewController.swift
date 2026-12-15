@@ -617,7 +617,8 @@ final class MainMapViewController: UIViewController {
     let offset = CGPoint(x: 0, y: self.viewModel.resultsScrollOffset)
     /// 스크롤할 수 있는 최대 위치.
     let maxOffset = max(
-      self.resultsTableView.contentSize.height - self.resultsTableView.bounds.height, 0
+      self.resultsTableView.contentSize.height - self.resultsTableView.bounds.height,
+      0
     )
     self.resultsTableView.setContentOffset(
       CGPoint(x: 0, y: min(offset.y, maxOffset)),
@@ -642,15 +643,19 @@ final class MainMapViewController: UIViewController {
       self.resultsSheetView.alpha = 0
       self.resultsSheetView.transform = hiddenTransform
     }
-    UIView.animate(withDuration: Metric.animationDuration, animations: {
-      self.resultsSheetView.alpha = isVisible ? 1 : 0
-      self.resultsSheetView.transform = isVisible ? .identity : hiddenTransform
-    }, completion: { _ in
-      // 애니메이션이 끝나기 전에 상태가 바뀌었다면 최신 상태를 유지한다.
-      if self.isSheetShown == isVisible {
-        self.resultsSheetView.isHidden = !isVisible
+    UIView.animate(
+      withDuration: Metric.animationDuration,
+      animations: {
+        self.resultsSheetView.alpha = isVisible ? 1 : 0
+        self.resultsSheetView.transform = isVisible ? .identity : hiddenTransform
+      },
+      completion: { _ in
+        // 애니메이션이 끝나기 전에 상태가 바뀌었다면 최신 상태를 유지한다.
+        if self.isSheetShown == isVisible {
+          self.resultsSheetView.isHidden = !isVisible
+        }
       }
-    })
+    )
   }
 
   /// 출발과 도착을 위에 두고 현재 위치에서 필요한 다음 동작만 크게 표시한다.
@@ -770,11 +775,19 @@ final class MainMapViewController: UIViewController {
     label.font = .preferredFont(forTextStyle: .footnote)
     label.adjustsFontForContentSizeCategory = true
     self.mapContainerView.addSubview(label)
-    NSLayoutConstraint.activate([
-      label.centerYAnchor.constraint(equalTo: self.mapContainerView.centerYAnchor),
-      label.leadingAnchor.constraint(equalTo: self.mapContainerView.leadingAnchor, constant: 32),
-      label.trailingAnchor.constraint(equalTo: self.mapContainerView.trailingAnchor, constant: -32)
-    ])
+    NSLayoutConstraint.activate(
+      [
+        label.centerYAnchor.constraint(equalTo: self.mapContainerView.centerYAnchor),
+        label.leadingAnchor.constraint(
+          equalTo: self.mapContainerView.leadingAnchor,
+          constant: 32
+        ),
+        label.trailingAnchor.constraint(
+          equalTo: self.mapContainerView.trailingAnchor,
+          constant: -32
+        )
+      ]
+    )
     self.mapMessageLabel = label
   }
 

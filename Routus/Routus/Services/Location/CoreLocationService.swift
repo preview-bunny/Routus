@@ -63,8 +63,11 @@ final class CoreLocationService: NSObject, LocationService, LocationAuthorizing 
       break
     }
 
-    if let cached = self.manager.location, (0...30).contains(cached.horizontalAccuracy),
-       abs(cached.timestamp.timeIntervalSinceNow) < Self.cachedLocationMaxAge {
+    if
+      let cached = self.manager.location,
+      (0...30).contains(cached.horizontalAccuracy),
+      abs(cached.timestamp.timeIntervalSinceNow) < Self.cachedLocationMaxAge
+    {
       return Coordinate(
         latitude: cached.coordinate.latitude,
         longitude: cached.coordinate.longitude

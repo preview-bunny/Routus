@@ -222,11 +222,13 @@ private struct Checks {
     let overview = MapCamera(center: end, zoomLevel: 16, rotation: 1.3)
     model.updateCamera(overview)
     model.zoomRoute(by: 1, within: 15...17)
-    precondition(model.consumePendingCameraTarget() == MapCamera(
-      center: end,
-      zoomLevel: 17,
-      rotation: 1.3
-    ))
+    precondition(
+      model.consumePendingCameraTarget() == MapCamera(
+        center: end,
+        zoomLevel: 17,
+        rotation: 1.3
+      )
+    )
     model.zoomRoute(by: 1, within: 15...17)
     precondition(model.consumePendingCameraTarget() == nil)
     model.zoomRoute(by: -1, within: 15...17)
