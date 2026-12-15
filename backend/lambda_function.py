@@ -451,6 +451,13 @@ def lambda_handler(event, context):
 
     places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
     if mode == "conditions" and places:
+        log_recommendation(
+            context,
+            "recommendation_context",
+            localTime=requested_at.isoformat(timespec="minutes"),
+            weekday=KOREAN_WEEKDAYS[requested_at.weekday()],
+            isRaining=is_raining,
+        )
         try:
             payload = request_recommendations(places, context, requested_at, is_raining)
             candidate_ids = {place["id"] for place in places}
