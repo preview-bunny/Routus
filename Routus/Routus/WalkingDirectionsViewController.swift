@@ -53,6 +53,11 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 출발지 입력과 독립적으로 진행하는 현재 위치 주소 조회입니다.
   private var addressTask: Task<Void, Never>?
 
+  /// 사용자가 안내 시작을 누르면 확정한 출발지·도착지와 경로를 전달한다.
+  var onStartRoute: ((Coordinate, Place, WalkingRoute) -> Void)?
+  /// 미리보기에서 조회를 마친 경로와 경로 양 끝점이다.
+  private var resolvedRoute: (origin: Coordinate, destination: Place, route: WalkingRoute)?
+
   /// 단독으로 연 화면에서 사용할 초기 도착 주소입니다.
   var destinationAddress: String?
 
@@ -82,9 +87,7 @@ final class WalkingDirectionsViewController: UIViewController {
       self.configure(dependencies: AppDependencies(), destination: nil)
     }
     self.styleScreen()
-    /// 기기 위치 확인을 생략하고 첫 화면에 표시할 테스트 출발지입니다.
-    let initial = self.viewModel.temporaryOrigin
-    self.originField.text = initial?.name ?? WalkingDirectionsViewModel.currentLocation
+    self.originField.text = WalkingDirectionsViewModel.currentLocation
     self.originField.accessibilityLabel = "출발지"
     self.destinationField.text = self.destinationAddress ?? self.viewModel.destinationText
     self.destinationField.accessibilityLabel = "도착지"
@@ -97,13 +100,7 @@ final class WalkingDirectionsViewController: UIViewController {
         MapMarker(id: place.id, coordinate: place.coordinate, isSelected: true)
       ]
     }
-    /// 기기 위치 대신 카메라를 맞출 임시 출발지입니다.
-    if let initial {
-      self.camera.center = initial.coordinate
-      self.content.currentLocation = initial.coordinate
-    } else {
-      self.fillCurrentAddress()
-    }
+    self.fillCurrentAddress()
     self.map.apply(self.content)
     self.map.moveCamera(to: self.camera, animated: false)
     self.renderZoomButtons()
@@ -312,6 +309,7 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 출발지를 현재 위치로 설정하고 지도 중심을 옮깁니다.
   @IBAction private func locate() {
+    self.resolvedRoute = nil
     self.closePreview()
     self.addressTask?.cancel()
     self.performRequest {
@@ -327,10 +325,18 @@ final class WalkingDirectionsViewController: UIViewController {
     }
   }
 
-  /// 안내 기능을 준비 중임을 알리고 현재 화면과 경로를 유지합니다.
+  /// 미리보기 경로를 메인 지도에 전달해 안내를 시작한다.
   @IBAction private func startDirections() {
     self.view.endEditing(true)
-    self.showMessage("길안내 시작 기능은 아직 준비 중이에요.")
+    guard let onStartRoute = self.onStartRoute else {
+      self.showMessage("길안내 시작 기능은 아직 준비 중이에요.")
+      return
+    }
+    guard let resolvedRoute = self.resolvedRoute else {
+      self.showMessage("출발지와 도착지를 입력하고 경로를 먼저 확인해 주세요.")
+      return
+    }
+    onStartRoute(resolvedRoute.origin, resolvedRoute.destination, resolvedRoute.route)
   }
 
   /// 출발지 확대를 끝내고 입력란과 도보 경로 전체를 다시 표시합니다.
@@ -356,6 +362,7 @@ final class WalkingDirectionsViewController: UIViewController {
   ///
   /// - Parameter zoomToOrigin: 조회 후 출발지 중심의 미리보기를 열지 나타냅니다.
   private func loadRoute(zoomToOrigin: Bool) {
+    self.resolvedRoute = nil
     /// 공백을 제외한 출발지입니다.
     let from = self.originField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     /// 공백을 제외한 목적지입니다.
@@ -382,6 +389,7 @@ final class WalkingDirectionsViewController: UIViewController {
           to: destination.coordinate
         )
         try Task.checkCancellation()
+        self.resolvedRoute = (origin, destination, route)
         self.content.route?.points = route.coordinates
         self.map.apply(self.content)
         self.previewOrigin.text = from
