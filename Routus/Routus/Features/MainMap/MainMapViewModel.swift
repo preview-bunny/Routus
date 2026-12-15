@@ -57,7 +57,7 @@ final class MainMapViewModel {
   /// 경로 요청을 구분하는 번호. 종료 뒤 늦은 응답을 무시하는 데 쓴다.
   private var routeGeneration = 0
   /// 직전에 성공한 결과와 그 기준점. 같은 지역에서 실패했을 때 `이전 검색 결과`로 보여준다.
-  private var lastSuccess: (center: Coordinate, mode: PlaceSearchMode, places: [Place])?
+  private var lastSuccess: (request: PlaceSearchRequest, places: [Place])?
   /// 현재 표시할 추천 결과 묶음이다.
   private var recommendationPage = RecommendationResultsPage()
 
@@ -89,18 +89,6 @@ final class MainMapViewModel {
     /// 조회에서 받은 전체 장소다.
     let places = self.allPlaces
     return self.resultMode == .conditions ? self.recommendationPage.places(in: places) : places
-  }
-
-  /// 현재 표시하는 결과가 어떤 검색에서 왔는지 나타낸다.
-  var resultMode: PlaceSearchMode? {
-    switch self.searchState {
-    case let .results(mode, _):
-      return mode
-    case .failed(_, .some):
-      return self.lastSuccess?.mode
-    case .idle, .loading, .empty, .failed(_, .none):
-      return nil
-    }
   }
 
   /// 같은 추천 결과에 다음 묶음이 있는지 나타낸다.
@@ -496,7 +484,7 @@ final class MainMapViewModel {
       self.isSheetOpen = false
     } else {
       self.searchState = .results(mode: request.mode, places: response.places)
-      self.lastSuccess = (request.center, request.mode, response.places)
+      self.lastSuccess = (request, response.places)
       self.isSheetOpen = true
     }
     self.notify()
@@ -591,10 +579,6 @@ final class MainMapViewModel {
   ///
   /// - Parameter snapshot: 되돌릴 탐색 상태.
   private func restore(_ snapshot: MapBrowsingSnapshot) {
-    // 진행 중이던 검색은 상태를 덮어쓰지 않도록 취소한다.
-    self.searchTask?.cancel()
-    self.searchGeneration += 1
-    
     switch snapshot.searchState {
     case .loading:
       break
@@ -608,7 +592,7 @@ final class MainMapViewModel {
       self.resultsScrollOffset = snapshot.resultsScrollOffset
       self.recommendationPage = snapshot.recommendationPage
     }
-    
+
     self.camera = snapshot.camera
     self.pendingCameraTarget = snapshot.camera
   }

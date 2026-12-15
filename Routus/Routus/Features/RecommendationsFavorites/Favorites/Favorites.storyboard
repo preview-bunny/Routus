@@ -316,12 +316,6 @@
             </objects>
             <point key="canvasLocation" x="720" y="0.0"/>
         </scene>
-        <scene sceneID="FavoriteDetailReferenceScene">
-            <objects>
-                <viewControllerPlaceholder storyboardName="PlaceDetail" referencedIdentifier="PlaceDetail" id="FavoriteDetailReference" sceneMemberID="viewController"/>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="FavoriteDetailReferenceResponder" sceneMemberID="firstResponder"/>
-            </objects>
-        </scene>
     </scenes>
     <resources>
         <image name="square" catalog="system" width="128" height="119"/>

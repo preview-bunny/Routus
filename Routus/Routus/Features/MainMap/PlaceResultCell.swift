@@ -5,36 +5,34 @@ final class PlaceResultCell: UITableViewCell {
   /// 셀 재사용 식별자.
   static let reuseIdentifier = "PlaceResultCell"
 
-  /// 장소 주소.
-  /// 카테고리와 직선거리.
-  /// 장소 이름.
-  /// 장소 사진을 표시하는 이미지 뷰.
   /// 지도에서 선택된 장소를 표시하는 배경.
   @IBOutlet private weak var selectionHighlightView: UIView!
+  /// 장소 사진을 표시하는 이미지 뷰.
   @IBOutlet private weak var iconImageView: UIImageView!
+  /// 장소 이름.
   @IBOutlet private weak var nameLabel: UILabel!
+  /// 카테고리와 직선거리.
   @IBOutlet private weak var metaLabel: UILabel!
+  /// 장소 주소.
   @IBOutlet private weak var addressLabel: UILabel!
 
   /// 추천 결과에 연결된 활동 이름을 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
-  /// 추천 장소를 즐겨찾기에 추가하거나 취소한다.
+  /// 결과 행의 장소를 즐겨찾기에 추가하거나 취소한다.
   @IBOutlet private weak var favoriteButton: UIButton!
-  /// 추천 외 목록에서는 즐겨찾기 버튼 자리를 접는다.
+  /// 하트 동작을 제공하지 않는 행에서 버튼 자리의 너비를 조정한다.
   @IBOutlet private weak var favoriteButtonWidth: NSLayoutConstraint!
 
   /// 현재 셀의 장소를 저장하거나 취소하는 동작이다.
   private var onFavorite: (() -> Void)?
+  /// 재사용 전에 취소할 장소 사진 조회 작업이다.
+  private var photoTask: Task<Void, Never>?
 
   /// 스토리보드에서 셀을 불러온 뒤 배경과 선택 스타일을 설정한다.
   override func awakeFromNib() {
     super.awakeFromNib()
     self.backgroundColor = .clear
     self.selectionStyle = .none
-    self.favoriteButton.frame.size = CGSize(width: 44, height: 44)
-    self.favoriteButton.addAction(UIAction { [weak self] _ in
-      self?.onToggleFavorite?()
-    }, for: .touchUpInside)
     self.iconImageView.contentMode = .scaleAspectFill
     if let container = self.iconImageView.superview {
       container.clipsToBounds = true
@@ -45,46 +43,13 @@ final class PlaceResultCell: UITableViewCell {
     }
   }
 
-  /// 행을 다시 쓰기 전에 이전 장소의 저장 동작을 해제합니다.
+  /// 재사용 전에 이전 장소의 하트 동작과 사진 조회를 해제한다.
   override func prepareForReuse() {
     super.prepareForReuse()
-    self.onToggleFavorite = nil
+    self.onFavorite = nil
     self.photoTask?.cancel()
     self.iconImageView.image = nil
-    self.accessoryView = nil
     self.accessibilityCustomActions = nil
-  }
-
-  /// 저장소가 연결된 행에 하트와 저장 동작을 설정합니다.
-  ///
-  /// - Parameters:
-  ///   - saved: 장소가 즐겨찾기에 저장되어 있으면 참입니다.
-  ///   - onToggle: 하트를 눌렀을 때 실행할 동작입니다.
-  func configureFavorite(saved: Bool, onToggle: (() -> Void)?) {
-    self.onToggleFavorite = onToggle
-    self.accessoryView = onToggle == nil ? nil : self.favoriteButton
-    self.displayFavorite(saved)
-  }
-
-  /// 현재 장소의 빨간 하트 모양과 화면 읽기 동작을 갱신합니다.
-  ///
-  /// - Parameter saved: 장소가 즐겨찾기에 저장되어 있으면 참입니다.
-  func displayFavorite(_ saved: Bool) {
-    /// 저장 상태를 나타내는 아이콘 이름입니다.
-    let symbol = saved ? "heart.fill" : "heart"
-    /// 하트를 누르면 실행할 동작의 이름입니다.
-    let title = saved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
-    self.favoriteButton.setImage(
-      UIImage(systemName: symbol)?.withTintColor(.systemRed, renderingMode: .alwaysOriginal),
-      for: .normal
-    )
-    self.favoriteButton.accessibilityLabel = title
-    self.accessibilityCustomActions = self.onToggleFavorite.map { toggle in
-      [UIAccessibilityCustomAction(name: title) { _ in
-        toggle()
-        return true
-      }]
-    }
   }
 
   /// 장소 정보와 선택 상태를 행에 표시한다.
@@ -93,7 +58,7 @@ final class PlaceResultCell: UITableViewCell {
   ///   - place: 표시할 장소.
   ///   - isSelected: 지도에서 선택된 장소인지 여부.
   ///   - isSaved: 즐겨찾기에 저장됐는지 여부.
-  ///   - onFavorite: 추천 행의 즐겨찾기 버튼을 눌렀을 때 실행할 동작.
+  ///   - onFavorite: 결과 행의 즐겨찾기 버튼을 눌렀을 때 실행할 동작.
   func configure(
     with place: Place,
     isSelected: Bool,
@@ -144,14 +109,14 @@ final class PlaceResultCell: UITableViewCell {
   ///
   /// - Parameter isSaved: 현재 장소가 즐겨찾기에 저장됐는지 여부.
   private func showFavorite(isSaved: Bool) {
-    self.favoriteButton.setImage(
-      UIImage(systemName: isSaved ? "heart.fill" : "heart"),
-      for: .normal
-    )
+    /// 빨간색으로 표시할 현재 저장 상태의 하트 이미지다.
+    let image = UIImage(systemName: isSaved ? "heart.fill" : "heart")?
+      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+    self.favoriteButton.setImage(image, for: .normal)
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 추가"
   }
 
-  /// 추천 행의 저장 또는 취소를 요청한다.
+  /// 결과 행의 저장 또는 취소를 요청한다.
   ///
   /// - Parameter sender: 사용자가 누른 즐겨찾기 버튼.
   @IBAction private func favoriteDidTap(_ sender: UIButton) {

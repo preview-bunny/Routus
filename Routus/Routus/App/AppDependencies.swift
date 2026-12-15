@@ -14,8 +14,6 @@ final class AppDependencies {
   let locationService: LocationService & LocationAuthorizing
   /// 최근 검색어를 보관하는 저장소.
   let recentSearchStore: RecentSearchStore
-  /// 즐겨찾기 목록, 검색 결과, 장소 상세가 공유하는 영속 저장소입니다.
-  private(set) lazy var favoritesStore = Result { try CoreDataFavoritesStore() }
   /// 지도 표시 객체를 만드는 함수.
   private let mapDisplayFactory: () -> MapDisplaying
 

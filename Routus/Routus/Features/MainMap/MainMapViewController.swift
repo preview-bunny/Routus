@@ -87,8 +87,6 @@ final class MainMapViewController: UIViewController {
   var mapDisplay: MapDisplaying!
   /// 화면 전환을 맡는 Coordinator.
   weak var coordinator: MainMapCoordinator?
-  /// 결과의 하트에 연결하는 공용 즐겨찾기 저장소입니다.
-  var favoritesStore: FavoritesEditingStore?
 
   // MARK: State
 
@@ -116,10 +114,6 @@ final class MainMapViewController: UIViewController {
   private var lastAnnouncedBanner: StatusBanner?
   /// 지도 오류를 알리는 문구.
   private var mapMessageLabel: UILabel?
-  /// 현재 즐겨찾기에 저장된 장소 ID입니다.
-  private var favoritePlaceIDs: Set<String> = []
-  /// 하트 저장과 취소 결과를 짧게 표시합니다.
-  private let favoriteToast = FavoriteToast()
   /// 추천 결과 시트 아래에서 다음 후보 묶음을 여는 버튼이다.
   private lazy var moreRecommendationsButton: UIButton = {
     /// 공통 시트가 추천 결과를 보여줄 때 사용하는 버튼 설정이다.
@@ -158,7 +152,7 @@ final class MainMapViewController: UIViewController {
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
     self.mapDisplay.setActive(true)
     self.observeAppActivity()
-    self.refreshResultFavorites()
+    self.refreshFavoriteRows()
   }
 
   /// 화면이 나타난 직후에 필요한 동작을 시작한다.
@@ -243,13 +237,6 @@ final class MainMapViewController: UIViewController {
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func locateButtonDidTap(_ sender: UIButton) {
     self.coordinator?.moveToCurrentLocation()
-  }
-
-  /// 이전에 제출한 조건이 채워진 추천 입력 화면을 연다.
-  ///
-  /// - Parameter sender: 동작을 일으킨 버튼.
-  @IBAction private func aiRecommendDidTap(_ sender: UIButton) {
-    self.coordinator?.showRecommendationConditions()
   }
 
   /// 현재 위치를 기준으로 가까운 곳을 검색한다.
@@ -547,34 +534,6 @@ final class MainMapViewController: UIViewController {
     self.resultsTableView.tableFooterView = self.moreRecommendationsButton
   }
 
-  /// 상세나 즐겨찾기에서 지도에 돌아오면 보이는 하트를 다시 맞춥니다.
-  private func refreshResultFavorites() {
-    guard let store = self.favoritesStore, let favorites = try? store.loadFavorites() else {
-      return
-    }
-    self.favoritePlaceIDs = Set(favorites.map { $0.place.id })
-    for case let cell as PlaceResultCell in self.resultsTableView.visibleCells {
-      guard let indexPath = self.resultsTableView.indexPath(for: cell),
-            self.renderedPlaces.indices.contains(indexPath.row) else { continue }
-      cell.displayFavorite(self.favoritePlaceIDs.contains(self.renderedPlaces[indexPath.row].id))
-    }
-  }
-
-  /// 결과 행에 있는 장소의 저장 상태를 전환합니다.
-  ///
-  /// - Parameter place: 사용자가 하트를 누른 장소입니다.
-  private func toggleResultFavorite(_ place: Place) {
-    guard let store = self.favoritesStore else { return }
-    do {
-      /// 저장 여부를 전환한 후의 상태입니다.
-      let saved = try store.toggleFavorite(place)
-      self.refreshResultFavorites()
-      self.favoriteToast.show(saved: saved, in: self.view)
-    } catch {
-      self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
-    }
-  }
-
   /// 선택된 장소가 바뀌면 행 표시를 바꾸고 해당 행으로 스크롤한다.
   ///
   /// - Parameters:
@@ -603,10 +562,10 @@ final class MainMapViewController: UIViewController {
     }
   }
 
-  /// 표시 중인 추천 행이 다른 화면에서 변경한 즐겨찾기 상태를 반영하게 한다.
+  /// 다른 화면에서 변경한 즐겨찾기 상태를 결과 행에 반영한다.
   private func refreshFavoriteRows() {
     self.savedFavorites = (try? self.coordinator?.loadFavorites()) ?? []
-    guard self.viewModel.resultMode == .conditions, !self.renderedPlaces.isEmpty else { return }
+    guard !self.renderedPlaces.isEmpty else { return }
     self.reloadResultRows()
   }
 
@@ -617,7 +576,7 @@ final class MainMapViewController: UIViewController {
     self.restoreScrollOffset()
   }
 
-  /// 선택한 추천 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
+  /// 선택한 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
   ///
   /// - Parameter place: 즐겨찾기에 추가하거나 삭제할 장소.
   private func toggleFavorite(_ place: Place) {
@@ -807,12 +766,11 @@ extension MainMapViewController: UITableViewDataSource {
     }
     /// 행에 표시할 장소.
     let place = self.renderedPlaces[indexPath.row]
-    cell.configure(with: place, isSelected: place.id == self.viewModel.selectedPlaceID)
-    cell.configureFavorite(
-      saved: self.favoritePlaceIDs.contains(place.id),
-      onToggle: self.favoritesStore.map { _ in
-        { [weak self] in self?.toggleResultFavorite(place) }
-      }
+    cell.configure(
+      with: place,
+      isSelected: place.id == self.viewModel.selectedPlaceID,
+      isSaved: self.savedFavorites.contains { $0.includes(place) },
+      onFavorite: { [weak self] in self?.toggleFavorite(place) }
     )
     return cell
   }
@@ -864,15 +822,8 @@ extension MainMapViewController: MapDisplayingDelegate {
   ///   - map: 이벤트를 보낸 지도 표시 객체.
   ///   - id: 탭한 마커의 장소 ID.
   func mapDisplay(_ map: MapDisplaying, didTapMarkerWith id: String) {
-    guard let place = self.viewModel.places.first(where: { $0.id == id }) else {
-      return
-    }
-    // 처음 탭하면 선택하고, 선택된 마커를 다시 탭하면 상세를 연다.
-    if self.viewModel.selectedPlaceID == id {
-      self.coordinator?.openPlace(place, mode: self.viewModel.resultMode ?? .keyword)
-    } else {
-      self.viewModel.selectPlace(id: id)
-    }
+    guard let place = self.viewModel.places.first(where: { $0.id == id }) else { return }
+    self.coordinator?.openPlace(place, mode: self.viewModel.resultMode ?? .keyword)
   }
 
   /// 빈 지도 탭을 ViewModel의 상태 전환으로 전달한다.

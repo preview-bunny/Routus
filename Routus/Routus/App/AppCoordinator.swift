@@ -57,17 +57,11 @@ final class AppCoordinator {
   ///
   /// - Parameter coordinator: 공통 장소 상세에 데이터와 길찾기 동작을 전달합니다.
   private func installFavoritesTab(using coordinator: MainMapCoordinator) {
-    /// 즐겨찾기 탭의 내비게이션과 목록을 구성한 스토리보드입니다.
-    let storyboard = UIStoryboard(name: "Favorites", bundle: nil)
-    /// 즐겨찾기 목록에서 열었던 상세를 같은 탭에 쌓는 내비게이션입니다.
-    guard let navigation = storyboard.instantiateInitialViewController()
-      as? UINavigationController,
-          let favorites = navigation.topViewController as? FavoritesViewController else { return }
-    if case let .success(store) = self.dependencies.favoritesStore {
-      favorites.viewModel = FavoritesViewModel(store: store)
-    }
+    /// 메인 스토리보드의 참조가 생성한 즐겨찾기 목록입니다.
+    guard let favorites = self.navigationController(for: .favorites)?
+      .viewControllers.first as? FavoritesViewController else { return }
+    favorites.viewModel = FavoritesViewModel(store: self.dependencies.favoritesStore)
     favorites.coordinator = coordinator
-    self.tabBarController.viewControllers?[Tab.favorites.rawValue] = navigation
   }
 
   /// 탭에 해당하는 내비게이션 컨트롤러를 찾는다.
@@ -87,7 +81,7 @@ final class AppCoordinator {
   private func configureTabBarItems() {
     /// 탭, 제목, 기본·선택 아이콘 이름 묶음 목록.
     let items: [(Tab, String, String, String)] = [
-      (.home, "지도", "map", "map.fill"),
+      (.home, "홈", "map", "map.fill"),
       (.favorites, "즐겨찾기", "heart", "heart.fill"),
       (.my, "마이페이지", "person", "person.fill")
     ]
