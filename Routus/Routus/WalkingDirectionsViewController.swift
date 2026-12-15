@@ -30,8 +30,6 @@ final class WalkingDirectionsViewController: UIViewController {
   var onStartGuidance: ((Coordinate, Place, WalkingRoute?) -> Void)?
   /// 상세에서 확보해 첫 주소와 경로 조회에만 사용할 출발 좌표다.
   var initialOrigin: Coordinate?
-  /// 조회에 성공한 출발지와 목적지, 경로를 보관한다.
-  private var cachedRoute: (origin: Coordinate, destination: Place, route: WalkingRoute)?
 
   // MARK: - 지도와 입력 상태
 
@@ -368,13 +366,14 @@ final class WalkingDirectionsViewController: UIViewController {
       do {
         /// 출발지는 기기 위치를 사용하고 목적지는 조회한 목적지 좌표를 우선한다.
         let (origin, destination) = try await self.viewModel.guidanceEndpoints(
-          cachedDestination: self.cachedRoute?.destination,
+          cachedDestination: self.viewModel.preview.entry?.destination,
           address: address
         )
         try Task.checkCancellation()
         /// 출발지가 달라진 경우에는 메인 지도에서 새 경로를 조회한다.
-        let route = self.cachedRoute.flatMap { cached in
-          cached.origin == origin && cached.destination == destination ? cached.route : nil
+        let route = self.viewModel.preview.entry.flatMap { cached in
+          cached.origin == origin && cached.destination == destination
+            ? self.viewModel.preview.route : nil
         }
         onStartGuidance(origin, destination, route)
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
@@ -387,7 +386,8 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 지도에 표시된 경로를 재사용하고 조회 실패 후에는 경로를 다시 요청한다.
   @IBAction private func showRouteDetails() {
     guard self.presentedViewController == nil else { return }
-    guard let cached = self.cachedRoute else {
+    guard let cached = self.viewModel.preview.entry,
+      let route = self.viewModel.preview.route else {
       self.loadRoute(showDetails: true)
       return
     }
@@ -396,7 +396,7 @@ final class WalkingDirectionsViewController: UIViewController {
     let details = WalkingRouteDetails(
       origin: self.originField.text ?? WalkingDirectionsViewModel.currentLocation,
       destination: cached.destination.name,
-      route: cached.route
+      route: route
     )
     MainMapCoordinator.presentRouteDetails(
       details,
@@ -417,39 +417,39 @@ final class WalkingDirectionsViewController: UIViewController {
     let to = self.destinationField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     self.performRequest(indicator: self.detailsButton, showDetails: showDetails) {
       do {
-        /// 입력한 출발지의 좌표와 도착 장소입니다.
-        let (origin, destination) = try await self.viewModel.endpoints(
-          from: from,
-          to: to,
-          current: initialOrigin
-        )
+        /// 재시도에서는 기기 위치와 목적지 주소를 다시 조회하지 않는다.
+        let entry = try await self.viewModel.preview.resolveEntry {
+          /// 첫 조회에서 확정한 출발 좌표와 도착 장소다.
+          let points = try await self.viewModel.endpoints(
+            from: from,
+            to: to,
+            current: initialOrigin
+          )
+          return WalkingRouteEntry(origin: points.origin, destination: points.destination)
+        }
         try Task.checkCancellation()
-        self.cachedRoute = nil
         self.content.markers = []
         if self.viewModel.usesCurrentLocation(from) {
-          self.content.currentLocation = origin
+          self.content.currentLocation = entry.origin
         }
         self.content.route = MapRoutePath(
-          origin: origin,
-          destination: destination.coordinate,
+          origin: entry.origin,
+          destination: entry.destination.coordinate,
           points: nil
         )
         self.map.apply(self.content)
 
-        /// 두 지점 사이의 실제 도보 경로입니다.
+        /// 실패해도 최초 요청 좌표를 유지하는 도보 경로다.
         let route: WalkingRoute
         do {
-          route = try await self.viewModel.routeService.route(
-            from: origin,
-            to: destination.coordinate
-          )
+          route = try await self.viewModel.preview.load(using: self.viewModel.routeService)
         } catch {
           try Task.checkCancellation()
           self.showOverview()
-          throw error
+          self.showRouteFailure(error, showDetails: showDetails)
+          return
         }
         try Task.checkCancellation()
-        self.cachedRoute = (origin, destination, route)
         self.content.route?.points = route.coordinates
         self.map.apply(self.content)
         self.showOverview()
@@ -459,6 +459,25 @@ final class WalkingDirectionsViewController: UIViewController {
         self.choose(field: field, candidates: candidates, showDetails: showDetails)
       }
     }
+  }
+
+  /// 경로 조회만 실패했을 때 동일한 좌표로 다시 조회하거나 상세로 복귀한다.
+  ///
+  /// - Parameters:
+  ///   - error: 경로 서비스에서 전달한 실패 원인이다.
+  ///   - showDetails: 성공하면 경로 상세 시트를 열지 나타낸다.
+  private func showRouteFailure(_ error: Error, showDetails: Bool) {
+    /// 좌표 확인 실패와 구분해서 표시할 경로 조회 오류다.
+    let message = (error as? ServiceError)?.userMessage ?? "도보 경로를 불러오지 못했어요."
+    /// 재시도 여부를 선택할 안내창이다.
+    let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
+    alert.addAction(UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
+      self?.loadRoute(showDetails: showDetails)
+    })
+    alert.addAction(UIAlertAction(title: "안내 종료", style: .cancel) { [weak self] _ in
+      self?.goBack()
+    })
+    self.present(alert, animated: true)
   }
 
   /// 입력 카드와 지도 버튼을 피해 양쪽 핀과 경로의 굴곡까지 한 화면에 담습니다.

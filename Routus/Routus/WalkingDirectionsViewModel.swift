@@ -28,6 +28,8 @@ final class WalkingDirectionsViewModel {
 
   /// 출발 위치를 확인하는 서비스입니다.
   let locationService: LocationService
+  /// 경로 재시도와 안내 시작에서 공유할 미리보기 상태다.
+  let preview = WalkingRoutePreview()
   /// 도보 경로를 조회하는 서비스입니다.
   let routeService: WalkingRouteService
   /// 주소와 역 이름을 검색하는 서비스입니다.
@@ -94,6 +96,7 @@ final class WalkingDirectionsViewModel {
     if field == .origin {
       self.locationAddress = nil
     }
+    self.preview.reset()
     self.selections[field] = place
   }
 

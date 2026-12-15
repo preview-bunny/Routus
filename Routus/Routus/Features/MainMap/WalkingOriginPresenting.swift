@@ -2,6 +2,8 @@ import UIKit
 
 /// 상세 화면에서 위치 확인 중인 버튼과 요청을 관리한다.
 protocol WalkingOriginPresenting: UIViewController {
+  /// 상세 화면의 스토리보드에 연결된 길찾기 전환 식별자다.
+  var walkingSegueID: String { get }
   /// 현재 화면에서만 유효한 출발지 요청이다.
   var originRequest: WalkingOriginRequest { get }
   /// 앱과 공유하는 위치 서비스다. 단독 실행 시 기기 서비스를 사용한다.

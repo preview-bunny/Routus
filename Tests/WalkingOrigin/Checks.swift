@@ -36,7 +36,11 @@ private enum Checks {
   }
 
   /// 위치 확인 실패와 재시도, 중복 입력, 화면 이탈 후 늦은 응답을 검사한다.
-  static func main() async {
+  ///
+  /// - Throws: 경로 재시도에서 예상하지 않은 오류가 발생하면 전달한다.
+  static func main() async throws {
+    try await checkPreviewRetry()
+
     /// 기기 대신 위치를 제공하는 서비스다.
     let service = LocationStub()
     /// 상세 화면이 보유한 출발지 요청이다.

@@ -348,13 +348,14 @@ final class MainMapCoordinator: NSObject {
     /// 일반 상세의 장소가 기존 즐겨찾기에 포함되어 있는지 나타낸다.
     let isFavorite = (try? store.isFavorite(place)) ?? false
     viewController.hidesBottomBarWhenPushed = true
+    viewController.walkingCoordinator = self
     viewController.originService = self.dependencies.locationService
     viewController.configure(
       with: place,
       isFavorite: isFavorite,
       onToggleFavorite: { try store.toggleFavorite($0) },
-      onStartWalkingRoute: { [weak self, weak viewController] place in
-        self?.startWalkingRoute(to: place, in: viewController?.navigationController)
+      onStartWalkingRoute: { [weak self] place in
+        self?.startWalkingRoute(to: place)
       }
     )
   }
@@ -374,15 +375,8 @@ final class MainMapCoordinator: NSObject {
       place: place,
       store: self.dependencies.favoritesStore
     )
+    viewController.walkingCoordinator = self
     viewController.originService = self.dependencies.locationService
-    viewController.onPrepareWalkingDirections = {
-      [weak self, weak viewController] directions, place in
-      self?.configureWalkingDirections(
-        directions,
-        destination: place,
-        from: viewController?.navigationController
-      )
-    }
   }
 
   /// 메인 지도에 표시할 즐겨찾기 상태를 읽는다.
@@ -570,68 +564,38 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
-  /// 선택한 장소를 도착지로 설정하고 길찾기 화면을 엽니다.
+  /// 현재 탭의 장소 또는 추천 상세에서 출발지를 확인하고 길찾기 전환을 시작한다.
   ///
-  /// - Parameter place: 상세 화면에서 선택한 최초 목적지입니다.
+  /// - Parameter place: 상세에서 선택한 원본 목적지다.
   func startWalkingRoute(to place: Place) {
-    self.startWalkingRoute(to: place, in: nil)
-  }
-
-  /// 기존 길안내 화면을 장소 상세와 같은 내비게이션에서 엽니다.
-  ///
-  /// - Parameters:
-  ///   - place: 상세 화면에서 선택한 최초 목적지입니다.
-  ///   - navigation: 출발 탭의 내비게이션이며 생략하면 홈 탭을 사용합니다.
-  private func startWalkingRoute(to place: Place, in navigation: UINavigationController?) {
-    /// 길안내에서 뒤로 갈 때 원래 상세로 돌아가기 위한 내비게이션입니다.
-    let navigation = navigation ?? self.navigationController
+    /// 즐겨찾기 상세에서도 진입한 탭의 내비게이션을 유지한다.
+    let selected = self.navigationController.tabBarController?.selectedViewController
+    /// 현재 상세가 속한 내비게이션이다.
+    let navigation = (selected as? UINavigationController) ?? self.navigationController
     guard let detail = navigation.topViewController as? WalkingOriginPresenting else { return }
-    detail.confirmWalkingOrigin { [weak self, weak navigation] origin in
-      guard let self, let navigation else { return }
-      self.openWalkingDirections(to: place, origin: origin, in: navigation)
+    detail.confirmWalkingOrigin { [weak detail] origin in
+      guard let detail else { return }
+      /// 위치 확인을 마친 뒤에만 전달할 출발지와 목적지다.
+      let entry = WalkingRouteEntry(origin: origin, destination: place)
+      detail.performSegue(withIdentifier: detail.walkingSegueID, sender: entry)
     }
   }
 
-  /// 위치 확인을 마친 상세에서 길찾기 화면을 연다.
+  /// 두 상세 화면의 길찾기 전환에 같은 위치와 안내 시작 동작을 연결한다.
   ///
   /// - Parameters:
-  ///   - place: 상세에서 선택한 목적지다.
-  ///   - origin: 상세에서 확보한 현재 위치다.
-  ///   - navigation: 상세가 표시된 탭의 내비게이션이다.
-  private func openWalkingDirections(
-    to place: Place,
-    origin: Coordinate,
-    in navigation: UINavigationController
-  ) {
-    /// 선택한 장소를 전달할 길안내 스토리보드입니다.
-    let storyboard = UIStoryboard(name: "WalkingDirections", bundle: nil)
-    /// 출발지와 도착지의 경로를 표시할 화면이다.
-    guard let editor = storyboard.instantiateViewController(
-      withIdentifier: "WalkingDirections"
-    ) as? WalkingDirectionsViewController else {
-      assertionFailure("길안내 화면의 스토리보드 연결을 확인해 주세요.")
-      return
-    }
-
-    editor.initialOrigin = origin
-    self.configureWalkingDirections(editor, destination: place, from: navigation)
-    navigation.pushViewController(editor, animated: true)
-  }
-
-  /// 길안내 화면을 준비하고 안내 시작 시 전환 애니메이션 없이 지도 탭을 표시한다.
-  ///
-  /// - Parameters:
-  ///   - viewController: 안내 시작 동작을 연결할 길찾기 화면이다.
-  ///   - destination: 상세에서 선택한 도착 장소다.
-  ///   - source: 상세를 열었던 탭의 내비게이션. 생략하면 홈 탭을 사용한다.
-  private func configureWalkingDirections(
+  ///   - viewController: 스토리보드에서 열린 길찾기 화면이다.
+  ///   - entry: 상세에서 확정한 출발지와 목적지다.
+  ///   - source: 상세가 속한 탭의 내비게이션이다.
+  func configureWalkingDirections(
     _ viewController: WalkingDirectionsViewController,
-    destination: Place,
+    entry: WalkingRouteEntry,
     from source: UINavigationController?
   ) {
     /// 길안내를 열었던 탭의 내비게이션이다.
     let navigation = source ?? self.navigationController
-    viewController.configure(dependencies: self.dependencies, destination: destination)
+    viewController.initialOrigin = entry.origin
+    viewController.configure(dependencies: self.dependencies, destination: entry.destination)
     viewController.onStartGuidance = { [weak self, weak navigation, weak viewController]
       origin, destination, route in
       guard let self, let navigation, let viewController,

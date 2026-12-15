@@ -110,6 +110,8 @@ struct PlaceDetailViewModel {
 final class PlaceDetailViewController: UIViewController {
   /// 상세를 닫으면 함께 취소할 출발지 확인 작업이다.
   let originRequest = WalkingOriginRequest()
+  /// 현재 탭에서 길찾기 진입과 안내 시작을 준비하는 객체다.
+  weak var walkingCoordinator: MainMapCoordinator?
   /// 지도와 공유하는 위치 서비스다.
   var originService: LocationService?
 
@@ -533,17 +535,25 @@ final class PlaceDetailViewController: UIViewController {
     self.mapCallout.isHidden = true
   }
 
-  /// 단독으로 연 장소 상세에서도 목적지와 안내 시작 동작을 연결한다.
+  /// 지도와 연결된 상세 및 단독 상세의 길찾기 전환을 준비한다.
   ///
   /// - Parameters:
-  ///   - segue: 스토리보드에서 실행한 화면 전환입니다.
-  ///   - sender: 상세 화면에서 확인한 출발 좌표입니다.
+  ///   - segue: 길찾기 화면으로의 전환이다.
+  ///   - sender: 공통 진입 정보 또는 단독 실행 시의 출발 좌표다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard let editor = segue.destination as? WalkingDirectionsViewController,
-      let detail = self.viewModel else { return }
-    editor.initialOrigin = sender as? Coordinate
-    MainMapCoordinator.prepareStandaloneDirections(editor, detail: detail)
+    guard segue.identifier == self.walkingSegueID,
+      let editor = segue.destination as? WalkingDirectionsViewController else { return }
+    if let entry = sender as? WalkingRouteEntry {
+      self.walkingCoordinator?.configureWalkingDirections(
+        editor,
+        entry: entry,
+        from: self.navigationController
+      )
+    } else if let origin = sender as? Coordinate, let detail = self.viewModel {
+      editor.initialOrigin = origin
+      MainMapCoordinator.prepareStandaloneDirections(editor, detail: detail)
+    }
   }
 
   /// 이전 화면으로 돌아가거나 모달을 닫을 수 있는지 나타냅니다.
@@ -595,7 +605,8 @@ final class PlaceDetailViewController: UIViewController {
     /// 메인 지도에서 처리할 길찾기 요청입니다.
     guard let onStartWalkingRoute = self.onStartWalkingRoute else {
       self.confirmWalkingOrigin { [weak self] origin in
-        self?.performSegue(withIdentifier: "ShowWalkingDirections", sender: origin)
+        guard let self else { return }
+        self.performSegue(withIdentifier: self.walkingSegueID, sender: origin)
       }
       return
     }
@@ -615,6 +626,11 @@ final class PlaceDetailViewController: UIViewController {
 
 /// 길찾기 버튼에 출발지 확인 상태를 표시한다.
 extension PlaceDetailViewController: WalkingOriginPresenting {
+  /// 출발지 확인 후 실행할 스토리보드 전환 식별자다.
+  var walkingSegueID: String {
+    return "ShowWalkingDirections"
+  }
+
   /// 현재 위치 확인 중 진행 표시를 붙일 버튼이다.
   var originButton: UIButton {
     return self.routeButton
