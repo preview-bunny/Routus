@@ -16,7 +16,8 @@ struct WalkingViewport {
   ///   - size: 지도 크기(포인트)다.
   ///   - top: 상단 안내창과 마커 여백(포인트)이다.
   ///   - bottom: 하단 안내창과 마커 여백(포인트)이다.
-  ///   - side: 좌우 버튼과 마커 여백(포인트)이다.
+  ///   - side: 양쪽 핀과 화면 가장자리 사이에 확보할 폭(포인트)이다.
+  ///   - controlsWidth: 화면 오른쪽 지도 버튼에 추가로 필요한 폭(포인트)이다.
   init(
     origin: Coordinate,
     destination: Coordinate,
@@ -24,7 +25,8 @@ struct WalkingViewport {
     size: CGSize,
     top: Double,
     bottom: Double,
-    side: Double
+    side: Double,
+    controlsWidth: Double = 0
   ) {
     /// 동서 거리와 남북 거리를 같은 단위로 비교할 경도 축척이다.
     let scale = max(0.001, cos(origin.latitude * .pi / 180))
@@ -49,12 +51,14 @@ struct WalkingViewport {
 
     /// 화면 1포인트에 대응하는 위도 차이다.
     let unit = max(
-      (right - left) / max(size.width - 2 * side, 64),
+      (right - left) / max(size.width - 2 * side - controlsWidth, 64),
       (high - low) / max(size.height - top - bottom, 64),
       0.000001
     )
-    /// 경로 범위의 가로 중심이다.
-    let x = (right + left) / 2
+    /// 경로가 좁으면 중앙에 두고 오른쪽 버튼과 겹치는 만큼만 왼쪽으로 옮긴다.
+    let shift = max(0, (right - left) / 2 - (size.width / 2 - side - controlsWidth) * unit)
+    /// 경로를 왼쪽으로 옮기기 위해 동쪽으로 보정한 지도 중심이다.
+    let x = (right + left) / 2 + shift
     /// 아래쪽 패널이 크면 경로가 위쪽에 놓이도록 지도 중심을 내린다.
     let y = (high + low + (top - bottom) * unit) / 2
     self.center = Coordinate(

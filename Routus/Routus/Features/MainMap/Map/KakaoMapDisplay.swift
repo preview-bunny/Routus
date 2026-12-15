@@ -48,7 +48,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     /// 마커 탭과 지도 탭이 연달아 들어오면 마커 탭을 우선하기 위해 기다리는 시간.
     static let blankTapDelay: TimeInterval = 0.15
     /// 경로에 맞춰 확대할 때 허용하는 최대 확대 수준.
-    static let fitMaximumLevel = 17
+    static let fitMaximumLevel = 20
   }
 
   // MARK: Properties
@@ -214,9 +214,50 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     while level > map.cameraMinLevel && !map.canShow(mapPoints: points, atLevel: level) {
       level -= 1
     }
-    /// 전체 경로를 한 번에 표시할 카메라다.
-    let camera = MapCamera(center: viewport.center, zoomLevel: level)
-    self.moveCamera(to: camera, animated: false)
+    /// 정수 확대 단계 사이에서 경로와 핀 여백까지 들어가는 카메라 높이다.
+    let height = self.fittedHeight(on: map, points: points, level: level, maximum: maximum)
+    /// 상하단 카드와 오른쪽 버튼을 고려한 지도 중심이다.
+    let target = MapPoint(longitude: viewport.center.longitude, latitude: viewport.center.latitude)
+    /// 중간 확대 단계로 이동하는 과정이 보이지 않도록 한 번에 적용한다.
+    let position = CameraPosition(target: target, height: height, rotation: 0, tilt: 0)
+    map.moveCamera(CameraUpdate.make(cameraPosition: position))
+  }
+
+  /// 전체 경로가 들어가는 가장 작은 화면 비율을 찾아 정수 확대 단계의 여백을 줄인다.
+  ///
+  /// - Parameters:
+  ///   - map: 표시 범위와 카메라 높이를 확인할 지도다.
+  ///   - points: 경로와 여백을 포함한 지도 범위의 두 모서리다.
+  ///   - level: 두 모서리를 모두 표시할 수 있는 확대 단계다.
+  ///   - maximum: 전체 경로를 표시할 때 허용하는 최대 확대 단계다.
+  /// - Returns: 두 확대 단계 사이에서 경로를 자르지 않는 카메라 높이다.
+  private func fittedHeight(
+    on map: KakaoMap,
+    points: [MapPoint],
+    level: Int,
+    maximum: Int
+  ) -> Double {
+    /// 현재 단계에서 지도 전체를 표시하는 높이다.
+    let height = map.heightAtLevel(level)
+    guard level < maximum, height > 0 else { return height }
+    /// 다음 확대 단계에 해당하는 최소 화면 비율이다.
+    var lower = map.heightAtLevel(level + 1) / height
+    /// 경로 전체가 들어가는 것으로 확인된 화면 비율이다.
+    var upper = 1.0
+    /// 카메라를 움직이지 않고 표시 가능 여부만 확인할 지도 영역이다.
+    let rect = map.viewRect
+    for _ in 0..<7 {
+      /// 현재 확인할 화면 비율이다.
+      let ratio = (lower + upper) / 2
+      /// 화면 중심을 유지하면서 같은 비율로 줄인 검사 영역이다.
+      let area = rect.insetBy(dx: rect.width * (1 - ratio) / 2, dy: rect.height * (1 - ratio) / 2)
+      if map.canShow(mapPoints: points, atLevel: level, inRect: area) {
+        upper = ratio
+      } else {
+        lower = ratio
+      }
+    }
+    return height * upper
   }
 
   // MARK: Private - 내용 반영

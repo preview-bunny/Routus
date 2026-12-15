@@ -473,15 +473,19 @@ final class WalkingDirectionsViewController: UIViewController {
   private func showOverview() {
     /// 조회 중에도 두 끝점의 좌표를 제공하는 경로입니다.
     guard let route = self.content.route else { return }
+    self.view.layoutIfNeeded()
+    /// 지도 좌표계에서 확대 버튼이 차지하는 영역이다.
+    let buttonFrame = self.zoomInButton.convert(self.zoomInButton.bounds, to: self.mapView)
     /// 출발지와 도착지를 포함해 북쪽을 위로 둔 경로 범위를 구한다.
     let viewport = WalkingViewport(
       origin: route.origin,
       destination: route.destination,
       points: route.points ?? [],
       size: self.mapView.bounds.size,
-      top: self.addressCard.frame.maxY + 96,
-      bottom: self.mapView.bounds.height - self.routePanel.frame.minY + 32,
-      side: 80
+      top: self.addressCard.frame.maxY + 64,
+      bottom: self.mapView.bounds.height - self.routePanel.frame.minY + 24,
+      side: 32,
+      controlsWidth: max(0, self.mapView.bounds.maxX - buttonFrame.minX)
     )
     self.map.fit(viewport)
   }
