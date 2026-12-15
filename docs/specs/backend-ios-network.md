@@ -18,6 +18,12 @@
 
 - `URLSessionPlaceSearchService`는 `search(_:)`에서 호출 모드별 요청을 만들고 HTTP 상태와 응답을 검사해 `PlaceSearchResponse` 또는 오류를 전달합니다. 테스트 서버 주소는 앱 실행 환경에서 주입합니다.
 
+### 데모 날씨 연동
+
+- 조건 검색에서 필터를 통과한 후보가 있을 때 Lambda가 기준 좌표의 현재 날씨를 한 번 조회합니다. 비가 오면 실내 장소를 먼저 배치하고 각 그룹 안에서는 거리순으로 정렬한 뒤 전체에서 최대 20곳을 고릅니다. 날씨를 확인할 수 없으면 거리순으로 추천을 계속합니다.
+- 장소 JSON의 `indoorOutdoor`에 `indoor` 또는 `outdoor`를 지정할 수 있습니다. 값이 없으면 카페, 서점, 영화관, 박물관, 미술관을 실내로 분류합니다.
+- 날씨 데이터 출처는 [Open-Meteo](https://open-meteo.com/)입니다. 비상업용 데모는 [무료 API 이용 조건](https://open-meteo.com/en/terms)을 적용합니다.
+
 [OpenAI Structured Outputs 공식 문서](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses)
 
 ## 작업 단위 구현 계획
