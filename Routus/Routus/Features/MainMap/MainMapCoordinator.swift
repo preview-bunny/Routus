@@ -122,8 +122,13 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter status: 새 위치 권한 상태.
   private func locationAuthorizationDidChange(to status: CLAuthorizationStatus) {
-    guard self.locationTask == nil, !self.viewModel.isRouteActive,
-      !(self.navigationController.topViewController is WalkingDirectionsViewController)
+    /// 상세에서 요청한 권한 결과는 해당 화면이 직접 처리한다.
+    let selected = self.navigationController.tabBarController?.selectedViewController
+    /// 즐겨찾기에서 진입한 상세도 현재 탭을 기준으로 확인한다.
+    let active = (selected as? UINavigationController) ?? self.navigationController
+    guard !(active.topViewController is WalkingOriginPresenting),
+      self.locationTask == nil, !self.viewModel.isRouteActive,
+      !(active.topViewController is WalkingDirectionsViewController)
     else { return }
     switch status {
     case .authorizedWhenInUse, .authorizedAlways:
@@ -343,6 +348,7 @@ final class MainMapCoordinator: NSObject {
     /// 일반 상세의 장소가 기존 즐겨찾기에 포함되어 있는지 나타낸다.
     let isFavorite = (try? store.isFavorite(place)) ?? false
     viewController.hidesBottomBarWhenPushed = true
+    viewController.originService = self.dependencies.locationService
     viewController.configure(
       with: place,
       isFavorite: isFavorite,
@@ -368,6 +374,7 @@ final class MainMapCoordinator: NSObject {
       place: place,
       store: self.dependencies.favoritesStore
     )
+    viewController.originService = self.dependencies.locationService
     viewController.onPrepareWalkingDirections = {
       [weak self, weak viewController] directions, place in
       self?.configureWalkingDirections(
@@ -578,10 +585,24 @@ final class MainMapCoordinator: NSObject {
   private func startWalkingRoute(to place: Place, in navigation: UINavigationController?) {
     /// 길안내에서 뒤로 갈 때 원래 상세로 돌아가기 위한 내비게이션입니다.
     let navigation = navigation ?? self.navigationController
-    guard !(navigation.topViewController is WalkingDirectionsViewController) else {
-      return
+    guard let detail = navigation.topViewController as? WalkingOriginPresenting else { return }
+    detail.confirmWalkingOrigin { [weak self, weak navigation] origin in
+      guard let self, let navigation else { return }
+      self.openWalkingDirections(to: place, origin: origin, in: navigation)
     }
+  }
 
+  /// 위치 확인을 마친 상세에서 길찾기 화면을 연다.
+  ///
+  /// - Parameters:
+  ///   - place: 상세에서 선택한 목적지다.
+  ///   - origin: 상세에서 확보한 현재 위치다.
+  ///   - navigation: 상세가 표시된 탭의 내비게이션이다.
+  private func openWalkingDirections(
+    to place: Place,
+    origin: Coordinate,
+    in navigation: UINavigationController
+  ) {
     /// 선택한 장소를 전달할 길안내 스토리보드입니다.
     let storyboard = UIStoryboard(name: "WalkingDirections", bundle: nil)
     /// 출발지와 도착지의 경로를 표시할 화면이다.
@@ -592,6 +613,7 @@ final class MainMapCoordinator: NSObject {
       return
     }
 
+    editor.initialOrigin = origin
     self.configureWalkingDirections(editor, destination: place, from: navigation)
     navigation.pushViewController(editor, animated: true)
   }
@@ -736,5 +758,48 @@ extension MainMapCoordinator: UIGestureRecognizerDelegate {
   /// - Returns: 스와이프 뒤로 가기를 시작해도 되면 true.
   func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
     return self.navigationController.viewControllers.count > 1
+  }
+}
+
+/// 상세와 길찾기에서 위치 확인에 실패한 이유에 맞는 행동을 안내한다.
+extension MainMapCoordinator {
+  /// 권한 거부 시 앱 설정을 열고 일시적인 실패에는 재확인을 제공한다.
+  ///
+  /// - Parameters:
+  ///   - error: 현재 위치를 확인하지 못한 이유다.
+  ///   - presenter: 위치를 요청한 화면이다.
+  ///   - retry: 사용자가 재확인을 선택했을 때 반복할 작업이다.
+  static func showWalkingLocationProblem(
+    _ error: LocationError,
+    from presenter: UIViewController,
+    retry: @escaping () -> Void
+  ) {
+    /// 위치 확인을 다시 시도하거나 설정으로 이동할 수 있는 안내창이다.
+    let alert = UIAlertController(
+      title: error.userMessage,
+      message: "현재 위치에서 도보 경로를 찾으려면 위치 접근이 필요해요.",
+      preferredStyle: .alert
+    )
+    switch error {
+    case .denied:
+      alert.addAction(UIAlertAction(title: "설정 열기", style: .default) { _ in
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+      })
+    case .unavailable:
+      alert.addAction(UIAlertAction(title: "현재 위치 다시 확인", style: .default) {
+        [weak alert] _ in
+        // 즉시 반환되는 위치도 경고창이 완전히 닫힌 뒤 처리한다.
+        if let alert, alert.presentingViewController != nil {
+          alert.dismiss(animated: true, completion: retry)
+        } else {
+          retry()
+        }
+      })
+    case .restricted:
+      break
+    }
+    alert.addAction(UIAlertAction(title: "닫기", style: .cancel))
+    presenter.present(alert, animated: true)
   }
 }

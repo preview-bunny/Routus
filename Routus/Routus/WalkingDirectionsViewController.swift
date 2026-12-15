@@ -28,6 +28,8 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 현재 출발지와 목적지, 재사용할 수 있는 경로를 지도에 전달한다.
   var onStartGuidance: ((Coordinate, Place, WalkingRoute?) -> Void)?
+  /// 상세에서 확보해 첫 주소와 경로 조회에만 사용할 출발 좌표다.
+  var initialOrigin: Coordinate?
   /// 조회에 성공한 출발지와 목적지, 경로를 보관한다.
   private var cachedRoute: (origin: Coordinate, destination: Place, route: WalkingRoute)?
 
@@ -126,11 +128,14 @@ final class WalkingDirectionsViewController: UIViewController {
     self.map.moveCamera(to: self.camera, animated: false)
     self.map.apply(self.content)
     self.resumeMap()
-    self.fillCurrentAddress()
+    /// 최초 경로와 출발지 주소에 사용할 동일한 좌표다.
+    let origin = self.initialOrigin
+    self.initialOrigin = nil
+    self.fillCurrentAddress(origin: origin)
     guard self.destinationField.hasText, !self.originField.isEditing,
       !self.destinationField.isEditing else { return }
 
-    self.loadRoute(showDetails: false)
+    self.loadRoute(showDetails: false, origin: origin)
   }
 
   /// 화면을 떠날 때 조회와 지도 그리기를 중단합니다.
@@ -286,14 +291,22 @@ final class WalkingDirectionsViewController: UIViewController {
   }
 
   /// 현재 위치의 주소를 채우되 내 위치 보기로 전환한 지도는 덮어쓰지 않는다.
-  private func fillCurrentAddress() {
+  ///
+  /// - Parameter origin: 상세에서 확인한 출발 좌표이며 없으면 현재 위치를 요청한다.
+  private func fillCurrentAddress(origin: Coordinate? = nil) {
     self.addressTask?.cancel()
     self.addressTask = Task { [weak self] in
       /// 위치 및 주소를 조회하는 화면 상태다.
       guard let model = self?.viewModel else { return }
       /// 첫 진입 시 권한을 확인해 얻은 기기 위치다.
-      guard let point = try? await model.locationService.currentCoordinate(),
-        !Task.isCancelled else { return }
+      let point: Coordinate
+      if let origin {
+        point = origin
+      } else {
+        guard let current = try? await model.locationService.currentCoordinate() else { return }
+        point = current
+      }
+      guard !Task.isCancelled else { return }
       if let self, model.savedRouteView == nil {
         self.content.currentLocation = point
         self.map.apply(self.content)
@@ -394,8 +407,10 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 위치를 확인하면 두 핀을 먼저 표시하고 도보 경로를 받아 선을 연결합니다.
   ///
-  /// - Parameter showDetails: 조회 성공 후 경로 상세 시트를 열지 나타낸다.
-  private func loadRoute(showDetails: Bool) {
+  /// - Parameters:
+  ///   - showDetails: 조회 성공 후 경로 상세 시트를 열지 나타낸다.
+  ///   - origin: 첫 조회에서 사용할 상세 화면의 출발 좌표다.
+  private func loadRoute(showDetails: Bool, origin initialOrigin: Coordinate? = nil) {
     /// 공백을 제외한 출발지입니다.
     let from = self.originField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     /// 공백을 제외한 목적지입니다.
@@ -403,7 +418,11 @@ final class WalkingDirectionsViewController: UIViewController {
     self.performRequest(indicator: self.detailsButton, showDetails: showDetails) {
       do {
         /// 입력한 출발지의 좌표와 도착 장소입니다.
-        let (origin, destination) = try await self.viewModel.endpoints(from: from, to: to)
+        let (origin, destination) = try await self.viewModel.endpoints(
+          from: from,
+          to: to,
+          current: initialOrigin
+        )
         try Task.checkCancellation()
         self.cachedRoute = nil
         self.content.markers = []
@@ -574,36 +593,18 @@ final class WalkingDirectionsViewController: UIViewController {
     indicator: UIButton?,
     showDetails: Bool
   ) {
-    /// 권한 상태에 따라 가능한 작업을 제공하는 경고 창이다.
-    let alert = UIAlertController(
-      title: error.userMessage,
-      message: "현재 위치에서 도보 경로를 찾으려면 위치 접근이 필요해요.",
-      preferredStyle: .alert
-    )
-    if error == .denied {
-      alert.addAction(
-        UIAlertAction(title: "설정 열기", style: .default) { _ in
-          guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-          UIApplication.shared.open(url)
-        }
-      )
-    } else if error == .unavailable {
-      alert.addAction(
-        UIAlertAction(title: "현재 위치 다시 확인", style: .default) {
-          [weak self] _ in
-          if indicator === self?.locateButton {
-            self?.locate()
-          } else if indicator === self?.startButton {
-            self?.startDirections()
-          } else {
-            self?.fillCurrentAddress()
-            self?.loadRoute(showDetails: showDetails)
-          }
-        }
-      )
+    MainMapCoordinator.showWalkingLocationProblem(error, from: self) {
+      [weak self, weak indicator] in
+      guard let self else { return }
+      if indicator === self.locateButton {
+        self.locate()
+      } else if indicator === self.startButton {
+        self.startDirections()
+      } else {
+        self.fillCurrentAddress()
+        self.loadRoute(showDetails: showDetails)
+      }
     }
-    alert.addAction(UIAlertAction(title: "닫기", style: .cancel))
-    self.present(alert, animated: true)
   }
 
   /// 기능 안내나 지도 조회 오류를 확인 창으로 표시합니다.
