@@ -21,11 +21,6 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 미리보기와 안내 시작 버튼을 담는 하단 영역입니다.
   @IBOutlet private weak var routePanel: UIView!
 
-  /// 내비게이션 바가 없을 때 표시하는 닫기 영역입니다.
-  @IBOutlet private weak var standaloneBackControl: UIView!
-  /// 닫기 영역을 숨길 때 여백도 제거하는 높이 제약입니다.
-  @IBOutlet private weak var standaloneBackHeight: NSLayoutConstraint!
-
   /// 내 위치 보기와 이전 경로 화면을 전환한다.
   @IBOutlet private weak var locateButton: UIButton!
   /// 지도를 한 단계 확대하는 버튼입니다.
@@ -111,11 +106,7 @@ final class WalkingDirectionsViewController: UIViewController {
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 나타냅니다.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    /// 내비게이션 바 대신 별도 닫기 버튼이 필요한지 나타냅니다.
-    let isStandalone = self.navigationController == nil
-    self.standaloneBackControl.isHidden = !isStandalone
-    self.standaloneBackHeight.constant = isStandalone ? 44 : 0
-    self.navigationController?.setNavigationBarHidden(false, animated: animated)
+    self.navigationController?.setNavigationBarHidden(true, animated: animated)
     if !self.needsInitialRoute { self.resumeMap() }
     NotificationCenter.default.addObserver(
       self,
@@ -183,10 +174,12 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 주소 카드와 경로 패널, 지도 조작 버튼의 모양을 설정합니다.
   private func styleScreen() {
-    self.view.backgroundColor = DirectionsPalette.paper
+    self.view.backgroundColor = DirectionsPalette.surface
     self.addressCard.backgroundColor = DirectionsPalette.surface
-    self.addressCard.layer.cornerRadius = 18
-    self.previewCard.layer.cornerRadius = 22
+    self.addressCard.layer.cornerRadius = 14
+    self.addressCard.layer.borderWidth = 1
+    self.addressCard.layer.borderColor = UIColor.separator.cgColor
+    self.previewCard.layer.cornerRadius = 14
     self.routePanel.backgroundColor = DirectionsPalette.paper
     self.routePanel.layer.cornerRadius = 24
     self.routePanel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
@@ -236,9 +229,14 @@ final class WalkingDirectionsViewController: UIViewController {
 
   // MARK: - 화면 입력
 
-  /// 독립적으로 표시한 길안내 화면을 닫습니다.
+  /// 길찾기를 연 상세 화면으로 돌아가거나 단독으로 표시한 화면을 닫는다.
   @IBAction private func goBack() {
-    self.dismiss(animated: true)
+    if let navigationController = self.navigationController,
+      navigationController.viewControllers.first !== self {
+      navigationController.popViewController(animated: true)
+    } else {
+      self.dismiss(animated: true)
+    }
   }
 
   /// 출발지에서 다음을 누르면 도착지로 이동하고 완료를 누르면 키보드를 닫습니다.
@@ -363,11 +361,10 @@ final class WalkingDirectionsViewController: UIViewController {
     self.locateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."
   }
 
-  /// 출발지를 다시 확인하고 동일한 미리보기 경로가 있으면 지도에 함께 전달한다.
+  /// 현재 지도 범위를 유지하며 출발지를 확인하고 재사용할 수 있는 경로를 전달한다.
   @IBAction private func startDirections() {
     self.view.endEditing(true)
     guard let onStartGuidance = self.onStartGuidance else { return }
-    self.restoreRouteView()
     /// 상세에서 넘겨받은 주소는 미리보기 조회가 끝나기 전에도 사용할 수 있다.
     let address = self.destinationField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     self.performRequest(indicator: self.startButton) {
@@ -476,14 +473,16 @@ final class WalkingDirectionsViewController: UIViewController {
     self.view.layoutIfNeeded()
     /// 지도 좌표계에서 확대 버튼이 차지하는 영역이다.
     let buttonFrame = self.zoomInButton.convert(self.zoomInButton.bounds, to: self.mapView)
+    /// 헤더 아래에서 시작하는 지도 좌표계로 하단 패널의 위치를 변환한다.
+    let panel = self.routePanel.convert(self.routePanel.bounds, to: self.mapView)
     /// 출발지와 도착지를 포함해 북쪽을 위로 둔 경로 범위를 구한다.
     let viewport = WalkingViewport(
       origin: route.origin,
       destination: route.destination,
       points: route.points ?? [],
       size: self.mapView.bounds.size,
-      top: self.addressCard.frame.maxY + 64,
-      bottom: self.mapView.bounds.height - self.routePanel.frame.minY + 24,
+      top: 64,
+      bottom: self.mapView.bounds.maxY - panel.minY + 24,
       side: 32,
       controlsWidth: max(0, self.mapView.bounds.maxX - buttonFrame.minX)
     )

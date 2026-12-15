@@ -49,6 +49,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     static let blankTapDelay: TimeInterval = 0.15
     /// 경로에 맞춰 확대할 때 허용하는 최대 확대 수준.
     static let fitMaximumLevel = 20
+    /// 안내 시작과 전체 경로 복귀 시 건물 단위로 확대되지 않도록 제한하는 단계다.
+    static let guidanceMaximumLevel = 17
   }
 
   // MARK: Properties
@@ -196,17 +198,28 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
-  /// 전체 경로의 폭과 높이가 모두 들어가는 가장 가까운 확대 수준을 선택한다.
+  /// 길찾기에서는 여백을 줄이고 안내 지도에서는 전체 경로가 들어오도록 범위를 맞춘다.
   ///
   /// - Parameter viewport: 북쪽을 위로 두고 계산한 표시 범위다.
   func fit(_ viewport: WalkingViewport) {
-    guard let map = self.kakaoMap, !map.viewRect.isEmpty else {
+    guard let map = self.kakaoMap, let bounds = self.viewContainer?.bounds, !bounds.isEmpty else {
       self.pendingCamera = nil
       self.pendingFit = viewport
       return
     }
+    if map.viewRect != bounds {
+      map.viewRect = bounds
+    }
     /// 경로 범위의 가로세로 폭을 나타내는 기준점이다.
     let points = viewport.bounds.map { MapPoint(longitude: $0.longitude, latitude: $0.latitude) }
+    if viewport.mode == .guidance {
+      /// 출발·도착 핀과 경로의 모든 굴곡, 상하단 여백을 포함하는 지도 영역이다.
+      let area = AreaRect(points: points)
+      /// 전체 경로에만 적용하고 사용자의 확대 조작에는 적용하지 않는 상한이다.
+      let limit = min(map.cameraMaxLevel, Metric.guidanceMaximumLevel)
+      map.moveCamera(CameraUpdate.make(area: area, levelLimit: limit))
+      return
+    }
     /// 표시 가능한 가장 가까운 확대 단계다.
     let maximum = min(map.cameraMaxLevel, Metric.fitMaximumLevel)
     /// 모든 경로가 보일 때까지 한 단계씩 축소한다.
