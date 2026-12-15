@@ -4,10 +4,9 @@ import UIKit
 final class PlaceSearchViewController: UIViewController {
   // MARK: Outlets
 
-  /// 이전 화면으로 돌아가는 버튼.
-  @IBOutlet private weak var backButton: UIButton!
-  /// 검색어를 입력하는 필드.
-  @IBOutlet private weak var searchTextField: UITextField!
+  /// 화면 상단에서 키워드를 입력하는 검색 바다.
+  @IBOutlet private weak var searchBar: UISearchBar!
+
   /// 키보드에 맞춰 스크롤 영역을 조정하는 스크롤 뷰.
   @IBOutlet private weak var scrollView: UIScrollView!
   /// 최근 검색어 목록.
@@ -16,6 +15,13 @@ final class PlaceSearchViewController: UIViewController {
   @IBOutlet private weak var recentTableHeightConstraint: NSLayoutConstraint!
   /// 최근 검색어가 없을 때 보여주는 안내.
   @IBOutlet private weak var emptyRecentView: UIView!
+  /// 검색을 취소하고 지도 화면으로 돌아간다.
+  ///
+  /// - Parameter sender: 검색 바 왼쪽의 뒤로가기 버튼.
+  @IBAction private func backDidTap(_ sender: UIButton) {
+    self.onClose?()
+  }
+
   /// 최근 검색어를 모두 지우는 버튼.
   @IBOutlet private weak var clearAllButton: UIButton!
 
@@ -23,30 +29,28 @@ final class PlaceSearchViewController: UIViewController {
 
   /// 최근 검색어 저장소. Coordinator가 전달한다.
   var recentSearchStore: RecentSearchStore!
-  /// 지도에서 마지막으로 적용한 검색어로 초기 입력을 채운다.
-  var initialKeyword: String?
-  /// 검색어를 확정했을 때 호출하는 동작.
+  /// 최근 검색어나 추천 키워드를 눌렀을 때 해당 텍스트를 전달한다.
   var onSubmit: ((String) -> Void)?
-  /// 뒤로 가기를 눌렀을 때 호출하는 동작.
-  var onBack: (() -> Void)?
+
+  /// 왼쪽 뒤로가기 버튼을 눌렀을 때 검색 화면을 닫는다.
+  var onClose: (() -> Void)?
 
   // MARK: State
 
   /// 화면에 보여주는 최근 검색어.
   private var recentKeywords: [String] = []
+  /// 검색 바에서 편집 중인 문자열이다.
+  private var query = ""
 
   // MARK: Lifecycle
 
   /// 화면이 메모리에 로드된 뒤 초기 설정을 한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.backButton.setImage(UIImage(systemName: "chevron.left"), for: .normal)
-    self.backButton.tintColor = .label
-
-    self.searchTextField.delegate = self
-    self.searchTextField.returnKeyType = .search
-    self.searchTextField.text = self.initialKeyword
-
+    self.searchBar.delegate = self
+    self.searchBar.searchTextField.text = ""
+    self.searchBar.searchTextField.clearButtonMode = .whileEditing
+    self.searchBar.showsCancelButton = false
     self.recentTableView.dataSource = self
     self.recentTableView.delegate = self
     self.recentTableView.backgroundColor = .clear
@@ -56,38 +60,15 @@ final class PlaceSearchViewController: UIViewController {
     self.observeKeyboard()
   }
 
-  /// 화면이 나타나기 직전에 내비게이션 바 상태를 맞춘다.
+  /// 검색 화면이 열린 뒤 바로 문자열을 입력할 수 있게 한다.
   ///
-  /// - Parameter animated: 애니메이션을 적용할지 여부.
-  override func viewWillAppear(_ animated: Bool) {
-    super.viewWillAppear(animated)
-    self.navigationController?.setNavigationBarHidden(true, animated: animated)
-  }
-
-  /// 화면이 나타난 직후에 필요한 동작을 시작한다.
-  ///
-  /// - Parameter animated: 애니메이션을 적용할지 여부.
+  /// - Parameter animated: 화면 표시에 애니메이션을 사용했는지 여부.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
-    self.searchTextField.becomeFirstResponder()
-  }
-
-  /// 화면이 사라지기 직전에 진행 중인 동작을 정리한다.
-  ///
-  /// - Parameter animated: 애니메이션을 적용할지 여부.
-  override func viewWillDisappear(_ animated: Bool) {
-    super.viewWillDisappear(animated)
-    self.view.endEditing(true)
+    self.searchBar.searchTextField.becomeFirstResponder()
   }
 
   // MARK: Actions
-
-  /// 이전 화면으로 돌아간다.
-  ///
-  /// - Parameter sender: 동작을 일으킨 버튼.
-  @IBAction private func backButtonDidTap(_ sender: UIButton) {
-    self.onBack?()
-  }
 
   /// 최근 검색어를 모두 지운다.
   ///
@@ -104,40 +85,23 @@ final class PlaceSearchViewController: UIViewController {
     guard let keyword = sender.currentTitle else {
       return
     }
-    self.submit(keyword)
+    self.onSubmit?(keyword)
   }
 
   // MARK: Private
 
-  /// 검색어를 검증해 최근 검색어에 저장하고 검색을 확정한다.
-  ///
-  /// - Parameter rawKeyword: 입력한 검색어 원문.
-  private func submit(_ rawKeyword: String) {
-    /// 앞뒤 공백을 제거한 검색어.
-    let keyword = rawKeyword.trimmingCharacters(in: .whitespacesAndNewlines)
-    // 빈 검색어는 검색하지 않고 입력 상태를 유지한다.
-    guard !keyword.isEmpty else {
-      self.searchTextField.text = ""
-      self.searchTextField.becomeFirstResponder()
-      return
-    }
-    /// 같은 화면에서 한 번만 지도 검색을 시작하도록 전달할 콜백이다.
-    guard let onSubmit = self.onSubmit else { return }
-
-    self.onSubmit = nil
-    self.recentSearchStore.add(keyword)
-    self.view.endEditing(true)
-    onSubmit(keyword)
-  }
-
   /// 최근 검색어를 다시 읽어 목록과 안내를 갱신한다.
   private func reloadRecentKeywords() {
-    self.recentKeywords = self.recentSearchStore.keywords()
+    /// 기기에 저장된 검색 기록 전체다.
+    let history = self.recentSearchStore.keywords()
+    self.recentKeywords = self.query.isEmpty ? history : history.filter {
+      $0.localizedCaseInsensitiveContains(self.query)
+    }
     /// 표시할 최근 검색어가 없는지 여부.
     let isEmpty = self.recentKeywords.isEmpty
     self.recentTableView.isHidden = isEmpty
-    self.emptyRecentView.isHidden = !isEmpty
-    self.clearAllButton.isHidden = isEmpty
+    self.emptyRecentView.isHidden = !history.isEmpty
+    self.clearAllButton.isHidden = history.isEmpty
     self.recentTableHeightConstraint.constant =
       self.recentTableView.rowHeight * CGFloat(self.recentKeywords.count)
     self.recentTableView.reloadData()
@@ -181,17 +145,25 @@ final class PlaceSearchViewController: UIViewController {
   }
 }
 
-// MARK: - UITextFieldDelegate
+// MARK: - UISearchBarDelegate
 
-/// 검색어 입력 필드의 검색 키 입력을 처리한다.
-extension PlaceSearchViewController: UITextFieldDelegate {
-  /// 검색 키를 누르면 입력한 검색어로 검색한다.
+/// 검색 바 입력을 최근 기록과 검색 제출에 연결한다.
+extension PlaceSearchViewController: UISearchBarDelegate {
+  /// 검색 바의 입력값으로 최근 검색어를 좁혀 표시한다.
   ///
-  /// - Parameter textField: 이벤트가 발생한 입력 필드.
-  /// - Returns: 기본 입력 처리를 하지 않으려면 false.
-  func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-    self.submit(textField.text ?? "")
-    return false
+  /// - Parameters:
+  ///   - searchBar: 검색어를 입력한 검색 바.
+  ///   - searchText: 현재 입력 문자열.
+  func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+    self.query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    self.reloadRecentKeywords()
+  }
+
+  /// 키보드의 검색 키를 누를 때 입력값을 전달한다.
+  ///
+  /// - Parameter searchBar: 사용자가 편집한 검색 바.
+  func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+    self.onSubmit?(searchBar.text ?? "")
   }
 }
 
@@ -241,7 +213,7 @@ extension PlaceSearchViewController: UITableViewDelegate {
   ///   - indexPath: 대상 행의 위치.
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
-    self.submit(self.recentKeywords[indexPath.row])
+    self.onSubmit?(self.recentKeywords[indexPath.row])
   }
 
   /// 검색어 행을 왼쪽으로 밀면 삭제 버튼을 표시한다.

@@ -193,8 +193,6 @@ final class MainMapViewController: UIViewController {
     super.prepare(for: segue, sender: sender)
 
     switch segue.destination {
-    case let search as PlaceSearchViewController:
-      self.coordinator?.preparePlaceSearch(search)
     case let conditions as QuickSearchConditionsViewController:
       self.coordinator?.prepareRecommendationConditions(conditions)
     case let recommendation as RecommendationDetailViewController:
@@ -229,11 +227,6 @@ final class MainMapViewController: UIViewController {
   /// 스토리보드에서 추천 조건 화면으로 전환한다.
   func showRecommendationConditions() {
     self.performSegue(withIdentifier: "ShowRecommendationConditions", sender: nil)
-  }
-
-  /// 스토리보드에서 기존 장소 검색 입력 화면을 연다.
-  func showPlaceSearch() {
-    self.performSegue(withIdentifier: "ShowPlaceSearch", sender: nil)
   }
 
   /// 지도 검색창이나 0건 화면에서 검색 입력을 시작한다.
@@ -532,7 +525,7 @@ final class MainMapViewController: UIViewController {
       self.statusConditionsButton.isHidden = mode != .conditions
       switch mode {
       case .keyword:
-        self.statusSearchButton.setTitle("검색어 수정", for: .normal)
+        self.statusSearchButton.setTitle("다시 검색", for: .normal)
         self.statusLabel.text = "검색 결과가 없어요."
       case .conditions:
         self.statusLabel.text = "조건에 맞는 장소가 없어요."

@@ -635,7 +635,6 @@
 <outlet property="routeEndButton" destination="1Hb-cQ-EWN" id="A4j-Nt-NQV"/>
 <outlet property="dimView" destination="BLZ-Z8-awA" id="mCF-By-Pac"/>
 <outlet property="locationIntroCardView" destination="FCY-yq-MAz" id="GYk-vq-W8f"/>
-<segue destination="SearchStoryboardReference" kind="show" identifier="ShowPlaceSearch" id="PlaceSearchMapSegue"/>
 <segue destination="ConditionsStoryboardReference" kind="show" identifier="ShowRecommendationConditions" id="ConditionsMapSegue"/>
 <segue destination="RecommendationStoryboardReference" kind="show" identifier="ShowRecommendationDetail" id="ShowRecommendationDetailSegue"/>
 <segue destination="DetailStoryboardReference" kind="show" identifier="ShowPlaceDetail" id="ShowDetailSegue"/>
@@ -967,12 +966,6 @@
 <objects>
 <viewControllerPlaceholder storyboardName="Favorites" referencedIdentifier="Favorites" id="FavoritesStoryboardReference" sceneMemberID="viewController"/>
 <placeholder placeholderIdentifier="IBFirstResponder" id="FavoritesStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
-</objects>
-</scene>
-<scene sceneID="SearchStoryboardReferenceScene">
-<objects>
-<viewControllerPlaceholder storyboardName="PlaceSearch" referencedIdentifier="PlaceSearchViewController" id="SearchStoryboardReference" sceneMemberID="viewController"/>
-<placeholder placeholderIdentifier="IBFirstResponder" id="SearchStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
 </objects>
 </scene>
 </scenes>
