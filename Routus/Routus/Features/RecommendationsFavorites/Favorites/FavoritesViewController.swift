@@ -50,10 +50,6 @@ final class FavoritesViewController: UIViewController {
   /// 필터와 목록 및 편집 버튼을 초기화한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    /// 편집 버튼의 글래스 스타일 설정이다.
-    var edit = UIButton.Configuration.glass()
-    edit.baseForegroundColor = .routusTint
-    self.editButton.configuration = edit
     /// 삭제 버튼의 이미지와 색상 설정이다.
     var delete = UIButton.Configuration.prominentGlass()
     delete.title = "삭제"

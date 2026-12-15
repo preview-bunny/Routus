@@ -49,6 +49,11 @@
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1"/>
                                                         <color key="textColor" name="RoutusText"/>
                                                     </label>
+                                                    <label opaque="NO" contentMode="scaleToFill" text="장소 이름" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="place-label">
+                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                    </label>
                                                     <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="detail-tags">
                                                         <rect key="frame" x="0.0" y="43.666666666666742" width="359" height="1000"/>
                                                         <subviews>
@@ -70,12 +75,6 @@
                                                                     <constraint firstAttribute="trailing" secondItem="detail-category" secondAttribute="trailing" constant="9" id="rts-074-id"/>
                                                                 </constraints>
                                                             </view>
-                                                            <label opaque="NO" contentMode="scaleToFill" text="장소 이름" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="place-label">
-                                                                <rect key="frame" x="48.666666666666671" y="490.99999999999994" width="56" height="18"/>
-                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-                                                                <color key="textColor" name="RoutusSecondaryText"/>
-                                                            </label>
                                                             <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-tag-spacer">
                                                                 <rect key="frame" x="112.66666666666664" y="0.0" width="246.33333333333337" height="1000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -105,11 +104,11 @@
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                             </stackView>
                                                         </subviews>
-                                                        <color key="backgroundColor" name="RoutusCard"/>
+                                                        <color key="backgroundColor" name="CardLightGreen"/>
                                                         <constraints>
-                                                            <constraint firstItem="detail-reasons" firstAttribute="top" secondItem="reason-card" secondAttribute="top" constant="11" id="rts-075-id"/>
+                                                            <constraint firstItem="detail-reasons" firstAttribute="top" secondItem="reason-card" secondAttribute="top" constant="14" id="rts-075-id"/>
                                                             <constraint firstItem="detail-reasons" firstAttribute="leading" secondItem="reason-card" secondAttribute="leading" constant="13" id="rts-076-id"/>
-                                                            <constraint firstAttribute="bottom" secondItem="detail-reasons" secondAttribute="bottom" priority="999" constant="11" id="rts-077-id"/>
+                                                            <constraint firstAttribute="bottom" secondItem="detail-reasons" secondAttribute="bottom" priority="999" constant="14" id="rts-077-id"/>
                                                             <constraint firstAttribute="trailing" secondItem="detail-reasons" secondAttribute="trailing" constant="13" id="rts-078-id"/>
                                                         </constraints>
                                                     </view>
@@ -305,6 +304,9 @@
         </scene>
     </scenes>
     <resources>
+        <namedColor name="CardLightGreen">
+            <color red="0.9098039" green="0.9372549" blue="0.7960784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
         <image name="arrow.turn.up.right" catalog="system" width="128" height="104"/>
         <image name="chevron.left" catalog="system" width="93" height="128"/>
         <image name="clock" catalog="system" width="128" height="128"/>
