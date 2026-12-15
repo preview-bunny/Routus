@@ -1,12 +1,21 @@
 import json
+import logging
 import os
+from contextlib import closing
+from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+import boto3
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
+
+LOGGER = logging.getLogger(__name__)
 EARTH_RADIUS_METERS = 6_371_008.8
 DEFAULT_NEARBY_RADIUS_METERS = 500
+DEFAULT_PLACES_S3_KEY = "demo/seongsu.json"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_GENERATE_CONTENT_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
@@ -34,13 +43,61 @@ RECOMMENDATION_SCHEMA = {
     "additionalProperties": False,
 }
 
-PLACES = [
-    {"id": "sample-cafe-01", "name": "리프 카페", "category": "카페",
-     "latitude": 37.545, "longitude": 127.056,
-     "details": {"priceKRWPerPerson": 8_000}},
-    {"id": "sample-bookshop-01", "name": "틈새 서점", "category": "서점",
-     "latitude": 37.544, "longitude": 127.057},
-]
+
+@lru_cache(maxsize=1)
+def s3_client():
+    return boto3.client("s3", config=Config(
+        connect_timeout=2,
+        read_timeout=3,
+        retries={"total_max_attempts": 1},
+    ))
+
+
+def is_valid_coordinate(latitude, longitude):
+    return (
+        type(latitude) in (int, float) and -90 <= latitude <= 90
+        and type(longitude) in (int, float) and -180 <= longitude <= 180
+    )
+
+
+def load_places():
+    bucket = os.getenv("PLACES_S3_BUCKET", "").strip()
+    key = os.getenv("PLACES_S3_KEY", DEFAULT_PLACES_S3_KEY).strip()
+    if not bucket or not key:
+        raise ValueError("PLACES_S3_BUCKET 또는 PLACES_S3_KEY 설정을 확인해 주세요.")
+
+    result = s3_client().get_object(Bucket=bucket, Key=key)
+    with closing(result["Body"]) as body:
+        data = json.load(body)
+
+    if not isinstance(data, dict) or not isinstance(data.get("places"), list):
+        raise ValueError("장소 데이터에 places 배열이 필요합니다.")
+
+    places = []
+    place_ids = set()
+    for index, place in enumerate(data["places"]):
+        if not isinstance(place, dict) or not all(
+            isinstance(place.get(field), str) and place[field].strip()
+            for field in ("id", "name", "category")
+        ):
+            raise ValueError(f"places[{index}]의 ID, 이름, 카테고리를 확인해 주세요.")
+        if place["id"] in place_ids:
+            raise ValueError(f"places[{index}]의 ID가 중복되었습니다.")
+
+        latitude, longitude = place.get("latitude"), place.get("longitude")
+        if not is_valid_coordinate(latitude, longitude):
+            raise ValueError(f"places[{index}]의 좌표를 확인해 주세요.")
+        details = place.get("details")
+        if details is not None and not isinstance(details, dict):
+            raise ValueError(f"places[{index}]의 상세 정보를 확인해 주세요.")
+
+        place_ids.add(place["id"])
+        places.append({
+            field: place[field]
+            for field in ("id", "name", "category", "latitude", "longitude", "details")
+            if field in place
+        })
+    return places
 
 
 def response(status_code, content):
@@ -185,10 +242,7 @@ def lambda_handler(event, context):
 
         center = request["center"]
         lat, lon = center["latitude"], center["longitude"]
-        if not (
-            type(lat) in (int, float) and -90 <= lat <= 90
-            and type(lon) in (int, float) and -180 <= lon <= 180
-        ):
+        if not is_valid_coordinate(lat, lon):
             raise ValueError("기준 좌표를 확인해 주세요.")
 
         keyword = None
@@ -223,8 +277,17 @@ def lambda_handler(event, context):
             "message": "검색 모드, 검색어, 기준 좌표, 필터를 확인해 주세요.",
         }})
 
+    try:
+        source_places = load_places()
+    except (BotoCoreError, ClientError, ValueError):
+        LOGGER.exception("place_data_unavailable")
+        return response(503, {"error": {
+            "code": "place_data_unavailable",
+            "message": "장소 데이터를 불러오지 못했어요.",
+        }})
+
     matches = []
-    for place in PLACES:
+    for place in source_places:
         if keyword is not None and (
             keyword not in place["name"].casefold() and keyword not in place["category"].casefold()
         ):
