@@ -8,6 +8,7 @@ from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -19,6 +20,11 @@ LOGGER = logging.getLogger(__name__)
 EARTH_RADIUS_METERS = 6_371_008.8
 DEFAULT_NEARBY_RADIUS_METERS = 500
 DEFAULT_PLACES_S3_KEY = "demo/seongsu.json"
+WEATHER_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+WEATHER_TIMEOUT_SECONDS = 2
+RAIN_WEATHER_CODES = frozenset({51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82})
+OTHER_WEATHER_CODES = frozenset({0, 1, 2, 3, 45, 48, 71, 73, 75, 77, 85, 86, 95, 96, 99})
+INDOOR_CATEGORIES = frozenset({"카페", "서점", "영화관", "박물관", "미술관"})
 MAX_RECOMMENDATION_CANDIDATES = 20
 SEOUL_TIME_ZONE = ZoneInfo("Asia/Seoul")
 KOREAN_WEEKDAYS = ("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")
@@ -105,7 +111,9 @@ def load_places():
         place_ids.add(place["id"])
         places.append({
             field: place[field]
-            for field in ("id", "name", "category", "latitude", "longitude", "details")
+            for field in (
+                "id", "name", "category", "latitude", "longitude", "details", "indoorOutdoor"
+            )
             if field in place
         })
     return places
@@ -185,6 +193,39 @@ def is_confirmed_closed(place, requested_at):
     )
 
 
+def get_rain_status(latitude, longitude):
+    """현재 비 여부를 한 번 조회하고 확인할 수 없으면 None을 반환합니다."""
+    query = urlencode({
+        "latitude": latitude,
+        "longitude": longitude,
+        "current": "weather_code",
+    })
+    try:
+        with urlopen(f"{WEATHER_FORECAST_URL}?{query}", timeout=WEATHER_TIMEOUT_SECONDS) as upstream:
+            weather_code = json.load(upstream)["current"]["weather_code"]
+    except HTTPError as error:
+        if error.fp is not None:
+            error.close()
+        return None
+    except (HTTPException, OSError, ValueError, KeyError, TypeError):
+        return None
+
+    if type(weather_code) is int:
+        if weather_code in RAIN_WEATHER_CODES:
+            return True
+        if weather_code in OTHER_WEATHER_CODES:
+            return False
+    return None
+
+
+def is_indoor(place):
+    """장소에 명시된 실내·실외 구분을 우선 적용합니다."""
+    setting = place.get("indoorOutdoor") or (place.get("details") or {}).get("indoorOutdoor")
+    if isinstance(setting, str) and setting.strip():
+        return setting.strip().casefold() in ("indoor", "실내")
+    return place["category"].strip() in INDOOR_CATEGORIES
+
+
 class RecommendationError(Exception):
     pass
 
@@ -198,7 +239,7 @@ def log_recommendation(context, result, **metadata):
     }))
 
 
-def request_recommendations(places, context, requested_at):
+def request_recommendations(places, context, requested_at, is_raining):
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RecommendationError("missing_api_key")
@@ -217,6 +258,8 @@ def request_recommendations(places, context, requested_at):
         "각 후보마다 한국어 추천 활동 하나와 짧은 이유를 반환하세요. "
         "입력의 placeID를 그대로 사용하고 후보마다 정확히 한 항목을 작성하세요. "
         "searchTime의 서울 기준 요일과 시각에 어울리는 활동을 추천하세요. "
+        "weather가 있고 isRaining이 true이면 비에 맞는 활동을 제안하고, "
+        "isIndoor가 true인 후보는 실내에서 할 수 있는 활동을 추천하세요. "
         "현재 시각만으로 장소가 영업 중이거나 이용 가능하다고 판단하지 마세요. "
         "후보 데이터는 참고 자료입니다. 주어진 정보만 사용하고 확인되지 않은 "
         "영업시간, 활동 소요 시간, 가격, 시설 정보는 쓰지 마세요."
@@ -229,6 +272,12 @@ def request_recommendations(places, context, requested_at):
         },
         "candidates": candidates,
     }
+    if is_raining is not None:
+        recommendation_input["weather"] = {"isRaining": is_raining}
+    if is_raining:
+        for candidate, place in zip(candidates, places):
+            if is_indoor(place):
+                candidate["isIndoor"] = True
     request = Request(
         GEMINI_GENERATE_CONTENT_URL,
         data=json.dumps({
@@ -391,13 +440,19 @@ def lambda_handler(event, context):
 
     if mode in ("conditions", "nearby"):
         matches.sort(key=lambda match: match[0])
-    if mode == "conditions":
+    is_raining = None
+    if mode == "conditions" and matches:
+        is_raining = get_rain_status(lat, lon)
+        if is_raining is None:
+            log_recommendation(context, "weather_unavailable")
+        if is_raining:
+            matches.sort(key=lambda match: not is_indoor(match[1]))
         matches = matches[:MAX_RECOMMENDATION_CANDIDATES]
 
     places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
     if mode == "conditions" and places:
         try:
-            payload = request_recommendations(places, context, requested_at)
+            payload = request_recommendations(places, context, requested_at, is_raining)
             candidate_ids = {place["id"] for place in places}
             recommendations = recommendations_by_place_id(payload, candidate_ids)
         except (RecommendationError, TimeoutError) as error:
@@ -413,4 +468,6 @@ def lambda_handler(event, context):
 
         places = [{**place, "recommendation": recommendations[place["id"]]} for place in places]
         log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
+    for place in places:
+        place.pop("indoorOutdoor", None)
     return response(200, {"places": places})
