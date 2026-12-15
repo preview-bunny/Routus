@@ -1,12 +1,15 @@
 import Foundation
 
 /// 검색 횟수를 기록하고 정해진 순서로 장소를 반환한다.
-final class Search: PlaceSearchService {
+final class Search {
   /// 검색을 실행한 횟수다.
   private(set) var count = 0
   /// 준비한 검색 결과다.
   var places: [Place] = []
+}
 
+/// 검색 서비스의 호출 횟수와 목록 순서를 검증한다.
+extension Search: PlaceSearchService {
   /// 입력한 조건과 관계없이 같은 목록을 반환한다.
   ///
   /// - Parameter request: 지도에서 전달한 검색 조건이다.
@@ -18,10 +21,13 @@ final class Search: PlaceSearchService {
 }
 
 /// 위치 센서 대신 테스트 좌표를 전달한다.
-final class Tracker: WalkingLocationTracking {
+final class Tracker {
   /// 추적 중일 때만 존재하는 위치 수신 함수다.
   var send: ((Result<WalkingFix, LocationError>) -> Void)?
+}
 
+/// 위치 추적의 시작과 종료를 재현한다.
+extension Tracker: WalkingLocationTracking {
   /// 위치 전달을 시작한다.
   ///
   /// - Parameter receive: 모의 위치를 받을 함수다.
@@ -56,7 +62,7 @@ nonisolated struct KakaoHTTPClient {
     /// 항목 순서와 무관하게 비교할 요청 값이다.
     let items = queryItems.map { "\($0.name)=\($0.value ?? "")" }
     guard path == "/v2/routing/walk",
-      items.sorted() == ["end_x=127.0", "end_y=37.002", "start_x=127.0", "start_y=37.0"] else {
+      items.sorted() == ["end_x=127.003", "end_y=37.002", "start_x=127.0", "start_y=37.0"] else {
       throw Failure(description: "조회 경로나 출발·도착 경위도가 다릅니다.")
     }
     return try JSONDecoder().decode(type, from: self.body)
@@ -64,12 +70,15 @@ nonisolated struct KakaoHTTPClient {
 }
 
 /// 응답 순서를 제어하고 요청 좌표를 기록한다.
-actor Routes: WalkingRouteService {
+actor Routes {
   /// 요청이 들어온 순서대로 저장한 좌표 쌍이다.
   private(set) var requests: [(Coordinate, Coordinate)] = []
   /// 요청 번호별로 준비한 응답이다.
   private var results: [Int: Result<WalkingRoute, ServiceError>] = [:]
+}
 
+/// 도보 경로 서비스의 비동기 요청을 재현한다.
+extension Routes: WalkingRouteService {
   /// 취소된 요청에도 지연 응답을 전달한다.
   ///
   /// - Parameters:

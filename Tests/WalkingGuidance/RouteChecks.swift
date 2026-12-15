@@ -8,6 +8,9 @@ extension Checks {
   /// 지도에서 시작한 조회 작업이 물려받는 표식이다.
   static let token = TaskLocal<RequestToken?>(wrappedValue: nil)
 
+  /// 출발지와 경도도 달라 좌표를 바꿔 전달하는 오류를 구별할 수 있는 도착지다.
+  static let responseEnd = Coordinate(latitude: 37.002, longitude: 127.003)
+
   /// 가상 응답을 실제 서비스에 전달해 경로를 읽는다.
   ///
   /// - Parameter json: 가상 서버가 돌려줄 응답이다.
@@ -16,7 +19,7 @@ extension Checks {
   static func decode(_ json: String) async throws -> WalkingRoute {
     /// 실제 통신을 대체한 도보 서비스다.
     let service = KakaoWalkingRouteService(client: KakaoHTTPClient(body: Data(json.utf8)))
-    return try await service.route(from: self.start, to: self.end)
+    return try await service.route(from: self.start, to: self.responseEnd)
   }
 
   /// 중복 경계와 불완전한 좌표를 포함한 구간을 합친다.
@@ -28,13 +31,13 @@ extension Checks {
       {"status":"OK","route":{
         "properties":{"totalDistance":240,"totalTime":180},
         "legs":[{"steps":[{"path":{"points":[[127,37],[127,37.001]]}}]},
-                {"steps":[{"path":{"points":[[],[127,37.001],[127,37.002]]},
+                {"steps":[{"path":{"points":[[],[127,37.001],[127.003,37.002]]},
                           "properties":{"guidance":"직진"}}]}]
       }}
       """)
     /// 두 구간이 만나는 좌표다.
     let mid = Coordinate(latitude: 37.001, longitude: 127)
-    try check(result.coordinates == [self.start, mid, self.end], "경위도 또는 중복 경계")
+    try check(result.coordinates == [self.start, mid, self.responseEnd], "경위도 또는 중복 경계")
     try check(result.guidanceByIndex == [1: "직진"], "두 번째 구간 안내 순번")
     try check(result.distanceMeters == 240 && result.expectedTravelTimeSeconds == 180, "단위")
   }
@@ -211,11 +214,93 @@ extension Checks {
         preview: self.route
       )
       model.showMoreRecommendations()
+      // 열림 상태를 뒤집어 복원 코드가 빠지면 반드시 실패하게 한다.
+      if open {
+        model.closeSheet()
+      } else {
+        model.selectPlace(id: "0")
+      }
+      try check(model.isSheetOpen != open, "복원 전 목록 상태 변경 실패")
+      try check(!model.isResultsSheetVisible, "안내 중 추천 목록 노출")
       model.endWalkingRoute()
       try check(model.places.map(\.id) == ["10", "11"], "추천 순서 또는 페이지 변경")
       try check(model.isSheetOpen == open, "목록 열림 상태 변경")
       try check(model.resultsScrollOffset == 24, "목록 스크롤 복원 실패")
       try check(search.count == 1, "안내 종료 시 검색 재실행")
     }
+  }
+}
+
+/// 추천 외의 지도 진입 경로에서 안내 종료 후 복귀 상태를 확인한다.
+extension Checks {
+  /// 검색 조건과 결과 순서를 유지하고 닫힌 목록만 다시 연다.
+  ///
+  /// - Throws: 검색을 다시 실행하거나 기존 결과와 표시 상태가 달라지면 실패한다.
+  static func checkKeywordReturn() async throws {
+    /// 거리순으로 재정렬하면 순서가 바뀌는 장소 두 곳이다.
+    let search = Search()
+    search.places = [300, 100].map { distance in
+      Place(
+        id: String(distance),
+        name: "카페 \(distance)",
+        category: "카페",
+        coordinate: self.end,
+        distanceMeters: distance,
+        details: nil,
+        recommendation: nil
+      )
+    }
+    /// 키워드 검색 결과를 보관할 지도다.
+    let model = MainMapViewModel(
+      placeSearchService: search,
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    /// 상세 진입 전 검색 기준점과 적용 조건이다.
+    let request = PlaceSearchRequest.keyword(
+      center: self.start,
+      keyword: "카페",
+      filters: SearchFilters(maxDistanceMeters: 500, maxBudgetKRWPerPerson: 10000)
+    )
+    model.submitSearch(request)
+    try await self.wait("키워드 결과 누락") { model.isResultsSheetVisible }
+    model.resultsScrollOffset = 36
+    model.closeSheet()
+    model.prepareForDetailEntry()
+    model.beginWalkingRoute(origin: self.start, destination: search.places[0], preview: self.route)
+    model.resultsScrollOffset = 0
+    model.handleBlankMapTap()
+    try check(model.isRouteActive && !model.isChromeVisible, "안내 중 탐색 요소 노출")
+    model.endWalkingRoute()
+    try check(model.lastRequest == request && model.resultMode == .keyword, "검색 조건 변경")
+    try check(model.places == search.places, "검색 결과 순서 변경")
+    try check(!model.isResultsSheetVisible && model.isChromeVisible, "목록 닫기 상태 변경")
+    model.handleBlankMapTap()
+    try check(model.isResultsSheetVisible && model.resultsScrollOffset == 36, "목록 복원 실패")
+    try check(search.count == 1, "기존 목록 대신 재검색 실행")
+  }
+
+  /// 결과가 없는 지도만 보기에서 종료하면 탐색 요소와 목록을 자동으로 열지 않는다.
+  ///
+  /// - Throws: 안내 종료로 화면이 바뀌거나 빈 곳을 눌러도 탐색이 재개되지 않으면 실패한다.
+  static func checkMapReturn() throws {
+    /// 검색 요청 없이 시작하는 지도다.
+    let model = MainMapViewModel(
+      placeSearchService: Search(),
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    /// 검색 결과를 만들지 않고 전달할 목적지다.
+    let target = PlaceDetailViewModel(place: self.place).destination(at: self.end)
+    model.handleBlankMapTap()
+    try check(!model.isChromeVisible, "지도만 보기 진입 실패")
+    model.prepareForDetailEntry()
+    model.handleBlankMapTap()
+    try check(model.isChromeVisible, "복원 전 탐색 상태 변경 실패")
+    model.beginWalkingRoute(origin: self.start, destination: target, preview: self.route)
+    model.endWalkingRoute()
+    try check(!model.isChromeVisible && !model.isResultsSheetVisible, "지도만 보기 복원 실패")
+    model.handleBlankMapTap()
+    try check(model.isChromeVisible && model.places.isEmpty, "검색 전 탐색 상태 복원 실패")
   }
 }

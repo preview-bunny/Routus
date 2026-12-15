@@ -56,6 +56,8 @@ struct Runner {
       ("조회 실패와 유효하지 않은 경로", Checks.checkInvalid),
       ("경로 재사용, 지도 조작, 실시간 추적과 복원", Checks.checkGuidance),
       ("추천 순서와 페이지, 목록 열림 상태 복원", Checks.checkResults),
+      ("키워드 검색 조건, 순서와 접힌 목록 복원", Checks.checkKeywordReturn),
+      ("검색 전 지도만 보기 복원과 탐색 재개", Checks.checkMapReturn),
       ("같은 좌표 재시도와 중복 재시도 방지", Checks.checkRetry),
       ("조회 중 종료와 지연 응답", Checks.checkEnd),
       ("연속 조회 시 이전 응답 무시", Checks.checkReplacement)
