@@ -33,6 +33,7 @@ MINUTES_PER_DAY = 24 * 60
 OPENING_HOURS_RANGE = re.compile(
     r"([01][0-9]|2[0-3]):([0-5][0-9])\s*[~～–-]\s*([01][0-9]|2[0-4]):([0-5][0-9])"
 )
+EVENT_CLOCK_TIME = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_GENERATE_CONTENT_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
@@ -120,13 +121,38 @@ def load_place_data():
     return places, data.get("events")
 
 
-def event_titles_for_date(events, search_date):
-    """기간이 확인된 행사 장소와 해당 날짜에 진행 중인 행사 제목을 반환합니다."""
+def event_time_in_minutes(value):
+    """시각을 자정 기준 분으로 변환하고 형식이 잘못되면 None을 반환합니다."""
+    if not isinstance(value, str) or not EVENT_CLOCK_TIME.fullmatch(value):
+        return None
+    hour, minute = map(int, value.split(":"))
+    return hour * 60 + minute
+
+
+def event_accepts_visitors(daily_hours, search_minute):
+    """당일 관람시간이 확인되면 개장부터 입장 마감 전까지 허용합니다."""
+    if not isinstance(daily_hours, dict):
+        return True
+    opens_at = event_time_in_minutes(daily_hours.get("opensAt"))
+    closes_at = event_time_in_minutes(daily_hours.get("closesAt"))
+    if opens_at is None or closes_at is None or opens_at >= closes_at:
+        return True
+
+    last_entry = event_time_in_minutes(daily_hours.get("lastEntryAt"))
+    if last_entry is not None and opens_at <= last_entry < closes_at:
+        closes_at = last_entry
+    return opens_at <= search_minute < closes_at
+
+
+def event_titles_for_time(events, requested_at):
+    """기간이 확인된 행사 장소와 서울 기준으로 지금 입장 가능한 행사 제목을 반환합니다."""
     scheduled_place_ids = set()
     active_titles = {}
     if not isinstance(events, list):
         return scheduled_place_ids, active_titles
 
+    search_date = requested_at.date()
+    search_minute = requested_at.hour * 60 + requested_at.minute
     for event in events:
         if not isinstance(event, dict):
             continue
@@ -144,7 +170,10 @@ def event_titles_for_date(events, search_date):
             continue
 
         scheduled_place_ids.add(place_id)
-        if starts_on <= search_date <= ends_on:
+        if (
+            starts_on <= search_date <= ends_on
+            and event_accepts_visitors(event.get("dailyHours"), search_minute)
+        ):
             active_titles.setdefault(place_id, []).append(title)
 
     return scheduled_place_ids, active_titles
@@ -459,7 +488,7 @@ def lambda_handler(event, context):
 
     scheduled_place_ids, active_event_titles = set(), {}
     if mode == "conditions":
-        scheduled_place_ids, active_event_titles = event_titles_for_date(events, requested_at.date())
+        scheduled_place_ids, active_event_titles = event_titles_for_time(events, requested_at)
 
     matches = []
     matched_event_titles = {}
