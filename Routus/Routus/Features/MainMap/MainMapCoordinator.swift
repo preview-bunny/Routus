@@ -45,8 +45,6 @@ final class MainMapCoordinator: NSObject {
   private var locationTask: Task<Void, Never>?
   /// 제출한 검색어가 지역 이름인지 확인하는 작업이다.
   private var keywordLookupTask: Task<Void, Never>?
-  /// 입력 화면이 지도에 돌아오면 제출할 키워드다.
-  private var keywordAfterReturn: String?
   /// 추천 입력에서 지도로 돌아온 뒤 전송할 요청이다.
   private var searchAfterReturn: PlaceSearchRequest?
   /// 위치를 확인할 수 없을 때 지역 선택으로 이어갈 검색 입력이다.
@@ -286,7 +284,7 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
-  /// 결과 시트를 닫은 뒤 장소 검색 입력 화면을 연다.
+  /// 결과 시트를 닫은 뒤 빈 검색 바에서 검색 입력을 시작한다.
   func openPlaceSearch() {
     self.leaveResults { [weak self] map in
       guard let self else { return }
@@ -296,27 +294,36 @@ final class MainMapCoordinator: NSObject {
       self.locationTask = nil
       self.pendingSearch = nil
 
-      map.showPlaceSearch()
+      /// 최근 검색 기록과 추천 키워드를 표시할 스토리보드다.
+      let storyboard = UIStoryboard(name: "PlaceSearch", bundle: nil)
+      /// 검색 바 아래에 최근 검색어와 추천 키워드를 표시한다.
+      let search = storyboard.instantiateViewController(
+        identifier: "PlaceSearchViewController"
+      ) as PlaceSearchViewController
+      search.recentSearchStore = self.dependencies.recentSearchStore
+      search.onSubmit = { [weak self] keyword in self?.acceptKeyword(keyword) }
+      search.onClose = { [weak self] in
+        guard let self, self.searchSurface == .input else { return }
+        self.dismissSearchModal {}
+      }
+
+      search.modalPresentationStyle = .fullScreen
+      self.searchModal = search
+      map.present(search, animated: true)
     }
   }
 
-  /// 기존 장소 검색 입력 화면에 기록과 제출·취소 동작을 연결한다.
+  /// 열린 검색 창에서 입력한 검색어를 확정한다.
   ///
-  /// - Parameter search: 스토리보드에서 연 장소 검색 화면.
-  func preparePlaceSearch(_ search: PlaceSearchViewController) {
-    search.recentSearchStore = self.dependencies.recentSearchStore
-    search.initialKeyword = self.viewModel.lastRequest?.keyword
-    search.hidesBottomBarWhenPushed = true
-    search.onBack = { [weak self] in
-      self?.navigationController.popViewController(animated: true)
-    }
-    search.onSubmit = { [weak self] keyword in
-      guard let self, self.searchSurface == .input else { return }
-      self.keywordAfterReturn = keyword
-      self.resultsDetent = .medium
-      self.viewModel.beginKeywordLookup()
-      self.navigationController.popToRootViewController(animated: true)
-    }
+  /// - Parameter rawKeyword: 검색 바 또는 최근 기록에서 고른 검색어.
+  private func acceptKeyword(_ rawKeyword: String) {
+    /// 앞뒤 공백을 제거한 실제 검색어다.
+    let keyword = rawKeyword.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !keyword.isEmpty, self.searchSurface == .input else { return }
+    self.dependencies.recentSearchStore.add(keyword)
+    self.resultsDetent = .medium
+    self.viewModel.beginKeywordLookup()
+    self.dismissSearchModal { [weak self] in self?.submitKeywordSearch(keyword) }
   }
 
   /// 추천 조건을 열기 전에 표시 중인 검색 결과 시트를 닫는다.
@@ -858,19 +865,6 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     guard viewController === self.mainMapViewController else {
       return
     }
-    if self.searchSurface == .input {
-      /// 입력 화면을 닫기 전에 사용자가 제출한 키워드다.
-      let keyword = self.keywordAfterReturn
-      self.keywordAfterReturn = nil
-      self.searchSurface = .map
-      if let keyword {
-        self.submitKeywordSearch(keyword)
-      } else {
-        self.syncSearchResults()
-      }
-      return
-    }
-
     guard self.searchSurface == .detail || self.searchSurface == .map else { return }
     self.searchSurface = .transitioning
     self.viewModel.restoreAfterDetail()

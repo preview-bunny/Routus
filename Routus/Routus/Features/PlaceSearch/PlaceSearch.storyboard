@@ -16,40 +16,26 @@
 <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
 <subviews>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="gRf-31-095">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<state key="normal">
-<color key="titleColor" name="BrandGreen"/>
-</state>
+<button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="PlaceSearchBackButton">
+<rect key="frame" x="12" y="62" width="44" height="44"/>
+<color key="tintColor" systemColor="labelColor"/>
+<state key="normal" image="chevron.left" catalog="system"/>
+<accessibility key="accessibilityConfiguration" label="뒤로가기"/>
 <constraints>
-<constraint firstItem="gRf-31-095" firstAttribute="width" constant="44" id="EuL-ob-zeG"/>
-<constraint firstItem="gRf-31-095" firstAttribute="height" constant="44" id="oCP-XP-sIc"/>
+<constraint firstAttribute="height" constant="44" id="PlaceSearchBackHeight"/>
+<constraint firstAttribute="width" constant="44" id="PlaceSearchBackWidth"/>
 </constraints>
-<accessibility key="accessibilityConfiguration" label="뒤로"/>
 <connections>
-<action selector="backButtonDidTap:" destination="E9b-VG-epX" eventType="touchUpInside" id="lp3-KP-Ob5"/>
+<action selector="backDidTap:" destination="E9b-VG-epX" eventType="touchUpInside" id="PlaceSearchBackAction"/>
 </connections>
 </button>
-<view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="L8h-bv-wBR">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<subviews>
-<textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="장소, 키워드 검색" minimumFontSize="17" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pno-dK-hB7">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
-<textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="search" enablesReturnKeyAutomatically="YES"/>
-<accessibility key="accessibilityConfiguration" label="검색어 입력"/>
-</textField>
-</subviews>
-<color key="backgroundColor" name="CardPaper"/>
+<searchBar contentMode="redraw" searchBarStyle="minimal" placeholder="장소, 키워드 검색" translatesAutoresizingMaskIntoConstraints="NO" id="PlaceSearchBar">
+<rect key="frame" x="56" y="62" width="325" height="48"/>
+<textInputTraits key="textInputTraits" autocapitalizationType="none" returnKeyType="search"/>
 <constraints>
-<constraint firstItem="pno-dK-hB7" firstAttribute="top" secondItem="L8h-bv-wBR" secondAttribute="top" id="0SU-GK-nqm"/>
-<constraint firstItem="pno-dK-hB7" firstAttribute="leading" secondItem="L8h-bv-wBR" secondAttribute="leading" constant="16" id="zjs-xv-ref"/>
-<constraint firstItem="pno-dK-hB7" firstAttribute="bottom" secondItem="L8h-bv-wBR" secondAttribute="bottom" id="qtQ-Ie-NRB"/>
-<constraint firstItem="pno-dK-hB7" firstAttribute="trailing" secondItem="L8h-bv-wBR" secondAttribute="trailing" constant="-12" id="ciU-VY-UTU"/>
-<constraint firstItem="L8h-bv-wBR" firstAttribute="height" constant="44" id="8sd-IY-osH"/>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="PlaceSearchBarHeight"/>
 </constraints>
-<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="22"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
-</view>
+</searchBar>
 <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" keyboardDismissMode="interactive" translatesAutoresizingMaskIntoConstraints="NO" id="q2u-10-H37">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -341,12 +327,12 @@
 <viewLayoutGuide key="safeArea" id="Xge-KH-t3s"/>
 <color key="backgroundColor" name="BackgroundCream"/>
 <constraints>
-<constraint firstItem="gRf-31-095" firstAttribute="top" secondItem="Xge-KH-t3s" secondAttribute="top" constant="4" id="VYy-0j-ebK"/>
-<constraint firstItem="gRf-31-095" firstAttribute="leading" secondItem="Xge-KH-t3s" secondAttribute="leading" constant="4" id="5AX-xp-JPC"/>
-<constraint firstItem="L8h-bv-wBR" firstAttribute="leading" secondItem="gRf-31-095" secondAttribute="trailing" id="NlK-Co-ZTp"/>
-<constraint firstItem="L8h-bv-wBR" firstAttribute="trailing" secondItem="Xge-KH-t3s" secondAttribute="trailing" constant="-16" id="cP5-Jd-jaj"/>
-<constraint firstItem="L8h-bv-wBR" firstAttribute="centerY" secondItem="gRf-31-095" secondAttribute="centerY" id="5Ib-06-P8c"/>
-<constraint firstItem="q2u-10-H37" firstAttribute="top" secondItem="gRf-31-095" secondAttribute="bottom" constant="8" id="gCn-U8-HdH"/>
+<constraint firstItem="PlaceSearchBar" firstAttribute="top" secondItem="Xge-KH-t3s" secondAttribute="top" constant="8" id="PlaceSearchBarTop"/>
+<constraint firstItem="PlaceSearchBackButton" firstAttribute="leading" secondItem="Xge-KH-t3s" secondAttribute="leading" constant="8" id="PlaceSearchBackLeading"/>
+<constraint firstItem="PlaceSearchBackButton" firstAttribute="centerY" secondItem="PlaceSearchBar" secondAttribute="centerY" id="PlaceSearchBackCenter"/>
+<constraint firstItem="PlaceSearchBar" firstAttribute="leading" secondItem="PlaceSearchBackButton" secondAttribute="trailing" id="PlaceSearchBarLeading"/>
+<constraint firstItem="PlaceSearchBar" firstAttribute="trailing" secondItem="Xge-KH-t3s" secondAttribute="trailing" constant="-8" id="PlaceSearchBarTrailing"/>
+<constraint firstItem="q2u-10-H37" firstAttribute="top" secondItem="PlaceSearchBar" secondAttribute="bottom" constant="8" id="gCn-U8-HdH"/>
 <constraint firstItem="q2u-10-H37" firstAttribute="leading" secondItem="hHk-0L-zY0" secondAttribute="leading" id="D2L-kg-meg"/>
 <constraint firstItem="q2u-10-H37" firstAttribute="bottom" secondItem="hHk-0L-zY0" secondAttribute="bottom" id="oTi-Lp-jp2"/>
 <constraint firstItem="q2u-10-H37" firstAttribute="trailing" secondItem="hHk-0L-zY0" secondAttribute="trailing" id="19Z-hI-FKx"/>
@@ -354,13 +340,12 @@
 </view>
 <navigationItem key="navigationItem" id="ieg-Df-fKN"/>
 <connections>
-<outlet property="searchTextField" destination="pno-dK-hB7" id="CM9-oK-r3x"/>
+<outlet property="searchBar" destination="PlaceSearchBar" id="PlaceSearchBarOutlet"/>
 <outlet property="scrollView" destination="q2u-10-H37" id="rWb-vp-Y8H"/>
 <outlet property="recentTableView" destination="1FL-D3-OSI" id="MqU-l0-kgN"/>
 <outlet property="recentTableHeightConstraint" destination="aMf-CV-0o3" id="Duh-be-lv3"/>
 <outlet property="emptyRecentView" destination="mxq-ik-bSx" id="ovo-SV-sVF"/>
 <outlet property="clearAllButton" destination="uZD-Qf-4Qb" id="ZnR-W9-JNZ"/>
-<outlet property="backButton" destination="gRf-31-095" id="UqY-hC-GGr"/>
 </connections>
 </viewController>
 <placeholder placeholderIdentifier="IBFirstResponder" id="129-ic-RKD" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -369,6 +354,8 @@
 </scene>
 </scenes>
 <resources>
+<image name="chevron.left" catalog="system" width="128" height="128"/>
+<systemColor name="labelColor"><color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/></systemColor>
 <image name="chevron.right" catalog="system" width="128" height="128"/>
 <image name="clock" catalog="system" width="128" height="128"/>
 <namedColor name="BackgroundCream"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
