@@ -48,6 +48,7 @@ final class AppCoordinator {
     coordinator.start(with: mapViewController)
     self.mainMapCoordinator = coordinator
     self.installFavoritesTab(using: coordinator)
+    self.installMyPageSettings()
     self.configureTabBarItems()
   }
 
@@ -62,6 +63,14 @@ final class AppCoordinator {
       .viewControllers.first as? FavoritesViewController else { return }
     favorites.viewModel = FavoritesViewModel(store: self.dependencies.favoritesStore)
     favorites.coordinator = coordinator
+  }
+
+  /// 마이페이지에 위치 권한 조회와 탭 언어 갱신을 연결한다.
+  private func installMyPageSettings() {
+    guard let myPage = self.navigationController(for: .my)?
+      .viewControllers.first as? MyPageViewController else { return }
+    myPage.locationAuthorization = self.dependencies.locationService
+    myPage.onLanguageChange = { [weak self] in self?.updateTabBarTitles() }
   }
 
   /// 탭에 해당하는 내비게이션 컨트롤러를 찾는다.
@@ -79,18 +88,27 @@ final class AppCoordinator {
 
   /// 탭마다 제목과 아이콘을 설정한다.
   private func configureTabBarItems() {
-    /// 탭, 제목, 기본·선택 아이콘 이름 묶음 목록.
-    let items: [(Tab, String, String, String)] = [
-      (.home, "홈", "map", "map.fill"),
-      (.favorites, "즐겨찾기", "heart", "heart.fill"),
-      (.my, "마이페이지", "person", "person.fill")
+    /// 탭과 기본·선택 아이콘 이름 묶음이다.
+    let items: [(Tab, String, String)] = [
+      (.home, "map", "map.fill"),
+      (.favorites, "heart", "heart.fill"),
+      (.my, "person", "person.fill")
     ]
-    for (tab, title, symbol, selectedSymbol) in items {
+    for (tab, symbol, selectedSymbol) in items {
       self.navigationController(for: tab)?.tabBarItem = UITabBarItem(
-        title: title,
+        title: nil,
         image: UIImage(systemName: symbol),
         selectedImage: UIImage(systemName: selectedSymbol)
       )
     }
+    self.updateTabBarTitles()
+  }
+
+  /// 선택한 언어를 기존 탭 항목의 이름에 반영한다.
+  private func updateTabBarTitles() {
+    self.navigationController(for: .home)?.tabBarItem.title = MyPagePreferences.text("tab.home")
+    self.navigationController(for: .favorites)?.tabBarItem.title =
+      MyPagePreferences.text("tab.favorites")
+    self.navigationController(for: .my)?.tabBarItem.title = MyPagePreferences.text("page.title")
   }
 }

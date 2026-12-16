@@ -46,6 +46,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     storyboardWindow.isHidden = true
     storyboardWindow.rootViewController = nil
     window.rootViewController = tabBarController
+    MyPagePreferences.apply(to: window)
     self.window = window
     window.makeKeyAndVisible()
   }
