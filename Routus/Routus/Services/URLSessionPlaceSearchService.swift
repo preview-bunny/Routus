@@ -47,7 +47,12 @@ private struct SearchBody: Encodable {
   let center: Coordinate
   let keyword: String?
   let filters: SearchFilters?
+  /// 조건 검색에 선택한 시간 또는 활동이 있을 때 전달할 값이다.
+  let recommendationPreferences: RecommendationPreferences?
 
+  /// 검색 요청을 서버 요청 본문으로 변환한다.
+  ///
+  /// - Parameter request: 검색 모드에 따른 앱의 요청.
   init(_ request: PlaceSearchRequest) {
     switch request {
     case let .keyword(center, keyword, filters):
@@ -55,16 +60,19 @@ private struct SearchBody: Encodable {
       self.center = center
       self.keyword = keyword
       self.filters = filters
-    case let .conditions(center, keyword, filters):
+      self.recommendationPreferences = nil
+    case let .conditions(center, keyword, filters, preferences):
       self.mode = .conditions
       self.center = center
       self.keyword = keyword
       self.filters = filters
+      self.recommendationPreferences = preferences
     case let .nearby(center):
       self.mode = .nearby
       self.center = center
       self.keyword = nil
       self.filters = nil
+      self.recommendationPreferences = nil
     }
   }
 }

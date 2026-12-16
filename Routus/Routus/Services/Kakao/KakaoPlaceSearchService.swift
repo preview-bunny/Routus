@@ -86,7 +86,7 @@ nonisolated struct KakaoPlaceSearchService: PlaceSearchService {
       )
       return PlaceSearchResponse(places: places)
 
-    case let .conditions(center, keyword, filters):
+    case let .conditions(center, keyword, filters, _):
       /// 조건 검색의 반경(미터).
       let radius = filters.maxDistanceMeters ?? self.nearbyPolicy.radiusMeters
       if let keyword = keyword, !keyword.isEmpty {

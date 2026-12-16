@@ -100,7 +100,7 @@ extension PlaceSearchRequest {
   var center: Coordinate {
     switch self {
     case let .keyword(center, _, _): return center
-    case let .conditions(center, _, _): return center
+    case let .conditions(center, _, _, _): return center
     case let .nearby(center): return center
     }
   }
@@ -109,18 +109,23 @@ extension PlaceSearchRequest {
   var keyword: String? {
     switch self {
     case let .keyword(_, keyword, _): return keyword
-    case let .conditions(_, keyword, _): return keyword
+    case let .conditions(_, keyword, _, _): return keyword
     case .nearby: return nil
     }
   }
 
   /// 같은 검색어와 조건으로 기준점만 바꾼 요청을 만든다.
+  ///
+  /// - Parameter newCenter: 새 검색 기준 좌표.
+  /// - Returns: 검색 기준 좌표를 바꾼 요청.
   func moving(to newCenter: Coordinate) -> PlaceSearchRequest {
     switch self {
     case let .keyword(_, keyword, filters):
       return .keyword(center: newCenter, keyword: keyword, filters: filters)
-    case let .conditions(_, keyword, filters):
-      return .conditions(center: newCenter, keyword: keyword, filters: filters)
+    case let .conditions(_, keyword, filters, preferences):
+      return .conditions(
+        center: newCenter, keyword: keyword, filters: filters, preferences: preferences
+      )
     case .nearby:
       return .nearby(center: newCenter)
     }
