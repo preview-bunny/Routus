@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <title>카페 지도 핀</title>
+  <g transform="translate(5 2.5)">
+    <path fill="#906820" stroke="#FFFDF6" stroke-width="2" d="M17 2a15 15 0 0 1 11 25l-11 9L6 27A15 15 0 0 1 17 2Z"/>
+    <g transform="translate(8.16 8) scale(.736666667)" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V6Zm13 1h2a2 2 0 1 1 0 4h-2M3 20h17"/></g>
+  </g>
+</svg>

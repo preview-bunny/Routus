@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <title>도착 길찾기 핀</title>
+  <g transform="translate(5 2.5)">
+    <path fill="#CD351F" stroke="#FFFDF6" stroke-width="2" d="M17 2a15 15 0 0 1 11 25l-11 9L6 27A15 15 0 0 1 17 2Z"/>
+    <g transform="translate(1.8 .25)"><path d="M11 24V9.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><path d="M12.1 9.5h10.4l-2.4 3.7 2.4 3.7H12.1z" fill="#FFFFFF"/></g>
+  </g>
+</svg>
