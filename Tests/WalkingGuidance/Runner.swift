@@ -61,6 +61,8 @@ struct Runner {
       ("키워드 결과 마커에서 안내 후 열린 목록 복원", Checks.checkKeywordMarker),
       ("추천 마커에서 안내 후 접힌 두 번째 페이지 복원", Checks.checkRecommendationMarker),
       ("가까운 곳 마커에서 안내 후 검색 기준 복원", Checks.checkNearbyMarker),
+      ("경로 조회 중 종료 후 열린 목록과 선택 마커 복원", Checks.checkLoadingReturn),
+      ("재시도 중 종료 후 접힌 목록 복원과 지연 오류 무시", Checks.checkRetryReturn),
       ("같은 좌표 재시도와 중복 재시도 방지", Checks.checkRetry),
       ("조회 중 종료와 지연 응답", Checks.checkEnd),
       ("연속 조회 시 이전 응답 무시", Checks.checkReplacement)
