@@ -9,7 +9,7 @@ from datetime import date, datetime
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
-from time import monotonic
+from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -49,6 +49,9 @@ GEMINI_GENERATE_CONTENT_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 )
 GEMINI_TIMEOUT_SECONDS = 12
+GEMINI_RETRY_DELAY_SECONDS = 0.5
+GEMINI_RETRY_MIN_SECONDS = 5
+LAMBDA_RESPONSE_BUFFER_SECONDS = 1
 
 RECOMMENDATION_SCHEMA = {
     "type": "object",
@@ -505,41 +508,72 @@ def request_recommendations(
         headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
         method="POST",
     )
+    return fetch_gemini_recommendations(request, context, len(places))
 
-    try:
-        with urlopen(request, timeout=GEMINI_TIMEOUT_SECONDS) as upstream:
-            payload = json.load(upstream)
-            metadata = payload if isinstance(payload, dict) else {}
-            response_candidates = metadata.get("candidates")
-            first_candidate = (
-                response_candidates[0]
-                if isinstance(response_candidates, list) and response_candidates
-                else {}
-            )
+
+def fetch_gemini_recommendations(request, context, place_count):
+    """같은 요청을 사용하며 첫 503 이후 시간 여유가 있을 때만 한 번 재시도합니다."""
+    remaining_time = getattr(context, "get_remaining_time_in_millis", None)
+    budget = GEMINI_TIMEOUT_SECONDS
+    if remaining_time is not None:
+        budget = min(budget, remaining_time() / 1000 - LAMBDA_RESPONSE_BUFFER_SECONDS)
+    deadline = monotonic() + budget
+    attempt = 1
+
+    while True:
+        timeout = deadline - monotonic()
+        if timeout <= 0:
+            raise TimeoutError
+        try:
+            with urlopen(request, timeout=timeout) as upstream:
+                payload = json.load(upstream)
+                metadata = payload if isinstance(payload, dict) else {}
+                response_candidates = metadata.get("candidates")
+                first_candidate = (
+                    response_candidates[0]
+                    if isinstance(response_candidates, list) and response_candidates
+                    else {}
+                )
+                log_recommendation(
+                    context, "gemini_http_response",
+                    attempt=attempt, geminiResponseID=metadata.get("responseId"),
+                    httpStatus=upstream.status,
+                    finishReason=(
+                        first_candidate.get("finishReason") if isinstance(first_candidate, dict) else None
+                    ),
+                    placeCount=place_count,
+                )
+                return payload
+        except HTTPError as error:
+            with error:
+                log_recommendation(context, "gemini_http_error", httpStatus=error.code, attempt=attempt)
+            if error.code in (408, 504):
+                raise TimeoutError from error
+            if error.code != 503 or attempt == 2:
+                raise RecommendationError("gemini_http_error") from error
+
+            if deadline - monotonic() >= GEMINI_RETRY_DELAY_SECONDS + GEMINI_RETRY_MIN_SECONDS:
+                sleep(GEMINI_RETRY_DELAY_SECONDS)
+                remaining = deadline - monotonic()
+                if remaining >= GEMINI_RETRY_MIN_SECONDS:
+                    attempt += 1
+                    log_recommendation(
+                        context, "gemini_retry", attempt=attempt, remainingMs=round(remaining * 1000),
+                    )
+                    continue
+
             log_recommendation(
-                context, "gemini_http_response",
-                geminiResponseID=metadata.get("responseId"),
-                httpStatus=upstream.status,
-                finishReason=(
-                    first_candidate.get("finishReason") if isinstance(first_candidate, dict) else None
-                ),
-                placeCount=len(places),
+                context, "gemini_retry_skipped", reason="insufficient_time", attempt=attempt,
             )
-            return payload
-    except HTTPError as error:
-        with error:
-            log_recommendation(context, "gemini_http_error", httpStatus=error.code)
-        if error.code in (408, 504):
-            raise TimeoutError from error
-        raise RecommendationError("gemini_http_error") from error
-    except URLError as error:
-        if isinstance(error.reason, TimeoutError):
-            raise TimeoutError from error
-        raise RecommendationError("gemini_network_error") from error
-    except TimeoutError:
-        raise
-    except (HTTPException, OSError, ValueError) as error:
-        raise RecommendationError("unreadable_gemini_response") from error
+            raise RecommendationError("gemini_http_error") from error
+        except URLError as error:
+            if isinstance(error.reason, TimeoutError):
+                raise TimeoutError from error
+            raise RecommendationError("gemini_network_error") from error
+        except TimeoutError:
+            raise
+        except (HTTPException, OSError, ValueError) as error:
+            raise RecommendationError("unreadable_gemini_response") from error
 
 
 def recommendations_by_place_id(payload, candidate_ids):

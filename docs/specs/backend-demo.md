@@ -74,6 +74,8 @@ Lambda의 **모니터링** 탭에서 CloudWatch 로그를 열고 요청 시각�
 - `recommendation_context`에서 `localTime`, `weekday`, `isRaining`을 확인한다. 후보가 남아 Gemini 호출로 이어진 조건 검색에서 기록된다.
 - `weather_unavailable`은 날씨를 확인하지 못해 나머지 조건으로 검색을 이어간 경우다.
 - `gemini_http_response`에서 `finishReason`으로 Gemini가 응답을 끝낸 이유를 확인한다. Lambda는 `STOP`으로 끝났고 모든 후보의 추천이 들어 있는 응답을 사용한다.
+- Gemini가 첫 호출에서 HTTP 503을 반환하면 0.5초 기다린 뒤 같은 후보로 한 번만 재시도한다. 두 호출은 최대 12초의 공통 시간 한도를 사용하며 Lambda의 남은 실행 시간에서 응답용 1초를 확보한다. 대기 후 실행 시간이 5초 이상 남는 경우에만 재시도한다.
+- `gemini_retry`와 각 Gemini HTTP 로그의 `attempt`로 재시도 결과를 확인한다. 시간이 부족해 재시도하지 못하면 `gemini_retry_skipped`가 기록된다.
 - `completed`의 `placeCount`는 추천을 붙인 장소 수다. S3나 추천 처리 중 오류가 발생하면 [API 오류 코드](shared-contract.md#http-요청과-응답)를 함께 확인한다.
 
 ### 성수역 30분 조건 검색의 단계별 로그 확인
