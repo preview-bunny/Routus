@@ -33,6 +33,7 @@ class PlaceSearchTests(unittest.TestCase):
             "PLACES_S3_BUCKET": "test-places",
             "PLACES_S3_KEY": "demo/seongsu.json",
             "GEMINI_API_KEY": "test-key",
+            "KAKAO_REST_API_KEY": "test-route-key",
         }, clear=True))
         self.clock = patches.enter_context(patch.object(lambda_function, "datetime"))
         self.s3 = Mock()
@@ -44,6 +45,7 @@ class PlaceSearchTests(unittest.TestCase):
         self.gemini_inputs = []
         self.weather_code = 0
         self.weather_error = None
+        self.walking_times = {}
 
     def open_upstream(self, request, *, timeout):
         if isinstance(request, str):
@@ -58,12 +60,28 @@ class PlaceSearchTests(unittest.TestCase):
                 raise self.weather_error
             return io.StringIO(json.dumps({"current": {"weather_code": self.weather_code}}))
 
-        self.assertEqual(urlsplit(request.full_url).hostname, "generativelanguage.googleapis.com")
+        url = urlsplit(request.full_url)
+        if url.hostname == "dapi.kakao.com":
+            self.assertEqual(url.path, "/v2/routing/walk")
+            self.assertEqual(request.get_header("Authorization"), "KakaoAK test-route-key")
+            query = parse_qs(url.query)
+            self.assertEqual(query["start_y"], [str(CENTER["latitude"])])
+            self.assertEqual(query["start_x"], [str(CENTER["longitude"])])
+            self.assertEqual(query["end_x"], [str(CENTER["longitude"])])
+            seconds = self.walking_times[float(query["end_y"][0])]
+            if isinstance(seconds, Exception):
+                raise seconds
+            return io.StringIO(json.dumps({
+                "status": "OK", "route": {"properties": {"totalTime": seconds}},
+            }))
+
+        self.assertEqual(url.hostname, "generativelanguage.googleapis.com")
         body = json.loads(request.data)
         gemini_input = json.loads(body["contents"][0]["parts"][0]["text"])
         self.gemini_inputs.append(gemini_input)
         recommendations = [
-            {"placeID": candidate["placeID"], **RECOMMENDATION}
+            {"placeID": candidate["placeID"], "reason": RECOMMENDATION["reason"],
+             "activityName": candidate.get("plannedActivity", {}).get("name", RECOMMENDATION["activityName"])}
             for candidate in gemini_input["candidates"]
         ]
         response = io.StringIO(json.dumps({"candidates": [{
@@ -198,3 +216,64 @@ class PlaceSearchTests(unittest.TestCase):
 
         self.assertEqual(places, [])
         self.upstream.assert_not_called()
+
+    def test_time_includes_walking_and_only_passes_the_fitting_activity(self):
+        short = {"name": "전시 일부 관람", "type": "culture", "durationMinutes": 20}
+        long = {"name": "문화 체험", "type": "culture", "durationMinutes": 25}
+        extended = {"name": "긴 체험", "type": "culture", "durationMinutes": 130}
+        exact = place("exact", "합계 30분", latitude_offset=0.001, activities=[long, short])
+        over = place("over", "합계 30분 1초", latitude_offset=0.002, activities=[short])
+        unavailable = place("unavailable", "도보 시간 미확인", latitude_offset=0.003, activities=[short])
+        no_duration = place("unknown-duration", "활동 시간 미확인", latitude_offset=0.004)
+        all_day = place("long", "120분이 넘는 활동", latitude_offset=0.005, activities=[extended])
+        self.walking_times = {
+            exact["latitude"]: 600, over["latitude"]: 601, unavailable["latitude"]: TimeoutError(),
+            all_day["latitude"]: 600,
+        }
+        data = {"places": [exact, over, unavailable, no_duration, all_day]}
+        for time_choice, expected, calls in (
+            ("30_minutes", ["exact"], 5),
+            ("two_hours_or_more", ["exact", "over", "long"], 6),
+        ):
+            with self.subTest(time=time_choice):
+                places = self.search("2026-12-16T15:00", data, recommendationPreferences={
+                    "availableTime": time_choice, "activityTypes": ["culture"],
+                })
+                self.assertEqual([p["id"] for p in places], expected)
+                self.assertEqual(self.upstream.call_count, calls)
+                self.assertEqual(len(self.gemini_inputs[0]["candidates"]), len(expected))
+                name = short["name"] if time_choice == "30_minutes" else long["name"]
+                self.assertEqual(places[0]["recommendation"]["activityName"], name)
+                duration = 1200 if time_choice == "30_minutes" else 1500
+                self.assertEqual(places[0]["recommendation"]["estimatedDurationSeconds"], duration)
+
+    def test_activity_preference_keeps_alternatives_and_yields_to_rain(self):
+        culture = {"name": "관람", "type": "culture", "durationMinutes": 20}
+        walk = {"name": "산책", "type": "walk", "durationMinutes": 20}
+        data = {"places": [
+            place("outdoor", "야외 산책로", indoorOutdoor="outdoor", activities=[walk]),
+            place("indoor", "실내 전시관", latitude_offset=0.001, indoorOutdoor="indoor",
+                  activities=[culture]),
+        ]}
+        for weather, expected in ((0, ["outdoor", "indoor"]), (61, ["indoor", "outdoor"])):
+            with self.subTest(weather=weather):
+                self.weather_code = weather
+                places = self.search("2026-12-16T15:00", data, recommendationPreferences={
+                    "activityTypes": ["walk", "rest"],
+                })
+                self.assert_recommendations(places, expected)
+                self.assertEqual(self.gemini_inputs[0]["preferredActivityTypes"], ["rest", "walk"])
+
+    def test_time_limits_the_number_of_ranked_walking_route_lookups(self):
+        activity = {"name": "관람", "type": "culture", "durationMinutes": 15}
+        data = {"places": [
+            place(str(index), "전시장", latitude_offset=index * 0.001, activities=[activity])
+            for index in (3, 1, 2)
+        ]}
+        self.walking_times = {p["latitude"]: 300 for p in data["places"] if p["id"] != "3"}
+        with patch.object(lambda_function, "WALKING_ROUTE_LIMIT", 2):
+            places = self.search("2026-12-16T15:00", data, recommendationPreferences={
+                "availableTime": "one_hour",
+            })
+        self.assertEqual([p["id"] for p in places], ["1", "2"])
+        self.assertEqual(self.upstream.call_count, 4)

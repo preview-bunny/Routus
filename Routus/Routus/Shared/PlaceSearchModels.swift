@@ -10,6 +10,14 @@ nonisolated struct SearchFilters: Encodable, Equatable, Hashable, Sendable {
   var maxBudgetKRWPerPerson: Int? = nil
 }
 
+/// 조건 검색에 사용할 남은 시간과 선호 활동을 담는다.
+nonisolated struct RecommendationPreferences: Encodable, Equatable, Hashable, Sendable {
+  /// 남은 시간 선택에 대응하는 서버 코드다.
+  let availableTime: String?
+  /// 우선 추천할 활동의 서버 코드다.
+  let activityTypes: [String]?
+}
+
 nonisolated enum PlaceSearchMode: String, Encodable, Sendable {
   case keyword
   case conditions
@@ -18,7 +26,13 @@ nonisolated enum PlaceSearchMode: String, Encodable, Sendable {
 
 nonisolated enum PlaceSearchRequest: Equatable, Hashable, Sendable {
   case keyword(center: Coordinate, keyword: String, filters: SearchFilters)
-  case conditions(center: Coordinate, keyword: String?, filters: SearchFilters)
+  /// 기준 좌표와 필터 및 선택한 추천 조건으로 장소를 찾는다.
+  case conditions(
+    center: Coordinate,
+    keyword: String?,
+    filters: SearchFilters,
+    preferences: RecommendationPreferences? = nil
+  )
   case nearby(center: Coordinate)
 }
 

@@ -80,9 +80,9 @@ final class MainMapViewController: UIViewController {
 
   // MARK: Outlets - 위치 권한 안내
 
-  /// 첫 실행 위치 권한 안내 카드.
   /// 위치 권한 안내 뒤에 깔리는 어두운 배경.
   @IBOutlet private weak var dimView: UIView!
+  /// 첫 실행 위치 권한 안내 카드.
   @IBOutlet private weak var locationIntroCardView: UIView!
 
   // MARK: Dependencies
@@ -346,45 +346,50 @@ final class MainMapViewController: UIViewController {
     self.onEndGuidance?()
   }
 
-  /// 위치 권한 안내에서 허용하기를 눌러 시스템 권한 요청을 띄운다.
+  /// 위치 권한 안내에서 계속을 눌러 시스템 권한 요청으로 이동한다.
   ///
-  /// - Parameter sender: 동작을 일으킨 버튼.
-  @IBAction private func allowLocationDidTap(_ sender: UIButton) {
-    self.coordinator?.allowLocationFromIntro()
-  }
-
-  /// 위치 권한 안내를 닫고 지도 탐색을 계속한다.
-  ///
-  /// - Parameter sender: 동작을 일으킨 버튼.
-  @IBAction private func laterDidTap(_ sender: UIButton) {
-    self.coordinator?.dismissLocationIntro()
+  /// - Parameter sender: 위치 권한 안내 카드의 계속 버튼.
+  @IBAction private func locationIntroContinueButtonDidTap(_ sender: UIButton) {
+    self.coordinator?.continueFromLocationIntro()
   }
 
   // MARK: Public
 
   /// 첫 실행 위치 접근 안내(S1-1)를 지도 위에 표시하거나 닫는다.
   ///
-  /// - Parameter isVisible: 안내 표시와 배경 터치 차단을 활성화할지 여부다.
-  func setLocationIntroVisible(_ isVisible: Bool) {
+  /// 카드가 열려 있는 동안 지도 터치를 막고 VoiceOver 탐색 범위를 카드 안으로 제한한다.
+  ///
+  /// - Parameters:
+  ///   - isVisible: 안내 카드를 표시할지 여부.
+  ///   - completion: 카드 닫기 애니메이션이 끝난 뒤 실행할 동작.
+  func setLocationIntroVisible(_ isVisible: Bool, completion: (() -> Void)? = nil) {
     guard self.isViewLoaded else { return }
-    self.dimView.isUserInteractionEnabled = isVisible
     self.locationIntroCardView.isUserInteractionEnabled = isVisible
     if isVisible {
+      self.dimView.isUserInteractionEnabled = true
       self.dimView.isHidden = false
       self.locationIntroCardView.isHidden = false
+      self.locationIntroCardView.accessibilityViewIsModal = true
     }
+
     UIView.animate(
       withDuration: Metric.animationDuration,
       delay: 0,
-      options: [.beginFromCurrentState]
-    ) {
-      self.dimView.alpha = isVisible ? 1 : 0
-      self.locationIntroCardView.alpha = isVisible ? 1 : 0
-    } completion: { [weak self] finished in
-      guard finished, !isVisible else { return }
-      self?.dimView.isHidden = true
-      self?.locationIntroCardView.isHidden = true
-    }
+      options: [.beginFromCurrentState],
+      animations: {
+        self.dimView.alpha = isVisible ? 1 : 0
+        self.locationIntroCardView.alpha = isVisible ? 1 : 0
+      },
+      completion: { [weak self] finished in
+        guard finished, !isVisible else { return }
+        self?.dimView.isHidden = true
+        self?.dimView.isUserInteractionEnabled = false
+        self?.locationIntroCardView.isHidden = true
+        self?.locationIntroCardView.accessibilityViewIsModal = false
+        completion?()
+      }
+    )
+
     if isVisible {
       UIAccessibility.post(notification: .screenChanged, argument: self.locationIntroCardView)
     }

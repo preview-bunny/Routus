@@ -36,9 +36,10 @@ protocol FavoritesStore {
 | --- | --- |
 | `Coordinate` | `latitude: Double`, `longitude: Double`. 위도·경도 순서. |
 | `SearchRegion` | `id: String`, `name: String`, `center: Coordinate`. 수동 지역 선택과 기준 위치 상태에 사용. |
-| `PlaceSearchRequest` | `.keyword(center: Coordinate, keyword: String, filters: SearchFilters)`, `.conditions(center: Coordinate, keyword: String?, filters: SearchFilters)`, `.nearby(center: Coordinate)`. |
+| `PlaceSearchRequest` | `.keyword(center: Coordinate, keyword: String, filters: SearchFilters)`, `.conditions(center: Coordinate, keyword: String?, filters: SearchFilters, preferences: RecommendationPreferences?)`, `.nearby(center: Coordinate)`. |
 | `PlaceSearchMode` | `.keyword`, `.conditions`, `.nearby`. |
-| `SearchFilters` | `maxDistanceMeters: Int?`, `maxBudgetKRWPerPerson: Int?`. 추가 필터는 1일 차에 자료형과 의미를 합의. |
+| `SearchFilters` | `maxDistanceMeters: Int?`, `maxBudgetKRWPerPerson: Int?`. 거리와 예산은 각각 미터와 원 단위. |
+| `RecommendationPreferences` | `availableTime: String?`, `activityTypes: [String]?`. 조건 검색에서 선택한 값만 전송. |
 | `PlaceSearchResponse` | `places: [Place]`. 서버 순서를 유지. |
 | `Place` | `id: String`, `name: String`, `category: String`, `coordinate: Coordinate`, `distanceMeters: Int?`, `details: PlaceDetails?`, `recommendation: Recommendation?`. |
 | `PlaceDetails` | `address: String?`, `summary: String?`, `imageURL: URL?`, `rating: Double?`, `reviewCount: Int?`, `openingHoursText: String?`, `priceKRWPerPerson: Int?`. |
@@ -56,11 +57,14 @@ protocol FavoritesStore {
 
 `POST /places/search`의 공통 키는 `mode`와 `center.latitude/longitude`입니다. `keyword` 모드는 문자열 `keyword`와 적용된 `filters`를 전송합니다. `conditions`에는 `filters`와 입력된 경우만 `keyword`를 보냅니다. `nearby`에는 `mode`와 현재 좌표인 `center`만 보냅니다. 아래 값은 화면과 서버 샘플을 맞추기 위한 예입니다.
 
+`conditions`에는 선택한 값이 있을 때만 `recommendationPreferences`를 전송합니다. `availableTime`은 `30_minutes`, `one_hour`, `two_hours_or_more` 중 하나이고, `activityTypes`는 `rest`, `date`, `solo`, `culture`, `walk`, `food` 중 선택한 코드의 배열입니다. `center`는 도보 경로의 출발점으로도 사용합니다.
+
 ```json
 {
   "mode": "conditions",
   "center": {"latitude": 37.544, "longitude": 127.055},
-  "filters": {"maxDistanceMeters": 500, "maxBudgetKRWPerPerson": 20000}
+  "filters": {"maxDistanceMeters": 500, "maxBudgetKRWPerPerson": 20000},
+  "recommendationPreferences": {"availableTime": "30_minutes", "activityTypes": ["culture", "walk"]}
 }
 ```
 
@@ -76,9 +80,18 @@ protocol FavoritesStore {
 }
 ```
 
-- 응답은 기존 초안대로 상위 좌표 키를 사용하고 Swift 변환 시 `coordinate`에 모읍니다. 선택 정보는 JSON 키가 없거나 `null`일 수 있습니다. `details`와 `recommendation`의 키는 Swift 필드 이름을 따르며 URL 키는 `imageUrl`을 사용합니다.
+- 응답은 장소 객체에 위도·경도 키를 두고 Swift 변환 시 `coordinate`에 모읍니다. 선택 정보는 JSON 키가 없거나 `null`일 수 있습니다. `details`와 `recommendation`의 키는 Swift 필드 이름을 따르며 URL 키는 `imageUrl`을 사용합니다.
 
-- 성공 0건은 `200`과 `{"places":[]}`입니다. 잘못된 요청은 `400`, 일반 서버 오류는 `5xx`, OpenAI 처리 실패는 `502` 또는 시간 초과 시 `504`로 전달하는 안입니다. 오류 본문은 `{"error":{"code":"recommendation_unavailable","message":"추천 결과를 불러오지 못했어요."}}` 형태를 사용합니다. 앱은 통신 실패·응답 해석 실패·HTTP 오류를 검색 실패 상태로 연결합니다.
+- `recommendation.estimatedDurationSeconds`는 서버에서 확인한 현장 활동 시간(초)입니다. 도보 시간은 남은 시간 조건을 서버에서 판정할 때 사용합니다.
+- 성공 0건은 `200`과 `{"places":[]}`입니다. 오류 본문은 `{"error":{"code":"recommendation_unavailable","message":"추천 결과를 불러오지 못했어요."}}` 형태를 사용합니다. 앱은 통신 실패·응답 해석 실패·HTTP 오류를 검색 실패 상태로 연결합니다.
+
+| HTTP 상태 | 오류 코드 | 발생 조건 |
+| --- | --- | --- |
+| `400` | `invalid_request` | 요청 모드, 좌표, 검색어, 필터 또는 추천 조건이 올바르지 않음 |
+| `503` | `place_data_unavailable` | S3에서 장소 데이터를 읽거나 검증할 수 없음 |
+| `503` | `walking_route_unavailable` | 시간 조건을 확인할 후보가 있고 Lambda에 카카오 REST API 키가 설정되지 않음 |
+| `502` | `recommendation_unavailable` | Gemini 호출 또는 응답 검증 실패 |
+| `504` | `recommendation_unavailable` | Gemini 요청 시간 초과 |
 
 ## 담당자별 스펙
 
