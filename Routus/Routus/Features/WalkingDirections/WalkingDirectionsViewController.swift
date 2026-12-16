@@ -497,7 +497,7 @@ final class WalkingDirectionsViewController: UIViewController {
       size: self.mapView.bounds.size,
       top: 64,
       bottom: self.mapView.bounds.maxY - panel.minY + 24,
-      side: 32,
+      side: WalkingViewport.pinMargin,
       controlsWidth: max(0, self.mapView.bounds.maxX - buttonFrame.minX)
     )
     self.map.fit(viewport)

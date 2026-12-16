@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <title>관광 명소 지도 핀</title>
+  <g transform="translate(5 2.5)">
+    <path fill="#356B99" stroke="#FFFDF6" stroke-width="2" d="M17 2a15 15 0 0 1 11 25l-11 9L6 27A15 15 0 0 1 17 2Z"/>
+    <g transform="translate(8.16 8) scale(.736666667)"><path fill="#FFFFFF" d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8" fill="#FFFDF6"/></g>
+  </g>
+</svg>
