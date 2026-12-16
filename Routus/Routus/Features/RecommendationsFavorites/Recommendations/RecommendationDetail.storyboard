@@ -314,10 +314,6 @@
                                                                 <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="132.0000"/>
                                                                 <accessibility key="accessibilityConfiguration" isElement="YES"/>
                                                             </view>
-                                                            <view opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-map-shade">
-                                                                <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="132.0000"/>
-                                                                <color key="backgroundColor" name="RecommendationMapShade"/>
-                                                            </view>
                                                         </subviews>
                                                         <color key="backgroundColor" name="RoutusCanvas"/>
                                                         <constraints>
@@ -327,10 +323,6 @@
                                                             <constraint firstItem="recommendation-map-container" firstAttribute="leading" secondItem="place-map" secondAttribute="leading" id="recommendation-map-leading"/>
                                                             <constraint firstItem="recommendation-map-container" firstAttribute="bottom" secondItem="place-map" secondAttribute="bottom" id="recommendation-map-bottom"/>
                                                             <constraint firstItem="recommendation-map-container" firstAttribute="trailing" secondItem="place-map" secondAttribute="trailing" id="recommendation-map-trailing"/>
-                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="top" secondItem="place-map" secondAttribute="top" id="recommendation-shade-top"/>
-                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="leading" secondItem="place-map" secondAttribute="leading" id="recommendation-shade-leading"/>
-                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="bottom" secondItem="place-map" secondAttribute="bottom" id="recommendation-shade-bottom"/>
-                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="trailing" secondItem="place-map" secondAttribute="trailing" id="recommendation-shade-trailing"/>
                                                         </constraints>
                                                         <userDefinedRuntimeAttributes>
                                                             <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
@@ -523,9 +515,6 @@
         </systemColor>
         <namedColor name="RoutusCanvas">
             <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-        </namedColor>
-        <namedColor name="RecommendationMapShade">
-            <color red="0" green="0" blue="0" alpha="0" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
     </resources>
 </document>
