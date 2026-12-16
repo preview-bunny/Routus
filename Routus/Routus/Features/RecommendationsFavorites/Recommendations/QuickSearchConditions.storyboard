@@ -29,7 +29,7 @@
                                                         <subviews>
                                                             <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="지금, 어떤 시간을&#10;보내고 싶나요?" textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="question-title">
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
-                                                                <color key="textColor" red="0.149" green="0.161" blue="0.114" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                                <color key="textColor" name="RoutusText" />
                                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                             </label>
                                                         </subviews>

@@ -30,11 +30,12 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     /// 다른 추천 보기 버튼의 글래스 스타일 설정이다.
-    var more = UIButton.Configuration.glass()
+    var more = UIButton.Configuration.prominentGlass()
     more.title = "다른 추천 보기"
     more.image = UIImage(systemName: "arrow.clockwise")
     more.imagePadding = 7
-    more.baseForegroundColor = .routusTint
+    more.baseBackgroundColor = .routusAccent
+    more.baseForegroundColor = .white
     self.moreButton.configuration = more
     self.moreButton.isEnabled = self.page.canAdvance(count: self.places.count)
   }

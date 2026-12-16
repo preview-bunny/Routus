@@ -100,7 +100,7 @@
                                 </connections>
                             </tableView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="results-more">
-                                <rect key="frame" x="18" y="764" width="357" height="44"/>
+                                <rect key="frame" x="16" y="764" width="361" height="44"/>
                                 <constraints>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="rts-more-h"/>
                                 </constraints>
@@ -118,8 +118,8 @@
                             <constraint firstItem="results-more" firstAttribute="top" secondItem="results-table" secondAttribute="bottom" constant="5" id="rts-017-id"/>
                             <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="results-table" secondAttribute="trailing" id="rts-018-id"/>
                             <constraint firstItem="screen-safe" firstAttribute="bottom" secondItem="results-more" secondAttribute="bottom" constant="10" id="rts-more-b"/>
-                            <constraint firstItem="results-more" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="18" id="rts-more-l"/>
-                            <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="results-more" secondAttribute="trailing" constant="18" id="rts-more-r"/>
+                            <constraint firstItem="results-more" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="16" id="rts-more-l"/>
+                            <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="results-more" secondAttribute="trailing" constant="16" id="rts-more-r"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="AI 추천 결과" id="rts-002-id">

@@ -560,6 +560,7 @@ final class MainMapCoordinator: NSObject {
     )
     viewController.walkingCoordinator = self
     viewController.originService = self.dependencies.locationService
+    viewController.mapDisplay = self.dependencies.makeMapDisplay()
   }
 
   /// 메인 지도에 표시할 즐겨찾기 상태를 읽는다.

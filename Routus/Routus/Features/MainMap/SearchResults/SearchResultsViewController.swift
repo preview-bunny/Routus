@@ -9,6 +9,10 @@ final class SearchResultsViewController: UIViewController {
   @IBOutlet private weak var sheetCloseButton: UIButton!
   /// 검색 결과 장소 목록이다.
   @IBOutlet private weak var resultsTableView: UITableView!
+  /// 일반 검색 결과에서 분리되더라도 보관할 추천 목록 하단 뷰다.
+  @IBOutlet private var moreRecommendationsFooter: UIView!
+  /// 다음 추천 후보 묶음을 여는 버튼이다.
+  @IBOutlet private weak var moreRecommendationsButton: UIButton!
 
   /// AI 추천을 열거나 적용한 추천 조건을 다시 편집하는 버튼이다.
   @IBOutlet private weak var sheetConditionsButton: UIButton!
@@ -33,24 +37,19 @@ final class SearchResultsViewController: UIViewController {
   /// 스크롤 위치를 복원하는 중인지 여부.
   private var isRestoringScrollOffset = false
 
-  /// 추천 결과 시트 아래에서 다음 후보 묶음을 여는 버튼이다.
-  private lazy var moreRecommendationsButton: UIButton = {
-    /// 공통 시트가 추천 결과를 보여줄 때 사용하는 버튼 설정이다.
-    var configuration = UIButton.Configuration.glass()
-    configuration.title = "다른 추천 보기"
-    configuration.image = UIImage(systemName: "arrow.clockwise")
-    configuration.imagePadding = 7
-    configuration.baseForegroundColor = .routusTint
-    return UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
-      self?.viewModel.showMoreRecommendations()
-    })
-  }()
-
   /// 스토리보드의 목록을 설정하고 현재 결과를 표시한다.
   override func viewDidLoad() {
     super.viewDidLoad()
     self.sheetCloseButton.setImage(UIImage(systemName: "xmark"), for: .normal)
     self.sheetCloseButton.tintColor = .label
+    /// 스토리보드 하단 버튼에 적용할 녹색 글래스 구성이다.
+    var configuration = UIButton.Configuration.prominentGlass()
+    configuration.title = self.moreRecommendationsButton.configuration?.title
+    configuration.image = self.moreRecommendationsButton.configuration?.image
+    configuration.imagePadding = 7
+    configuration.baseBackgroundColor = .routusAccent
+    configuration.baseForegroundColor = .white
+    self.moreRecommendationsButton.configuration = configuration
     self.configureTableView()
     self.refreshFavoriteRows()
     self.renderResults()
@@ -92,6 +91,13 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter sender: 조건 수정 버튼.
   @IBAction private func conditionsDidTap(_ sender: UIButton) {
     self.coordinator?.openRecommendationConditions()
+  }
+
+  /// 받아둔 추천 결과에서 다음 묶음을 표시한다.
+  ///
+  /// - Parameter sender: 다른 추천 보기 버튼이다.
+  @IBAction private func moreRecommendationsDidTap(_ sender: UIButton) {
+    self.viewModel.showMoreRecommendations()
   }
 
   /// 검색 결과 목록의 데이터 소스와 모양을 설정한다.
@@ -141,12 +147,9 @@ final class SearchResultsViewController: UIViewController {
       return
     }
     self.moreRecommendationsButton.isEnabled = self.viewModel.canShowMoreRecommendations
-    guard self.resultsTableView.tableFooterView !== self.moreRecommendationsButton else { return }
-    self.moreRecommendationsButton.frame.size = CGSize(
-      width: self.resultsTableView.bounds.width,
-      height: 48
-    )
-    self.resultsTableView.tableFooterView = self.moreRecommendationsButton
+    guard self.resultsTableView.tableFooterView !== self.moreRecommendationsFooter else { return }
+    self.moreRecommendationsFooter.frame.size.width = self.resultsTableView.bounds.width
+    self.resultsTableView.tableFooterView = self.moreRecommendationsFooter
   }
 
   /// 선택된 장소가 바뀌면 행 표시를 바꾸고 해당 행으로 스크롤한다.
