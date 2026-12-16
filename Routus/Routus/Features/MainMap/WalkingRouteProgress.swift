@@ -14,6 +14,17 @@ struct WalkingRouteProgress {
   /// 경로 전체에서 남은 길이의 비율이다.
   private var fraction = 1.0
 
+  #if DEBUG
+  /// 마지막 유효 위치와 가장 가까운 경로 구간의 거리(미터)다.
+  private(set) var routeOffset: Double?
+  /// 마지막 유효 위치와 실제 장소 사이 직선거리(미터)다.
+  private(set) var destinationDistance: Double?
+  /// 도착 조건을 처음 만족한 뒤 다음 측정을 기다리는지 나타낸다.
+  var isConfirmingArrival: Bool {
+    self.nearSince != nil && !self.hasArrived
+  }
+  #endif
+
   /// 방향 전환을 계산하고 지나간 지점을 기억한다.
   private var instructions: WalkingInstructions
   /// 현재 위치부터 도착까지의 안내 목록이다.
@@ -112,6 +123,13 @@ struct WalkingRouteProgress {
       self.fraction = max(0, 1 - traveled / length)
       self.upcoming = self.instructions.remaining(fraction: self.fraction)
     }
+
+    #if DEBUG
+    self.routeOffset = nearest
+    /// 기록에 필요한 목적지의 상대 위치(미터)다.
+    let destinationOffset = offset(self.destination)
+    self.destinationDistance = hypot(destinationOffset.x, destinationOffset.y)
+    #endif
 
     /// 현재 위치에서 목적지까지의 변위다.
     let end = offset(self.destination)

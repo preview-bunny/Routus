@@ -952,3 +952,36 @@ extension MainMapCoordinator {
     presenter.present(alert, animated: true)
   }
 }
+
+#if DEBUG
+/// 현장 검증 파일의 공유와 삭제 확인 화면을 표시한다.
+extension MainMapCoordinator {
+  /// 파일을 외부로 보낼 대상은 사용자가 직접 선택한다.
+  ///
+  /// - Parameters:
+  ///   - url: 기기 내부의 기록 파일이다.
+  ///   - button: 공유 화면의 기준 버튼이다.
+  func shareDebugLog(_ url: URL, from button: UIButton) {
+    /// 시스템 공유 화면이다.
+    let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    sheet.popoverPresentationController?.sourceView = button
+    sheet.popoverPresentationController?.sourceRect = button.bounds
+    self.topPresenter()?.present(sheet, animated: true)
+  }
+
+  /// 마지막 CSV를 지우기 전에 사용자 선택을 확인한다.
+  ///
+  /// - Parameter confirmed: 사용자가 삭제를 선택하면 수행할 동작이다.
+  func confirmDebugLogDeletion(_ confirmed: @escaping () -> Void) {
+    /// 기록 삭제를 확인하는 경고창이다.
+    let alert = UIAlertController(
+      title: "도보 기록을 삭제할까요?",
+      message: "공유하지 않은 기록은 복원할 수 없습니다.",
+      preferredStyle: .alert
+    )
+    alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+    alert.addAction(UIAlertAction(title: "삭제", style: .destructive) { _ in confirmed() })
+    self.topPresenter()?.present(alert, animated: true)
+  }
+}
+#endif

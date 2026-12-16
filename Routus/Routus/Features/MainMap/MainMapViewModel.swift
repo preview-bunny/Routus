@@ -70,6 +70,11 @@ final class MainMapViewModel {
   /// 사용자가 현재 위치 따라가기를 선택했는지 나타낸다.
   private(set) var isFollowing = false
 
+  #if DEBUG
+  /// 개발 빌드에서만 사용하는 도보 안내 측정 기록이다.
+  var walkingDebug = WalkingDebugRecorder()
+  #endif
+
   // MARK: Private state
 
   /// 일회성 검색 위치와 별도로 안내 중에만 사용하는 위치 서비스다.
@@ -609,6 +614,11 @@ final class MainMapViewModel {
   ///
   /// - Parameter active: 지도 탭이 전경에 표시되는지 나타낸다.
   func setMapActive(_ active: Bool) {
+    #if DEBUG
+    if !active && self.isMapActive && self.progress?.hasArrived == false {
+      self.walkingDebug.pause()
+    }
+    #endif
     self.isMapActive = active
     if active {
       self.resumeTrackingIfNeeded()
@@ -693,12 +703,20 @@ final class MainMapViewModel {
         self.progress?.interruptArrivalCheck()
         self.trackingMessage = error.userMessage
       }
+      #if DEBUG
+      if let progress = self.progress {
+        self.walkingDebug.receive(result, progress: progress)
+      }
+      #endif
       self.notify()
     }
   }
 
   /// 종료하거나 새 경로를 요청할 때 이전 추적 상태를 비운다.
   private func resetGuidance() {
+    #if DEBUG
+    self.walkingDebug.reset()
+    #endif
     self.tracker.stop()
     self.clearLocationFocus()
     self.routeCamera = nil
