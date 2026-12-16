@@ -47,6 +47,14 @@ struct Runner {
     /// 개별적으로 실행할 검사 이름과 동작이다.
     let cases: [(String, () async throws -> Void)] = [
       ("회전 순서와 구간 거리, 제공된 안내 우선 적용", Checks.checkTurns),
+      ("성수역 가상 장소별 표시선과 지도 여백", Checks.checkDemoPlaces),
+      ("성수역 근거리 표시선과 1km 확대 경계", Checks.checkNearbyRoute),
+      ("초근거리와 동일 지점의 지도 표시 범위", Checks.checkShortViewport),
+      ("확대와 회전 시 가까운 핀 분리", Checks.checkPinLayout),
+      ("우회 경로 원본 보존과 화면 크기 변경", Checks.checkDetour),
+      ("소담 디저트 바 출발 실선과 도착 점선", Checks.checkDessertBarDeparture),
+      ("출발 핀 뒤의 도로와 교차로 연결", Checks.checkOverlappingRoad),
+      ("핀과 경로 사이의 보조선 표시 조건", Checks.checkConnections),
       ("여덟 방향의 경로와 상하단 여백", Checks.checkViewport),
       ("위치 오차와 이탈 후 복귀", Checks.checkAccuracy),
       ("도착 시간 경계와 중복 좌표", Checks.checkArrival),

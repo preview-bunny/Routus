@@ -6,6 +6,7 @@ build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 
 xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
+  Shared/Extensions/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
   Shared/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
   Shared/Services/ServiceProtocols.swift Services/URLSessionPlaceSearchService.swift \
   Services/Location/WalkingLocationTracker.swift Services/Kakao/KakaoWalkingRouteService.swift \

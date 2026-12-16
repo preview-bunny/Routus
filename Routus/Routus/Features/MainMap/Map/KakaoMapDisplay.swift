@@ -37,6 +37,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     static let originPoi = "originPoi"
     /// 도착지 마커 POI의 ID.
     static let destinationPoi = "destinationPoi"
+    /// 출발 및 도착 보조선의 ID 접두사다.
+    static let connectionID = "walkingConnection"
     /// 도보 경로선의 ID.
     static let routeID = "walkingRoute"
   }
@@ -47,10 +49,6 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     static let tapAfterCameraMoveInterval: TimeInterval = 0.4
     /// 마커 탭과 지도 탭이 연달아 들어오면 마커 탭을 우선하기 위해 기다리는 시간.
     static let blankTapDelay: TimeInterval = 0.15
-    /// 경로에 맞춰 확대할 때 허용하는 최대 확대 수준.
-    static let fitMaximumLevel = 20
-    /// 안내 시작과 전체 경로 복귀 시 건물 단위로 확대되지 않도록 제한하는 단계다.
-    static let guidanceMaximumLevel = 17
   }
 
   // MARK: Properties
@@ -73,10 +71,12 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   private var pendingContent = MapContent()
   /// 지도에 실제로 반영한 내용.
   private var appliedContent = MapContent()
+  /// 현재 출발 핀 문구의 수평 이동량(포인트)이다.
+  private var departureOffset = 0
   /// 지도 준비 전에 받아 둔 카메라 이동 요청.
   private var pendingCamera: (camera: MapCamera, animated: Bool)?
-  /// 지도 준비 전에 받은 경로 표시 범위다.
-  private var pendingFit: WalkingViewport?
+  /// 직접 지도 조작을 시작하기 전까지 화면 크기에 맞춰 유지할 전체 경로다.
+  private var overview: WalkingViewport?
   /// 장소 ID별로 지도에 올린 마커 POI.
   private var markerPois: [String: Poi] = [:]
   /// 카메라가 마지막으로 움직인 시각.
@@ -154,6 +154,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   ///
   /// - Parameter content: 지도에 그릴 내용.
   func apply(_ content: MapContent) {
+    if content.route != self.pendingContent.route { self.overview = nil }
     self.pendingContent = content
     self.flushPendingContent()
   }
@@ -164,8 +165,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   ///   - camera: 지도 카메라.
   ///   - animated: 애니메이션을 적용할지 여부.
   func moveCamera(to camera: MapCamera, animated: Bool) {
+    self.overview = nil
     guard let map = self.kakaoMap else {
-      self.pendingFit = nil
       self.pendingCamera = (camera, animated)
       return
     }
@@ -198,79 +199,38 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
-  /// 길찾기에서는 여백을 줄이고 안내 지도에서는 전체 경로가 들어오도록 범위를 맞춘다.
+  /// 두 핀과 전체 경로가 여백 안에 들어오도록 지도 범위를 맞춘다.
   ///
   /// - Parameter viewport: 북쪽을 위로 두고 계산한 표시 범위다.
   func fit(_ viewport: WalkingViewport) {
-    guard let map = self.kakaoMap, let bounds = self.viewContainer?.bounds, !bounds.isEmpty else {
-      self.pendingCamera = nil
-      self.pendingFit = viewport
-      return
+    self.pendingCamera = nil
+    self.overview = viewport
+    guard let size = self.viewContainer?.bounds.size else { return }
+    self.fitOverview(in: size)
+  }
+
+  /// 지도 엔진에 실제 크기를 반영한 뒤 여백과 경로 전체가 들어가는 확대 단계를 선택한다.
+  ///
+  /// - Parameter size: 지도 컨테이너의 크기(포인트)다.
+  private func fitOverview(in size: CGSize) {
+    guard let map = self.kakaoMap, let overview = self.overview,
+      size.width > 0, size.height > 0 else { return }
+    /// 최종 화면 크기로 다시 계산한 경로 범위다.
+    let viewport = overview.resized(to: size)
+    self.overview = viewport
+    if map.viewRect.size != size {
+      map.viewRect = CGRect(origin: .zero, size: size)
     }
-    if map.viewRect != bounds {
-      map.viewRect = bounds
-    }
-    /// 경로 범위의 가로세로 폭을 나타내는 기준점이다.
+    /// 양 끝의 핀과 모든 우회 구간, 패널 여백을 포함하는 두 모서리다.
     let points = viewport.bounds.map { MapPoint(longitude: $0.longitude, latitude: $0.latitude) }
-    if viewport.mode == .guidance {
-      /// 출발·도착 핀과 경로의 모든 굴곡, 상하단 여백을 포함하는 지도 영역이다.
-      let area = AreaRect(points: points)
-      /// 전체 경로에만 적용하고 사용자의 확대 조작에는 적용하지 않는 상한이다.
-      let limit = min(map.cameraMaxLevel, Metric.guidanceMaximumLevel)
-      map.moveCamera(CameraUpdate.make(area: area, levelLimit: limit))
-      return
-    }
-    /// 표시 가능한 가장 가까운 확대 단계다.
-    let maximum = min(map.cameraMaxLevel, Metric.fitMaximumLevel)
-    /// 모든 경로가 보일 때까지 한 단계씩 축소한다.
-    var level = maximum
+    /// 전체 경로를 표시할 때만 적용하는 확대 상한이다.
+    var level = min(map.cameraMaxLevel, viewport.maximumLevel)
     while level > map.cameraMinLevel && !map.canShow(mapPoints: points, atLevel: level) {
       level -= 1
     }
-    /// 정수 확대 단계 사이에서 경로와 핀 여백까지 들어가는 카메라 높이다.
-    let height = self.fittedHeight(on: map, points: points, level: level, maximum: maximum)
-    /// 상하단 카드와 오른쪽 버튼을 고려한 지도 중심이다.
-    let target = MapPoint(longitude: viewport.center.longitude, latitude: viewport.center.latitude)
-    /// 중간 확대 단계로 이동하는 과정이 보이지 않도록 한 번에 적용한다.
-    let position = CameraPosition(target: target, height: height, rotation: 0, tilt: 0)
-    map.moveCamera(CameraUpdate.make(cameraPosition: position))
-  }
-
-  /// 전체 경로가 들어가는 가장 작은 화면 비율을 찾아 정수 확대 단계의 여백을 줄인다.
-  ///
-  /// - Parameters:
-  ///   - map: 표시 범위와 카메라 높이를 확인할 지도다.
-  ///   - points: 경로와 여백을 포함한 지도 범위의 두 모서리다.
-  ///   - level: 두 모서리를 모두 표시할 수 있는 확대 단계다.
-  ///   - maximum: 전체 경로를 표시할 때 허용하는 최대 확대 단계다.
-  /// - Returns: 두 확대 단계 사이에서 경로를 자르지 않는 카메라 높이다.
-  private func fittedHeight(
-    on map: KakaoMap,
-    points: [MapPoint],
-    level: Int,
-    maximum: Int
-  ) -> Double {
-    /// 현재 단계에서 지도 전체를 표시하는 높이다.
-    let height = map.heightAtLevel(level)
-    guard level < maximum, height > 0 else { return height }
-    /// 다음 확대 단계에 해당하는 최소 화면 비율이다.
-    var lower = map.heightAtLevel(level + 1) / height
-    /// 경로 전체가 들어가는 것으로 확인된 화면 비율이다.
-    var upper = 1.0
-    /// 카메라를 움직이지 않고 표시 가능 여부만 확인할 지도 영역이다.
-    let rect = map.viewRect
-    for _ in 0..<7 {
-      /// 현재 확인할 화면 비율이다.
-      let ratio = (lower + upper) / 2
-      /// 화면 중심을 유지하면서 같은 비율로 줄인 검사 영역이다.
-      let area = rect.insetBy(dx: rect.width * (1 - ratio) / 2, dy: rect.height * (1 - ratio) / 2)
-      if map.canShow(mapPoints: points, atLevel: level, inRect: area) {
-        upper = ratio
-      } else {
-        lower = ratio
-      }
-    }
-    return height * upper
+    /// 두 모서리를 기준으로 한 번 더 전체 범위를 맞춘다.
+    let area = AreaRect(points: points)
+    map.moveCamera(CameraUpdate.make(area: area, levelLimit: level))
   }
 
   // MARK: Private - 내용 반영
@@ -397,25 +357,47 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       return
     }
 
+    self.departureOffset = self.pinOffset(for: route, on: map)
     self.addEndpoint(
-      styleID: Identifier.departurePin,
+      styleID: Identifier.departurePin + String(self.departureOffset),
       poiID: Identifier.originPoi,
       coordinate: route.origin,
       layer: endpointLayer
     )
     self.addEndpoint(
-      styleID: Identifier.arrivalPin,
+      styleID: Identifier.arrivalPin + String(-self.departureOffset),
       poiID: Identifier.destinationPoi,
       coordinate: route.destination,
       layer: endpointLayer
     )
 
-    guard let points = route.points, points.count >= 2, let routeLayer else { return }
+    guard let points = route.displayPoints, let routeLayer else { return }
+    for (index, connection) in route.connections.enumerated() {
+      /// 실선이 없는 경우 첫 점선으로 지도 재개 시 경로 복원 여부를 판단한다.
+      let id = points.count == 1 && index == 0
+        ? Identifier.routeID
+        : Identifier.connectionID + String(index)
+      /// 경로 진행률에 포함되지 않는 독립된 파란 점선이다.
+      let link = RouteOptions(
+        routeID: id,
+        styleID: Identifier.routeStyleSet,
+        zOrder: 0
+      )
+      link.segments = [
+        RouteSegment(
+          points: connection.map { MapPoint(longitude: $0.longitude, latitude: $0.latitude) },
+          styleIndex: 1
+        )
+      ]
+      routeLayer.addRoute(option: link)?.show()
+    }
+
+    guard points.count >= 2 else { return }
     /// 경로선 생성 옵션.
     let options = RouteOptions(
       routeID: Identifier.routeID,
       styleID: Identifier.routeStyleSet,
-      zOrder: 0
+      zOrder: 1
     )
     options.segments = [
       RouteSegment(
@@ -424,6 +406,45 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       )
     ]
     routeLayer.addRoute(option: options)?.show()
+  }
+
+  /// 확대와 회전이 반영된 화면을 기준으로 두 핀의 배치를 정한다.
+  ///
+  /// - Parameters:
+  ///   - route: 두 핀을 표시할 경로다.
+  ///   - map: 현재 화면의 지도다.
+  /// - Returns: 출발 핀 문구의 수평 이동량(포인트)이다.
+  private func pinOffset(for route: MapRoutePath, on map: KakaoMap) -> Int {
+    guard !map.viewRect.isEmpty else { return 0 }
+    /// 화면 중심에서 오른쪽으로 검사 거리만큼 떨어진 위치다.
+    let sample = CGPoint(
+      x: map.viewRect.midX + WalkingViewport.pinSpacing,
+      y: map.viewRect.midY
+    )
+    /// 화면 오른쪽의 실제 위경도다.
+    let right = map.getPosition(sample).wgsCoord
+    return WalkingViewport.departureOffset(
+      origin: route.origin,
+      destination: route.destination,
+      center: self.currentCamera(of: map).center,
+      right: Coordinate(latitude: right.latitude, longitude: right.longitude)
+    )
+  }
+
+  /// 지도를 조작한 뒤 핀이 겹치거나 순서가 바뀌면 문구 위치만 조정한다.
+  ///
+  /// - Parameter map: 이동이 끝난 지도다.
+  private func updatePins(on map: KakaoMap) {
+    guard let route = self.appliedContent.route else { return }
+    /// 새 지도 방향과 확대 단계에서 필요한 이동량(포인트)이다.
+    let offset = self.pinOffset(for: route, on: map)
+    guard offset != self.departureOffset,
+      let layer = map.getLabelManager().getLabelLayer(layerID: Identifier.routeEndpointLayer),
+      let origin = layer.getPoi(poiID: Identifier.originPoi),
+      let destination = layer.getPoi(poiID: Identifier.destinationPoi) else { return }
+    origin.changeStyle(styleID: Identifier.departurePin + String(offset))
+    destination.changeStyle(styleID: Identifier.arrivalPin + String(-offset))
+    self.departureOffset = offset
   }
 
   /// 출발지 또는 도착지 마커를 지도에 올린다.
@@ -473,24 +494,32 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       anchor: CGPoint(x: 0.5, y: 0.5),
       to: labelManager
     )
-    self.addPoiStyle(
-      Identifier.departurePin,
-      image: self.routePin(
-        title: "출발",
-        color: UIColor(red: 0.09, green: 0.55, blue: 0.3, alpha: 1)
-      ),
-      anchor: CGPoint(x: 0.5, y: 1),
-      to: labelManager
-    )
-    self.addPoiStyle(
-      Identifier.arrivalPin,
-      image: self.routePin(
-        title: "도착",
-        color: UIColor(red: 0.88, green: 0.23, blue: 0.16, alpha: 1)
-      ),
-      anchor: CGPoint(x: 0.5, y: 1),
-      to: labelManager
-    )
+    /// 핀 꼬리의 위치를 이미지 폭에 맞춰 정규화할 기준이다.
+    let margin = WalkingViewport.pinMargin
+    for offset in [-WalkingViewport.pinOffset, 0, WalkingViewport.pinOffset] {
+      /// 핀 머리가 옆으로 이동해도 꼬리 끝은 원래 지도 좌표에 고정한다.
+      let anchor = CGPoint(x: (margin - CGFloat(offset)) / (2 * margin), y: 1)
+      self.addPoiStyle(
+        Identifier.departurePin + String(offset),
+        image: self.routePin(
+          title: "출발",
+          color: UIColor(red: 0.09, green: 0.55, blue: 0.3, alpha: 1),
+          offset: CGFloat(offset)
+        ),
+        anchor: anchor,
+        to: labelManager
+      )
+      self.addPoiStyle(
+        Identifier.arrivalPin + String(offset),
+        image: self.routePin(
+          title: "도착",
+          color: UIColor(red: 0.88, green: 0.23, blue: 0.16, alpha: 1),
+          offset: CGFloat(offset)
+        ),
+        anchor: anchor,
+        to: labelManager
+      )
+    }
 
     self.addLabelLayer(Identifier.routeEndpointLayer, zOrder: 10_002, to: labelManager)
     self.addLabelLayer(Identifier.markerLayer, zOrder: 10_003, to: labelManager)
@@ -511,8 +540,12 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         )
       ]
     )
-    /// 모든 도보 경로에 적용할 단일 스타일 묶음이다.
-    let styles = RouteStyleSet(styleID: Identifier.routeStyleSet, styles: [style])
+    /// 방향 표시 없이 점만 반복하는 핀 연결선이다.
+    let connection = RouteStyle(
+      styles: [PerLevelRouteStyle(width: 12, color: .clear, level: 0, patternIndex: 1)]
+    )
+    /// 화살표가 있는 보행로와 점선 보조선의 스타일을 구분한다.
+    let styles = RouteStyleSet(styleID: Identifier.routeStyleSet, styles: [style, connection])
     /// 출발지에서 목적지 방향으로 반복되는 화살표입니다.
     let arrow = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in
       /// 경로선 위에 그릴 화살촉의 윤곽입니다.
@@ -528,6 +561,16 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     styles.addPattern(
       RoutePattern(pattern: arrow, distance: 48, symbol: nil, pinStart: false, pinEnd: false)
     )
+    /// 밝은 도로와 어두운 지도 기호 위에서 모두 보이도록 흰 테두리를 넣은 점이다.
+    let dot = UIGraphicsImageRenderer(size: CGSize(width: 6, height: 6)).image { context in
+      UIColor.white.setFill()
+      context.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: 6, height: 6))
+      UIColor(red: 0.12, green: 0.32, blue: 0.75, alpha: 1).setFill()
+      context.cgContext.fillEllipse(in: CGRect(x: 1, y: 1, width: 4, height: 4))
+    }
+    styles.addPattern(
+      RoutePattern(pattern: dot, distance: 18, symbol: nil, pinStart: true, pinEnd: true)
+    )
     routeManager.addRouteStyleSet(styles)
     _ = routeManager.addRouteLayer(layerID: Identifier.routeLayer, zOrder: 10_001)
   }
@@ -537,19 +580,28 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// - Parameters:
   ///   - title: 핀에 표시할 출발 또는 도착 문구입니다.
   ///   - color: 출발과 도착을 구분하는 배경색입니다.
+  ///   - offset: 핀 끝에서 머리까지의 수평 이동량(포인트)이다.
   /// - Returns: 지도 좌표 위에 표시할 핀 이미지입니다.
-  private func routePin(title: String, color: UIColor) -> UIImage {
-    return UIGraphicsImageRenderer(size: CGSize(width: 44, height: 54)).image { _ in
+  private func routePin(title: String, color: UIColor, offset: CGFloat) -> UIImage {
+    /// 좌우 어느 쪽으로 분리해도 원형 머리를 유지할 이미지 중심이다.
+    let middle = WalkingViewport.pinMargin
+    /// 핀의 전체 이미지 크기(포인트)다.
+    let size = CGSize(width: middle * 2, height: 54)
+    return UIGraphicsImageRenderer(size: size).image { _ in
       /// 원형 머리와 아래쪽 꼭짓점을 연결한 핀의 외곽선입니다.
       let pin = UIBezierPath()
+      /// 원의 중심에서 꼬리 끝으로 향하는 각도(라디안)다.
+      let angle = atan2(30, -offset)
+      /// 꼬리 방향과 원의 접점 방향 사이의 중심각(라디안)이다.
+      let spread = acos(20 / hypot(30, offset))
       pin.addArc(
-        withCenter: CGPoint(x: 22, y: 22),
+        withCenter: CGPoint(x: middle, y: 22),
         radius: 20,
-        startAngle: 0.22 * .pi,
-        endAngle: 0.78 * .pi,
+        startAngle: angle - spread,
+        endAngle: angle + spread,
         clockwise: false
       )
-      pin.addLine(to: CGPoint(x: 22, y: 52))
+      pin.addLine(to: CGPoint(x: middle - offset, y: 52))
       pin.close()
       color.setFill()
       pin.fill()
@@ -566,7 +618,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
           .foregroundColor: UIColor.white
         ]
       )
-      label.draw(at: CGPoint(x: 22 - label.size().width / 2, y: 22 - label.size().height / 2))
+      label.draw(at: CGPoint(x: middle - label.size().width / 2, y: 22 - label.size().height / 2))
     }
   }
 
@@ -656,7 +708,7 @@ extension KakaoMapDisplay: MapControllerDelegate {
   /// 엔진이 준비되면 기본 위치에 지도 뷰를 추가한다.
   func addViews() {
     /// 최초 화면에서 요청한 위치를 사용해 기본 지역을 거쳐 이동하지 않는다.
-    let center = self.pendingFit?.center ?? self.pendingCamera?.camera.center
+    let center = self.overview?.center ?? self.pendingCamera?.camera.center
       ?? MapCamera.defaultCenter
     /// 지도의 초기 중심 지점.
     let position = MapPoint(
@@ -692,14 +744,11 @@ extension KakaoMapDisplay: MapControllerDelegate {
       self.moveCamera(to: pending.camera, animated: false)
       self.pendingCamera = nil
     }
-    if let viewport = self.pendingFit {
-      self.pendingFit = nil
-      self.fit(viewport)
-    }
     if self.isActive {
       self.controller?.activateEngine()
     }
     self.flushPendingContent()
+    self.fitOverview(in: map.viewRect.size)
     self.delegate?.mapDisplayDidBecomeReady(self)
   }
 
@@ -707,11 +756,9 @@ extension KakaoMapDisplay: MapControllerDelegate {
   ///
   /// - Parameter size: 새 크기.
   func containerDidResized(_ size: CGSize) {
+    guard size.width > 0, size.height > 0 else { return }
     self.kakaoMap?.viewRect = CGRect(origin: .zero, size: size)
-    if let viewport = self.pendingFit {
-      self.pendingFit = nil
-      self.fit(viewport)
-    }
+    self.fitOverview(in: size)
   }
 
   /// 카카오맵 인증 실패를 화면에 알린다.
@@ -772,6 +819,7 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
     self.lastCameraMoveDate = Date()
     self.pendingBlankTap?.cancel()
     if by != .notUserAction {
+      self.overview = nil
       self.delegate?.mapDisplayWillMoveByUser(self)
     }
   }
@@ -783,6 +831,7 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
   ///   - by: 카메라 이동의 원인.
   func cameraDidStopped(kakaoMap: KakaoMap, by: MoveBy) {
     self.lastCameraMoveDate = Date()
+    self.updatePins(on: kakaoMap)
     self.delegate?.mapDisplay(self, didStopMovingCameraTo: self.currentCamera(of: kakaoMap))
   }
 }

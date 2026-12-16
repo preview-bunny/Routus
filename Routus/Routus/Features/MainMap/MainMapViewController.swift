@@ -474,7 +474,6 @@ final class MainMapViewController: UIViewController {
     self.fittedRouteKey = key
     self.mapDisplay.fit(
       WalkingViewport(
-        mode: .guidance,
         origin: origin,
         destination: place.coordinate,
         points: points,
