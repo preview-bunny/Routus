@@ -14,8 +14,6 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 장소의 대표 사진을 표시한다.
   @IBOutlet private weak var photoView: UIImageView!
-  /// 상세 본문을 담는 영역이다.
-  @IBOutlet private weak var bodyView: UIView!
   /// 추천 활동을 제목으로 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
   /// 활동에 해당하는 장소 이름을 표시한다.
@@ -198,7 +196,6 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 카드와 미니맵 및 버튼의 모양을 설정한다.
   private func configureAppearance() {
-    self.bodyView.layer.cornerRadius = 22
     self.reasonCard.layer.cornerRadius = 12
     self.categoryPill.layer.cornerRadius = 9
     self.mapView.layer.cornerRadius = 12
