@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import date, datetime
@@ -328,12 +329,13 @@ def place_activities(place):
 
 
 def walking_time_seconds(origin, place, api_key, deadline):
+    """도보 시간(초)과 후보별 조회 상태를 반환합니다."""
     destination = place["latitude"], place["longitude"]
     if origin == destination:
-        return 0
+        return 0, "same_location"
     timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
     if timeout <= 0:
-        return None
+        return None, "not_evaluated"
     query = urlencode({
         "start_y": origin[0], "start_x": origin[1],
         "end_y": destination[0], "end_x": destination[1],
@@ -343,15 +345,17 @@ def walking_time_seconds(origin, place, api_key, deadline):
         with urlopen(request, timeout=timeout) as upstream:
             data = json.load(upstream)
         if data.get("status") != "OK":
-            return None
+            return None, "failed"
         seconds = data["route"]["properties"]["totalTime"]
     except HTTPError as error:
         if error.fp is not None:
             error.close()
-        return None
+        return None, "failed"
     except (AttributeError, HTTPException, OSError, ValueError, KeyError, TypeError):
-        return None
-    return seconds if type(seconds) is int and seconds > 0 else None
+        return None, "failed"
+    if type(seconds) is not int or seconds <= 0:
+        return None, "failed"
+    return seconds, "resolved"
 
 
 def prioritize_matches(matches, options_by_place, activity_types, is_raining):
@@ -364,11 +368,12 @@ def prioritize_matches(matches, options_by_place, activity_types, is_raining):
 
 
 def match_available_time(matches, options_by_place, origin, limit_seconds, activity_types, api_key):
-    matches = [match for match in matches if options_by_place[match[1]["id"]]]
+    candidate_count = len(matches)
     matches = matches[:WALKING_ROUTE_LIMIT]
     deadline = monotonic() + WALKING_ROUTE_BUDGET_SECONDS
     accepted = []
     planned = {}
+    outcomes = Counter()
     with ThreadPoolExecutor(max_workers=WALKING_ROUTE_WORKERS) as executor:
         for start in range(0, len(matches), WALKING_ROUTE_WORKERS):
             if monotonic() >= deadline or len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
@@ -377,7 +382,8 @@ def match_available_time(matches, options_by_place, origin, limit_seconds, activ
             times = executor.map(
                 lambda match: walking_time_seconds(origin, match[1], api_key, deadline), batch
             )
-            for match, travel_seconds in zip(batch, times):
+            for match, (travel_seconds, outcome) in zip(batch, times):
+                outcomes[outcome] += 1
                 if travel_seconds is None:
                     continue
                 place_id = match[1]["id"]
@@ -391,7 +397,14 @@ def match_available_time(matches, options_by_place, origin, limit_seconds, activ
                 activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
                 planned[place_id] = {**activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60}
                 accepted.append(match)
-    return accepted, planned
+    evaluated_count = outcomes["resolved"] + outcomes["same_location"] + outcomes["failed"]
+    return accepted, planned, {
+        "routeFailedCount": outcomes["failed"],
+        "routeResolvedCount": outcomes["resolved"],
+        "sameLocationCount": outcomes["same_location"],
+        "notEvaluatedCount": candidate_count - evaluated_count,
+        "overTimeCount": outcomes["resolved"] + outcomes["same_location"] - len(accepted),
+    }
 
 
 class RecommendationError(Exception):
@@ -405,6 +418,14 @@ def log_recommendation(context, result, **metadata):
         "result": result,
         **metadata,
     }))
+
+
+def log_recommendation_stage(context, stage, started_at, status, candidates_in, candidates_out, **metadata):
+    log_recommendation(
+        context, "search_stage", stage=stage, status=status,
+        elapsedMs=round((monotonic() - started_at) * 1000, 1),
+        candidateCountIn=candidates_in, candidateCountOut=candidates_out, **metadata,
+    )
 
 
 def request_recommendations(
@@ -601,14 +622,19 @@ def lambda_handler(event, context):
             "message": "검색 모드, 검색어, 기준 좌표, 필터를 확인해 주세요.",
         }})
 
+    s3_started_at = monotonic()
     try:
         source_places, events = load_place_data()
     except (BotoCoreError, ClientError, ValueError):
+        if mode == "conditions":
+            log_recommendation_stage(context, "s3", s3_started_at, "failed", None, 0)
         LOGGER.exception("place_data_unavailable")
         return response(503, {"error": {
             "code": "place_data_unavailable",
             "message": "장소 데이터를 불러오지 못했어요.",
         }})
+    if mode == "conditions":
+        log_recommendation_stage(context, "s3", s3_started_at, "ok", None, len(source_places))
 
     scheduled_place_ids, active_event_titles = set(), {}
     if mode == "conditions":
@@ -648,6 +674,7 @@ def lambda_handler(event, context):
         matches.sort(key=lambda match: match[0])
     is_raining = None
     planned_activities = {}
+    empty_reason = "no_matching_places"
     if mode == "conditions" and matches:
         options_by_place = {}
         if available_time is not None or activity_types:
@@ -660,9 +687,15 @@ def lambda_handler(event, context):
                     for place_id, options in options_by_place.items()
                 }
             matches = [match for match in matches if options_by_place[match[1]["id"]]]
+            if not matches:
+                empty_reason = "no_time_eligible_activities"
             if matches:
+                key_check_started_at = monotonic()
                 walking_key = os.getenv("KAKAO_REST_API_KEY", "").strip()
                 if not walking_key:
+                    log_recommendation_stage(
+                        context, "kakao_walking", key_check_started_at, "key_missing", len(matches), 0,
+                    )
                     log_recommendation(context, "walking_route_key_missing", httpStatus=503)
                     return response(503, {"error": {
                         "code": "walking_route_unavailable",
@@ -670,13 +703,35 @@ def lambda_handler(event, context):
                     }})
 
         if matches:
+            weather_started_at = monotonic()
             is_raining = get_rain_status(lat, lon)
+            log_recommendation_stage(
+                context, "weather", weather_started_at,
+                "unavailable" if is_raining is None else "ok", len(matches), len(matches),
+            )
             if is_raining is None:
                 log_recommendation(context, "weather_unavailable")
             prioritize_matches(matches, options_by_place, activity_types, is_raining)
         if available_time is not None and matches:
-            matches, planned_activities = match_available_time(
+            walking_started_at = monotonic()
+            walking_candidates = len(matches)
+            matches, planned_activities, walking_outcomes = match_available_time(
                 matches, options_by_place, (lat, lon), limit_seconds, activity_types, walking_key
+            )
+            failed_count = walking_outcomes["routeFailedCount"]
+            verified_count = walking_outcomes["routeResolvedCount"] + walking_outcomes["sameLocationCount"]
+            if failed_count and not verified_count:
+                walking_status = "failed"
+                empty_reason = "walking_lookup_failed"
+            elif failed_count or walking_outcomes["notEvaluatedCount"]:
+                walking_status = "partial"
+                empty_reason = "walking_lookup_incomplete"
+            else:
+                walking_status = "ok"
+                empty_reason = "no_places_within_available_time"
+            log_recommendation_stage(
+                context, "kakao_walking", walking_started_at, walking_status,
+                walking_candidates, len(matches), **walking_outcomes,
             )
             prioritize_matches(
                 matches, {key: [activity] for key, activity in planned_activities.items()},
@@ -693,6 +748,7 @@ def lambda_handler(event, context):
             weekday=KOREAN_WEEKDAYS[requested_at.weekday()],
             isRaining=is_raining,
         )
+        gemini_started_at = monotonic()
         try:
             payload = request_recommendations(
                 places, context, requested_at, is_raining, matched_event_titles, activity_types,
@@ -703,6 +759,10 @@ def lambda_handler(event, context):
         except (RecommendationError, TimeoutError) as error:
             timed_out = isinstance(error, TimeoutError)
             status = 504 if timed_out else 502
+            log_recommendation_stage(
+                context, "gemini", gemini_started_at,
+                "timeout" if timed_out else "failed", len(places), 0,
+            )
             log_recommendation(
                 context, "gemini_timeout" if timed_out else str(error), httpStatus=status
             )
@@ -711,6 +771,9 @@ def lambda_handler(event, context):
                 "message": "추천 결과를 불러오지 못했어요.",
             }})
 
+        log_recommendation_stage(
+            context, "gemini", gemini_started_at, "ok", len(places), len(recommendations),
+        )
         for place in places:
             recommendation = recommendations[place["id"]]
             activity = planned_activities.get(place["id"])
@@ -721,6 +784,10 @@ def lambda_handler(event, context):
                 recommendation["estimatedDurationSeconds"] = activity["durationMinutes"] * 60
             place["recommendation"] = recommendation
         log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
+    elif mode == "conditions":
+        log_recommendation(
+            context, "empty_result", httpStatus=200, placeCount=0, emptyReason=empty_reason,
+        )
     for place in places:
         place.pop("indoorOutdoor", None)
         place.pop("hoursSource", None)

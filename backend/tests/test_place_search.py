@@ -107,6 +107,13 @@ class PlaceSearchTests(unittest.TestCase):
         self.s3.get_object.assert_called_once_with(Bucket="test-places", Key="demo/seongsu.json")
         return json.loads(result["body"])["places"]
 
+    def logged_stages(self):
+        return {
+            entry.kwargs["stage"]: entry.kwargs
+            for entry in self.log.call_args_list
+            if entry.args[1] == "search_stage"
+        }
+
     def assert_recommendations(self, places, expected_ids):
         self.assertEqual([p["id"] for p in places], expected_ids)
         self.assertTrue(all(p["recommendation"] == RECOMMENDATION for p in places))
@@ -209,6 +216,7 @@ class PlaceSearchTests(unittest.TestCase):
                 self.assert_recommendations(self.search("2026-12-16T15:00", data), ["outdoor", "indoor"])
                 self.assertNotIn("weather", self.gemini_inputs[0])
                 self.log.assert_any_call(None, "weather_unavailable")
+                self.assertEqual(self.logged_stages()["weather"]["status"], "unavailable")
 
     def test_empty_result_skips_weather_and_gemini(self):
         data = {"places": [place("priced", "유료 장소", details={"priceKRWPerPerson": 8000})]}
@@ -216,6 +224,9 @@ class PlaceSearchTests(unittest.TestCase):
 
         self.assertEqual(places, [])
         self.upstream.assert_not_called()
+        self.assertEqual(list(self.logged_stages()), ["s3"])
+        self.log.assert_any_call(None, "empty_result", httpStatus=200, placeCount=0,
+                                 emptyReason="no_matching_places")
 
     def test_time_includes_walking_and_only_passes_the_fitting_activity(self):
         short = {"name": "전시 일부 관람", "type": "culture", "durationMinutes": 20}
@@ -277,3 +288,39 @@ class PlaceSearchTests(unittest.TestCase):
             })
         self.assertEqual([p["id"] for p in places], ["1", "2"])
         self.assertEqual(self.upstream.call_count, 4)
+        stages = self.logged_stages()
+        self.assertEqual(list(stages), ["s3", "weather", "kakao_walking", "gemini"])
+        for stage, expected_in, expected_out in (
+            ("s3", None, 3), ("weather", 3, 3), ("kakao_walking", 3, 2), ("gemini", 2, 2),
+        ):
+            with self.subTest(stage=stage):
+                self.assertEqual(stages[stage]["candidateCountIn"], expected_in)
+                self.assertEqual(stages[stage]["candidateCountOut"], expected_out)
+                self.assertGreaterEqual(stages[stage]["elapsedMs"], 0)
+        self.assertEqual(stages["kakao_walking"]["notEvaluatedCount"], 1)
+        self.assertEqual(stages["kakao_walking"]["routeFailedCount"], 0)
+
+    def test_empty_time_results_distinguish_unavailable_routes_from_over_limit(self):
+        activity = {"name": "관람", "type": "culture", "durationMinutes": 20}
+        near = place("near", "전시장", latitude_offset=0.001, activities=[activity])
+        far = place("far", "다른 전시장", latitude_offset=0.002, activities=[activity])
+        for times, reason, failed, over_time in (
+            ((601, 602), "no_places_within_available_time", 0, 2),
+            ((TimeoutError(), TimeoutError()), "walking_lookup_failed", 2, 0),
+            ((601, TimeoutError()), "walking_lookup_incomplete", 1, 1),
+        ):
+            with self.subTest(reason=reason):
+                self.walking_times = dict(zip((near["latitude"], far["latitude"]), times))
+                places = self.search(
+                    "2026-12-16T15:00", {"places": [near, far]},
+                    recommendationPreferences={"availableTime": "30_minutes"},
+                )
+
+                self.assertEqual(places, [])
+                walking = self.logged_stages()["kakao_walking"]
+                self.assertEqual(walking["routeFailedCount"], failed)
+                self.assertEqual(walking["overTimeCount"], over_time)
+                self.assertEqual(walking["candidateCountOut"], 0)
+                self.assertNotIn("gemini", self.logged_stages())
+                self.log.assert_any_call(None, "empty_result", httpStatus=200, placeCount=0,
+                                         emptyReason=reason)
