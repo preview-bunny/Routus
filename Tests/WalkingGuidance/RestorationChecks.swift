@@ -66,6 +66,7 @@ extension Checks {
       walkingRouteService: routes,
       tracker: tracker
     )
+
     /// 현재 위치와 구분되는 수동 검색 지역이다.
     let region = SearchRegion(id: "R", name: "선택 지역", center: self.responseEnd)
     model.selectRegion(region)
@@ -86,6 +87,7 @@ extension Checks {
     }
     try await self.wait("결과 목록이 열리지 않음") { model.isResultsSheetVisible }
     if mode == .conditions { model.showMoreRecommendations() }
+
     /// 현재 페이지에 나와야 하는 장소와 순서다.
     let expected = Array(search.places.suffix(2))
     model.resultsScrollOffset = 87
@@ -93,6 +95,7 @@ extension Checks {
     try check(model.isResultsSheetVisible == open, "상세 진입 전 목록 상태")
     try check(model.isChromeVisible, "목록을 접을 때 검색창까지 숨김")
     try check(model.visiblePlaces == expected, "목록 표시 상태에 따라 마커 변경")
+
     /// 상세 진입 직전 사용자가 맞춰 둔 지도 중심과 배율, 방향이다.
     let camera = MapCamera(center: region.center, zoomLevel: 14, rotation: 0.35)
     _ = model.consumePendingCameraTarget()
@@ -102,6 +105,7 @@ extension Checks {
     guard let target = model.visiblePlaces.first(where: { $0.id == markerID }) else {
       throw Failure(description: "선택한 마커의 장소 누락")
     }
+
     model.prepareForDetailEntry()
     // 상세에서 안내로 전환하는 동안 달라진 상태가 복귀 기준을 덮어쓰면 안 된다.
     model.updateCamera(.default)
@@ -113,14 +117,19 @@ extension Checks {
     }
     if mode == .conditions { model.showMoreRecommendations() }
     try check(model.isSheetOpen != open, "목록 상태 변경 실패")
+
     model.beginWalkingRoute(origin: self.start, destination: target, preview: self.route)
     model.setMapActive(true)
     model.restoreAfterDetail()
     try check(model.detailEntrySnapshot != nil, "안내 중 복귀 정보 소진")
     try check(model.visiblePlaces.isEmpty && !model.isResultsSheetVisible, "안내 중 결과 노출")
     try self.checkTabReturn(model: model, tracker: tracker, destination: target)
+
     /// 종료 전에 등록된 위치 수신 함수로 늦은 좌표 전달을 재현한다.
-    guard let receive = tracker.send else { throw Failure(description: "탭 복귀 후 위치 수신 누락") }
+    guard let receive = tracker.send else {
+      throw Failure(description: "탭 복귀 후 위치 수신 누락")
+    }
+
     /// 안내 중 마지막으로 확인한 위치다.
     let lastLocation = model.userCoordinate
     model.toggleGuidanceLocation()
@@ -140,6 +149,7 @@ extension Checks {
     try check(model.resultMode == mode && model.visiblePlaces == expected, "마커 좌표나 순서 변경")
     try check(model.isResultsSheetVisible == open, "목록 열림 상태 변경")
     try check(model.isChromeVisible, "안내 종료 후 검색창 누락")
+
     if !open { model.handleBlankMapTap() }
     try check(model.isResultsSheetVisible && model.places == expected, "이전 목록 재표시 실패")
     try check(model.resultsScrollOffset == 87, "스크롤 복원 실패")
@@ -165,6 +175,7 @@ extension Checks {
       destination: destination,
       route: self.route
     )
+
     /// 안내 중 탐색 지도와 다른 중심으로 이동한 상태다.
     let mid = Coordinate(latitude: 37.001, longitude: 127)
     model.updateCamera(MapCamera(center: mid, zoomLevel: 16, rotation: 0.7))
@@ -172,17 +183,25 @@ extension Checks {
     /// 다른 탭으로 이동하기 전 안내 지도 상태다.
     let zoomed = MapCamera(center: mid, zoomLevel: 17, rotation: 0.7)
     try check(model.consumePendingCameraTarget() == zoomed, "안내 지도 확대 실패")
-    guard let receive = tracker.send else { throw Failure(description: "위치 수신 시작 실패") }
+
+    guard let receive = tracker.send else {
+      throw Failure(description: "위치 수신 시작 실패")
+    }
+
     /// 탭 복귀 후 진행률이 갱신되는지 비교할 중간 위치다.
     let fix = WalkingFix(coordinate: mid, accuracy: 5, date: Date())
     model.setMapActive(false)
     receive(.success(fix))
     try check(tracker.send == nil && model.userCoordinate == self.start, "비활성 탭에서 위치 반영")
     try check(model.routeState == loaded && model.routeCamera == zoomed, "탭 이동 중 경로 변경")
+
     model.setMapActive(true)
     try check(model.routeState == loaded && model.routeCamera == zoomed, "탭 복귀 후 경로 변경")
     tracker.send?(.success(fix))
-    try check(model.userCoordinate == mid && model.progress?.remainingMeters == 120, "추적 재개 실패")
+    try check(
+      model.userCoordinate == mid && model.progress?.remainingMeters == 120,
+      "추적 재개 실패"
+    )
   }
 }
 
@@ -223,6 +242,7 @@ extension Checks {
       tracker: tracker
     )
     model.setMapActive(true)
+
     /// 검색 지역은 경로의 출발지와 구분한다.
     let region = SearchRegion(id: "manual", name: "선택 지역", center: self.responseEnd)
     model.selectRegion(region)
@@ -234,15 +254,18 @@ extension Checks {
     )
     model.submitSearch(request)
     try await self.wait("검색 결과 준비 실패") { model.isResultsSheetVisible }
+
     /// 길찾기 목적지와 구분되는 기존 선택 마커다.
     let selected = places[1].id
     model.selectPlace(id: selected)
     if retrying { model.closeSheet() }
+
     /// 상세를 열기 직전 탐색하던 위치와 확대 단계, 회전각이다.
     let camera = MapCamera(center: places[2].coordinate, zoomLevel: 15, rotation: 0.25)
     _ = model.consumePendingCameraTarget()
     model.updateCamera(camera)
     model.resultsScrollOffset = 96.5
+
     model.prepareForDetailEntry()
     model.updateCamera(.default)
     model.resultsScrollOffset = 0
@@ -259,6 +282,7 @@ extension Checks {
       model.beginWalkingRoute(origin: self.start, destination: target)
       try await self.wait("첫 조회 실패 누락") { model.routeFailureMessage != nil }
     }
+
     /// 종료할 요청이 응답까지 처리한 시점을 구분한다.
     weak var pending: RequestToken?
     self.token.withValue(RequestToken()) {
@@ -269,6 +293,7 @@ extension Checks {
         model.beginWalkingRoute(origin: self.start, destination: target)
       }
     }
+
     /// 응답을 보류한 요청의 순번이다.
     let index = retrying ? 1 : 0
     try await self.wait("조회 시작 누락") { await routes.requests.count == index + 1 }
@@ -290,15 +315,21 @@ extension Checks {
       try check(model.region == region && model.lastRequest == request, "검색 기준 변경")
       try check(model.visiblePlaces == places && model.places == places, "마커와 목록 불일치")
       try check(model.selectedPlaceID == selected, "기존 선택 마커 변경")
-      try check(model.isChromeVisible && model.isResultsSheetVisible == !retrying, "시트 상태 변경")
+      try check(
+        model.isChromeVisible && model.isResultsSheetVisible == !retrying,
+        "시트 상태 변경"
+      )
       try check(model.resultsScrollOffset == 96.5 && search.count == 1, "스크롤 변경 또는 재검색")
     }
+
     try verifyReturn()
     try check(model.consumePendingCameraTarget() == camera, "종료 직후 지도 복원 요청 누락")
+
     await routes.respond(index, with: retrying ? .failure(.network) : .success(self.route))
     try await self.wait("지연 응답 처리 시간 초과") { pending == nil }
     try verifyReturn()
     try check(model.consumePendingCameraTarget() == nil, "지연 응답이 지도 재이동")
+
     if retrying {
       model.handleBlankMapTap()
       try check(model.isResultsSheetVisible && model.resultsScrollOffset == 96.5, "목록 재개 실패")
