@@ -24,14 +24,12 @@ struct RecommendationDetailViewModel {
 
   /// 예상 소요 시간을 분 단위로 표시한 문구다.
   var duration: String? {
-    guard let seconds = self.displayRecommendation.estimatedDurationSeconds else { return nil }
-    return "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
+    self.displayRecommendation.durationText
   }
 
   /// 예상 비용을 원 단위로 표시한 1인 비용 문구다.
   var cost: String? {
-    guard let cost = self.displayRecommendation.estimatedCostKRWPerPerson else { return nil }
-    return "1인 \(cost.formatted())원"
+    self.displayRecommendation.costText
   }
 
   /// 현재 장소가 저장되었는지 식별자로 조회한다.
@@ -48,5 +46,22 @@ struct RecommendationDetailViewModel {
   /// - Throws: 기존 상태를 조회하거나 저장 또는 삭제하지 못하면 발생한다.
   func toggleFavorite() throws -> Bool {
     try self.store.toggleFavorite(self.place)
+  }
+}
+
+/// 추천 목록과 상세에 적용할 예상 시간 및 비용의 표시 형식을 제공한다.
+extension Recommendation {
+  /// 예상 소요 시간을 분 단위로 올림해 표시한다.
+  var durationText: String? {
+    /// 서버에서 받은 예상 소요 시간이며 단위는 초다.
+    guard let seconds = self.estimatedDurationSeconds else { return nil }
+    return "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
+  }
+
+  /// 원 단위 1인 비용을 표시한다.
+  var costText: String? {
+    /// 서버에서 받은 1인 예상 비용이며 단위는 원이다.
+    guard let cost = self.estimatedCostKRWPerPerson else { return nil }
+    return "1인 \(cost.formatted())원"
   }
 }

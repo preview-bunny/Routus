@@ -18,6 +18,8 @@ final class PlaceResultCell: UITableViewCell {
 
   /// 추천 결과에 연결된 활동 이름을 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
+  /// 추천 활동의 예상 소요 시간과 1인 가격을 표시한다.
+  @IBOutlet private weak var recommendationDetailsLabel: UILabel!
   /// 결과 행의 장소를 즐겨찾기에 추가하거나 취소한다.
   @IBOutlet private weak var favoriteButton: UIButton!
   /// 하트 동작을 제공하지 않는 행에서 버튼 자리의 너비를 조정한다.
@@ -56,18 +58,23 @@ final class PlaceResultCell: UITableViewCell {
   ///
   /// - Parameters:
   ///   - place: 표시할 장소.
+  ///   - mode: 장소가 검색된 모드.
   ///   - isSelected: 지도에서 선택된 장소인지 여부.
   ///   - isSaved: 즐겨찾기에 저장됐는지 여부.
   ///   - onFavorite: 결과 행의 즐겨찾기 버튼을 눌렀을 때 실행할 동작.
   func configure(
     with place: Place,
+    mode: PlaceSearchMode,
     isSelected: Bool,
     isSaved: Bool,
     onFavorite: (() -> Void)?
   ) {
     self.onFavorite = onFavorite
-    self.activityLabel.text = onFavorite == nil ? nil : place.recommendation?.activityName
+    self.activityLabel.text = mode == .conditions ? place.recommendation?.activityName : nil
     self.activityLabel.isHidden = self.activityLabel.text == nil
+    self.recommendationDetailsLabel.text =
+      mode == .conditions ? self.detailsText(for: place) : nil
+    self.recommendationDetailsLabel.isHidden = self.recommendationDetailsLabel.text == nil
     self.favoriteButtonWidth.constant = onFavorite == nil ? 0 : 44
     self.favoriteButton.isHidden = onFavorite == nil
     self.showFavorite(isSaved: isSaved)
@@ -86,8 +93,10 @@ final class PlaceResultCell: UITableViewCell {
     self.setMarkerSelected(isSelected)
 
     /// VoiceOver에서 읽어 줄 장소와 활동 정보다.
-    let summary = [place.name, meta.joined(separator: ", "), place.details?.address,
-                   self.activityLabel.text].compactMap { $0 }.joined(separator: ", ")
+    let summary = [
+      place.name, meta.joined(separator: ", "), place.details?.address,
+      self.activityLabel.text, self.recommendationDetailsLabel.text,
+    ].compactMap { $0 }.joined(separator: ", ")
     self.accessibilityLabel = summary
     self.accessibilityHint = "장소 상세를 엽니다"
     self.accessibilityTraits = isSelected ? [.button, .selected] : .button
@@ -103,6 +112,22 @@ final class PlaceResultCell: UITableViewCell {
       return [action]
     }
     self.isAccessibilityElement = true
+  }
+
+  /// 추천의 예상 소요 시간과 장소의 1인 가격을 표시한다.
+  ///
+  /// - Parameter place: 추천 목록에 표시할 장소다.
+  /// - Returns: 제공된 시간과 가격의 문구이며 둘 다 없으면 nil을 반환한다.
+  private func detailsText(for place: Place) -> String? {
+    /// 서버에서 받은 추천 활동의 예상 소요 시간이다.
+    let timeText = place.recommendation?.durationText.map { "소요 \($0)" }
+    /// 실제 가격을 우선하고, 예상 비용만 있으면 이를 예상 값으로 알린다.
+    let priceText = place.details?.priceKRWPerPerson.map { _ in
+      PlaceDetailViewModel(place: PlaceDetail(place)).priceText
+    } ?? place.recommendation?.costText.map { "예상 \($0)" }
+    /// 실제로 제공된 항목만 표시한다.
+    let values = [timeText, priceText].compactMap { $0 }
+    return values.isEmpty ? nil : values.joined(separator: " · ")
   }
 
   /// 즐겨찾기 버튼의 아이콘과 화면 읽기용 이름을 갱신한다.

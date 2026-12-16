@@ -15,8 +15,6 @@ final class PlaceDetailViewController: UIViewController {
   @IBOutlet private weak var heroImageView: UIImageView!
   /// 사진 위 버튼이 잘 보이도록 그라데이션을 담는 뷰입니다.
   @IBOutlet private weak var heroFadeView: UIView!
-  /// 대표 사진 아래의 상세 정보 영역입니다.
-  @IBOutlet private weak var paperView: UIView!
 
   /// 이전 화면으로 돌아가는 버튼입니다.
   @IBOutlet private weak var backButton: UIButton!
@@ -182,19 +180,8 @@ final class PlaceDetailViewController: UIViewController {
 
   // MARK: - Appearance
 
-  /// 화면 배경과 지도, 사진 위 버튼, 길찾기 버튼의 모양을 설정합니다.
+  /// 지도와 사진 위 버튼, 길찾기 버튼의 모양을 설정합니다.
   private func styleScreen() {
-    /// 화면 모드에 따라 달라지는 상세 정보 영역 배경색입니다.
-    let paper = UIColor { traits in
-      if traits.userInterfaceStyle == .dark {
-        return UIColor(red: 0.12, green: 0.13, blue: 0.11, alpha: 1)
-      }
-      return UIColor(red: 0.98, green: 0.96, blue: 0.91, alpha: 1)
-    }
-    self.view.backgroundColor = paper
-    self.paperView.backgroundColor = paper
-    self.paperView.layer.cornerRadius = 25
-    self.paperView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     self.scrollView.contentInsetAdjustmentBehavior = .never
     self.mapCallout.layer.cornerRadius = 17
     self.mapCallout.layer.shadowOpacity = 0.2
