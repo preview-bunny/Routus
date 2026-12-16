@@ -10,15 +10,13 @@ final class MainMapViewController: UIViewController {
 
   // MARK: Outlets - 지도와 탐색 요소
 
-  /// AI 추천과 가까운 곳 카드를 담은 스택.
-  /// 지도를 현재 위치로 옮기는 버튼.
-  /// 장소 검색 화면으로 이동하는 검색창.
   /// 카카오맵을 붙이는 영역.
   @IBOutlet private weak var mapContainerView: UIView!
+  /// 장소 검색 화면으로 이동하는 검색창이다.
   @IBOutlet private weak var searchBarView: UIView!
   /// 지도 상단에 검색어 또는 장소 검색 안내를 표시한다.
   @IBOutlet private weak var searchBarPrompt: UILabel!
-  @IBOutlet private weak var locateButton: UIButton!
+  /// AI 추천과 가까운 곳 카드를 담은 스택이다.
   @IBOutlet private weak var cardsStackView: UIStackView!
 
   // MARK: Outlets - 검색 상태 안내
@@ -39,14 +37,20 @@ final class MainMapViewController: UIViewController {
 
   // MARK: Outlets - 길찾기
 
-  /// 안내 중 하단 패널 오른쪽 위에 놓이는 지도 조작 버튼 묶음이다.
-  @IBOutlet private weak var routeControls: UIStackView!
-  /// 현재 위치로 돌아가 이동을 따라가는 버튼이다.
-  @IBOutlet private weak var routeLocateButton: UIButton!
-  /// 안내 지도를 한 단계 확대하는 버튼이다.
-  @IBOutlet private weak var routeZoomInButton: UIButton!
-  /// 안내 지도를 한 단계 축소하는 버튼이다.
-  @IBOutlet private weak var routeZoomOutButton: UIButton!
+  /// 탐색과 안내에서 공유하는 지도 조작 버튼 묶음이다.
+  @IBOutlet private weak var mapControls: UIStackView!
+  /// 지도 조작 버튼 묶음의 너비다.
+  @IBOutlet private weak var controlsWidth: NSLayoutConstraint!
+  /// 안내 패널 위에 버튼을 배치하는 제약이다.
+  @IBOutlet private weak var guidanceControlsBottom: NSLayoutConstraint!
+  /// 지도 하단이나 검색 결과 시트 위에 버튼을 배치하는 제약이다.
+  @IBOutlet private weak var browseControlsBottom: NSLayoutConstraint!
+  /// 탐색과 안내에서 내 위치 보기를 전환하는 버튼이다.
+  @IBOutlet private weak var locateButton: UIButton!
+  /// 지도를 한 단계 확대하는 버튼이다.
+  @IBOutlet private weak var zoomInButton: UIButton!
+  /// 지도를 한 단계 축소하는 버튼이다.
+  @IBOutlet private weak var zoomOutButton: UIButton!
   /// 출발과 도착, 다음 이동 방향을 보여주는 안내창이다.
   @IBOutlet private weak var directionsCard: UIView!
   /// 안내 중 지도 상단을 고정 헤더 아래에 맞추는 제약이다.
@@ -171,6 +175,40 @@ final class MainMapViewController: UIViewController {
     }
   }
 
+  /// 검색 결과 시트와 겹치지 않게 지도 버튼의 위치와 배열을 맞춘다.
+  override func viewWillLayoutSubviews() {
+    super.viewWillLayoutSubviews()
+    /// 시트가 덮는 높이에서 하단 안전 영역을 제외한 거리(포인트)다.
+    var overlap: CGFloat = 0
+    if self.viewModel.isResultsSheetVisible {
+      /// 시트와 지도가 공유하는 화면 영역이다.
+      let container: UIView = self.view.window ?? self.view
+      /// 중간 높이 시트가 차지하는 높이(포인트)다.
+      let height = BottomSheetTransition.mediumHeight(in: container)
+      overlap = max(0, height - self.view.safeAreaInsets.bottom)
+    }
+
+    /// 세로 공간이 좁은 탐색 화면에서는 버튼을 한 줄로 놓는다.
+    let horizontal = !self.viewModel.isRouteActive
+      && self.traitCollection.verticalSizeClass == .compact
+    self.browseControlsBottom.constant = -(horizontal ? 4 : 12) - overlap
+
+    /// 버튼 세 개와 사이 간격 두 개를 포함한 너비(포인트)다.
+    let width: CGFloat = horizontal ? 44 * 3 + 8 * 2 : 44
+    if self.controlsWidth.constant != width {
+      self.controlsWidth.constant = width
+      self.mapControls.axis = horizontal ? .horizontal : .vertical
+    }
+  }
+
+  /// 검색창과 시트 사이에 버튼이 들어갈 공간이 없으면 검색창을 가리지 않는다.
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    guard !self.viewModel.isRouteActive else { return }
+    self.mapControls.isHidden = !self.searchBarView.isHidden
+      && self.mapControls.frame.intersects(self.searchBarView.frame)
+  }
+
   /// 화면이 사라지기 직전에 진행 중인 동작을 정리한다.
   ///
   /// - Parameter animated: 애니메이션을 적용할지 여부.
@@ -250,25 +288,25 @@ final class MainMapViewController: UIViewController {
     self.coordinator?.openRecommendationConditions()
   }
 
-  /// 일반 지도는 현재 위치로 이동하고 안내 중에는 내 위치 보기를 전환한다.
+  /// 탐색과 안내에서 내 위치 보기와 직전 지도 화면을 전환한다.
   ///
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func locateButtonDidTap(_ sender: UIButton) {
-    if sender === self.routeLocateButton {
+    if self.viewModel.isRouteActive {
       if self.viewModel.routeCamera == nil { self.fittedRouteKey = nil }
       self.viewModel.toggleGuidanceLocation()
     } else {
-      self.coordinator?.moveToCurrentLocation()
+      self.coordinator?.toggleBrowsingLocation()
     }
   }
 
-  /// 안내 지도에서 누른 버튼에 따라 한 단계 확대하거나 축소한다.
+  /// 지도에서 누른 버튼에 따라 한 단계 확대하거나 축소한다.
   ///
   /// - Parameter sender: 확대 또는 축소 버튼이다.
-  @IBAction private func routeZoomDidTap(_ sender: UIButton) {
+  @IBAction private func zoomDidTap(_ sender: UIButton) {
     /// 확대는 한 단계 증가하고 축소는 한 단계 감소한다.
-    let delta = sender === self.routeZoomInButton ? 1 : -1
-    self.viewModel.zoomRoute(by: delta, within: self.mapDisplay.zoomRange)
+    let delta = sender === self.zoomInButton ? 1 : -1
+    self.viewModel.zoomMap(by: delta, within: self.mapDisplay.zoomRange)
   }
 
   /// 현재 위치를 기준으로 가까운 곳을 검색한다.
@@ -356,15 +394,13 @@ final class MainMapViewController: UIViewController {
 
   /// 지도 버튼과 결과 시트, 화면 하단에 붙는 도보 안내 패널의 모양을 설정한다.
   private func configureAppearance() {
-    self.locateButton.setImage(UIImage(systemName: "location.fill"), for: .normal)
-    self.routeControls.arrangedSubviews.forEach { Self.applyShadow(to: $0) }
-    for button in [self.routeZoomInButton, self.routeZoomOutButton] {
+    self.mapControls.arrangedSubviews.forEach { Self.applyShadow(to: $0) }
+    for button in [self.zoomInButton, self.zoomOutButton] {
       button?.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
         pointSize: 17,
         weight: .semibold
       )
     }
-    self.locateButton.tintColor = .brandGreen
     self.directionsHeight.constant = self.view.bounds.height >= 700 ? 128 : 96
     self.directionsMessage.adjustsFontSizeToFitWidth = true
     self.directionsHeader.adjustsFontSizeToFitWidth = true
@@ -372,7 +408,7 @@ final class MainMapViewController: UIViewController {
     self.routePanelView.backgroundColor = DirectionsPalette.paper
     self.routePanelView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
 
-    [self.searchBarView, self.locateButton, self.statusBannerView]
+    [self.searchBarView, self.statusBannerView]
       .forEach { Self.applyShadow(to: $0) }
     self.cardsStackView.arrangedSubviews.forEach { Self.applyShadow(to: $0) }
 
@@ -445,7 +481,8 @@ final class MainMapViewController: UIViewController {
 
   /// 지도가 화면에 나타나고 경로 응답을 받은 뒤 전체 범위를 한 번만 맞춘다.
   private func fitRouteIfNeeded() {
-    guard self.isMapVisible, !self.viewModel.isLocationFocused else { return }
+    guard self.isMapVisible else { return }
+    if self.viewModel.isRouteActive && self.viewModel.isLocationFocused { return }
     switch self.viewModel.routeState {
     case .idle:
       self.fittedRouteKey = nil
@@ -512,6 +549,11 @@ final class MainMapViewController: UIViewController {
     self.searchBarView.isHidden = !isChromeVisible
     self.searchBarPrompt.text = self.viewModel.lastRequest?.keyword ?? "지금, 어디서 뭐 할까?"
     self.cardsStackView.isHidden = !isChromeVisible || self.viewModel.isResultsSheetVisible
+
+    /// 하단 카드가 없으면 안전 영역이나 결과 시트를 기준으로 정렬한다.
+    let usesBottom = !isRouteActive && self.cardsStackView.isHidden
+    self.browseControlsBottom.priority = usesBottom ? UILayoutPriority(999) : .defaultLow
+    self.guidanceControlsBottom.priority = isRouteActive ? UILayoutPriority(999) : .defaultLow
 
     self.directionsCard.isHidden = !isRouteActive
     self.guidanceMapTop.priority = isRouteActive ? UILayoutPriority(999) : .defaultLow
@@ -621,13 +663,17 @@ final class MainMapViewController: UIViewController {
   }
 
   /// 지도 준비 전과 확대 단계의 양 끝에서 사용할 수 없는 버튼을 비활성화한다.
-  private func renderRouteZoomButtons() {
+  private func renderZoomButtons() {
     /// 실제 지도 엔진이 허용하는 확대 범위다.
     let range = self.mapDisplay.zoomRange
-    /// 화면에 표시 중인 안내 지도의 확대 단계다.
-    let level = self.viewModel.routeCamera?.zoomLevel
-    self.routeZoomInButton.isEnabled = level.map { $0 < range.upperBound } ?? false
-    self.routeZoomOutButton.isEnabled = level.map { $0 > range.lowerBound } ?? false
+    /// 현재 지도 모드에서 사용하는 확대 단계다.
+    let level = self.viewModel.isRouteActive
+      ? self.viewModel.routeCamera?.zoomLevel
+      : self.viewModel.camera.zoomLevel
+    /// 지도 준비 전에는 유효한 확대 범위가 없다.
+    let ready = range.lowerBound < range.upperBound
+    self.zoomInButton.isEnabled = ready && (level.map { $0 < range.upperBound } ?? false)
+    self.zoomOutButton.isEnabled = ready && (level.map { $0 > range.lowerBound } ?? false)
   }
 
   /// 길찾기 상태에 맞게 경로 패널의 문구와 버튼을 갱신한다.
@@ -636,15 +682,23 @@ final class MainMapViewController: UIViewController {
     if self.routeOverviewButton.isHidden != (self.viewModel.progress == nil) {
       self.routeOverviewButton.isHidden = self.viewModel.progress == nil
     }
-    self.locateButton.isHidden = self.viewModel.isRouteActive
-    self.routeControls.isHidden = self.viewModel.progress == nil
+    /// 안내 중에는 경로가 준비된 뒤에만 조작을 허용한다.
+    let guiding = self.viewModel.isRouteActive
+    if guiding {
+      self.mapControls.isHidden = self.viewModel.progress == nil
+    } else {
+      self.view.setNeedsLayout()
+    }
+
     /// 길찾기 미리보기와 동일한 색과 동작을 제공한다.
     let active = self.viewModel.isLocationFocused
-    self.routeLocateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
-    self.routeLocateButton.accessibilityLabel = "내 위치 보기"
-    self.routeLocateButton.accessibilityValue = active ? "켬" : "끔"
-    self.routeLocateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."
-    self.renderRouteZoomButtons()
+    self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
+    self.locateButton.accessibilityLabel = "내 위치 보기"
+    self.locateButton.accessibilityValue = active ? "켬" : "끔"
+    /// 현재 모드에서 내 위치 보기를 끄면 돌아갈 화면을 설명한다.
+    let restoreHint = guiding ? "이전 경로로 돌아갑니다." : "이전 지도 화면으로 돌아갑니다."
+    self.locateButton.accessibilityHint = active ? restoreHint : "현재 위치를 표시합니다."
+    self.renderZoomButtons()
     self.routeRetryButton.isHidden = true
     self.routeSpinner.stopAnimating()
 
@@ -809,7 +863,7 @@ extension MainMapViewController: MapDisplayingDelegate {
   ///   - camera: 지도 카메라.
   func mapDisplay(_ map: MapDisplaying, didStopMovingCameraTo camera: MapCamera) {
     self.viewModel.updateCamera(camera)
-    self.renderRouteZoomButtons()
+    self.renderZoomButtons()
   }
 
   /// 지도 오류를 지도 영역에 안내한다.

@@ -29,6 +29,8 @@ final class BottomSheetTransition: NSObject {
     case large
   }
 
+  /// 상태 표시줄과 큰 시트 사이의 여백(포인트)이다.
+  private static let topSpacing: CGFloat = 12
   /// 시트 위쪽에만 적용하는 모서리 반경(포인트)이다.
   static let cornerRadius: CGFloat = 24
 
@@ -36,6 +38,24 @@ final class BottomSheetTransition: NSObject {
   private(set) var height: Height = .medium
   /// 중간 높이에서 시트를 아래로 끌었을 때 실행한다.
   var onClose: (() -> Void)?
+
+  /// 안전 영역을 가리지 않는 큰 시트 높이를 계산한다.
+  ///
+  /// - Parameter container: 시트를 배치하는 화면 영역이다.
+  /// - Returns: 하단부터 계산한 최대 높이(포인트)다.
+  fileprivate static func maximumHeight(in container: UIView) -> CGFloat {
+    max(0, container.bounds.height - container.safeAreaInsets.top - Self.topSpacing)
+  }
+
+  /// 중간 높이에서도 목록과 헤더가 표시될 공간을 확보한다.
+  ///
+  /// - Parameter container: 시트를 배치하는 화면 영역이다.
+  /// - Returns: 중간 단계의 시트 높이(포인트)다.
+  static func mediumHeight(in container: UIView) -> CGFloat {
+    /// 상단 여백을 제외한 최대 높이(포인트)다.
+    let maximum = Self.maximumHeight(in: container)
+    return min(maximum, max(260, maximum * 0.52))
+  }
 
   /// 이 전환 객체를 사용하는 시트를 설정한다.
   ///
@@ -105,8 +125,6 @@ extension BottomSheetTransition: UIViewControllerTransitioningDelegate {
 
 /// 시트 외부의 탭을 지도에 전달하고 큰 높이에서만 배경을 가린다.
 fileprivate final class BottomSheetPresentationController: UIPresentationController {
-  /// 상태 표시줄과 큰 시트 사이의 여백(포인트)이다.
-  private static let topSpacing: CGFloat = 12
   /// 높이 전환에 필요한 드래그 거리(포인트)이다.
   private static let dragThreshold: CGFloat = 36
 
@@ -140,10 +158,10 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   /// 콘텐츠 뷰를 화면 좌우와 아래에 맞춘 프레임이다.
   override var frameOfPresentedViewInContainerView: CGRect {
     guard let container = self.containerView else { return .zero }
-    /// 현재 화면에서 펼칠 수 있는 최대 높이(포인트)다.
-    let maximum = self.maximumHeight(in: container)
     /// 선택한 높이에서 차지하는 콘텐츠 높이(포인트)다.
-    let height = self.sheet.height == .large ? maximum : self.mediumHeight(maximum: maximum)
+    let height = self.sheet.height == .large
+      ? BottomSheetTransition.maximumHeight(in: container)
+      : BottomSheetTransition.mediumHeight(in: container)
     return CGRect(
       x: container.bounds.minX,
       y: container.bounds.maxY - height,
@@ -226,22 +244,6 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
     return background.hitTest(background.convert(point, from: window), with: event)
   }
 
-  /// 안전 영역을 가리지 않는 큰 시트 높이를 계산한다.
-  ///
-  /// - Parameter container: 시트를 배치하는 화면 영역이다.
-  /// - Returns: 하단부터 계산한 최대 높이(포인트)다.
-  private func maximumHeight(in container: UIView) -> CGFloat {
-    max(0, container.bounds.height - container.safeAreaInsets.top - Self.topSpacing)
-  }
-
-  /// 중간 높이에서도 목록과 헤더가 표시될 공간을 확보한다.
-  ///
-  /// - Parameter maximum: 사용 가능한 최대 높이(포인트)다.
-  /// - Returns: 중간 단계의 시트 높이(포인트)다.
-  private func mediumHeight(maximum: CGFloat) -> CGFloat {
-    min(maximum, max(260, maximum * 0.52))
-  }
-
   /// 손잡이를 추가하고 탭 및 드래그를 연결한다.
   ///
   /// - Parameter panel: 시트 콘텐츠를 담는 뷰다.
@@ -288,7 +290,10 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
       /// 현재 높이 단계에서의 시트 프레임이다.
       let frame = self.frameOfPresentedViewInContainerView
       /// 사용자가 드래그 중인 시트의 높이(포인트)다.
-      let height = min(self.maximumHeight(in: container), max(150, frame.height - movement))
+      let height = min(
+        BottomSheetTransition.maximumHeight(in: container),
+        max(150, frame.height - movement)
+      )
       self.presentedView?.frame = CGRect(
         x: frame.minX,
         y: frame.maxY - height,

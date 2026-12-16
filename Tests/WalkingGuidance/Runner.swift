@@ -49,6 +49,8 @@ struct Runner {
       ("회전 순서와 구간 거리, 제공된 안내 우선 적용", Checks.checkTurns),
       ("여덟 방향의 경로와 상하단 여백", Checks.checkViewport),
       ("위치 오차와 이탈 후 복귀", Checks.checkAccuracy),
+      ("탐색과 안내의 내 위치 전환 및 복원", Checks.checkBrowsingLocation),
+      ("지도 확대 범위와 검색 상태 유지", Checks.checkMapZoom),
       ("도착 시간 경계와 중복 좌표", Checks.checkArrival),
       ("장소 상세 누락 정보와 근사 좌표", Checks.checkMissing),
       ("장소 평점, 가격, 직선거리와 목적지", Checks.checkDetails),
