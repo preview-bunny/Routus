@@ -3,7 +3,7 @@
 import MapKit
 import UIKit
 
-/// 선택한 장소의 추천 이유와 예상 정보 및 도보 경로를 표시한다.
+/// 선택한 장소의 상세 정보와 추천 코멘트 및 도보 경로를 표시한다.
 final class RecommendationDetailViewController: UIViewController {
   /// 상세를 닫으면 함께 취소할 출발지 확인 작업이다.
   let originRequest = WalkingOriginRequest()
@@ -14,19 +14,33 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 장소의 대표 사진을 표시한다.
   @IBOutlet private weak var photoView: UIImageView!
-  /// 추천 활동을 제목으로 표시한다.
+  /// 추천 코멘트에 포함된 활동 이름을 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
-  /// 활동에 해당하는 장소 이름을 표시한다.
+  /// 추천한 장소의 이름을 상세 제목으로 표시한다.
   @IBOutlet private weak var placeLabel: UILabel!
+  /// 장소의 평점과 리뷰 수를 표시한다.
+  @IBOutlet private weak var ratingLabel: UILabel!
   /// 장소 분류 이름을 표시한다.
   @IBOutlet private weak var categoryLabel: UILabel!
   /// 장소 분류를 감싸는 배경이다.
   @IBOutlet private weak var categoryPill: UIView!
+  /// 서버에서 받은 장소 소개를 표시한다.
+  @IBOutlet private weak var summaryLabel: UILabel!
+  /// 장소의 주소를 표시한다.
+  @IBOutlet private weak var addressLabel: UILabel!
+  /// 장소의 영업시간을 표시한다.
+  @IBOutlet private weak var openingHoursLabel: UILabel!
+  /// 장소의 1인 가격을 표시한다.
+  @IBOutlet private weak var priceLabel: UILabel!
+  /// 검색 기준점에서 장소까지의 직선거리를 표시한다.
+  @IBOutlet private weak var distanceLabel: UILabel!
+  /// 직선거리가 제공될 때 표시하는 방문 정보 행이다.
+  @IBOutlet private weak var distanceRow: UIStackView!
   /// 추천 이유를 담는 카드다.
   @IBOutlet private weak var reasonCard: UIView!
-  /// 추천 이유 또는 장소 소개의 제목을 표시한다.
+  /// 추천 코멘트 카드의 제목을 표시한다.
   @IBOutlet private weak var reasonTitleLabel: UILabel!
-  /// 추천 이유나 장소 설명을 표시한다.
+  /// 추천 활동을 제안한 이유를 표시한다.
   @IBOutlet private weak var reasonLabel: UILabel!
   /// 예상 소요 시간을 표시한다.
   @IBOutlet private weak var durationLabel: UILabel!
@@ -72,11 +86,9 @@ final class RecommendationDetailViewController: UIViewController {
     super.viewDidLoad()
     self.configureAppearance()
     guard let viewModel = self.viewModel else { return }
+    self.renderPlaceInformation(viewModel.place)
     self.activityLabel.text = viewModel.title
-    self.placeLabel.text = viewModel.place.name
-    self.placeLabel.isHidden = viewModel.place.name == viewModel.title
-    self.categoryLabel.text = viewModel.place.category
-    self.categoryPill.isHidden = viewModel.place.category.isEmpty
+    self.activityLabel.isHidden = viewModel.place.name == viewModel.title
     self.reasonCard.isHidden = viewModel.reason.isEmpty
     self.reasonLabel.text = viewModel.reason
     if viewModel.showsExample {
@@ -94,6 +106,31 @@ final class RecommendationDetailViewController: UIViewController {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
     }
     self.loadPhoto(for: viewModel.place)
+  }
+
+  /// 공통 장소 상세의 형식으로 서버에서 받은 장소 정보를 표시한다.
+  ///
+  /// - Parameter place: 추천 검색 응답에서 선택한 장소다.
+  private func renderPlaceInformation(_ place: Place) {
+    /// 공통 장소 상세의 평점·가격·거리 표시 형식을 제공한다.
+    let details = PlaceDetailViewModel(
+      place: PlaceDetail(place),
+      distanceMeters: place.distanceMeters
+    )
+    self.placeLabel.text = place.name
+    self.categoryLabel.text = place.category
+    self.categoryPill.isHidden = place.category.isEmpty
+    self.ratingLabel.text = details.ratingText
+    self.summaryLabel.text = details.displayText(place.details?.summary)
+    self.addressLabel.text = details.displayText(place.details?.address)
+    self.openingHoursLabel.text = details.displayText(place.details?.openingHoursText)
+    self.priceLabel.text = details.priceText
+    self.distanceLabel.text = details.distanceText
+    self.distanceRow.isHidden = details.distanceText == nil
+    self.ratingLabel.accessibilityLabel = "평점, \(details.ratingText)"
+    self.addressLabel.accessibilityLabel = "주소, \(self.addressLabel.text ?? "")"
+    self.openingHoursLabel.accessibilityLabel =
+      "영업시간, \(self.openingHoursLabel.text ?? "")"
   }
 
   /// 상세 화면의 자체 뒤로 가기 버튼을 사용하도록 내비게이션 바를 숨긴다.

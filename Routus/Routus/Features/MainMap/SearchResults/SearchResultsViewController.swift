@@ -266,6 +266,7 @@ extension SearchResultsViewController: UITableViewDataSource {
     let place = self.renderedPlaces[indexPath.row]
     cell.configure(
       with: place,
+      mode: self.viewModel.resultMode ?? .keyword,
       isSelected: place.id == self.viewModel.selectedPlaceID,
       isSaved: self.savedFavorites.contains { $0.includes(place) },
       onFavorite: { [weak self] in self?.toggleFavorite(place) }
