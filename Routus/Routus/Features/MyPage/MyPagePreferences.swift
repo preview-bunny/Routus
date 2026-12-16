@@ -25,8 +25,6 @@ enum MyPagePreferences {
   enum Language: String, CaseIterable {
     /// 한국어 번역을 사용한다.
     case korean = "ko"
-    /// 영어 번역을 사용한다.
-    case english = "en"
   }
 
   /// 마이페이지의 글자 크기 기준이다.
@@ -59,7 +57,7 @@ enum MyPagePreferences {
     set { UserDefaults.standard.set(newValue.rawValue, forKey: "appearance.theme") }
   }
 
-  /// 저장된 언어이며 처음에는 한국어를 사용한다.
+  /// 저장된 지원 언어를 읽고, 선택할 수 없는 언어는 한국어로 표시한다.
   static var language: Language {
     get {
       Language(rawValue: UserDefaults.standard.string(forKey: "appearance.language") ?? "")
