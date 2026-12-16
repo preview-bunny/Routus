@@ -14,17 +14,17 @@
             <objects>
                 <viewController storyboardIdentifier="RecommendationDetail" id="screen-vc" customClass="RecommendationDetailViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="screen-root">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="852.0000"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <scrollView opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="NO" showsHorizontalScrollIndicator="NO" contentInsetAdjustmentBehavior="never" translatesAutoresizingMaskIntoConstraints="NO" id="detail-scroll">
-                                <rect key="frame" x="0.0" y="0.0" width="393" height="818"/>
+                                <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="818.0000"/>
                                 <subviews>
                                     <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-hero">
-                                        <rect key="frame" x="0.0" y="0.0" width="393" height="258"/>
+                                        <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="217.0000"/>
                                         <subviews>
                                             <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="place-photo">
-                                                <rect key="frame" x="0.0" y="0.0" width="393" height="258"/>
+                                                <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="310.3333"/>
                                                 <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" secondItem="place-photo" secondAttribute="width" multiplier="0.79" id="recommendation-photo-full-height"/>
@@ -41,83 +41,99 @@
                                         </constraints>
                                     </view>
                                     <view opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-body">
-                                        <rect key="frame" x="0.0" y="242" width="393" height="4270.666666666667"/>
+                                        <rect key="frame" x="0.0000" y="217.0000" width="393.0000" height="601.0000"/>
                                         <subviews>
                                             <view userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-paper-fill">
+                                                <rect key="frame" x="0.0000" y="93.3333" width="393.0000" height="507.6667"/>
                                                 <color key="backgroundColor" name="CardPaper"/>
                                             </view>
                                             <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="place-information" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-paper-image">
+                                                <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="594.0000"/>
                                                 <color key="tintColor" name="CardPaper"/>
                                             </imageView>
                                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="detail-fields">
-                                                <rect key="frame" x="17" y="15" width="359" height="4233.666666666667"/>
+                                                <rect key="frame" x="17.0000" y="22.0000" width="359.0000" height="563.0000"/>
                                                 <subviews>
                                                     <label opaque="NO" contentMode="scaleToFill" text="장소 이름" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="place-label">
+                                                        <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="33.6667"/>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1"/>
                                                         <color key="textColor" name="RoutusText"/>
                                                     </label>
-                                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="detail-tags">
-                                                        <rect key="frame" x="0.0" y="43.666666666666742" width="359" height="1000"/>
+                                                    <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-tags-container">
+                                                        <rect key="frame" x="0.0000" y="43.6667" width="359.0000" height="23.6667"/>
                                                         <subviews>
-                                                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="star.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-rating-star">
-                                                                <rect key="frame" x="0.0" y="15.666666666666629" width="17" height="17.333333333333329"/>
-                                                                <color key="tintColor" systemColor="systemOrangeColor"/>
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" constant="17" id="recommendation-rating-star-height"/>
-                                                                    <constraint firstAttribute="width" constant="17" id="recommendation-rating-star-width"/>
-                                                                </constraints>
-                                                            </imageView>
-                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="253" text="4.7 (리뷰 132개)" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-rating">
-                                                                <rect key="frame" x="23.000000000000007" y="16" width="103.66666666666669" height="18"/>
-                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-                                                                <nil key="highlightedColor"/>
-                                                            </label>
-                                                            <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-category-pill">
-                                                                <rect key="frame" x="0.0" y="0.0" width="40.666666666666664" height="1000"/>
+                                                            <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="detail-tags">
+                                                                <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="23.6667"/>
                                                                 <subviews>
-                                                                    <label opaque="NO" contentMode="scaleToFill" text="분류" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-category">
-                                                                        <rect key="frame" x="9.0000000000000018" y="4" width="22.666666666666671" height="992"/>
-                                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
-                                                                        <color key="textColor" name="RoutusText"/>
+                                                                    <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="star.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-rating-star">
+                                                                        <rect key="frame" x="0.0000" y="2.3333" width="17.0000" height="17.3333"/>
+                                                                        <color key="tintColor" systemColor="systemOrangeColor"/>
+                                                                        <constraints>
+                                                                            <constraint firstAttribute="height" constant="17" id="recommendation-rating-star-height"/>
+                                                                            <constraint firstAttribute="width" constant="17" id="recommendation-rating-star-width"/>
+                                                                        </constraints>
+                                                                    </imageView>
+                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" horizontalCompressionResistancePriority="751" text="4.7 (리뷰 132개)" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-rating">
+                                                                        <rect key="frame" x="25.0000" y="3.0000" width="103.6667" height="18.0000"/>
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                        <nil key="highlightedColor"/>
                                                                     </label>
+                                                                    <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-category-pill">
+                                                                        <rect key="frame" x="136.6667" y="0.0000" width="40.6667" height="23.6667"/>
+                                                                        <subviews>
+                                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="253" text="분류" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="1" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-category">
+                                                                                <rect key="frame" x="9.0000" y="4.0000" width="22.6667" height="15.6667"/>
+                                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                                                <color key="textColor" name="RoutusText"/>
+                                                                            </label>
+                                                                        </subviews>
+                                                                        <color key="backgroundColor" name="RoutusPill"/>
+                                                                        <constraints>
+                                                                            <constraint firstItem="detail-category" firstAttribute="top" secondItem="detail-category-pill" secondAttribute="top" constant="4" id="rts-071-id"/>
+                                                                            <constraint firstItem="detail-category" firstAttribute="leading" secondItem="detail-category-pill" secondAttribute="leading" constant="9" id="rts-072-id"/>
+                                                                            <constraint firstAttribute="bottom" secondItem="detail-category" secondAttribute="bottom" constant="4" id="rts-073-id"/>
+                                                                            <constraint firstAttribute="trailing" secondItem="detail-category" secondAttribute="trailing" constant="9" priority="999" id="rts-074-id"/>
+                                                                        </constraints>
+                                                                    </view>
+                                                                    <view opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-tag-spacer">
+                                                                        <rect key="frame" x="185.3333" y="11.3333" width="173.6667" height="1.0000"/>
+                                                                        <constraints>
+                                                                            <constraint firstAttribute="height" constant="1" id="recommendation-tag-spacer-height"/>
+                                                                        </constraints>
+                                                                    </view>
                                                                 </subviews>
-                                                                <color key="backgroundColor" name="RoutusPill"/>
-                                                                <constraints>
-                                                                    <constraint firstItem="detail-category" firstAttribute="top" secondItem="detail-category-pill" secondAttribute="top" constant="4" id="rts-071-id"/>
-                                                                    <constraint firstItem="detail-category" firstAttribute="leading" secondItem="detail-category-pill" secondAttribute="leading" constant="9" id="rts-072-id"/>
-                                                                    <constraint firstAttribute="bottom" secondItem="detail-category" secondAttribute="bottom" constant="4" id="rts-073-id"/>
-                                                                    <constraint firstAttribute="trailing" secondItem="detail-category" secondAttribute="trailing" constant="9" id="rts-074-id"/>
-                                                                </constraints>
-                                                            </view>
-                                                            <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-tag-spacer">
-                                                                <rect key="frame" x="112.66666666666664" y="0.0" width="246.33333333333337" height="1000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                            </view>
+                                                            </stackView>
                                                         </subviews>
-                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                    </stackView>
+                                                        <constraints>
+                                                            <constraint firstItem="detail-tags" firstAttribute="top" secondItem="recommendation-tags-container" secondAttribute="top" id="recommendation-tags-top"/>
+                                                            <constraint firstItem="detail-tags" firstAttribute="leading" secondItem="recommendation-tags-container" secondAttribute="leading" id="recommendation-tags-leading"/>
+                                                            <constraint firstItem="detail-tags" firstAttribute="bottom" secondItem="recommendation-tags-container" secondAttribute="bottom" id="recommendation-tags-bottom"/>
+                                                            <constraint firstItem="detail-tags" firstAttribute="trailing" secondItem="recommendation-tags-container" secondAttribute="trailing" id="recommendation-tags-trailing"/>
+                                                        </constraints>
+                                                    </view>
                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-summary">
-                                                        <rect key="frame" x="0.0" y="104.66666666666669" width="349" height="20.333333333333329"/>
+                                                        <rect key="frame" x="0.0000" y="77.3333" width="359.0000" height="20.3333"/>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                         <nil key="highlightedColor"/>
                                                     </label>
                                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-separator">
-                                                        <rect key="frame" x="0.0" y="140" width="349" height="1"/>
+                                                        <rect key="frame" x="0.0000" y="107.6667" width="359.0000" height="1.0000"/>
                                                         <color key="backgroundColor" systemColor="separatorColor"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" constant="1" id="recommendation-separator-height"/>
                                                         </constraints>
                                                     </view>
                                                     <stackView contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-visit-info">
-                                                        <rect key="frame" x="0.0" y="156" width="349" height="74"/>
+                                                        <rect key="frame" x="0.0000" y="118.6667" width="359.0000" height="70.0000"/>
                                                         <subviews>
                                                             <stackView contentMode="scaleToFill" alignment="center" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-row-address">
-                                                                <rect key="frame" x="0.0" y="0.0" width="349" height="18"/>
+                                                                <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="18.0000"/>
                                                                 <subviews>
                                                                     <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="mappin.and.ellipse" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-address-icon">
-                                                                        <rect key="frame" x="0.0" y="-1.6666666666666679" width="18" height="20"/>
+                                                                        <rect key="frame" x="0.0000" y="-1.6667" width="18.0000" height="20.0000"/>
                                                                         <color key="tintColor" systemColor="secondaryLabelColor"/>
                                                                         <constraints>
                                                                             <constraint firstAttribute="height" constant="18" id="recommendation-address-icon-height"/>
@@ -125,17 +141,17 @@
                                                                         </constraints>
                                                                     </imageView>
                                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="서울 성동구 성수동1가" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-address">
-                                                                        <rect key="frame" x="28" y="0.0" width="321" height="18"/>
+                                                                        <rect key="frame" x="28.0000" y="0.0000" width="331.0000" height="18.0000"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                         <nil key="highlightedColor"/>
                                                                     </label>
                                                                 </subviews>
                                                             </stackView>
                                                             <stackView contentMode="scaleToFill" alignment="center" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-row-hours">
-                                                                <rect key="frame" x="0.0" y="28" width="349" height="18"/>
+                                                                <rect key="frame" x="0.0000" y="26.0000" width="359.0000" height="18.0000"/>
                                                                 <subviews>
                                                                     <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="clock" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-hours-icon">
-                                                                        <rect key="frame" x="0.0" y="0.33333333333333215" width="18" height="17.333333333333332"/>
+                                                                        <rect key="frame" x="0.0000" y="0.3333" width="18.0000" height="17.3333"/>
                                                                         <color key="tintColor" systemColor="secondaryLabelColor"/>
                                                                         <constraints>
                                                                             <constraint firstAttribute="height" constant="18" id="recommendation-hours-icon-height"/>
@@ -143,17 +159,17 @@
                                                                         </constraints>
                                                                     </imageView>
                                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="매일 10:00–21:00" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-hours">
-                                                                        <rect key="frame" x="28" y="0.0" width="321" height="18"/>
+                                                                        <rect key="frame" x="28.0000" y="0.0000" width="331.0000" height="18.0000"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                         <nil key="highlightedColor"/>
                                                                     </label>
                                                                 </subviews>
                                                             </stackView>
                                                             <stackView contentMode="scaleToFill" alignment="center" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-row-price">
-                                                                <rect key="frame" x="0.0" y="56" width="349" height="18"/>
+                                                                <rect key="frame" x="0.0000" y="52.0000" width="359.0000" height="18.0000"/>
                                                                 <subviews>
                                                                     <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="fork.knife" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-price-icon">
-                                                                        <rect key="frame" x="0.0" y="-1.3333333333333321" width="18" height="19.666666666666664"/>
+                                                                        <rect key="frame" x="0.0000" y="-1.3333" width="18.0000" height="19.6667"/>
                                                                         <color key="tintColor" systemColor="secondaryLabelColor"/>
                                                                         <constraints>
                                                                             <constraint firstAttribute="height" constant="18" id="recommendation-price-icon-height"/>
@@ -161,25 +177,25 @@
                                                                         </constraints>
                                                                     </imageView>
                                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="1인 8,500원" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-price">
-                                                                        <rect key="frame" x="28" y="0.0" width="321" height="18"/>
+                                                                        <rect key="frame" x="28.0000" y="0.0000" width="331.0000" height="18.0000"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                         <nil key="highlightedColor"/>
                                                                     </label>
                                                                 </subviews>
                                                             </stackView>
                                                             <stackView hidden="YES" contentMode="scaleToFill" alignment="center" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-row-distance">
-                                                                <rect key="frame" x="0.0" y="74" width="349" height="18"/>
+                                                                <rect key="frame" x="0.0000" y="70.0000" width="359.0000" height="0.0000"/>
                                                                 <subviews>
                                                                     <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="ruler" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-distance-icon">
-                                                                        <rect key="frame" x="0.0" y="4.6666666666666643" width="18" height="9.3333333333333357"/>
+                                                                        <rect key="frame" x="0.0000" y="-4.0000" width="18.0000" height="8.6667"/>
                                                                         <color key="tintColor" systemColor="secondaryLabelColor"/>
                                                                         <constraints>
-                                                                            <constraint firstAttribute="height" constant="18" id="recommendation-distance-icon-height"/>
+                                                                            <constraint firstAttribute="height" constant="18" priority="999" id="recommendation-distance-icon-height"/>
                                                                             <constraint firstAttribute="width" constant="18" id="recommendation-distance-icon-width"/>
                                                                         </constraints>
                                                                     </imageView>
                                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="직선거리" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-distance">
-                                                                        <rect key="frame" x="28" y="0.0" width="321" height="18"/>
+                                                                        <rect key="frame" x="28.0000" y="0.0000" width="331.0000" height="0.0000"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                         <nil key="highlightedColor"/>
                                                                     </label>
@@ -188,24 +204,25 @@
                                                         </subviews>
                                                     </stackView>
                                                     <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="reason-card">
-                                                        <rect key="frame" x="0.0" y="1053.6666666666667" width="359" height="1000.0000000000002"/>
+                                                        <rect key="frame" x="0.0000" y="198.6667" width="359.0000" height="102.3333"/>
                                                         <subviews>
                                                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="detail-reasons">
-                                                                <rect key="frame" x="13" y="11" width="333" height="978"/>
+                                                                <rect key="frame" x="13.0000" y="16.0000" width="333.0000" height="70.3333"/>
                                                                 <subviews>
                                                                     <label opaque="NO" contentMode="scaleToFill" text="이렇게 추천했어요!" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="reason-title">
-                                                                        <rect key="frame" x="0.0" y="0.0" width="333" height="955"/>
+                                                                        <rect key="frame" x="0.0000" y="0.0000" width="333.0000" height="20.3333"/>
                                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
                                                                         <color key="textColor" name="RoutusText"/>
                                                                     </label>
                                                                     <label opaque="NO" contentMode="scaleToFill" text="추천 활동" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="activity-label">
+                                                                        <rect key="frame" x="0.0000" y="27.3333" width="333.0000" height="18.0000"/>
                                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                         <color key="textColor" name="RoutusText"/>
                                                                     </label>
                                                                     <label opaque="NO" contentMode="scaleToFill" text="추천 이유" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="reason-body">
-                                                                        <rect key="frame" x="0.0" y="959.99999999999977" width="333" height="18"/>
+                                                                        <rect key="frame" x="0.0000" y="52.3333" width="333.0000" height="18.0000"/>
                                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                         <color key="textColor" name="RoutusText"/>
@@ -216,76 +233,82 @@
                                                         </subviews>
                                                         <color key="backgroundColor" name="CardLightGreen"/>
                                                         <constraints>
-                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="96" id="recommendation-reason-minimum-height"/>
+                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="96" priority="999" id="recommendation-reason-minimum-height"/>
                                                             <constraint firstItem="detail-reasons" firstAttribute="top" secondItem="reason-card" secondAttribute="top" constant="16" id="rts-075-id"/>
                                                             <constraint firstItem="detail-reasons" firstAttribute="leading" secondItem="reason-card" secondAttribute="leading" constant="13" id="rts-076-id"/>
-                                                            <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="detail-reasons" secondAttribute="bottom" constant="16" id="rts-077-id"/>
+                                                            <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="detail-reasons" secondAttribute="bottom" constant="16" priority="999" id="rts-077-id"/>
                                                             <constraint firstAttribute="bottom" secondItem="detail-reasons" secondAttribute="bottom" priority="249" constant="16" id="recommendation-reason-fit-height"/>
                                                             <constraint firstAttribute="trailing" secondItem="detail-reasons" secondAttribute="trailing" constant="13" id="rts-078-id"/>
                                                         </constraints>
                                                     </view>
                                                     <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="duration-row">
-                                                        <rect key="frame" x="0.0" y="2063.6666666666665" width="359" height="1000"/>
+                                                        <rect key="frame" x="0.0000" y="311.0000" width="359.0000" height="18.0000"/>
                                                         <subviews>
                                                             <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="clock" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="duration-icon">
-                                                                <rect key="frame" x="0.0" y="491.33333333333331" width="19" height="17.333333333333314"/>
+                                                                <rect key="frame" x="0.0000" y="0.3333" width="19.0000" height="17.3333"/>
                                                                 <color key="tintColor" name="RoutusText"/>
                                                                 <constraints>
-                                                                    <constraint firstAttribute="height" constant="18" id="rts-079-id"/>
+                                                                    <constraint firstAttribute="height" constant="18" priority="999" id="rts-079-id"/>
                                                                     <constraint firstAttribute="width" constant="19" id="rts-080-id"/>
                                                                 </constraints>
                                                             </imageView>
                                                             <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="소요 시간" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="duration-caption">
-                                                                <rect key="frame" x="26" y="491" width="56" height="18"/>
+                                                                <rect key="frame" x="26.0000" y="0.0000" width="56.0000" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
                                                             <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="252" text="약 1시간" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="duration-label">
-                                                                <rect key="frame" x="89" y="491" width="0.0" height="18"/>
+                                                                <rect key="frame" x="89.0000" y="0.0000" width="49.6667" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
                                                             <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="duration-spacer">
-                                                                <rect key="frame" x="96" y="0.0" width="263" height="1000"/>
+                                                                <rect key="frame" x="145.6667" y="8.6667" width="213.3333" height="1.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" priority="999" constant="1" id="recommendation-duration-spacer-height"/>
+                                                                </constraints>
                                                             </view>
                                                         </subviews>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                     </stackView>
                                                     <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="cost-row">
-                                                        <rect key="frame" x="0.0" y="3073.6666666666665" width="359" height="1000"/>
+                                                        <rect key="frame" x="0.0000" y="339.0000" width="359.0000" height="18.0000"/>
                                                         <subviews>
                                                             <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="creditcard" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="cost-icon">
-                                                                <rect key="frame" x="0.0" y="492.66666666666669" width="19" height="14.666666666666686"/>
+                                                                <rect key="frame" x="0.0000" y="1.6667" width="19.0000" height="14.6667"/>
                                                                 <color key="tintColor" name="RoutusText"/>
                                                                 <constraints>
-                                                                    <constraint firstAttribute="height" constant="18" id="rts-081-id"/>
+                                                                    <constraint firstAttribute="height" constant="18" priority="999" id="rts-081-id"/>
                                                                     <constraint firstAttribute="width" constant="19" id="rts-082-id"/>
                                                                 </constraints>
                                                             </imageView>
                                                             <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="예상 비용" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cost-caption">
-                                                                <rect key="frame" x="26" y="491" width="56" height="18"/>
+                                                                <rect key="frame" x="26.0000" y="0.0000" width="56.0000" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
                                                             <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="252" text="1인 0원" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cost-label">
-                                                                <rect key="frame" x="89" y="491" width="0.0" height="18"/>
+                                                                <rect key="frame" x="89.0000" y="0.0000" width="46.0000" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
                                                             <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cost-spacer">
-                                                                <rect key="frame" x="96" y="0.0" width="263" height="1000"/>
+                                                                <rect key="frame" x="142.0000" y="8.6667" width="217.0000" height="1.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" priority="999" constant="1" id="recommendation-cost-spacer-height"/>
+                                                                </constraints>
                                                             </view>
                                                         </subviews>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                     </stackView>
                                                     <mapView opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" mapType="standard" zoomEnabled="NO" scrollEnabled="NO" rotateEnabled="NO" pitchEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="place-map">
-                                                        <rect key="frame" x="0.0" y="4083.666666666667" width="359" height="93"/>
+                                                        <rect key="frame" x="0.0000" y="367.0000" width="359.0000" height="132.0000"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" constant="132" priority="746" id="rts-083-id"/>
                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="108" id="recommendation-map-minimum-height"/>
@@ -295,12 +318,12 @@
                                                         </connections>
                                                     </mapView>
                                                     <label hidden="YES" opaque="NO" contentMode="scaleToFill" text="경로 미리보기" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="route-caption">
-                                                        <rect key="frame" x="0.0" y="4181.666666666667" width="359" height="0.0"/>
+                                                        <rect key="frame" x="0.0000" y="504.0000" width="359.0000" height="0.0000"/>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
                                                         <color key="textColor" name="RoutusSecondaryText"/>
                                                     </label>
                                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-button">
-                                                        <rect key="frame" x="0.0" y="4186.666666666667" width="359" height="47"/>
+                                                        <rect key="frame" x="0.0000" y="509.0000" width="359.0000" height="54.0000"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="54" id="rts-096-id"/>
                                                         </constraints>
@@ -350,7 +373,7 @@
                                 <viewLayoutGuide key="frameLayoutGuide" id="detail-frame"/>
                             </scrollView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back">
-                                <rect key="frame" x="15" y="64" width="44" height="44"/>
+                                <rect key="frame" x="15.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="rts-098-id"/>
                                     <constraint firstAttribute="width" constant="44" id="rts-100-id"/>
@@ -364,7 +387,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heart">
-                                <rect key="frame" x="334" y="64" width="44" height="44"/>
+                                <rect key="frame" x="334.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="rts-101-id"/>
                                     <constraint firstAttribute="width" constant="44" id="rts-103-id"/>
