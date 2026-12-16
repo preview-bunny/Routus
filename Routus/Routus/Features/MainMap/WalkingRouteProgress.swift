@@ -2,6 +2,9 @@ import Foundation
 
 /// 도보 경로에서 현재 위치와 가장 가까운 구간을 찾아 남은 거리와 시간을 추정한다.
 struct WalkingRouteProgress {
+  /// 위경도를 미터로 변환할 때 경계값에 생기는 부동소수점 오차 허용치(미터)다.
+  private static let distanceTolerance = 0.000001
+
   /// 도보 경로와 도착 판정에 쓰는 실제 목적지다.
   private let route: WalkingRoute
   /// 경로 끝점과 다를 수 있는 장소의 좌표다.
@@ -41,6 +44,11 @@ struct WalkingRouteProgress {
     self.destination = destination
     self.instructions = WalkingInstructions(route: route)
     self.upcoming = self.instructions.remaining(fraction: 1)
+  }
+
+  /// 위치 수신이 중단되면 진행률은 보존하고 도착 확인 시간만 다시 잰다.
+  mutating func interruptArrivalCheck() {
+    self.nearSince = nil
   }
 
   /// GPS 오차가 큰 좌표는 제외하고 서로 다른 시점에 두 번 이상 도착을 확인한다.
@@ -99,7 +107,7 @@ struct WalkingRouteProgress {
       length += span
     }
     guard length > 0 else { return }
-    self.isOffRoute = nearest > 50
+    self.isOffRoute = nearest > 50 + Self.distanceTolerance
     if !self.isOffRoute {
       self.fraction = max(0, 1 - traveled / length)
       self.upcoming = self.instructions.remaining(fraction: self.fraction)
@@ -107,7 +115,8 @@ struct WalkingRouteProgress {
 
     /// 현재 위치에서 목적지까지의 변위다.
     let end = offset(self.destination)
-    if accuracy <= 20, !self.isOffRoute, hypot(end.x, end.y) <= 30,
+    if accuracy <= 20, !self.isOffRoute,
+      hypot(end.x, end.y) <= 30 + Self.distanceTolerance,
       self.remainingMeters <= 40, self.upcoming.first?.direction == .destination {
       /// 직전까지 목적지 근처에서 연속으로 측정한 시간(초)이다.
       let elapsed = date.timeIntervalSince(self.nearSince ?? date)

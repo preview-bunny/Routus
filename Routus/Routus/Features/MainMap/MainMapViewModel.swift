@@ -561,6 +561,7 @@ final class MainMapViewModel {
     if active {
       self.resumeTrackingIfNeeded()
     } else {
+      self.progress?.interruptArrivalCheck()
       self.tracker.stop()
     }
   }
@@ -637,6 +638,7 @@ final class MainMapViewModel {
           self.tracker.stop()
         }
       case let .failure(error):
+        self.progress?.interruptArrivalCheck()
         self.trackingMessage = error.userMessage
       }
       self.notify()

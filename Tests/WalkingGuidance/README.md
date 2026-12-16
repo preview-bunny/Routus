@@ -9,6 +9,9 @@ bash Tests/WalkingGuidance/run.sh
 앱 설치, 시뮬레이터, 위치 권한, API 키가 필요하지 않습니다. 스크립트는 필요한 앱 소스와
 테스트를 임시 폴더에 컴파일하고 종료할 때 임시 파일을 정리합니다.
 
+위치 정확도 및 거리 경계는 기본 검사에 포함됩니다. 시뮬레이터 경로 재생과 실제 보행은
+[도보 안내 통합 검증](Simulation/README.md)의 절차를 따릅니다.
+
 ## 결과 읽기
 
 - 각 줄에 검사 이름과 실행 시간(밀리초)을 출력합니다. 전체 검사 시간은 컴파일을 제외합니다.
@@ -23,6 +26,7 @@ bash Tests/WalkingGuidance/run.sh
 | Checks.swift | 회전 안내, 구간 거리, 지도 여백, 확대·축소, 위치 추적, 도착, 종료와 복귀 |
 | DemoPlaceChecks.swift | 성수역 기준 전체 가상 장소의 핀 연결과 미리보기·안내 화면의 가로·세로 여백 |
 | ShortRouteChecks.swift | 1km 이내 확대와 표시선 범위, 핀 겹침, 점선 연결, 우회 경로 보존과 화면 회전 |
+| WalkingIntegrationChecks.swift | GPS 오차, 이탈·도착 경계, 위치 수신 중단과 복구 |
 | ModelChecks.swift | GPS 오차와 이탈, 도착 확인 시간, 장소 정보 누락, 가격과 거리, 목적지 전달 |
 | RouteChecks.swift | 도보 요청과 응답 변환, 오류, 재시도, 지연 응답, 추천 페이지, 키워드 검색 및 지도 복원 |
 | RestorationChecks.swift | 마커 선택, 탭 이동, 안내 종료 후 지도 범위와 목록 복원 |
