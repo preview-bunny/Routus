@@ -52,6 +52,7 @@ extension Checks {
     try check(GeoMath.distanceMeters(from: first, to: origin) < 0.01, "출발 핀 뒤로 선이 남음")
     try check(GeoMath.distanceMeters(from: last, to: end) < 0.01, "도착 핀 뒤로 선이 남음")
     try check(path.connections.isEmpty, "잘라낸 구간에 점선이 다시 나타남")
+
     /// 같은 화면에서 서로 다른 목적지의 확대 기준을 비교한다.
     ///
     /// - Parameters:
@@ -70,10 +71,12 @@ extension Checks {
         controlsWidth: 48
       )
     }
+
     /// 화면에 그리는 두 점만으로 계산했을 때와 같아야 한다.
     let nearby = viewport(end, points)
     try check(nearby.maximumLevel == 19, "온기 산책마당 자동 확대 단계")
     try check(nearby.bounds == viewport(end, line).bounds, "핀 뒤의 선이 확대 범위에 포함됨")
+
     /// 성수역에서 약 64미터 떨어진 온기 책마루의 시연 좌표다.
     let bookstore = Coordinate(latitude: 37.54395, longitude: 127.056207)
     /// 출발 핀 뒤로 연장된 가상 직선이다.
@@ -113,13 +116,17 @@ extension Checks {
       }
       /// 거리에 따라 예상되는 시작점이다.
       let expected = nearby ? origin : behind
-      try check(GeoMath.distanceMeters(from: first, to: expected) < 0.01, "표시선 경계: \(meters)m")
+      try check(
+        GeoMath.distanceMeters(from: first, to: expected) < 0.01,
+        "표시선 경계: \(meters)m"
+      )
       /// 경로 전체를 포함하도록 계산한 표시 범위다.
       let area = viewport(pin, [behind, pin])
       try check(area.maximumLevel == level, "확대 경계: \(meters)m")
       try check(area.bounds[0].latitude < first.latitude, "출발점 잘림")
       try check(area.bounds[1].latitude > pin.latitude, "도착점 잘림")
     }
+
     /// 가까운 목적지라도 횡단보도를 거치는 경로는 줄이지 않는다.
     let detour = [origin, points[0], Coordinate(latitude: end.latitude, longitude: 127.055), end]
     /// 출발 핀에서 반대쪽으로 우회하는 경로다.
@@ -134,6 +141,7 @@ extension Checks {
   static func checkPinLayout() throws {
     /// 출발 핀의 동쪽에 있는 도착 핀이다.
     let end = Coordinate(latitude: 37, longitude: 127.0001)
+
     /// 화면 오른쪽 위치에 따라 출발 핀의 이동량을 구한다.
     ///
     /// - Parameters:
@@ -148,6 +156,7 @@ extension Checks {
         right: Coordinate(latitude: 37, longitude: longitude)
       )
     }
+
     try check(offset(127.0003, to: end) < -22, "가까운 출발 핀은 왼쪽으로 분리")
     try check(offset(126.9997, to: end) > 22, "회전 후 출발 핀은 오른쪽으로 분리")
     try check(offset(127.00005, to: end) == 0, "확대 후 기본 배치 복원")
@@ -163,11 +172,13 @@ extension Checks {
     try check(path.connections.isEmpty, "조회 중 보조선 생성")
     path.points = [self.start, self.responseEnd]
     try check(path.connections.isEmpty, "일치하는 핀에 보조선 생성")
+
     path.points = [
       Coordinate(latitude: 37.00001, longitude: 127),
       Coordinate(latitude: 37.0008, longitude: 127.003)
     ]
     try check(path.connections.isEmpty, "1미터 오차 또는 120미터 초과 간격에 점선 표시")
+
     /// 출발 핀에서 약 11미터 떨어진 보행로 시작점이다.
     let first = Coordinate(latitude: 37.0001, longitude: 127)
     path.points = [first, self.responseEnd]
@@ -213,10 +224,12 @@ extension Checks {
     let path = MapRoutePath(origin: self.start, destination: end, points: [west, joint])
     try check(path.displayPoints == [self.start, joint], "출발 핀 반대 방향으로 연장된 선")
     try check(path.connections == [[joint, end]], "보조선 연결 오류")
+
     /// 교차로에서 남쪽으로 이어지는 실제 보행 구간이다.
     let bend = MapRoutePath(origin: self.start, destination: end, points: [west, joint, end])
     try check(bend.displayPoints == [self.start, joint, end], "교차로 뒤의 보행 구간 손실")
     try check(bend.connections.isEmpty, "교차로 진입 구간 오류")
+
     /// 50미터를 초과하는 핀 간격도 진입로와 구분해 표시한다.
     let gap = MapRoutePath(origin: west, destination: end, points: [joint, end])
     try check(gap.connections == [[west, joint]], "긴 보조선 누락")
@@ -242,6 +255,7 @@ extension Checks {
     let route = try KakaoWalkingRouteService.walkingRoute(
       from: JSONDecoder().decode(KakaoWalkingRouteResponse.self, from: Data(json.utf8))
     )
+
     /// 첫 보행로 좌표다.
     let first = Coordinate(latitude: 37.54432, longitude: 127.0561)
     /// 마지막 보행로 좌표다.
@@ -260,6 +274,7 @@ extension Checks {
     try check(path.points == expected && route.coordinates == expected, "원본 보행로 변경")
     try check(route.guidanceByIndex == [1: "우회전"], "회전 순번 변경")
     try check(route.distanceMeters == 294 && route.expectedTravelTimeSeconds == 230, "거리 변경")
+
     /// 지도 초기화 중 크기가 확정되지 않은 상태다.
     let initial = WalkingViewport(
       origin: origin,

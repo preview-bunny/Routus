@@ -67,18 +67,22 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   private var kakaoMap: KakaoMap?
   /// 지도 렌더링을 켜야 하는 상태인지 여부.
   private var isActive = false
+
   /// 지도 준비 전에 받아 둔 그릴 내용.
   private var pendingContent = MapContent()
   /// 지도에 실제로 반영한 내용.
   private var appliedContent = MapContent()
   /// 현재 출발 핀 문구의 수평 이동량(포인트)이다.
   private var departureOffset = 0
+
   /// 지도 준비 전에 받아 둔 카메라 이동 요청.
   private var pendingCamera: (camera: MapCamera, animated: Bool)?
   /// 직접 지도 조작을 시작하기 전까지 화면 크기에 맞춰 유지할 전체 경로다.
   private var overview: WalkingViewport?
+
   /// 장소 ID별로 지도에 올린 마커 POI.
   private var markerPois: [String: Poi] = [:]
+
   /// 카메라가 마지막으로 움직인 시각.
   private var lastCameraMoveDate = Date.distantPast
   /// 마커를 마지막으로 탭한 시각.
@@ -215,12 +219,14 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   private func fitOverview(in size: CGSize) {
     guard let map = self.kakaoMap, let overview = self.overview,
       size.width > 0, size.height > 0 else { return }
+
     /// 최종 화면 크기로 다시 계산한 경로 범위다.
     let viewport = overview.resized(to: size)
     self.overview = viewport
     if map.viewRect.size != size {
       map.viewRect = CGRect(origin: .zero, size: size)
     }
+
     /// 양 끝의 핀과 모든 우회 구간, 패널 여백을 포함하는 두 모서리다.
     let points = viewport.bounds.map { MapPoint(longitude: $0.longitude, latitude: $0.latitude) }
     /// 전체 경로를 표시할 때만 적용하는 확대 상한이다.
@@ -228,6 +234,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     while level > map.cameraMinLevel && !map.canShow(mapPoints: points, atLevel: level) {
       level -= 1
     }
+
     /// 두 모서리를 기준으로 한 번 더 전체 범위를 맞춘다.
     let area = AreaRect(points: points)
     map.moveCamera(CameraUpdate.make(area: area, levelLimit: level))
@@ -416,6 +423,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// - Returns: 출발 핀 문구의 수평 이동량(포인트)이다.
   private func pinOffset(for route: MapRoutePath, on map: KakaoMap) -> Int {
     guard !map.viewRect.isEmpty else { return 0 }
+
     /// 화면 중심에서 오른쪽으로 검사 거리만큼 떨어진 위치다.
     let sample = CGPoint(
       x: map.viewRect.midX + WalkingViewport.pinSpacing,
@@ -442,6 +450,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       let layer = map.getLabelManager().getLabelLayer(layerID: Identifier.routeEndpointLayer),
       let origin = layer.getPoi(poiID: Identifier.originPoi),
       let destination = layer.getPoi(poiID: Identifier.destinationPoi) else { return }
+
     origin.changeStyle(styleID: Identifier.departurePin + String(offset))
     destination.changeStyle(styleID: Identifier.arrivalPin + String(-offset))
     self.departureOffset = offset
@@ -494,6 +503,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       anchor: CGPoint(x: 0.5, y: 0.5),
       to: labelManager
     )
+
     /// 핀 꼬리의 위치를 이미지 폭에 맞춰 정규화할 기준이다.
     let margin = WalkingViewport.pinMargin
     for offset in [-WalkingViewport.pinOffset, 0, WalkingViewport.pinOffset] {
@@ -540,6 +550,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         )
       ]
     )
+
     /// 방향 표시 없이 점만 반복하는 핀 연결선이다.
     let connection = RouteStyle(
       styles: [PerLevelRouteStyle(width: 12, color: .clear, level: 0, patternIndex: 1)]
@@ -561,6 +572,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     styles.addPattern(
       RoutePattern(pattern: arrow, distance: 48, symbol: nil, pinStart: false, pinEnd: false)
     )
+
     /// 밝은 도로와 어두운 지도 기호 위에서 모두 보이도록 흰 테두리를 넣은 점이다.
     let dot = UIGraphicsImageRenderer(size: CGSize(width: 6, height: 6)).image { context in
       UIColor.white.setFill()
@@ -618,7 +630,12 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
           .foregroundColor: UIColor.white
         ]
       )
-      label.draw(at: CGPoint(x: middle - label.size().width / 2, y: 22 - label.size().height / 2))
+      label.draw(
+        at: CGPoint(
+          x: middle - label.size().width / 2,
+          y: 22 - label.size().height / 2
+        )
+      )
     }
   }
 

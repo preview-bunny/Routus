@@ -9,6 +9,7 @@ struct WalkingViewport {
   private let route: MapRoutePath
   /// 상단과 하단, 좌우와 버튼 영역에 필요한 여백(포인트)이다.
   private let margins: (top: Double, bottom: Double, side: Double, controls: Double)
+
   /// 범위를 계산할 때 사용한 지도 크기(포인트)다.
   let size: CGSize
   /// 상하단 안내창을 고려한 지도 중심이다.
@@ -18,7 +19,6 @@ struct WalkingViewport {
 
   /// 두 핀과 현재 위치 점의 겹침을 검사할 화면 거리(포인트)다.
   static let pinSpacing: CGFloat = 64
-
   /// 겹치는 핀의 원형 문구를 좌우로 분리할 거리(포인트)다.
   static let pinOffset = 26
   /// 분리된 핀의 반지름과 테두리까지 포함한 한쪽 여백(포인트)이다.
@@ -75,6 +75,7 @@ struct WalkingViewport {
   ) {
     self.size = size
     self.route = MapRoutePath(origin: origin, destination: destination, points: points)
+
     /// 핀 사이의 직선거리를 기준으로 표시 배율을 선택한다.
     let distance = self.route.distanceMeters
     switch distance {
@@ -89,9 +90,11 @@ struct WalkingViewport {
     default:
       self.maximumLevel = 17
     }
+
     /// 동일 지점에서도 지도 일부만 과도하게 확대하지 않을 최소 폭(미터)이다.
     let minimumWidthMeters = distance <= 1_000 ? 60.0 : 100.0
     self.margins = (top, bottom, side, controlsWidth)
+
     /// 동서 거리와 남북 거리를 같은 단위로 비교할 경도 축척이다.
     let scale = max(0.001, cos(origin.latitude * .pi / 180))
     /// 출발점을 포함하는 좌우 범위다.

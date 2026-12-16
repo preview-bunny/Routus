@@ -41,6 +41,7 @@ extension Checks {
       Catalog.self,
       from: Data(contentsOf: URL(fileURLWithPath: file))
     )
+
     /// 기준점은 앱의 성수역 좌표다.
     let origin = MapCamera.defaultCenter
     /// 거리 구간별 검증한 장소 수다.
@@ -49,6 +50,7 @@ extension Checks {
     var links = [0, 0]
     /// 중복 응답을 걸러내기 위한 장소 식별자다.
     var ids = Set<String>()
+
     for (index, place) in catalog.places.enumerated() where place.name.hasPrefix("[가상]") {
       try check(ids.insert(place.id).inserted, "중복 장소 \(place.name)")
       /// 실제 서버에서 사용하는 목적지 좌표다.
@@ -76,22 +78,27 @@ extension Checks {
       guard let line = path.displayPoints, let first = line.first, let last = line.last else {
         throw Failure(description: "경로 누락 \(place.name)")
       }
+
       try check(path.points == points, "원본 경로 손실 \(place.name)")
       try check(line.count >= 2 && first == origin, "출발 실선 누락 \(place.name)")
       try check(line[1] != origin, "출발점 중복 \(place.name)")
       for (side, pair) in [[origin, first], [last, end]].enumerated() {
         if pair[0] != pair[1] {
-          try check(directory != nil && path.connections.contains(pair), "핀 연결 누락 \(place.name)")
+          try check(
+            directory != nil && path.connections.contains(pair),
+            "핀 연결 누락 \(place.name)"
+          )
           links[side] += 1
         }
       }
 
       /// 거리별로 허용하는 자동 확대 상한이다.
       let limits = [100, 200, 500, 1_000]
-          .filter { path.distanceMeters > Double($0) }.count
+        .filter { path.distanceMeters > Double($0) }.count
       /// 1킬로미터를 넘으면 기존 일반 경로의 확대 상한을 적용한다.
       let level = limits == 4 ? 17 : 19 - limits
       counts[level, default: 0] += 1
+
       for size in [CGSize(width: 320, height: 500), CGSize(width: 650, height: 320)] {
         for guidance in [false, true] {
           /// 안내 중에는 양쪽 지도 버튼 여백을 대칭으로 둔다.
@@ -126,6 +133,7 @@ extension Checks {
         }
       }
     }
+
     try check(!ids.isEmpty, "가상 장소 누락")
     /// 실제 응답과 가상 직선의 검사 결과를 구분한다.
     let source = directory == nil ? "모의 직선" : "카카오 응답"

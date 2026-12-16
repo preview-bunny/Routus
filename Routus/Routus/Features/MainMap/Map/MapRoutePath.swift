@@ -33,6 +33,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
     /// 출발 핀에서 보정한 보행로 시작점까지의 거리(미터)다.
     let gap = GeoMath.distanceMeters(from: self.origin, to: first)
     guard gap <= Self.maximumGap else { return line }
+
     if gap <= 6, line.count > 1, line[1] != self.origin {
       line[0] = self.origin
     } else if self.isAlongDepartureRoad(points[0], points[1]) {
@@ -68,10 +69,12 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
     guard let points = self.points, points.count >= 2, self.distanceMeters <= 1_000 else {
       return self.points
     }
+
     /// 양쪽 끝에서 각각 핀이 놓인 같은 보행로를 찾는다.
     let start = Self.displayEndpoint(self.origin, in: points, step: 1)
     /// 도착 쪽에서도 원본 좌표를 기준으로 찾는다.
     let end = Self.displayEndpoint(self.destination, in: points, step: -1)
+
     // 두 핀이 단일 선분의 같은 끝 너머에 있으면 반대 방향의 화살표를 그리지 않는다.
     if points.count == 2, start.index == end.index {
       /// 두 핀이 공유하는 가장 가까운 도로 끝점이다.
@@ -86,12 +89,15 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
         return [joint]
       }
     }
+
     guard start.index < end.index else { return points }
     if end.index == start.index + 1 && start.fraction + end.fraction >= 1 { return points }
+
     /// 두 핀 사이에 남은 경로의 굴곡을 그대로 유지한다.
     var visible = Array(points[start.index...end.index])
     visible[0] = start.point
     visible[visible.count - 1] = end.point
+
     // 미세한 좌표 오차만 핀에 맞춘다. 별도 진입로는 보조선으로 구분한다.
     if GeoMath.distanceMeters(from: start.point, to: self.origin) < 3 {
       visible[0] = self.origin
@@ -124,6 +130,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
     var direction: (x: Double, y: Double)?
     /// 핀 방향으로 되짚어 가는 짧은 직선이 끝나면 다음 회전 지점까지만 보정한다.
     var boundary = first
+
     for index in stride(from: first, to: last, by: step) {
       /// 선분의 시작점이다.
       let a = points[index]
@@ -141,6 +148,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
       } else {
         direction = (dx / length, dy / length)
       }
+
       /// 시작점 기준 핀의 동쪽 위치(미터)다.
       let x = (pin.longitude - a.longitude) * scale
       /// 시작점 기준 핀의 북쪽 위치(미터)다.
@@ -155,9 +163,11 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
         }
         continue
       }
+
       // 핀이 6미터 넘게 벗어나면 별도 보행로일 수 있어 원래 끝점을 유지한다.
       guard t >= 0, hypot(x - t * dx, y - t * dy) <= 6 else { break }
       if (1 - t) * length < 0.01 { return (index + step, b, 0) }
+
       /// 기존 보행로 위에서만 끝점을 옮긴다.
       let point = Coordinate(
         latitude: a.latitude + t * (b.latitude - a.latitude),
@@ -174,6 +184,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   var connections: [[Coordinate]] {
     guard let points = self.displayPoints,
       let first = points.first, let last = points.last else { return [] }
+
     return [(self.origin, first), (last, self.destination)].compactMap { start, end in
       /// 핀과 표시 경로 끝 사이의 직선거리(미터)다.
       let gap = GeoMath.distanceMeters(from: start, to: end)
