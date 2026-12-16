@@ -8,6 +8,11 @@ final class MainMapViewController: UIViewController {
     static let animationDuration: TimeInterval = 0.25
   }
 
+  #if DEBUG
+  /// 도보 안내의 측정과 기록을 제어하는 개발용 패널이다.
+  private var walkingDebugPanel: WalkingDebugViewController?
+  #endif
+
   // MARK: Outlets - 지도와 탐색 요소
 
   /// 카카오맵을 붙이는 영역.
@@ -119,6 +124,14 @@ final class MainMapViewController: UIViewController {
     super.viewDidLoad()
     self.definesPresentationContext = true
     self.configureAppearance()
+    #if DEBUG
+    /// 배포 빌드에는 포함되지 않는 검증용 화면이다.
+    let storyboard = UIStoryboard(name: "WalkingDebug", bundle: nil)
+    /// 측정값과 기록 제어만 담당하는 자식 화면이다.
+    let panel = storyboard.instantiateInitialViewController() as? WalkingDebugViewController
+    self.walkingDebugPanel = panel
+    self.walkingDebugPanel?.attach(to: self, below: self.directionsCard)
+    #endif
 
     self.mapDisplay.delegate = self
     self.mapDisplay.attach(to: self.mapContainerView)
@@ -441,6 +454,9 @@ final class MainMapViewController: UIViewController {
     self.renderStatusBanner()
     self.coordinator?.syncSearchResults()
     self.renderRoutePanel()
+    #if DEBUG
+    self.walkingDebugPanel?.render()
+    #endif
     self.fitRouteIfNeeded()
   }
 

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21701" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="dbg-vc-map">
+  <device id="retina6_12" orientation="portrait" appearance="light"/>
+  <dependencies>
+    <deployment identifier="iOS"/>
+    <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21679"/>
+  </dependencies>
+  <scenes>
+    <scene sceneID="dbg-sc-map">
+      <objects>
+        <viewController id="dbg-vc-map" customClass="WalkingDebugViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+          <view key="view" id="dbg-ui-box">
+            <rect key="frame" x="0" y="0" width="248" height="220"/>
+            <subviews>
+              <stackView axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-col">
+                <rect key="frame" x="8" y="0" width="232" height="220"/>
+                <subviews>
+                  <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-top">
+                    <rect key="frame" x="0" y="0" width="232" height="44"/>
+                    <constraints>
+                      <constraint firstAttribute="height" constant="44" id="dbg-hg-top"/>
+                    </constraints>
+                    <state key="normal" title="GPS"/>
+                    <connections>
+                      <action selector="togglePanel" destination="dbg-vc-map" eventType="touchUpInside" id="dbg-ac-top"/>
+                    </connections>
+                  </button>
+                  <label numberOfLines="0" text="위치 수신 대기" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-txt">
+                    <rect key="frame" x="0" y="44" width="232" height="132"/>
+                    <fontDescription key="fontDescription" type="system" weight="medium" pointSize="13"/>
+                    <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                  </label>
+                  <stackView distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-row">
+                    <rect key="frame" x="0" y="176" width="232" height="44"/>
+                    <subviews>
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-rec">
+                        <rect key="frame" x="0" y="0" width="116" height="44"/>
+                        <state key="normal" title="기록 시작"/>
+                        <connections>
+                          <action selector="toggleRecording" destination="dbg-vc-map" eventType="touchUpInside" id="dbg-ac-rec"/>
+                        </connections>
+                      </button>
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-csv">
+                        <rect key="frame" x="116" y="0" width="116" height="44"/>
+                        <state key="normal" title="CSV 공유"/>
+                        <connections>
+                          <action selector="share" destination="dbg-vc-map" eventType="touchUpInside" id="dbg-ac-csv"/>
+                        </connections>
+                      </button>
+                    </subviews>
+                    <constraints>
+                      <constraint firstAttribute="height" constant="44" id="dbg-hg-row"/>
+                    </constraints>
+                  </stackView>
+                </subviews>
+              </stackView>
+            </subviews>
+            <color key="backgroundColor" red="0.04" green="0.12" blue="0.10" alpha="0.93" colorSpace="custom" customColorSpace="sRGB"/>
+            <constraints>
+              <constraint firstItem="dbg-ui-col" firstAttribute="leading" secondItem="dbg-ui-box" secondAttribute="leading" constant="8" id="dbg-cn-lft"/>
+              <constraint firstAttribute="trailing" secondItem="dbg-ui-col" secondAttribute="trailing" constant="8" id="dbg-cn-rgt"/>
+              <constraint firstItem="dbg-ui-col" firstAttribute="top" secondItem="dbg-ui-box" secondAttribute="top" id="dbg-cn-top"/>
+              <constraint firstAttribute="bottom" secondItem="dbg-ui-col" secondAttribute="bottom" id="dbg-cn-btm"/>
+            </constraints>
+          </view>
+          <connections>
+            <outlet property="toggle" destination="dbg-ui-top" id="dbg-ot-top"/>
+            <outlet property="summary" destination="dbg-ui-txt" id="dbg-ot-txt"/>
+            <outlet property="actions" destination="dbg-ui-row" id="dbg-ot-row"/>
+            <outlet property="record" destination="dbg-ui-rec" id="dbg-ot-rec"/>
+            <outlet property="export" destination="dbg-ui-csv" id="dbg-ot-csv"/>
+          </connections>
+        </viewController>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="dbg-fr-map" sceneMemberID="firstResponder"/>
+      </objects>
+    </scene>
+  </scenes>
+</document>

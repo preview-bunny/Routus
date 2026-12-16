@@ -20,6 +20,11 @@ nonisolated struct WalkingFix {
   let accuracy: Double
   /// 측정 시각이다.
   let date: Date
+
+  #if DEBUG
+  /// 기기가 제공한 이동 속도(미터/초)다. 측정할 수 없으면 nil이다.
+  var speed: Double?
+  #endif
 }
 
 /// 단발성 위치 요청과 독립적으로 도보 안내 중에만 위치를 수신한다.
@@ -82,7 +87,14 @@ extension WalkingLocationTracker: CLLocationManagerDelegate {
         accuracy: point.horizontalAccuracy,
         date: point.timestamp
       )
+      #if DEBUG
+      /// 측정할 수 없는 속도는 정지 상태와 구분한다.
+      var measured = fix
+      if point.speed >= 0 && point.speed.isFinite { measured.speed = point.speed }
+      self.receive?(.success(measured))
+      #else
       self.receive?(.success(fix))
+      #endif
     }
   }
 
