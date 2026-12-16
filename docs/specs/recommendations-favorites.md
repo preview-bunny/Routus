@@ -6,13 +6,15 @@
 
 ## 소유 범위
 
-`QuickSearchConditions.storyboard`, `RecommendationDetail.storyboard`, `Favorites.storyboard`, 각 화면 ViewModel 및 영속 저장을 담당하는 `FavoritesStore`. OpenAI 호출은 백엔드가 담당합니다.
+`QuickSearchConditions.storyboard`, `RecommendationDetail.storyboard`, `Favorites.storyboard`, 각 화면 ViewModel 및 영속 저장을 담당하는 `FavoritesStore`. Gemini 호출은 백엔드가 담당합니다.
 
 ## 구현 기준
 
-- `AI 추천`과 `조건 수정`은 현재 필터를 입력 화면에 채웁니다. 적용하면 입력을 `SearchFilters`로 전달하고 기존 지도에서 `.conditions` 요청을 실행합니다. 취소하면 기존 화면 상태를 사용합니다.
+- `AI 추천`과 `조건 수정`은 현재 필터를 입력 화면에 채웁니다. 적용하면 거리·예산을 `SearchFilters`로, 선택한 남은 시간·활동 종류를 `RecommendationPreferences`로 전달하고 기존 지도에서 `.conditions` 요청을 실행합니다. 지역을 다시 선택하면 선택 조건을 유지하고 새 지역 좌표로 검색합니다. 취소하면 기존 화면 상태를 사용합니다.
 
-- 공통 결과 목록의 행과 마커는 같은 `Place.id`로 `RecommendationDetail`을 엽니다. `Recommendation.activityName`과 `reason`을 표시하고, 예상 시간·비용은 서버가 검증된 값을 제공할 때 표시합니다. OpenAI 오류는 ②의 공통 실패·재시도 경로를 탑니다.
+- 공통 결과 목록의 행과 마커는 같은 `Place.id`로 `RecommendationDetail`을 엽니다. `Recommendation.activityName`과 `reason`을 표시하고, 예상 시간·비용은 서버가 검증된 값을 제공할 때 표시합니다. 추천 API 오류는 ②의 공통 실패·재시도 경로를 탑니다.
+
+- 남은 시간으로 도보 예상 시간과 현장 활동 시간의 합계를 확인합니다. 시간 조건에 맞고 선택한 활동과 일치하는 장소를 우선하되 다른 활동도 대안으로 표시합니다. 비가 오면 실내 우선 순위를 먼저 적용합니다. 검색 결과가 0건이면 기존 조건을 수정할 수 있습니다.
 
 - 즐겨찾기는 `Place.id` 기준으로 저장합니다. 일반 저장 후 추천 저장은 활동을 채우고, 활동이 저장된 장소를 일반 저장으로 다시 선택해도 활동을 유지합니다. 서로 다른 활동은 가장 최근에 사용자가 저장한 활동을 표시하는 안을 구현에 앞서 확인합니다. 앱을 다시 실행해도 장소와 활동을 복원합니다.
 
@@ -54,7 +56,7 @@
 
 ### 5. 실제 추천 통합
 
-- **선행 작업** — 백엔드 OpenAI 연동·②의 시트
+- **선행 작업** — 백엔드 Gemini 연동·②의 시트
 
 - **구현** — 조건 제출에서 실제 추천 결과, 저장, 실패 재시도까지 연결한다.
 
