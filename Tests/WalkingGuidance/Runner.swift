@@ -1,0 +1,80 @@
+import Foundation
+
+/// 검증 조건이 맞지 않을 때 출력할 실패 정보다.
+nonisolated struct Failure: Error, CustomStringConvertible {
+  /// 실패한 조건이나 응답 대기 상황이다.
+  let description: String
+}
+
+/// 한 항목의 실패를 기록하되 다음 항목은 계속 실행하도록 한다.
+///
+/// - Parameters:
+///   - condition: 기대한 동작이 성립하는지 나타낸다.
+///   - message: 실패 시 확인할 동작이다.
+///   - file: 호출한 파일 이름이다.
+///   - line: 호출한 줄 번호다.
+/// - Throws: 조건이 거짓이면 검사 위치와 이유를 전달한다.
+func check(
+  _ condition: Bool,
+  _ message: String,
+  file: String = #fileID,
+  line: Int = #line
+) throws {
+  guard condition else { throw Failure(description: "\(file):\(line) \(message)") }
+}
+
+/// 도보 안내 검사를 차례로 실행하고 결과를 집계한다.
+@main
+struct Runner {
+  /// 검사 시간을 밀리초로 표시한다.
+  ///
+  /// - Parameter start: 검사를 시작한 시각이다.
+  /// - Returns: 밀리초로 환산한 경과 시간이다.
+  static func elapsed(_ start: ContinuousClock.Instant) -> String {
+    /// 초와 10의 마이너스 18승 초로 나뉜 경과 시간이다.
+    let parts = start.duration(to: .now).components
+    /// 두 시간 단위를 밀리초로 합산한 값이다.
+    let milliseconds = Double(parts.seconds) * 1000 + Double(parts.attoseconds) / 1e15
+    return String(format: "%.3f ms", milliseconds)
+  }
+
+  /// 검사 결과와 소요 시간을 출력하고 실패가 있으면 오류 코드로 종료한다.
+  static func main() async {
+    /// 전체 검사 시작 시각이다.
+    let start = ContinuousClock.now
+    /// 검사를 통과하지 못한 항목 수다.
+    var failed = 0
+    /// 개별적으로 실행할 검사 이름과 동작이다.
+    let cases: [(String, () async throws -> Void)] = [
+      ("회전 순서와 구간 거리, 제공된 안내 우선 적용", Checks.checkTurns),
+      ("여덟 방향의 경로와 상하단 여백", Checks.checkViewport),
+      ("위치 오차와 이탈 후 복귀", Checks.checkAccuracy),
+      ("도착 시간 경계와 중복 좌표", Checks.checkArrival),
+      ("장소 상세 누락 정보와 근사 좌표", Checks.checkMissing),
+      ("장소 평점, 가격, 직선거리와 목적지", Checks.checkDetails),
+      ("도보 응답 좌표, 구간 안내와 단위", Checks.checkResponse),
+      ("조회 실패와 유효하지 않은 경로", Checks.checkInvalid),
+      ("경로 재사용, 지도 조작, 실시간 추적과 복원", Checks.checkGuidance),
+      ("추천 순서와 페이지, 목록 열림 상태 복원", Checks.checkResults),
+      ("키워드 검색 조건, 순서와 접힌 목록 복원", Checks.checkKeywordReturn),
+      ("검색 전 지도만 보기 복원과 탐색 재개", Checks.checkMapReturn),
+      ("같은 좌표 재시도와 중복 재시도 방지", Checks.checkRetry),
+      ("조회 중 종료와 지연 응답", Checks.checkEnd),
+      ("연속 조회 시 이전 응답 무시", Checks.checkReplacement)
+    ]
+    for (name, run) in cases {
+      /// 개별 검사의 시작 시각이다.
+      let began = ContinuousClock.now
+      do {
+        try await run()
+        print("✅ \(name) (\(self.elapsed(began)))")
+      } catch {
+        failed += 1
+        print("❌ \(name) (\(self.elapsed(began))) — \(error)")
+      }
+    }
+    print("전체 \(cases.count) | 성공 \(cases.count - failed) | 실패 \(failed)")
+    print("검사 시간 \(self.elapsed(start))")
+    if failed > 0 { exit(1) }
+  }
+}

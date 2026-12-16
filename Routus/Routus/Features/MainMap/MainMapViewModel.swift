@@ -2,6 +2,7 @@ import Foundation
 
 /// 메인 지도의 검색·결과 시트·길찾기 상태를 한 곳에서 관리한다.
 /// UIKit과 지도 SDK 객체 없이 Swift 값 타입으로 상태를 표현한다.
+@MainActor
 final class MainMapViewModel {
   // MARK: Dependencies
 
@@ -15,6 +16,8 @@ final class MainMapViewModel {
   /// 상태가 바뀔 때마다 호출된다.
   var onChange: (() -> Void)?
 
+  /// 검색어가 지역인지 확인하는 동안 이전 목록과 마커를 가린다.
+  private var isResolvingKeyword = false
   /// 현재 검색 상태.
   private(set) var searchState: SearchState = .idle
   /// 현재 도보 길찾기 상태.
@@ -90,9 +93,9 @@ final class MainMapViewModel {
   init(
     placeSearchService: PlaceSearchService,
     walkingRouteService: WalkingRouteService,
-    tracker: WalkingLocationTracking = WalkingLocationTracker()
+    tracker: WalkingLocationTracking? = nil
   ) {
-    self.tracker = tracker
+    self.tracker = tracker ?? WalkingLocationTracker()
     self.placeSearchService = placeSearchService
     self.walkingRouteService = walkingRouteService
   }
@@ -149,7 +152,7 @@ final class MainMapViewModel {
 
   /// 지도 마커로 표시할 장소. 길찾기 중에는 일반 결과 마커를 숨긴다.
   var visiblePlaces: [Place] {
-    return self.isRouteActive ? [] : self.places
+    return self.isRouteActive || self.isResolvingKeyword ? [] : self.places
   }
 
   /// 실패 후 이전 검색 결과를 보여주는 중인지 여부.
@@ -187,6 +190,7 @@ final class MainMapViewModel {
     guard !self.isRouteActive else {
       return nil
     }
+    if self.isResolvingKeyword { return .loading }
     switch self.searchState {
     case .idle, .results:
       return nil
@@ -204,7 +208,8 @@ final class MainMapViewModel {
 
   /// 결과 시트를 보여줄지 여부.
   var isResultsSheetVisible: Bool {
-    return !self.isRouteActive && self.isSheetOpen && !self.places.isEmpty
+    return !self.isRouteActive && !self.isResolvingKeyword
+      && self.isSheetOpen && !self.places.isEmpty
   }
 
   /// 검색창과 탐색 버튼을 보여줄지 여부.
@@ -274,6 +279,33 @@ final class MainMapViewModel {
 
   // MARK: Input - 검색
 
+  /// 새 검색어를 확인하는 동안 기존 결과와 지도의 마커를 숨긴다.
+  func beginKeywordLookup() {
+    self.searchTask?.cancel()
+    self.searchTask = nil
+    self.searchGeneration += 1
+    self.isResolvingKeyword = true
+
+    if case .loading = self.searchState {
+      if let lastSuccess = self.lastSuccess {
+        self.lastRequest = lastSuccess.request
+        self.searchState = .results(mode: lastSuccess.request.mode, places: lastSuccess.places)
+        self.isSheetOpen = true
+      } else {
+        self.lastRequest = nil
+        self.searchState = .idle
+      }
+    }
+    self.notify()
+  }
+
+  /// 지역 선택으로 이어지거나 검색을 취소하면 이전 지도 결과를 복원한다.
+  func endKeywordLookup() {
+    guard self.isResolvingKeyword else { return }
+    self.isResolvingKeyword = false
+    self.notify()
+  }
+
   /// 검색을 시작한다. 이전 검색이 진행 중이면 취소하고 최신 요청만 반영한다.
   ///
   /// - Parameter request: 검색 요청.
@@ -283,6 +315,7 @@ final class MainMapViewModel {
     /// 이번 검색 요청의 번호.
     let generation = self.searchGeneration
 
+    self.isResolvingKeyword = false
     self.lastRequest = request
     self.recommendationPage = RecommendationResultsPage()
     if request.mode != .nearby {
@@ -325,12 +358,8 @@ final class MainMapViewModel {
   ///   - region: 사용자가 고른 검색 기준 지역.
   ///   - pendingRequest: 위치 확인에 실패해 첫 제출을 기다리던 검색 요청.
   func selectRegion(_ region: SearchRegion, pendingRequest: PlaceSearchRequest? = nil) {
-    guard self.region?.center != region.center || pendingRequest != nil else {
-      self.region = region
-      self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
-      return
-    }
     self.region = region
+    self.isResolvingKeyword = false
     self.lastSuccess = nil
 
     if let request = pendingRequest ?? self.lastRegionalRequest {
