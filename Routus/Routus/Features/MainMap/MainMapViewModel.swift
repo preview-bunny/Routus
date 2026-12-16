@@ -279,23 +279,14 @@ final class MainMapViewModel {
 
   // MARK: Input - 검색
 
-  /// 새 검색어를 확인하는 동안 기존 결과와 지도의 마커를 숨긴다.
+  /// 검색어 확인이나 추천 요청 준비 중에 기존 시트와 지도 마커를 숨긴다.
   func beginKeywordLookup() {
     self.searchTask?.cancel()
     self.searchTask = nil
     self.searchGeneration += 1
     self.isResolvingKeyword = true
 
-    if case .loading = self.searchState {
-      if let lastSuccess = self.lastSuccess {
-        self.lastRequest = lastSuccess.request
-        self.searchState = .results(mode: lastSuccess.request.mode, places: lastSuccess.places)
-        self.isSheetOpen = true
-      } else {
-        self.lastRequest = nil
-        self.searchState = .idle
-      }
-    }
+    self.restoreAfterCancelledSearch()
     self.notify()
   }
 
@@ -328,19 +319,36 @@ final class MainMapViewModel {
     self.isChromeHidden = false
     self.notify()
 
+    /// MainActor에서 실행 결과를 반영하기 전에 사용할 검색 서비스다.
+    let service = self.placeSearchService
     self.searchTask = Task { [weak self] in
-      guard let self = self else {
-        return
-      }
       do {
         /// 서버에서 받은 검색 결과.
-        let response = try await self.placeSearchService.search(request)
-        self.finishSearch(generation: generation, request: request, response: response)
+        let response = try await service.search(request)
+        try Task.checkCancellation()
+        self?.finishSearch(generation: generation, request: request, response: response)
       } catch is CancellationError {
-        return
+        guard let self, generation == self.searchGeneration else { return }
+        self.searchTask = nil
+        self.restoreAfterCancelledSearch()
+        self.notify()
       } catch {
-        self.failSearch(generation: generation, request: request, error: error)
+        self?.failSearch(generation: generation, request: request, error: error)
       }
+    }
+  }
+
+  /// 취소된 요청의 로딩을 종료하고 직전 결과나 지도 기본 상태를 복원한다.
+  private func restoreAfterCancelledSearch() {
+    guard case .loading = self.searchState else { return }
+    if let lastSuccess = self.lastSuccess {
+      self.lastRequest = lastSuccess.request
+      self.searchState = .results(mode: lastSuccess.request.mode, places: lastSuccess.places)
+      self.isSheetOpen = true
+    } else {
+      self.lastRequest = nil
+      self.searchState = .idle
+      self.isSheetOpen = false
     }
   }
 
@@ -661,7 +669,7 @@ final class MainMapViewModel {
     guard generation == self.searchGeneration else {
       return
     }
-    // 최신 요청만 반영한다.
+    self.searchTask = nil
     self.resultsScrollOffset = 0
     if response.places.isEmpty {
       self.searchState = .empty(mode: request.mode)
@@ -685,6 +693,7 @@ final class MainMapViewModel {
     guard generation == self.searchGeneration else {
       return
     }
+    self.searchTask = nil
     /// 같은 지역에서 직전에 성공한 결과.
     let previous: [Place]?
     if let success = self.lastSuccess, success.request.center == request.center {

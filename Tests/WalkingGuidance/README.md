@@ -51,8 +51,8 @@ bash Tests/WalkingGuidance/run.sh
 
 - 새 검사는 이 폴더에 Swift 파일로 추가하고 Runner.swift의 cases 목록에 등록합니다.
 - 앱 코드의 의존 파일이 늘어나면 run.sh의 컴파일 목록을 갱신합니다.
-- 장소 상세 화면 파일은 UIKit을 사용하므로 run.sh가 PlaceDetailViewModel 선언만
-  임시 파일로 추출합니다. 모델을 별도 파일로 옮기면 해당 파일을 직접 컴파일하도록 바꿉니다.
+- 장소 상세 검사는 [장소 모델](../../Routus/Routus/Features/PlaceDetail/PlacesDetail.swift)과
+  [화면 상태 모델](../../Routus/Routus/Features/PlaceDetail/PlaceDetailViewModel.swift)을 직접 컴파일합니다.
 - 카카오 도보 서비스의 요청 생성과 응답 변환은 앱 코드를 사용합니다. 통신은 테스트용
   KakaoHTTPClient가 대신합니다. 실제 서버의 응답 형식, GPS 수신 품질, 지도 렌더링,
   화면 전환은 이 검사로 확인할 수 없습니다.

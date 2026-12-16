@@ -113,6 +113,10 @@
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
 <color key="textColor" name="BrandGreen"/>
 </label>
+<label opaque="NO" userInteractionEnabled="NO" hidden="YES" contentMode="left" text="소요 약 30분 · 예상 1인 5,000원" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultRecommendationDetails">
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<color key="textColor" systemColor="secondaryLabelColor"/>
+</label>
 </subviews>
 </stackView>
 <button opaque="NO" contentMode="scaleToFill" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultFavoriteButton">
@@ -150,6 +154,7 @@
 <outlet property="metaLabel" destination="Sff-R8-EF2" id="r01-6N-uNl"/>
 <outlet property="addressLabel" destination="28N-nY-Ppd" id="L3y-xs-KHd"/>
 <outlet property="activityLabel" destination="ResultActivityLabel" id="ResultActivityOutlet"/>
+<outlet property="recommendationDetailsLabel" destination="ResultRecommendationDetails" id="ResultRecommendationDetailsOutlet"/>
 <outlet property="favoriteButton" destination="ResultFavoriteButton" id="ResultFavoriteOutlet"/>
 <outlet property="favoriteButtonWidth" destination="ResultFavoriteWidth" id="ResultFavoriteWidthOutlet"/>
 </connections>
