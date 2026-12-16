@@ -58,6 +58,9 @@ struct Runner {
       ("추천 순서와 페이지, 목록 열림 상태 복원", Checks.checkResults),
       ("키워드 검색 조건, 순서와 접힌 목록 복원", Checks.checkKeywordReturn),
       ("검색 전 지도만 보기 복원과 탐색 재개", Checks.checkMapReturn),
+      ("키워드 결과 마커에서 안내 후 열린 목록 복원", Checks.checkKeywordMarker),
+      ("추천 마커에서 안내 후 접힌 두 번째 페이지 복원", Checks.checkRecommendationMarker),
+      ("가까운 곳 마커에서 안내 후 검색 기준 복원", Checks.checkNearbyMarker),
       ("같은 좌표 재시도와 중복 재시도 방지", Checks.checkRetry),
       ("조회 중 종료와 지연 응답", Checks.checkEnd),
       ("연속 조회 시 이전 응답 무시", Checks.checkReplacement)
