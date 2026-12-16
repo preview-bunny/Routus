@@ -43,6 +43,8 @@ final class MainMapCoordinator: NSObject {
   private weak var mainMapViewController: MainMapViewController?
   /// 진행 중인 현재 위치 확인 작업.
   private var locationTask: Task<Void, Never>?
+  /// 진행 중인 위치 요청이 지도 버튼에서 시작됐는지 나타낸다.
+  private var isRequestingMapFocus = false
   /// 제출한 검색어가 지역 이름인지 확인하는 작업이다.
   private var keywordLookupTask: Task<Void, Never>?
   /// 추천 입력에서 지도로 돌아온 뒤 전송할 요청이다.
@@ -169,9 +171,25 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: - 현재 위치
 
-  /// 현재 위치 버튼. 지도를 현재 위치로 이동한다.
-  func moveToCurrentLocation() {
-    self.refreshCurrentLocation(moveCamera: true, showsErrors: true)
+  /// 내 위치 보기를 전환하며 위치 확인 중에 다시 누르면 해당 요청만 취소한다.
+  func toggleBrowsingLocation() {
+    guard !self.viewModel.isRouteActive else { return }
+    if self.viewModel.isLocationFocused {
+      self.viewModel.restoreBrowsingCamera()
+      return
+    }
+    if self.isRequestingMapFocus, let task = self.locationTask {
+      task.cancel()
+      self.locationTask = nil
+      return
+    }
+
+    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
+      self?.toggleBrowsingLocation()
+    }) { [weak self] coordinate in
+      self?.viewModel.focusBrowsingLocation(at: coordinate)
+    }
+    self.isRequestingMapFocus = true
   }
 
   /// `가까운 곳`. 현재 위치만 검색 기능에 전달한다.
@@ -214,6 +232,7 @@ final class MainMapCoordinator: NSObject {
     onSuccess: @escaping (Coordinate) -> Void
   ) {
     self.locationTask?.cancel()
+    self.isRequestingMapFocus = false
     /// 현재 위치를 확인할 서비스다.
     let service = self.dependencies.locationService
     self.locationTask = Task { [weak self] in

@@ -2,6 +2,97 @@ import Foundation
 
 /// 도보 안내의 상태 전환을 기기와 네트워크 없이 검증한다.
 enum Checks {
+  /// 탐색 중 내 위치 보기와 안내 중 위치 추적의 복원 상태를 구분한다.
+  ///
+  /// - Throws: 위치 전환이 이전 지도를 잃거나 다른 모드의 상태를 바꾸면 실패한다.
+  static func checkBrowsingLocation() throws {
+    /// 위치 전환을 확인하는 지도 상태다.
+    let model = MainMapViewModel(
+      placeSearchService: Search(),
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    /// 내 위치를 보기 전의 탐색 화면이다.
+    let original = MapCamera(center: self.end, zoomLevel: 15, rotation: 0.5)
+    model.updateCamera(original)
+    model.focusBrowsingLocation(at: self.start)
+    /// 내 위치로 중심만 바꾼 화면이다.
+    let focused = MapCamera(center: self.start, zoomLevel: 15, rotation: 0.5)
+    try check(model.isLocationFocused && model.userCoordinate == self.start, "내 위치 켜기")
+    try check(model.consumePendingCameraTarget() == focused, "확대 단계와 방향 유지")
+
+    model.zoomMap(by: 1, within: 1...21)
+    model.prepareForDetailEntry()
+    model.beginWalkingRoute(
+      origin: self.start,
+      destination: PlaceDetailViewModel(place: self.place).destination(at: self.end),
+      preview: self.route
+    )
+    try check(!model.isLocationFocused, "안내에 탐색 토글이 반영됨")
+    model.toggleGuidanceLocation()
+    model.endWalkingRoute()
+    try check(model.isLocationFocused && model.camera.zoomLevel == 16, "탐색 토글 복귀")
+
+    model.restoreBrowsingCamera()
+    try check(!model.isLocationFocused, "내 위치 끄기")
+    try check(model.consumePendingCameraTarget() == original, "이전 지도 복원")
+    model.restoreBrowsingCamera()
+    try check(model.consumePendingCameraTarget() == nil, "중복 복원")
+
+    model.focusBrowsingLocation(at: self.start)
+    model.moveCamera(to: MapCamera.defaultCenter)
+    try check(!model.isLocationFocused, "새 지역 이동 후 이전 토글 유지")
+  }
+
+  /// 탐색 지도의 확대 범위와 검색 결과 보존을 확인한다.
+  ///
+  /// - Throws: 지도 중심이나 검색 상태가 바뀌거나 확대 제한이 동작하지 않으면 실패한다.
+  static func checkMapZoom() async throws {
+    /// 검색 결과를 고정하고 재검색 여부를 기록하는 서비스다.
+    let search = Search()
+    search.places = [PlaceDetailViewModel(place: self.place).destination(at: self.end)]
+    /// 지도 버튼 입력을 처리할 화면 상태다.
+    let model = MainMapViewModel(
+      placeSearchService: search,
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    /// 지도 조작 후에도 유지해야 하는 검색 조건이다.
+    let request = PlaceSearchRequest.keyword(
+      center: self.start,
+      keyword: "카페",
+      filters: SearchFilters()
+    )
+    model.submitSearch(request)
+    try await self.wait("검색 결과 표시 실패") { model.isResultsSheetVisible }
+    model.resultsScrollOffset = 36
+    _ = model.consumePendingCameraTarget()
+
+    /// 확대와 축소 전후로 비교할 지도 중심과 회전각이다.
+    var expected = MapCamera(center: self.end, zoomLevel: 16, rotation: 0.35)
+    model.updateCamera(expected)
+    model.zoomMap(by: 1, within: 0...0)
+    try check(model.consumePendingCameraTarget() == nil, "지도 준비 전 이동")
+
+    model.zoomMap(by: 1, within: 15...17)
+    expected.zoomLevel = 17
+    try check(model.consumePendingCameraTarget() == expected, "확대 후 중심 또는 방향 변경")
+    model.zoomMap(by: 1, within: 15...17)
+    try check(model.consumePendingCameraTarget() == nil, "최대 확대 초과")
+    try check(model.isResultsSheetVisible && model.resultsScrollOffset == 36, "목록 상태 변경")
+
+    model.closeSheet()
+    model.zoomMap(by: -1, within: 15...17)
+    model.zoomMap(by: -1, within: 15...17)
+    expected.zoomLevel = 15
+    try check(model.consumePendingCameraTarget() == expected, "연속 축소 실패")
+    model.zoomMap(by: -1, within: 15...17)
+    try check(model.consumePendingCameraTarget() == nil, "최소 확대 미만")
+    try check(!model.isResultsSheetVisible && model.camera == expected, "지도 상태 변경")
+    try check(model.lastRequest == request && search.count == 1, "검색 조건 변경 또는 재검색")
+    try check(model.visiblePlaces == search.places, "검색 결과 변경")
+  }
+
   /// 경로의 직진 거리와 회전 순서가 실제 이동에 따라 줄어드는지 확인한다.
   ///
   /// - Throws: 예상한 동작과 다르면 검사 위치와 원인을 전달한다.
@@ -159,7 +250,7 @@ enum Checks {
     /// 안내 중에는 탐색 화면과 다른 중심과 방향으로 확대한다.
     let overview = MapCamera(center: end, zoomLevel: 16, rotation: 1.3)
     model.updateCamera(overview)
-    model.zoomRoute(by: 1, within: 15...17)
+    model.zoomMap(by: 1, within: 15...17)
     try check(
       model.consumePendingCameraTarget() == MapCamera(
         center: end,
@@ -168,13 +259,13 @@ enum Checks {
       ),
       "확대 시 중심과 회전 유지"
     )
-    model.zoomRoute(by: 1, within: 15...17)
+    model.zoomMap(by: 1, within: 15...17)
     try check(model.consumePendingCameraTarget() == nil, "최대 확대 제한")
-    model.zoomRoute(by: -1, within: 15...17)
+    model.zoomMap(by: -1, within: 15...17)
     try check(model.consumePendingCameraTarget() == overview, "이전 배율 복원")
-    model.zoomRoute(by: -1, within: 15...17)
+    model.zoomMap(by: -1, within: 15...17)
     try check(model.consumePendingCameraTarget()?.zoomLevel == 15, "최소 배율")
-    model.zoomRoute(by: -1, within: 15...17)
+    model.zoomMap(by: -1, within: 15...17)
     try check(model.consumePendingCameraTarget() == nil && model.camera == camera, "최소 축소 제한")
 
     /// 내 위치만 보기를 끌 때 복원할 마지막 경로 화면이다.
@@ -187,7 +278,7 @@ enum Checks {
     }
     try check(following.center == start, "출발 좌표")
     model.updateCamera(following)
-    model.zoomRoute(by: -1, within: 1...21)
+    model.zoomMap(by: -1, within: 1...21)
     try check(model.consumePendingCameraTarget()?.zoomLevel == 17, "추적 배율")
     send(mid, 1)
     try check(

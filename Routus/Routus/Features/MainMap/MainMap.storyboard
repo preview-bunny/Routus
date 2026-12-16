@@ -174,7 +174,7 @@
 </constraints>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
-<stackView hidden="YES" id="walking-controls" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" userLabel="지도 버튼" axis="vertical">
+<stackView distribution="fillEqually" id="walking-controls" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" userLabel="지도 버튼" axis="vertical">
 <rect key="frame" x="334" y="591" width="44" height="148" />
 <subviews>
 <button id="walking-locate" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
@@ -199,7 +199,7 @@
 </buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="지도 확대" />
 <connections>
-<action selector="routeZoomDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="walking-zoom-in-action" />
+<action selector="zoomDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="walking-zoom-in-action" />
 </connections>
 <constraints>
 <constraint id="walking-zoom-in-height" constant="44" firstAttribute="height" />
@@ -213,7 +213,7 @@
 </buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="지도 축소" />
 <connections>
-<action selector="routeZoomDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="walking-zoom-out-action" />
+<action selector="zoomDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="walking-zoom-out-action" />
 </connections>
 <constraints>
 <constraint id="walking-zoom-out-height" constant="44" firstAttribute="height" />
@@ -224,22 +224,6 @@
 <constraint id="map-controls-width" constant="44" firstAttribute="width" />
 </constraints>
 </stackView>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="YOj-LG-Mto">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="backgroundColor" name="CardPaper"/>
-<state key="normal">
-<color key="titleColor" name="BrandGreen"/>
-</state>
-<constraints>
-<constraint firstItem="YOj-LG-Mto" firstAttribute="width" constant="44" id="if0-wz-36u"/>
-<constraint firstItem="YOj-LG-Mto" firstAttribute="height" constant="44" id="u1o-Wi-wHl"/>
-</constraints>
-<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="22"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
-<accessibility key="accessibilityConfiguration" label="현재 위치로 이동"/>
-<connections>
-<action selector="locateButtonDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="R9C-3Z-wYJ"/>
-</connections>
-</button>
 <stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="12" alignment="fill" distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="Ywp-p0-FE1">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -538,9 +522,9 @@
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" constant="-12" id="8V1-so-k8K"/>
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="mDB-rX-1E1"/>
 <constraint firstItem="walking-controls" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-15" id="map-controls-right"/>
-<constraint firstItem="walking-controls" firstAttribute="bottom" secondItem="e4K-hh-2iV" secondAttribute="top" constant="-12" id="map-controls-bottom"/>
-<constraint firstItem="YOj-LG-Mto" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="2WY-hr-0xZ"/>
-<constraint firstItem="YOj-LG-Mto" firstAttribute="bottom" secondItem="Ywp-p0-FE1" secondAttribute="top" constant="-12" id="SEi-iz-mUf"/>
+<constraint firstItem="walking-controls" firstAttribute="bottom" secondItem="e4K-hh-2iV" secondAttribute="top" constant="-12" priority="250" id="map-controls-bottom"/>
+<constraint firstItem="walking-controls" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" priority="250" constant="-12" id="browse-controls-bottom"/>
+<constraint firstItem="walking-controls" priority="750" firstAttribute="bottom" secondItem="Ywp-p0-FE1" secondAttribute="top" constant="-12" id="SEi-iz-mUf"/>
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="top" secondItem="R1T-PI-xwE" secondAttribute="top" id="fyz-4J-MDe"/>
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="Zlg-uc-U7O"/>
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="KnU-lU-k51"/>
@@ -557,11 +541,13 @@
 <outlet property="statusConditionsButton" destination="EmptyConditionsButton" id="EmptyConditionsButtonOutlet"/>
 <outlet property="searchBarPrompt" destination="7Ji-m2-P8k" id="MapSearchPromptOutlet"/>
 <outlet property="searchBarView" destination="zYX-7e-e5U" id="6AK-st-Mo6"/>
-<outlet property="routeControls" destination="walking-controls" id="out-route-controls"/>
-<outlet property="routeLocateButton" destination="walking-locate" id="out-route-locate"/>
-<outlet property="routeZoomInButton" destination="walking-zoom-in" id="out-route-in"/>
-<outlet property="routeZoomOutButton" destination="walking-zoom-out" id="out-route-out"/>
-<outlet property="locateButton" destination="YOj-LG-Mto" id="HVK-cU-yce"/>
+<outlet property="guidanceControlsBottom" destination="map-controls-bottom" id="out-guidance-bottom"/>
+<outlet property="browseControlsBottom" destination="browse-controls-bottom" id="out-browse-bottom"/>
+<outlet property="controlsWidth" destination="map-controls-width" id="out-controls-width"/>
+<outlet property="mapControls" destination="walking-controls" id="out-route-controls"/>
+<outlet property="locateButton" destination="walking-locate" id="out-route-locate"/>
+<outlet property="zoomInButton" destination="walking-zoom-in" id="out-route-in"/>
+<outlet property="zoomOutButton" destination="walking-zoom-out" id="out-route-out"/>
 <outlet property="statusBannerView" destination="QfG-RJ-kwm" id="OqZ-vR-EbB"/>
 <outlet property="statusSpinner" destination="jUe-Na-Gyb" id="dpY-Zl-e4l"/>
 <outlet property="statusLabel" destination="vMs-JY-Fai" id="Ncq-PD-Xhw"/>

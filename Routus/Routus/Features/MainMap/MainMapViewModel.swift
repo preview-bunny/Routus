@@ -44,6 +44,8 @@ final class MainMapViewModel {
   var resultsScrollOffset: Double = 0
   /// 지도의 현재 중심과 확대 수준.
   private(set) var camera = MapCamera.default
+  /// 메인 지도에서 내 위치 보기를 켜기 직전의 중심, 확대 단계와 회전각이다.
+  private var savedBrowsingCamera: MapCamera?
   /// 화면이 한 번만 소비하는 지도 이동 요청.
   private(set) var pendingCameraTarget: MapCamera?
   /// 상세 화면으로 이동하기 직전에 보관한 탐색 상태.
@@ -53,8 +55,12 @@ final class MainMapViewModel {
   private(set) var routeCamera: MapCamera?
   /// 내 위치 보기 직전의 경로 중심, 확대 단계와 회전각이다.
   private var savedGuidanceCamera: MapCamera?
-  /// 경로를 유지하면서 현재 위치를 중심으로 지도를 보는 상태다.
-  private(set) var isLocationFocused = false
+  /// 안내 중 내 위치 보기를 켰는지 나타낸다.
+  private var isGuidanceLocationFocused = false
+  /// 현재 화면에서 내 위치 보기가 켜져 있는지 나타낸다.
+  var isLocationFocused: Bool {
+    self.isRouteActive ? self.isGuidanceLocationFocused : self.savedBrowsingCamera != nil
+  }
   /// 위치 갱신 후에도 유지할 따라가기 확대 단계다.
   private var followingZoomLevel = 18
   /// 경로 위의 진행률과 도착 상태다.
@@ -230,6 +236,29 @@ final class MainMapViewModel {
     self.notify()
   }
 
+  /// 탐색 화면을 저장하고 확대 단계와 회전각을 유지한 채 내 위치로 이동한다.
+  ///
+  /// - Parameter coordinate: 위치 서비스가 확인한 기기 좌표다.
+  func focusBrowsingLocation(at coordinate: Coordinate) {
+    guard !self.isRouteActive, self.savedBrowsingCamera == nil else { return }
+
+    self.savedBrowsingCamera = self.camera
+    self.userCoordinate = coordinate
+    self.camera.center = coordinate
+    self.pendingCameraTarget = self.camera
+    self.notify()
+  }
+
+  /// 위치를 다시 조회하지 않고 내 위치 보기 직전의 탐색 화면으로 돌아간다.
+  func restoreBrowsingCamera() {
+    guard !self.isRouteActive, let saved = self.savedBrowsingCamera else { return }
+
+    self.savedBrowsingCamera = nil
+    self.camera = saved
+    self.pendingCameraTarget = saved
+    self.notify()
+  }
+
   /// 안내 중에는 탐색 화면으로 돌아갈 때 쓸 카메라를 따로 유지한다.
   ///
   /// - Parameter camera: 지도 이동이 끝난 시점의 카메라다.
@@ -239,6 +268,28 @@ final class MainMapViewModel {
     } else {
       self.camera = camera
     }
+  }
+
+  /// 현재 지도 모드에 맞춰 중심과 방향을 유지하며 확대 단계를 조절한다.
+  ///
+  /// - Parameters:
+  ///   - delta: 변경할 확대 단계 수다. 음수이면 축소한다.
+  ///   - range: 지도에서 허용하는 확대 단계 범위다.
+  func zoomMap(by delta: Int, within range: ClosedRange<Int>) {
+    guard range.lowerBound < range.upperBound else { return }
+    if self.isRouteActive {
+      self.zoomRoute(by: delta, within: range)
+      return
+    }
+
+    /// 검색 결과와 별도로 이동할 지도 카메라다.
+    var target = self.camera
+    target.zoomLevel = min(range.upperBound, max(range.lowerBound, target.zoomLevel + delta))
+    guard target.zoomLevel != self.camera.zoomLevel else { return }
+
+    self.camera = target
+    self.pendingCameraTarget = target
+    self.notify()
   }
 
   /// 안내 중 중심과 방향을 유지한 채 확대 단계를 바꾼다.
@@ -272,6 +323,7 @@ final class MainMapViewModel {
   func moveCamera(to center: Coordinate, zoomLevel: Int? = nil) {
     /// 이동할 카메라 위치.
     let target = MapCamera(center: center, zoomLevel: zoomLevel ?? self.camera.zoomLevel)
+    self.savedBrowsingCamera = nil
     self.camera = target
     self.pendingCameraTarget = target
     self.notify()
@@ -587,7 +639,7 @@ final class MainMapViewModel {
       self.clearLocationFocus()
     } else {
       self.savedGuidanceCamera = self.routeCamera
-      self.isLocationFocused = true
+      self.isGuidanceLocationFocused = true
       self.isFollowing = !progress.hasArrived
       self.followingZoomLevel = 18
       self.routeCamera = self.followingCamera(at: coordinate)
@@ -610,7 +662,7 @@ final class MainMapViewModel {
 
   /// 내 위치 보기 상태와 이전 카메라를 비운다.
   private func clearLocationFocus() {
-    self.isLocationFocused = false
+    self.isGuidanceLocationFocused = false
     self.isFollowing = false
     self.savedGuidanceCamera = nil
   }

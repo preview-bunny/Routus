@@ -64,6 +64,8 @@ struct Runner {
       ("이탈 거리 경계와 복귀", Checks.checkDeviationLimit),
       ("도착 직선거리와 도보 거리, 시간 경계", Checks.checkArrivalLimits),
       ("위치 튐과 수신 중단 후 복구", Checks.checkTrackingRecovery),
+      ("탐색과 안내의 내 위치 전환 및 복원", Checks.checkBrowsingLocation),
+      ("지도 확대 범위와 검색 상태 유지", Checks.checkMapZoom),
       ("도착 시간 경계와 중복 좌표", Checks.checkArrival),
       ("장소 상세 누락 정보와 근사 좌표", Checks.checkMissing),
       ("장소 평점, 가격, 직선거리와 목적지", Checks.checkDetails),
