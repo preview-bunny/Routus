@@ -10,8 +10,6 @@ final class QuickSearchConditionsViewController: UIViewController {
   @IBOutlet private var activityButtons: [UIButton]!
   /// 현재 조건으로 추천을 요청하는 버튼이다.
   @IBOutlet private weak var submitButton: UIButton!
-  /// 추천 조건 안내를 담는 카드다.
-  @IBOutlet private weak var questionCard: UIView!
 
   /// 현재 입력 중인 조건과 제출 여부를 관리한다.
   var viewModel = QuickSearchConditionsViewModel()
@@ -21,7 +19,6 @@ final class QuickSearchConditionsViewController: UIViewController {
   /// 입력 컨트롤을 구성하고 기존 조건을 표시한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.questionCard.layer.cornerRadius = 14
     /// 선택 상태에 따라 글자색을 지정할 시간과 예산 컨트롤이다.
     for control in [self.timeControl, self.budgetControl].compactMap({ $0 }) {
       control.setTitleTextAttributes([.foregroundColor: UIColor.routusText], for: .normal)
