@@ -20,7 +20,9 @@ func check(
   file: String = #fileID,
   line: Int = #line
 ) throws {
-  guard condition else { throw Failure(description: "\(file):\(line) \(message)") }
+  guard condition else {
+    throw Failure(description: "\(file):\(line) \(message)")
+  }
 }
 
 /// 도보 안내 검사를 차례로 실행하고 결과를 집계한다.
@@ -44,9 +46,18 @@ struct Runner {
     let start = ContinuousClock.now
     /// 검사를 통과하지 못한 항목 수다.
     var failed = 0
+
     /// 개별적으로 실행할 검사 이름과 동작이다.
     let cases: [(String, () async throws -> Void)] = [
       ("회전 순서와 구간 거리, 제공된 안내 우선 적용", Checks.checkTurns),
+      ("성수역 가상 장소별 표시선과 지도 여백", Checks.checkDemoPlaces),
+      ("성수역 근거리 표시선과 1km 확대 경계", Checks.checkNearbyRoute),
+      ("초근거리와 동일 지점의 지도 표시 범위", Checks.checkShortViewport),
+      ("확대와 회전 시 가까운 핀 분리", Checks.checkPinLayout),
+      ("우회 경로 원본 보존과 화면 크기 변경", Checks.checkDetour),
+      ("소담 디저트 바 출발 실선과 도착 점선", Checks.checkDessertBarDeparture),
+      ("출발 핀 뒤의 도로와 교차로 연결", Checks.checkOverlappingRoad),
+      ("핀과 경로 사이의 보조선 표시 조건", Checks.checkConnections),
       ("여덟 방향의 경로와 상하단 여백", Checks.checkViewport),
       ("위치 오차와 이탈 후 복귀", Checks.checkAccuracy),
       ("도착 시간 경계와 중복 좌표", Checks.checkArrival),
@@ -62,6 +73,7 @@ struct Runner {
       ("조회 중 종료와 지연 응답", Checks.checkEnd),
       ("연속 조회 시 이전 응답 무시", Checks.checkReplacement)
     ]
+
     for (name, run) in cases {
       /// 개별 검사의 시작 시각이다.
       let began = ContinuousClock.now
@@ -73,6 +85,7 @@ struct Runner {
         print("❌ \(name) (\(self.elapsed(began))) — \(error)")
       }
     }
+
     print("전체 \(cases.count) | 성공 \(cases.count - failed) | 실패 \(failed)")
     print("검사 시간 \(self.elapsed(start))")
     if failed > 0 { exit(1) }

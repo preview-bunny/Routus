@@ -12,16 +12,6 @@ nonisolated struct MapMarker: Equatable, Sendable {
   let isSelected: Bool
 }
 
-/// 지도에 표시할 도보 경로의 출발지, 도착지, 경로선을 나타낸다.
-nonisolated struct MapRoutePath: Equatable, Sendable {
-  /// 경로의 출발지 좌표.
-  let origin: Coordinate
-  /// 경로의 도착지 좌표.
-  let destination: Coordinate
-  /// 경로를 조회하는 동안에는 `nil`이다.
-  var points: [Coordinate]?
-}
-
 /// 지도에 그려야 할 전체 상태. 같은 값을 여러 번 적용해도 마커가 중복되지 않는다.
 nonisolated struct MapContent: Equatable, Sendable {
   /// 표시할 장소 마커 목록.
