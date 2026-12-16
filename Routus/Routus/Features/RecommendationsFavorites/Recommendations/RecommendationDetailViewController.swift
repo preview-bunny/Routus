@@ -5,6 +5,13 @@ import UIKit
 
 /// 선택한 장소의 추천 이유와 예상 정보 및 도보 경로를 표시한다.
 final class RecommendationDetailViewController: UIViewController {
+  /// 상세를 닫으면 함께 취소할 출발지 확인 작업이다.
+  let originRequest = WalkingOriginRequest()
+  /// 현재 탭에서 길찾기 진입과 안내 시작을 준비하는 객체다.
+  weak var walkingCoordinator: MainMapCoordinator?
+  /// 지도와 공유하는 위치 서비스다.
+  var originService: LocationService?
+
   /// 장소의 대표 사진을 표시한다.
   @IBOutlet private weak var photoView: UIImageView!
   /// 상세 본문을 담는 영역이다.
@@ -44,8 +51,6 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 추천 상세에 표시할 장소와 저장 상태를 제공한다.
   var viewModel: RecommendationDetailViewModel?
-  /// 스토리보드로 열린 길안내에 목적지와 서비스 연결을 요청한다.
-  var onPrepareWalkingDirections: ((WalkingDirectionsViewController, Place) -> Void)?
   /// 독립 미리보기에서 길찾기 대신 기존 안내를 표시한다.
   var onPreviewWalkingRoute: ((Place) -> Void)?
   /// 미리보기 경로의 출발 좌표다.
@@ -84,7 +89,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.costLabel.text = viewModel.cost
     self.costRow.isHidden = viewModel.cost == nil
     self.walkingButton.isEnabled =
-      self.onPrepareWalkingDirections != nil || self.onPreviewWalkingRoute != nil
+      self.walkingCoordinator != nil || self.onPreviewWalkingRoute != nil
     self.refreshFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
     self.showLocation(viewModel.place)
     if let origin = self.previewRouteOrigin {
@@ -101,11 +106,12 @@ final class RecommendationDetailViewController: UIViewController {
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
   }
 
-  /// 상세에서 돌아갈 때 내비게이션 바를 복원한다.
+  /// 상세에서 돌아갈 때 출발지 확인을 취소하고 내비게이션 바를 복원한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
+    self.cancelWalkingOrigin()
     if self.navigationController?.topViewController !== self {
       self.navigationController?.setNavigationBarHidden(false, animated: animated)
     }
@@ -152,35 +158,31 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
-  /// 추천 상세에서 길안내를 열 수 있는지 확인하고 미리보기에서는 기존 안내를 사용한다.
-  ///
-  /// - Parameters:
-  ///   - identifier: 스토리보드에 설정한 전환 식별자다.
-  ///   - sender: 전환을 시작한 버튼이다.
-  /// - Returns: 길안내 세그웨이를 실행할 수 있으면 참이다.
-  override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
-    guard identifier == "ShowRecommendationWalkingDirections" else {
-      return super.shouldPerformSegue(withIdentifier: identifier, sender: sender)
+  /// 독립 미리보기는 그대로 유지하고 실제 길찾기는 출발지를 확인한 뒤 연다.
+  @IBAction private func requestWalkingDirections() {
+    guard let place = self.viewModel?.place else { return }
+    if let preview = self.onPreviewWalkingRoute {
+      preview(place)
+      return
     }
-    guard let place = self.viewModel?.place else { return false }
-    if let onPreviewWalkingRoute = self.onPreviewWalkingRoute {
-      onPreviewWalkingRoute(place)
-      return false
-    }
-    return self.onPrepareWalkingDirections != nil
+    self.walkingCoordinator?.startWalkingRoute(to: place)
   }
 
-  /// 스토리보드 참조로 생성한 길안내에 선택한 장소를 전달한다.
+  /// 추천 상세에서 확인한 출발지와 목적지를 공통 길찾기 화면에 전달한다.
   ///
   /// - Parameters:
-  ///   - segue: 준비 중인 스토리보드 화면 전환이다.
-  ///   - sender: 전환을 시작한 버튼이다.
+  ///   - segue: 길찾기 화면으로의 전환이다.
+  ///   - sender: 위치 확인을 마친 공통 진입 정보다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard segue.identifier == "ShowRecommendationWalkingDirections",
-          let directions = segue.destination as? WalkingDirectionsViewController,
-          let place = self.viewModel?.place else { return }
-    self.onPrepareWalkingDirections?(directions, place)
+    guard segue.identifier == self.walkingSegueID,
+      let editor = segue.destination as? WalkingDirectionsViewController,
+      let entry = sender as? WalkingRouteEntry else { return }
+    self.walkingCoordinator?.configureWalkingDirections(
+      editor,
+      entry: entry,
+      from: self.navigationController
+    )
   }
 
   /// 저장 여부에 따라 하트 이미지와 접근성 이름을 갱신한다.
@@ -383,5 +385,18 @@ extension UIViewController {
     let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "확인", style: .default))
     self.present(alert, animated: true)
+  }
+}
+
+/// 길찾기 버튼에 출발지 확인 상태를 표시한다.
+extension RecommendationDetailViewController: WalkingOriginPresenting {
+  /// 출발지 확인 후 실행할 스토리보드 전환 식별자다.
+  var walkingSegueID: String {
+    return "ShowRecommendationWalkingDirections"
+  }
+
+  /// 현재 위치 확인 중 진행 표시를 붙일 버튼이다.
+  var originButton: UIButton {
+    return self.walkingButton
   }
 }

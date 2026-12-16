@@ -28,6 +28,8 @@ final class WalkingDirectionsViewModel {
 
   /// 출발 위치를 확인하는 서비스입니다.
   let locationService: LocationService
+  /// 경로 재시도와 안내 시작에서 공유할 미리보기 상태다.
+  let preview = WalkingRoutePreview()
   /// 도보 경로를 조회하는 서비스입니다.
   let routeService: WalkingRouteService
   /// 주소와 역 이름을 검색하는 서비스입니다.
@@ -94,6 +96,7 @@ final class WalkingDirectionsViewModel {
     if field == .origin {
       self.locationAddress = nil
     }
+    self.preview.reset()
     self.selections[field] = place
   }
 
@@ -139,11 +142,13 @@ final class WalkingDirectionsViewModel {
   /// - Parameters:
   ///   - from: 공백을 정리한 출발지 입력값입니다.
   ///   - to: 공백을 정리한 도착지 입력값입니다.
+  ///   - current: 상세에서 확인한 첫 출발 좌표이며 직접 지정한 출발지에는 적용하지 않는다.
   /// - Returns: 경로 조회에 사용할 출발 좌표와 목적지입니다.
   /// - Throws: 위치 확인이나 검색에 실패하거나 후보 선택이 필요한 경우 오류를 던집니다.
   func endpoints(
     from: String,
-    to: String
+    to: String,
+    current: Coordinate? = nil
   ) async throws -> (origin: Coordinate, destination: Place) {
     guard !from.isEmpty else { throw InputError.notFound(.origin) }
     guard !to.isEmpty else { throw InputError.notFound(.destination) }
@@ -151,7 +156,11 @@ final class WalkingDirectionsViewModel {
     /// 기기 위치 또는 직접 입력한 장소의 좌표입니다.
     let origin: Coordinate
     if self.usesCurrentLocation(from) {
-      origin = try await self.locationService.currentCoordinate()
+      if let current {
+        origin = current
+      } else {
+        origin = try await self.locationService.currentCoordinate()
+      }
     } else {
       origin = try await self.resolve(
         from,

@@ -1,0 +1,54 @@
+import Foundation
+
+/// 출발지 확인을 마친 뒤 두 상세 화면이 공통으로 전달하는 전환 정보다.
+struct WalkingRouteEntry {
+  /// 현재 위치에서 확인한 출발 좌표다.
+  let origin: Coordinate
+  /// 검색이나 즐겨찾기에서 선택한 원본 장소다.
+  let destination: Place
+}
+
+/// 안내 시작 전 경로 조회에 사용한 좌표와 성공한 경로를 관리한다.
+final class WalkingRoutePreview {
+  /// 입력이 바뀌기 전까지 재사용할 출발지와 목적지다.
+  private(set) var entry: WalkingRouteEntry?
+  /// 경로 상세와 안내 시작에 재사용할 성공 응답이다.
+  private(set) var route: WalkingRoute?
+
+  /// 직접 선택한 출발지나 목적지가 바뀌면 이전 요청을 비운다.
+  func reset() {
+    self.entry = nil
+    self.route = nil
+  }
+
+  /// 첫 조회에서만 좌표를 확인하고 실패 후에는 같은 두 지점을 사용한다.
+  ///
+  /// - Parameter resolve: 현재 위치 또는 주소로 출발지와 목적지를 확정할 동작이다.
+  /// - Returns: 이번 조회에 사용할 출발지와 목적지다.
+  /// - Throws: 위치나 주소를 확인하지 못하거나 요청이 취소되면 오류를 전달한다.
+  func resolveEntry(
+    _ resolve: () async throws -> WalkingRouteEntry
+  ) async throws -> WalkingRouteEntry {
+    if let entry = self.entry { return entry }
+    /// 위치와 주소를 모두 확인한 최초 요청이다.
+    let entry = try await resolve()
+    try Task.checkCancellation()
+    self.entry = entry
+    return entry
+  }
+
+  /// 확정한 두 지점으로 경로를 조회하고 취소되지 않은 결과만 저장한다.
+  ///
+  /// - Parameter service: 두 좌표 사이의 도보 경로를 제공하는 서비스다.
+  /// - Returns: 지도에 그릴 도보 경로다.
+  /// - Throws: 좌표가 없거나 조회가 실패 또는 취소되면 오류를 전달한다.
+  func load(using service: WalkingRouteService) async throws -> WalkingRoute {
+    guard let entry = self.entry else { throw ServiceError.noRoute }
+    try Task.checkCancellation()
+    /// 현재 조회에 대응하는 경로다.
+    let route = try await service.route(from: entry.origin, to: entry.destination.coordinate)
+    try Task.checkCancellation()
+    self.route = route
+    return route
+  }
+}

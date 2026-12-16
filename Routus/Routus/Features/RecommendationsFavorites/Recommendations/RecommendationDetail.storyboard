@@ -196,7 +196,7 @@
                                                             <color key="baseBackgroundColor" name="RoutusAccent"/>
                                                         </buttonConfiguration>
                                                         <connections>
-                                                            <segue destination="recommendation-walking-reference" kind="show" identifier="ShowRecommendationWalkingDirections" id="recommendation-walking-segue"/>
+                                                            <action selector="requestWalkingDirections" destination="screen-vc" eventType="touchUpInside" id="walking-origin-action"/>
                                                         </connections>
                                                     </button>
                                                 </subviews>
@@ -288,6 +288,7 @@
                         <outlet property="reasonTitleLabel" destination="reason-title" id="rts-120-id"/>
                         <outlet property="routeCaption" destination="route-caption" id="route-caption-out"/>
                         <outlet property="walkingButton" destination="walking-button" id="rts-128-id"/>
+                        <segue destination="recommendation-walking-reference" kind="show" identifier="ShowRecommendationWalkingDirections" id="recommendation-walking-segue"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="rts-065-id" sceneMemberID="firstResponder"/>
