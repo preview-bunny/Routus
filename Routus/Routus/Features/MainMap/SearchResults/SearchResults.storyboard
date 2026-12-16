@@ -53,6 +53,16 @@
 </button>
 </subviews>
 </stackView>
+<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="RecommendationNoticeStack">
+<rect key="frame" x="20" y="102" width="353" height="0.0"/>
+<subviews>
+<label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="AI 추천을 불러오지 못했어요. 조건에 맞는 장소를 먼저 보여드려요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RecommendationNoticeLabel">
+<rect key="frame" x="0.0" y="0.0" width="353" height="0.0"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" systemColor="labelColor"/>
+</label>
+</subviews>
+</stackView>
 <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" sectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="bIP-tD-5aa">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -196,7 +206,10 @@
 <constraint firstItem="ResultsTools" firstAttribute="top" secondItem="PP7-kf-zun" secondAttribute="bottom" constant="0" id="ResultsConstraint5"/>
 <constraint firstItem="ResultsTools" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="20" id="ResultsConstraint6"/>
 <constraint firstItem="ResultsTools" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="-20" id="ResultsConstraint7" relation="lessThanOrEqual"/>
-<constraint firstItem="bIP-tD-5aa" firstAttribute="top" secondItem="ResultsTools" secondAttribute="bottom" constant="0" id="ResultsConstraint8"/>
+<constraint firstItem="RecommendationNoticeStack" firstAttribute="top" secondItem="ResultsTools" secondAttribute="bottom" id="RecommendationNoticeTop"/>
+<constraint firstItem="RecommendationNoticeStack" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="20" id="RecommendationNoticeLeading"/>
+<constraint firstItem="RecommendationNoticeStack" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="-20" id="RecommendationNoticeTrailing"/>
+<constraint firstItem="bIP-tD-5aa" firstAttribute="top" secondItem="RecommendationNoticeStack" secondAttribute="bottom" constant="0" id="ResultsConstraint8"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="0" id="ResultsConstraint9"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="0" id="ResultsConstraint10"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="bottom" secondItem="ResultsSafe" secondAttribute="bottom" constant="0" id="ResultsConstraint11"/>
@@ -207,6 +220,7 @@
 <outlet property="sheetTitleLabel" destination="uYx-yY-kS3" id="ResultsOutlet0"/>
 <outlet property="sheetCloseButton" destination="PP7-kf-zun" id="ResultsOutlet1"/>
 <outlet property="resultsTableView" destination="bIP-tD-5aa" id="ResultsOutlet2"/>
+<outlet property="recommendationNoticeLabel" destination="RecommendationNoticeLabel" id="RecommendationNoticeOutlet"/>
 <outlet property="sheetConditionsButton" destination="SheetConditionsButton" id="ResultsOutlet3"/>
 <outlet property="moreRecommendationsFooter" destination="MoreRecommendationsFooter" id="ResultsMoreFooterOutlet"/>
 <outlet property="moreRecommendationsButton" destination="MoreRecommendationsButton" id="ResultsMoreButtonOutlet"/>

@@ -229,9 +229,10 @@ class PlaceSearchTests(unittest.TestCase):
 
     def test_empty_result_skips_weather_and_gemini(self):
         data = {"places": [place("priced", "유료 장소", details={"priceKRWPerPerson": 8000})]}
-        places = self.search("2026-12-16T15:00", data, filters={"maxBudgetKRWPerPerson": 7999})
+        result = self.invoke_search("2026-12-16T15:00", data, filters={"maxBudgetKRWPerPerson": 7999})
 
-        self.assertEqual(places, [])
+        self.assertEqual(result["statusCode"], 200)
+        self.assertEqual(json.loads(result["body"]), {"places": []})
         self.upstream.assert_not_called()
         self.assertEqual(list(self.logged_stages()), ["s3"])
         self.log.assert_any_call(None, "empty_result", httpStatus=200, placeCount=0,
@@ -338,7 +339,8 @@ class PlaceSearchTests(unittest.TestCase):
         data = {"places": [place("venue", "전시장")]}
         for statuses, lambda_ms, first_call_seconds, expected_http, attempts, skipped in (
             ([503], 25_000, 2, 200, 2, False),
-            ([503, 503], 25_000, 2, 502, 2, False),
+            ([503, 503], 25_000, 2, 200, 2, False),
+            ([503, 429], 25_000, 2, 502, 2, False),
             ([503], 7_000, 1, 502, 1, True),
             ([503], 25_000, 7, 502, 1, True),
             ([429], 25_000, 1, 502, 1, False),
@@ -384,7 +386,13 @@ class PlaceSearchTests(unittest.TestCase):
                 else:
                     sleep.assert_not_called()
                 body = json.loads(result["body"])
-                if expected_http == 200:
+                if statuses == [503, 503]:
+                    self.assertEqual(body["recommendationStatus"], "unavailable")
+                    self.assertEqual([p["id"] for p in body["places"]], ["venue"])
+                    self.assertNotIn("recommendation", body["places"][0])
+                    self.log.assert_any_call(context, "recommendation_fallback", httpStatus=200, placeCount=1)
+                elif expected_http == 200:
+                    self.assertNotIn("recommendationStatus", body)
                     self.assertEqual(body["places"][0]["recommendation"], RECOMMENDATION)
                     self.log.assert_any_call(
                         context, "gemini_http_response", attempt=2, geminiResponseID=None,
@@ -392,3 +400,23 @@ class PlaceSearchTests(unittest.TestCase):
                     )
                 else:
                     self.assertEqual(body["error"]["code"], "recommendation_unavailable")
+
+    def test_fallback_keeps_filtered_places_in_order_and_omits_internal_data(self):
+        activity = {"name": "전시 관람", "type": "culture", "durationMinutes": 20}
+        near = place("near", "가까운 전시", activities=[activity], indoorOutdoor="indoor")
+        far = place("far", "먼 전시", latitude_offset=0.001, activities=[activity])
+        over = place("over", "시간 초과", latitude_offset=0.002, activities=[activity])
+        self.walking_times = {far["latitude"]: 300, over["latitude"]: 700}
+        self.gemini_statuses = [503, 503]
+        with patch.object(lambda_function, "sleep"):
+            result = self.invoke_search(
+                "2026-12-16T15:00", {"places": [over, far, near]},
+                recommendationPreferences={"availableTime": "30_minutes"},
+            )
+
+        self.assertEqual(result["statusCode"], 200)
+        body = json.loads(result["body"])
+        self.assertEqual(body["recommendationStatus"], "unavailable")
+        self.assertEqual([p["id"] for p in body["places"]], ["near", "far"])
+        for candidate in body["places"]:
+            self.assertTrue({"recommendation", "activities", "indoorOutdoor"}.isdisjoint(candidate))

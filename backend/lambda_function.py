@@ -414,6 +414,10 @@ class RecommendationError(Exception):
     pass
 
 
+class GeminiUnavailableAfterRetry(RecommendationError):
+    """첫 호출과 재시도가 모두 HTTP 503으로 끝났을 때 발생합니다."""
+
+
 def log_recommendation(context, result, **metadata):
     print(json.dumps({
         "event": "place_recommendation",
@@ -549,8 +553,10 @@ def fetch_gemini_recommendations(request, context, place_count):
                 log_recommendation(context, "gemini_http_error", httpStatus=error.code, attempt=attempt)
             if error.code in (408, 504):
                 raise TimeoutError from error
-            if error.code != 503 or attempt == 2:
+            if error.code != 503:
                 raise RecommendationError("gemini_http_error") from error
+            if attempt == 2:
+                raise GeminiUnavailableAfterRetry from error
 
             if deadline - monotonic() >= GEMINI_RETRY_DELAY_SECONDS + GEMINI_RETRY_MIN_SECONDS:
                 sleep(GEMINI_RETRY_DELAY_SECONDS)
@@ -774,6 +780,7 @@ def lambda_handler(event, context):
         matches = matches[:MAX_RECOMMENDATION_CANDIDATES]
 
     places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
+    result = {"places": places}
     if mode == "conditions" and places:
         log_recommendation(
             context,
@@ -790,6 +797,14 @@ def lambda_handler(event, context):
             )
             candidate_ids = {place["id"] for place in places}
             recommendations = recommendations_by_place_id(payload, candidate_ids)
+        except GeminiUnavailableAfterRetry:
+            log_recommendation_stage(
+                context, "gemini", gemini_started_at, "failed", len(places), 0,
+            )
+            log_recommendation(
+                context, "recommendation_fallback", httpStatus=200, placeCount=len(places),
+            )
+            result["recommendationStatus"] = "unavailable"
         except (RecommendationError, TimeoutError) as error:
             timed_out = isinstance(error, TimeoutError)
             status = 504 if timed_out else 502
@@ -805,19 +820,20 @@ def lambda_handler(event, context):
                 "message": "추천 결과를 불러오지 못했어요.",
             }})
 
-        log_recommendation_stage(
-            context, "gemini", gemini_started_at, "ok", len(places), len(recommendations),
-        )
-        for place in places:
-            recommendation = recommendations[place["id"]]
-            activity = planned_activities.get(place["id"])
-            if activity:
-                if recommendation["activityName"] != activity["name"]:
-                    recommendation["reason"] = "도보 이동과 현장 활동의 예상 시간을 확인했어요."
-                recommendation["activityName"] = activity["name"]
-                recommendation["estimatedDurationSeconds"] = activity["durationMinutes"] * 60
-            place["recommendation"] = recommendation
-        log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
+        else:
+            log_recommendation_stage(
+                context, "gemini", gemini_started_at, "ok", len(places), len(recommendations),
+            )
+            for place in places:
+                recommendation = recommendations[place["id"]]
+                activity = planned_activities.get(place["id"])
+                if activity:
+                    if recommendation["activityName"] != activity["name"]:
+                        recommendation["reason"] = "도보 이동과 현장 활동의 예상 시간을 확인했어요."
+                    recommendation["activityName"] = activity["name"]
+                    recommendation["estimatedDurationSeconds"] = activity["durationMinutes"] * 60
+                place["recommendation"] = recommendation
+            log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
     elif mode == "conditions":
         log_recommendation(
             context, "empty_result", httpStatus=200, placeCount=0, emptyReason=empty_reason,
@@ -826,4 +842,4 @@ def lambda_handler(event, context):
         place.pop("indoorOutdoor", None)
         place.pop("hoursSource", None)
         place.pop("activities", None)
-    return response(200, {"places": places})
+    return response(200, result)

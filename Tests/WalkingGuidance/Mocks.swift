@@ -6,6 +6,8 @@ final class Search {
   private(set) var count = 0
   /// 준비한 검색 결과다.
   var places: [Place] = []
+  /// 장소만 내려주는 응답을 재현할지 나타낸다.
+  var recommendationUnavailable = false
 }
 
 /// 검색 서비스의 호출 횟수와 목록 순서를 검증한다.
@@ -16,7 +18,10 @@ extension Search: PlaceSearchService {
   /// - Returns: 미리 지정한 장소 목록이다.
   func search(_ request: PlaceSearchRequest) async -> PlaceSearchResponse {
     self.count += 1
-    return PlaceSearchResponse(places: self.places)
+    return PlaceSearchResponse(
+      places: self.places,
+      recommendationUnavailable: self.recommendationUnavailable
+    )
   }
 }
 
