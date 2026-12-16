@@ -126,17 +126,17 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
-  /// `허용하기`: 시스템 권한 팝업을 요청한다.
-  func allowLocationFromIntro() {
-    self.defaults.set(true, forKey: Constant.hasSeenLocationIntroKey)
-    self.mainMapViewController?.setLocationIntroVisible(false)
-    self.dependencies.locationService.requestWhenInUseAuthorizationIfNeeded()
-  }
+  /// `계속`을 누르면 안내 카드를 닫은 뒤 iOS 위치 권한 팝업을 요청한다.
+  ///
+  /// 권한을 요청하기 전에 사용자가 안내를 확인했다는 기록을 저장한다.
+  func continueFromLocationIntro() {
+    self.mainMapViewController?.setLocationIntroVisible(false) { [weak self] in
+      /// 안내 확인을 기록하고 권한 요청을 이어갈 Coordinator다.
+      guard let self else { return }
 
-  /// `나중에 하기`: 안내를 닫고 지도 탐색을 계속한다.
-  func dismissLocationIntro() {
-    self.defaults.set(true, forKey: Constant.hasSeenLocationIntroKey)
-    self.mainMapViewController?.setLocationIntroVisible(false)
+      self.defaults.set(true, forKey: Constant.hasSeenLocationIntroKey)
+      self.dependencies.locationService.requestWhenInUseAuthorizationIfNeeded()
+    }
   }
 
   /// 위치 권한이 바뀌면 현재 위치를 확인하거나 거부 안내를 보여준다.

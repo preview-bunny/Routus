@@ -443,74 +443,61 @@
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="FCY-yq-MAz">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
-<imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="location-permission" translatesAutoresizingMaskIntoConstraints="NO" id="location-permission-background"/>
-<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="17" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="0QV-N5-nzX">
+<imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="location-permission" translatesAutoresizingMaskIntoConstraints="NO" id="location-permission-background"/>
+<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="16" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="0QV-N5-nzX">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
-<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="mappin.circle.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="1Rl-gx-k1i">
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="location-permission-pin" translatesAutoresizingMaskIntoConstraints="NO" id="1Rl-gx-k1i">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="tintColor" name="BrandGreen"/>
 <accessibility key="accessibilityConfiguration" isElement="NO"/>
 <constraints>
-<constraint firstAttribute="height" constant="70" id="permission-pin-height"/>
+<constraint firstAttribute="height" constant="82" id="permission-pin-height"/>
 </constraints>
 </imageView>
-<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="내 주변의&#10;특별한 장소를 찾으려면&#10;위치 접근 권한이 필요해요." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="18j-nJ-yYU">
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="가까운 곳부터 둘러볼까요?" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="18j-nJ-yYU">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
 <color key="textColor" red="0.149" green="0.161" blue="0.114" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
 <nil key="highlightedColor"/>
 </label>
-<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="• 주변 장소 탐색과 추천&#10;• 지도에서 현재 위치 확인" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VnB-8D-7A4">
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="내 위치를 지도에 표시하고, 주변에 갈 만한 곳을 추천해 드려요.&#10;지역을 직접 골라 둘러볼 수도 있어요." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VnB-8D-7A4">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
 <color key="textColor" red="0.373" green="0.380" blue="0.318" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
 <nil key="highlightedColor"/>
 </label>
+</subviews>
+</stackView>
 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="eQ8-uu-nzp">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <color key="backgroundColor" name="BrandGreen"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
-<state key="normal" title="허용하기">
+<state key="normal" title="계속">
 <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
 </state>
 <constraints>
 <constraint firstItem="eQ8-uu-nzp" firstAttribute="height" constant="52" id="CKK-ts-sIu"/>
 </constraints>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
-<accessibility key="accessibilityConfiguration" label="위치 접근 허용하기"/>
+<accessibility key="accessibilityConfiguration" hint="iOS 위치 권한 팝업을 열어요."/>
 <connections>
-<action selector="allowLocationDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="7PZ-7F-Rk5"/>
+<action selector="locationIntroContinueButtonDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="7PZ-7F-Rk5"/>
 </connections>
 </button>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="sJ6-CJ-A3f">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
-<state key="normal" title="나중에 하기">
-<color key="titleColor" red="0.149" green="0.161" blue="0.114" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-</state>
-<constraints>
-<constraint firstItem="sJ6-CJ-A3f" firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="lac-6i-Vwh"/>
-</constraints>
-<accessibility key="accessibilityConfiguration" label="나중에 하기"/>
-<connections>
-<action selector="laterDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="xFE-N5-Yyo"/>
-</connections>
-</button>
-</subviews>
-</stackView>
 </subviews>
 <constraints>
 <constraint firstItem="location-permission-background" firstAttribute="top" secondItem="FCY-yq-MAz" secondAttribute="top" id="location-permission-paper-top"/>
 <constraint firstItem="location-permission-background" firstAttribute="leading" secondItem="FCY-yq-MAz" secondAttribute="leading" id="location-permission-paper-leading"/>
 <constraint firstItem="location-permission-background" firstAttribute="bottom" secondItem="FCY-yq-MAz" secondAttribute="bottom" id="location-permission-paper-bottom"/>
 <constraint firstItem="location-permission-background" firstAttribute="trailing" secondItem="FCY-yq-MAz" secondAttribute="trailing" id="location-permission-paper-trailing"/>
-<constraint firstAttribute="height" secondItem="FCY-yq-MAz" secondAttribute="width" multiplier="492:353" priority="249" id="permission-paper-proportion"/>
-<constraint firstItem="0QV-N5-nzX" firstAttribute="centerY" secondItem="FCY-yq-MAz" secondAttribute="centerY" constant="8" id="permission-content-center"/>
-<constraint firstItem="0QV-N5-nzX" firstAttribute="top" relation="greaterThanOrEqual" secondItem="FCY-yq-MAz" secondAttribute="top" constant="38" id="KTz-AX-Sqw"/>
+<constraint firstAttribute="width" relation="lessThanOrEqual" constant="353" id="permission-card-max-width"/>
+<constraint firstItem="0QV-N5-nzX" firstAttribute="top" secondItem="FCY-yq-MAz" secondAttribute="top" constant="44" id="KTz-AX-Sqw"/>
 <constraint firstItem="0QV-N5-nzX" firstAttribute="leading" secondItem="FCY-yq-MAz" secondAttribute="leading" constant="24" id="NcC-eE-1qi"/>
-<constraint firstItem="0QV-N5-nzX" firstAttribute="bottom" relation="lessThanOrEqual" secondItem="FCY-yq-MAz" secondAttribute="bottom" constant="-20" id="rst-1B-TVM"/>
 <constraint firstItem="0QV-N5-nzX" firstAttribute="trailing" secondItem="FCY-yq-MAz" secondAttribute="trailing" constant="-24" id="UU6-6y-fVx"/>
+<constraint firstItem="eQ8-uu-nzp" firstAttribute="top" secondItem="0QV-N5-nzX" secondAttribute="bottom" constant="28" id="permission-button-spacing"/>
+<constraint firstItem="eQ8-uu-nzp" firstAttribute="leading" secondItem="0QV-N5-nzX" secondAttribute="leading" id="permission-button-leading"/>
+<constraint firstItem="eQ8-uu-nzp" firstAttribute="trailing" secondItem="0QV-N5-nzX" secondAttribute="trailing" id="permission-button-trailing"/>
+<constraint firstAttribute="bottom" secondItem="eQ8-uu-nzp" secondAttribute="bottom" constant="32" id="permission-button-bottom"/>
 </constraints>
 </view>
 </subviews>
@@ -546,8 +533,10 @@
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="KnU-lU-k51"/>
 <constraint firstItem="BLZ-Z8-awA" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="Ms7-Ce-NQq"/>
 <constraint firstItem="FCY-yq-MAz" firstAttribute="centerY" secondItem="R1T-PI-xwE" secondAttribute="centerY" id="FRm-F6-n0B"/>
-<constraint firstItem="FCY-yq-MAz" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="18" id="c1w-uv-EeQ"/>
-<constraint firstItem="FCY-yq-MAz" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-18" id="iYl-EV-wHH"/>
+<constraint firstItem="FCY-yq-MAz" firstAttribute="centerX" secondItem="3dj-t4-n3G" secondAttribute="centerX" id="permission-card-center-x"/>
+<constraint firstItem="FCY-yq-MAz" firstAttribute="width" constant="353" priority="750" id="permission-card-preferred-width"/>
+<constraint firstItem="FCY-yq-MAz" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="18" id="c1w-uv-EeQ"/>
+<constraint firstItem="FCY-yq-MAz" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-18" id="iYl-EV-wHH"/>
 </constraints>
 </view>
 <navigationItem key="navigationItem" id="P01-u0-uTL"/>
@@ -619,12 +608,12 @@
 </scenes>
 <resources>
 <image name="location-permission" width="353" height="492"/>
+<image name="location-permission-pin" width="132" height="82"/>
 <image name="minus" catalog="system" width="128" height="128" />
 <image name="plus" catalog="system" width="128" height="128" />
 <image name="scope" catalog="system" width="128" height="128" />
 <image name="arrow.right" catalog="system" width="128" height="128"/>
 <image name="magnifyingglass" catalog="system" width="128" height="128"/>
-<image name="mappin.circle.fill" catalog="system" width="128" height="128"/>
 <namedColor name="BackgroundCream"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <namedColor name="BrandGreen"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <namedColor name="CardLightGreen"><color red="0.91" green="0.937" blue="0.796" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
