@@ -24,6 +24,13 @@
 - 장소 JSON의 `indoorOutdoor`에 `indoor` 또는 `outdoor`를 지정할 수 있습니다. 값이 없으면 카페, 서점, 영화관, 박물관, 미술관을 실내로 분류합니다.
 - 날씨 데이터 출처는 [Open-Meteo](https://open-meteo.com/)입니다. 비상업용 데모는 [무료 API 이용 조건](https://open-meteo.com/en/terms)을 적용합니다.
 
+### 남은 시간과 활동으로 추천하기
+
+- 남은 시간이 있으면 `center`에서 장소까지의 도보 예상 시간과 개별 활동의 `durationMinutes`를 합산합니다. 30분과 1시간은 각각 상한에 포함하고, 2시간 이상은 합계 상한 없이 두 시간이 확인되는 활동을 추천할 수 있습니다. 시간이 확인되지 않는 활동은 제외합니다.
+- 활동 종류는 추천 순위에 반영합니다. 비가 오면 실내 우선, 그다음 선택한 활동과의 일치 여부, 마지막으로 거리순으로 정렬합니다. 다른 조건에 맞는 장소는 대안으로 남습니다.
+- `backend/data/seongsu.json`의 가상 장소 `activities`에는 `type`, `name`, `durationMinutes`가 있습니다. 이 소요시간은 데모용 추정값입니다. 사용자가 남은 시간을 선택하면 Gemini에 서버가 선정한 활동을 전달하고 응답의 `estimatedDurationSeconds`에 활동 소요시간을 담습니다.
+- 도보 조회를 사용하려면 Lambda 환경 변수 `KAKAO_REST_API_KEY`와 최신 S3 데모 데이터가 필요합니다. 첫 배포의 조회 제한은 요청당 최대 24곳, 동시 최대 6건, 경로 요청당 1초, 새 조회 시작 예산 4초입니다. 실제 응답 시간을 확인한 뒤 조정할 수 있습니다. 서버가 새 요청 필드를 받을 수 있게 배포한 뒤 앱을 연결합니다. [카카오맵 도보 경로 조회](https://developers.kakao.com/docs/ko/kakaomap/rest-api#get-walking-routes)
+
 [OpenAI Structured Outputs 공식 문서](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses)
 
 ## 작업 단위 구현 계획

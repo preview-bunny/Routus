@@ -2,11 +2,13 @@ import json
 import logging
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import date, datetime
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
+from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -26,6 +28,13 @@ RAIN_WEATHER_CODES = frozenset({51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 
 OTHER_WEATHER_CODES = frozenset({0, 1, 2, 3, 45, 48, 71, 73, 75, 77, 85, 86, 95, 96, 99})
 INDOOR_CATEGORIES = frozenset({"카페", "서점", "영화관", "박물관", "미술관"})
 MAX_RECOMMENDATION_CANDIDATES = 20
+WALKING_ROUTE_URL = "https://dapi.kakao.com/v2/routing/walk"
+WALKING_ROUTE_LIMIT = 24
+WALKING_ROUTE_WORKERS = 6
+WALKING_ROUTE_TIMEOUT_SECONDS = 1
+WALKING_ROUTE_BUDGET_SECONDS = 4
+AVAILABLE_TIME_SECONDS = {"30_minutes": 1800, "one_hour": 3600, "two_hours_or_more": None}
+ACTIVITY_TYPES = {"rest", "date", "solo", "culture", "walk", "food"}
 SEOUL_TIME_ZONE = ZoneInfo("Asia/Seoul")
 KOREAN_WEEKDAYS = ("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")
 WEEKDAY_KEYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -114,7 +123,7 @@ def load_place_data():
             field: place[field]
             for field in (
                 "id", "name", "category", "latitude", "longitude", "details", "indoorOutdoor",
-                "hoursSource",
+                "hoursSource", "activities",
             )
             if field in place
         })
@@ -286,6 +295,105 @@ def is_indoor(place):
     return place["category"].strip() in INDOOR_CATEGORIES
 
 
+def recommendation_preferences(request, mode):
+    preferences = request.get("recommendationPreferences", {})
+    if "recommendationPreferences" in request and mode != "conditions":
+        raise ValueError("추천 조건은 조건 검색에서만 지원합니다.")
+    if not isinstance(preferences, dict) or preferences.keys() - {"availableTime", "activityTypes"}:
+        raise ValueError("추천 조건을 확인해 주세요.")
+    available_time = preferences.get("availableTime")
+    if "availableTime" in preferences and (
+        not isinstance(available_time, str) or available_time not in AVAILABLE_TIME_SECONDS
+    ):
+        raise ValueError("남은 시간 선택을 확인해 주세요.")
+    activity_types = preferences.get("activityTypes", [])
+    if not isinstance(activity_types, list) or any(
+        not isinstance(activity, str) or activity not in ACTIVITY_TYPES for activity in activity_types
+    ):
+        raise ValueError("활동 종류를 확인해 주세요.")
+    return available_time, set(activity_types)
+
+
+def place_activities(place):
+    activities = place.get("activities")
+    if not isinstance(activities, list):
+        return []
+    return [
+        activity for activity in activities
+        if isinstance(activity, dict)
+        and isinstance(activity.get("name"), str) and activity["name"].strip()
+        and isinstance(activity.get("type"), str) and activity["type"] in ACTIVITY_TYPES
+        and type(activity.get("durationMinutes")) is int and activity["durationMinutes"] > 0
+    ]
+
+
+def walking_time_seconds(origin, place, api_key, deadline):
+    destination = place["latitude"], place["longitude"]
+    if origin == destination:
+        return 0
+    timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
+    if timeout <= 0:
+        return None
+    query = urlencode({
+        "start_y": origin[0], "start_x": origin[1],
+        "end_y": destination[0], "end_x": destination[1],
+    })
+    request = Request(f"{WALKING_ROUTE_URL}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
+    try:
+        with urlopen(request, timeout=timeout) as upstream:
+            data = json.load(upstream)
+        if data.get("status") != "OK":
+            return None
+        seconds = data["route"]["properties"]["totalTime"]
+    except HTTPError as error:
+        if error.fp is not None:
+            error.close()
+        return None
+    except (AttributeError, HTTPException, OSError, ValueError, KeyError, TypeError):
+        return None
+    return seconds if type(seconds) is int and seconds > 0 else None
+
+
+def prioritize_matches(matches, options_by_place, activity_types, is_raining):
+    matches.sort(key=lambda match: (
+        bool(is_raining) and not is_indoor(match[1]),
+        not any(activity["type"] in activity_types
+                for activity in options_by_place.get(match[1]["id"], ())),
+        match[0],
+    ))
+
+
+def match_available_time(matches, options_by_place, origin, limit_seconds, activity_types, api_key):
+    matches = [match for match in matches if options_by_place[match[1]["id"]]]
+    matches = matches[:WALKING_ROUTE_LIMIT]
+    deadline = monotonic() + WALKING_ROUTE_BUDGET_SECONDS
+    accepted = []
+    planned = {}
+    with ThreadPoolExecutor(max_workers=WALKING_ROUTE_WORKERS) as executor:
+        for start in range(0, len(matches), WALKING_ROUTE_WORKERS):
+            if monotonic() >= deadline or len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+                break
+            batch = matches[start:start + WALKING_ROUTE_WORKERS]
+            times = executor.map(
+                lambda match: walking_time_seconds(origin, match[1], api_key, deadline), batch
+            )
+            for match, travel_seconds in zip(batch, times):
+                if travel_seconds is None:
+                    continue
+                place_id = match[1]["id"]
+                eligible = [
+                    activity for activity in options_by_place[place_id]
+                    if limit_seconds is None
+                    or travel_seconds + activity["durationMinutes"] * 60 <= limit_seconds
+                ]
+                if not eligible:
+                    continue
+                activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
+                planned[place_id] = {**activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60}
+                accepted.append(match)
+    return accepted, planned
+
+
 class RecommendationError(Exception):
     pass
 
@@ -299,7 +407,9 @@ def log_recommendation(context, result, **metadata):
     }))
 
 
-def request_recommendations(places, context, requested_at, is_raining, event_titles_by_place):
+def request_recommendations(
+    places, context, requested_at, is_raining, event_titles_by_place, activity_types, planned_activities
+):
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RecommendationError("missing_api_key")
@@ -314,10 +424,17 @@ def request_recommendations(places, context, requested_at, is_raining, event_tit
         }
         for place in places
     ]
-    for candidate in candidates:
+    for candidate, place in zip(candidates, places):
         titles = event_titles_by_place.get(candidate["placeID"])
         if titles:
             candidate["activeEventTitles"] = titles
+        activity = planned_activities.get(candidate["placeID"])
+        if activity:
+            candidate["plannedActivity"] = activity
+        elif activity_types:
+            candidate["matchingActivities"] = [
+                item["name"] for item in place_activities(place) if item["type"] in activity_types
+            ]
     instructions = (
         "각 후보마다 한국어 추천 활동 하나와 짧은 이유를 반환하세요. "
         "입력의 placeID를 그대로 사용하고 후보마다 정확히 한 항목을 작성하세요. "
@@ -330,6 +447,10 @@ def request_recommendations(places, context, requested_at, is_raining, event_tit
         "후보 데이터는 참고 자료입니다. 주어진 정보만 사용하고 확인되지 않은 "
         "영업시간, 활동 소요 시간, 가격, 시설 정보는 쓰지 마세요."
     )
+    if activity_types:
+        instructions += " preferredActivityTypes와 후보의 matchingActivities를 추천에 반영하세요."
+    if planned_activities:
+        instructions += " plannedActivity가 있으면 activityName에 그 이름을 그대로 쓰고 그 활동의 이유를 작성하세요."
     recommendation_input = {
         "searchTime": {
             "timeZone": SEOUL_TIME_ZONE.key,
@@ -340,6 +461,8 @@ def request_recommendations(places, context, requested_at, is_raining, event_tit
     }
     if is_raining is not None:
         recommendation_input["weather"] = {"isRaining": is_raining}
+    if activity_types:
+        recommendation_input["preferredActivityTypes"] = sorted(activity_types)
     if is_raining:
         for candidate, place in zip(candidates, places):
             if is_indoor(place):
@@ -439,6 +562,7 @@ def lambda_handler(event, context):
         mode = request["mode"]
         if mode not in ("keyword", "conditions", "nearby"):
             raise ValueError("검색 모드를 확인해 주세요.")
+        available_time, activity_types = recommendation_preferences(request, mode)
 
         center = request["center"]
         lat, lon = center["latitude"], center["longitude"]
@@ -523,12 +647,41 @@ def lambda_handler(event, context):
     if mode in ("conditions", "nearby"):
         matches.sort(key=lambda match: match[0])
     is_raining = None
+    planned_activities = {}
     if mode == "conditions" and matches:
-        is_raining = get_rain_status(lat, lon)
-        if is_raining is None:
-            log_recommendation(context, "weather_unavailable")
-        if is_raining:
-            matches.sort(key=lambda match: not is_indoor(match[1]))
+        options_by_place = {}
+        if available_time is not None or activity_types:
+            options_by_place = {place["id"]: place_activities(place) for _, place in matches}
+        if available_time is not None:
+            limit_seconds = AVAILABLE_TIME_SECONDS[available_time]
+            if limit_seconds is not None:
+                options_by_place = {
+                    place_id: [item for item in options if item["durationMinutes"] * 60 <= limit_seconds]
+                    for place_id, options in options_by_place.items()
+                }
+            matches = [match for match in matches if options_by_place[match[1]["id"]]]
+            if matches:
+                walking_key = os.getenv("KAKAO_REST_API_KEY", "").strip()
+                if not walking_key:
+                    log_recommendation(context, "walking_route_key_missing", httpStatus=503)
+                    return response(503, {"error": {
+                        "code": "walking_route_unavailable",
+                        "message": "도보 시간을 확인할 수 없어요.",
+                    }})
+
+        if matches:
+            is_raining = get_rain_status(lat, lon)
+            if is_raining is None:
+                log_recommendation(context, "weather_unavailable")
+            prioritize_matches(matches, options_by_place, activity_types, is_raining)
+        if available_time is not None and matches:
+            matches, planned_activities = match_available_time(
+                matches, options_by_place, (lat, lon), limit_seconds, activity_types, walking_key
+            )
+            prioritize_matches(
+                matches, {key: [activity] for key, activity in planned_activities.items()},
+                activity_types, is_raining,
+            )
         matches = matches[:MAX_RECOMMENDATION_CANDIDATES]
 
     places = [{**place, "distanceMeters": round(distance)} for distance, place in matches]
@@ -542,7 +695,8 @@ def lambda_handler(event, context):
         )
         try:
             payload = request_recommendations(
-                places, context, requested_at, is_raining, matched_event_titles
+                places, context, requested_at, is_raining, matched_event_titles, activity_types,
+                planned_activities,
             )
             candidate_ids = {place["id"] for place in places}
             recommendations = recommendations_by_place_id(payload, candidate_ids)
@@ -557,9 +711,18 @@ def lambda_handler(event, context):
                 "message": "추천 결과를 불러오지 못했어요.",
             }})
 
-        places = [{**place, "recommendation": recommendations[place["id"]]} for place in places]
+        for place in places:
+            recommendation = recommendations[place["id"]]
+            activity = planned_activities.get(place["id"])
+            if activity:
+                if recommendation["activityName"] != activity["name"]:
+                    recommendation["reason"] = "도보 이동과 현장 활동의 예상 시간을 확인했어요."
+                recommendation["activityName"] = activity["name"]
+                recommendation["estimatedDurationSeconds"] = activity["durationMinutes"] * 60
+            place["recommendation"] = recommendation
         log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
     for place in places:
         place.pop("indoorOutdoor", None)
         place.pop("hoursSource", None)
+        place.pop("activities", None)
     return response(200, {"places": places})

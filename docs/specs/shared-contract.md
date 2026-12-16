@@ -36,7 +36,7 @@ protocol FavoritesStore {
 | --- | --- |
 | `Coordinate` | `latitude: Double`, `longitude: Double`. 위도·경도 순서. |
 | `SearchRegion` | `id: String`, `name: String`, `center: Coordinate`. 수동 지역 선택과 기준 위치 상태에 사용. |
-| `PlaceSearchRequest` | `.keyword(center: Coordinate, keyword: String, filters: SearchFilters)`, `.conditions(center: Coordinate, keyword: String?, filters: SearchFilters)`, `.nearby(center: Coordinate)`. |
+| `PlaceSearchRequest` | `.keyword(center: Coordinate, keyword: String, filters: SearchFilters)`, `.conditions(center: Coordinate, keyword: String?, filters: SearchFilters, preferences: RecommendationPreferences?)`, `.nearby(center: Coordinate)`. |
 | `PlaceSearchMode` | `.keyword`, `.conditions`, `.nearby`. |
 | `SearchFilters` | `maxDistanceMeters: Int?`, `maxBudgetKRWPerPerson: Int?`. 추가 필터는 1일 차에 자료형과 의미를 합의. |
 | `PlaceSearchResponse` | `places: [Place]`. 서버 순서를 유지. |
@@ -56,11 +56,14 @@ protocol FavoritesStore {
 
 `POST /places/search`의 공통 키는 `mode`와 `center.latitude/longitude`입니다. `keyword` 모드는 문자열 `keyword`와 적용된 `filters`를 전송합니다. `conditions`에는 `filters`와 입력된 경우만 `keyword`를 보냅니다. `nearby`에는 `mode`와 현재 좌표인 `center`만 보냅니다. 아래 값은 화면과 서버 샘플을 맞추기 위한 예입니다.
 
+`conditions`에는 선택한 값이 있을 때만 `recommendationPreferences`를 전송합니다. `availableTime`은 `30_minutes`, `one_hour`, `two_hours_or_more` 중 하나이고, `activityTypes`는 `rest`, `date`, `solo`, `culture`, `walk`, `food` 중 선택한 코드의 배열입니다. `center`는 도보 경로의 출발점으로도 사용합니다.
+
 ```json
 {
   "mode": "conditions",
   "center": {"latitude": 37.544, "longitude": 127.055},
-  "filters": {"maxDistanceMeters": 500, "maxBudgetKRWPerPerson": 20000}
+  "filters": {"maxDistanceMeters": 500, "maxBudgetKRWPerPerson": 20000},
+  "recommendationPreferences": {"availableTime": "30_minutes", "activityTypes": ["culture", "walk"]}
 }
 ```
 
