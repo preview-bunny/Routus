@@ -1,6 +1,3 @@
-// xcode: set sdk=iOS
-
-import MapKit
 import UIKit
 
 /// 선택한 장소의 상세 정보와 추천 코멘트 및 도보 경로를 표시한다.
@@ -57,7 +54,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// 도보 길찾기 시작을 요청하는 버튼이다.
   @IBOutlet private weak var walkingButton: UIButton!
   /// 장소와 경로 미리보기를 표시하는 지도다.
-  @IBOutlet private weak var mapView: MKMapView!
+  @IBOutlet private weak var mapContainerView: UIView!
   /// 샘플 경로와 조회된 도보 경로를 구분해 안내한다.
   @IBOutlet private weak var routeCaption: UILabel!
 
@@ -71,12 +68,10 @@ final class RecommendationDetailViewController: UIViewController {
   private var photoTask: Task<Void, Never>?
   /// 도보 경로 응답을 기다리는 작업이다.
   private var routeTask: Task<Void, Never>?
-  /// 화면을 떠날 때 취소할 경로 조회 객체다.
-  private var directions: MKDirections?
-  /// 지도에 표시 중인 경로선이다.
-  private var routePolyline: MKPolyline?
-  /// 실제 도보 경로를 받기 전에 샘플 선을 표시하는지 나타낸다.
-  private var isSampleRoute = false
+  /// 추천 상세의 카카오 지도 표시를 맡는다.
+  lazy var mapDisplay: MapDisplaying = AppDependencies.makeDefaultMapDisplay()
+  /// 독립 미리보기에서 사용할 카카오 도보 경로 서비스다.
+  private let previewRouteService: WalkingRouteService = KakaoWalkingRouteService()
 
   /// 즐겨찾기 변경 결과를 표시하는 안내다.
   private let favoriteToast = FavoriteToast()
@@ -101,6 +96,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.walkingButton.isEnabled =
       self.walkingCoordinator != nil || self.onPreviewWalkingRoute != nil
     self.refreshFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
+    self.mapDisplay.attach(to: self.mapContainerView)
     self.showLocation(viewModel.place)
     if let origin = self.previewRouteOrigin {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
@@ -141,6 +137,14 @@ final class RecommendationDetailViewController: UIViewController {
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
   }
 
+  /// 추천 상세가 표시되면 카카오 지도 렌더링을 시작한다.
+  ///
+  /// - Parameter animated: 화면 표시 전환에 애니메이션을 사용할지 여부다.
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    if self.viewModel != nil { self.mapDisplay.setActive(true) }
+  }
+
   /// 상세에서 돌아갈 때 출발지 확인을 취소하고 내비게이션 바를 복원한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
@@ -157,10 +161,10 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
+    if self.viewModel != nil { self.mapDisplay.setActive(false) }
     if self.isMovingFromParent || self.isBeingDismissed {
       self.photoTask?.cancel()
       self.routeTask?.cancel()
-      self.directions?.cancel()
     }
   }
 
@@ -235,8 +239,6 @@ final class RecommendationDetailViewController: UIViewController {
   private func configureAppearance() {
     self.reasonCard.layer.cornerRadius = 12
     self.categoryPill.layer.cornerRadius = 9
-    self.mapView.layer.cornerRadius = 12
-    self.mapView.pointOfInterestFilter = .excludingAll
 
     /// 뒤로 가기 버튼의 글래스 스타일 설정이다.
     var back = UIButton.Configuration.glass()
@@ -267,80 +269,68 @@ final class RecommendationDetailViewController: UIViewController {
   ///   - origin: 경로의 출발 좌표.
   ///   - destination: 경로의 도착 좌표.
   private func loadPreviewRoute(from origin: Coordinate, to destination: Coordinate) {
-    /// 경로의 출발 위치다.
-    let start = CLLocation(latitude: origin.latitude, longitude: origin.longitude)
-    /// 경로의 도착 위치다.
-    let end = CLLocation(latitude: destination.latitude, longitude: destination.longitude)
-    /// 미리보기 선을 그리기 위한 출발점과 중간점 및 도착점이다.
-    let samplePoints = [
-      start.coordinate,
-      CLLocationCoordinate2D(
-        latitude: origin.latitude,
-        longitude: origin.longitude + (destination.longitude - origin.longitude) * 0.45
-      ),
-      CLLocationCoordinate2D(
-        latitude: destination.latitude,
-        longitude: origin.longitude + (destination.longitude - origin.longitude) * 0.45
-      ),
-      end.coordinate
+    /// 미리보기 경로가 꺾이는 지점의 경도다.
+    let middle = origin.longitude + (destination.longitude - origin.longitude) * 0.45
+    /// 미리보기에서 사용할 샘플 좌표다.
+    let sample = [
+      origin,
+      Coordinate(latitude: origin.latitude, longitude: middle),
+      Coordinate(latitude: destination.latitude, longitude: middle),
+      destination
     ]
-    self.showRoute(MKPolyline(coordinates: samplePoints, count: samplePoints.count), sample: true)
+    self.showRoute(from: origin, to: destination, points: sample, isSample: true)
 
-    /// 두 위치 사이의 도보 경로 요청이다.
-    let request = MKDirections.Request()
-    request.source = MKMapItem(location: start, address: nil)
-    request.destination = MKMapItem(location: end, address: nil)
-    request.transportType = .walking
-    /// 지도 서비스에 경로 계산을 요청하는 객체다.
-    let directions = MKDirections(request: request)
-    self.directions = directions
+    /// 미리보기에 실제 카카오 도보 경로를 제공하는 서비스다.
+    let service = self.previewRouteService
     self.routeTask = Task { [weak self] in
-      guard let response = try? await directions.calculate(),
-            let route = response.routes.first, !Task.isCancelled else { return }
-      self?.showRoute(route.polyline, sample: false)
+      guard let route = try? await service.route(from: origin, to: destination),
+            !Task.isCancelled else { return }
+      self?.showRoute(from: origin, to: destination, points: route.coordinates, isSample: false)
     }
   }
 
-  /// 이전 경로를 새 경로선으로 교체하고 표시 범위를 맞춘다.
+  /// 카카오 지도에 미리보기 경로를 그리고 표시 범위를 맞춘다.
   ///
   /// - Parameters:
-  ///   - polyline: 지도에 표시할 경로선.
-  ///   - sample: 실제 조회 결과를 대신하는 샘플 경로인지 여부.
-  private func showRoute(_ polyline: MKPolyline, sample: Bool) {
-    if let previous = self.routePolyline {
-      self.mapView.removeOverlay(previous)
-    }
-    self.routePolyline = polyline
-    self.isSampleRoute = sample
-    self.mapView.addOverlay(polyline)
-    self.mapView.setVisibleMapRect(
-      polyline.boundingMapRect,
-      edgePadding: UIEdgeInsets(top: 16, left: 30, bottom: 18, right: 30),
-      animated: false
-    )
-    self.routeCaption.text = sample ? "샘플 경로 미리보기" : "도보 경로 미리보기"
+  ///   - origin: 출발 좌표다.
+  ///   - destination: 도착 좌표다.
+  ///   - points: 경로를 구성하는 좌표다.
+  ///   - isSample: 예시 경로일 때 참이다.
+  private func showRoute(
+    from origin: Coordinate,
+    to destination: Coordinate,
+    points: [Coordinate],
+    isSample: Bool
+  ) {
+    /// 지도에서 표시할 도보 경로의 선과 양쪽 끝점이다.
+    let path = MapRoutePath(origin: origin, destination: destination, points: points)
+    self.mapDisplay.apply(MapContent(route: path))
+    self.view.layoutIfNeeded()
+    self.mapDisplay.fit(WalkingViewport(
+      origin: origin,
+      destination: destination,
+      points: points,
+      size: self.mapContainerView.bounds.size,
+      top: 12,
+      bottom: 18,
+      side: 24
+    ))
+    self.routeCaption.text = isSample ? "샘플 경로 미리보기" : "도보 경로 미리보기"
     self.routeCaption.isHidden = false
   }
 
   /// 장소의 위치에 핀을 추가하고 지도의 중심을 맞춘다.
   ///
-  /// - Parameter place: 화면에 표시하거나 저장할 장소.
+  /// - Parameter place: 화면에 표시하거나 저장할 장소다.
   private func showLocation(_ place: Place) {
-    /// 지도에 표시할 장소의 위도와 경도다.
-    let coordinate = CLLocationCoordinate2D(
-      latitude: place.coordinate.latitude,
-      longitude: place.coordinate.longitude
-    )
-    /// 장소 이름과 좌표를 담은 목적지 핀이다.
-    let pin = MKPointAnnotation()
-    pin.coordinate = coordinate
-    pin.title = place.name
-    self.mapView.addAnnotation(pin)
-    self.mapView.setRegion(
-      MKCoordinateRegion(center: coordinate, latitudinalMeters: 550, longitudinalMeters: 550),
+    /// 추천 장소의 좌표를 표시하는 목적지 마커다.
+    let marker = MapMarker(id: place.id, coordinate: place.coordinate, isSelected: true)
+    self.mapDisplay.moveCamera(
+      to: MapCamera(center: place.coordinate, zoomLevel: MapCamera.defaultZoomLevel),
       animated: false
     )
-    self.mapView.accessibilityLabel = "\(place.name) 위치"
+    self.mapDisplay.apply(MapContent(markers: [marker]))
+    self.mapContainerView.accessibilityLabel = "\(place.name) 위치"
   }
 
   /// 임시 사진을 먼저 표시하고 대표 사진을 받으면 교체한다.
@@ -356,54 +346,6 @@ final class RecommendationDetailViewController: UIViewController {
       guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
       self?.photoView.image = image
     }
-  }
-}
-
-// MARK: - MKMapViewDelegate
-
-/// 미니맵의 경로와 목적지 마커를 그린다.
-extension RecommendationDetailViewController: MKMapViewDelegate {
-  /// 실제 도보 경로와 샘플 경로의 선 모양을 구분한다.
-  ///
-  /// - Parameters:
-  ///   - mapView: 경로 또는 마커를 그릴 지도.
-  ///   - overlay: 렌더링을 요청한 지도 오버레이.
-  /// - Returns: 경로선 또는 일반 오버레이 렌더러.
-  func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
-    guard let route = overlay as? MKPolyline else {
-      return MKOverlayRenderer(overlay: overlay)
-    }
-    /// 경로선의 색과 굵기를 설정할 렌더러다.
-    let renderer = MKPolylineRenderer(polyline: route)
-    renderer.strokeColor = .routusRoute
-    renderer.lineWidth = 3
-    renderer.lineCap = .round
-    if self.isSampleRoute {
-      renderer.lineDashPattern = [6, 5]
-    }
-    return renderer
-  }
-
-  /// 목적지 마커에 사용할 스타일을 구성한다.
-  ///
-  /// - Parameters:
-  ///   - mapView: 경로 또는 마커를 그릴 지도.
-  ///   - annotation: 표시할 목적지 주석.
-  /// - Returns: 목적지의 위치를 표시할 마커 뷰.
-  func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
-    /// 목적지 마커의 재사용 식별자다.
-    let reuseID = "RecommendationPin"
-    /// 목적지 핀을 표시할 마커 뷰다.
-    let marker = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID)
-      as? MKMarkerAnnotationView ?? MKMarkerAnnotationView(
-        annotation: annotation,
-        reuseIdentifier: reuseID
-      )
-    marker.annotation = annotation
-    marker.markerTintColor = .routusDestination
-    marker.glyphImage = UIImage(systemName: "mappin")
-    marker.titleVisibility = .hidden
-    return marker
   }
 }
 

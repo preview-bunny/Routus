@@ -307,16 +307,37 @@
                                                         </subviews>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                     </stackView>
-                                                    <mapView opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" mapType="standard" zoomEnabled="NO" scrollEnabled="NO" rotateEnabled="NO" pitchEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="place-map">
+                                                    <view opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="place-map">
                                                         <rect key="frame" x="0.0000" y="367.0000" width="359.0000" height="132.0000"/>
+                                                        <subviews>
+                                                            <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-map-container">
+                                                                <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="132.0000"/>
+                                                                <accessibility key="accessibilityConfiguration" isElement="YES"/>
+                                                            </view>
+                                                            <view opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-map-shade">
+                                                                <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="132.0000"/>
+                                                                <color key="backgroundColor" name="RecommendationMapShade"/>
+                                                            </view>
+                                                        </subviews>
+                                                        <color key="backgroundColor" name="RoutusCanvas"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" constant="132" priority="746" id="rts-083-id"/>
                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="108" id="recommendation-map-minimum-height"/>
+                                                            <constraint firstItem="recommendation-map-container" firstAttribute="top" secondItem="place-map" secondAttribute="top" id="recommendation-map-top"/>
+                                                            <constraint firstItem="recommendation-map-container" firstAttribute="leading" secondItem="place-map" secondAttribute="leading" id="recommendation-map-leading"/>
+                                                            <constraint firstItem="recommendation-map-container" firstAttribute="bottom" secondItem="place-map" secondAttribute="bottom" id="recommendation-map-bottom"/>
+                                                            <constraint firstItem="recommendation-map-container" firstAttribute="trailing" secondItem="place-map" secondAttribute="trailing" id="recommendation-map-trailing"/>
+                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="top" secondItem="place-map" secondAttribute="top" id="recommendation-shade-top"/>
+                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="leading" secondItem="place-map" secondAttribute="leading" id="recommendation-shade-leading"/>
+                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="bottom" secondItem="place-map" secondAttribute="bottom" id="recommendation-shade-bottom"/>
+                                                            <constraint firstItem="recommendation-map-shade" firstAttribute="trailing" secondItem="place-map" secondAttribute="trailing" id="recommendation-shade-trailing"/>
                                                         </constraints>
-                                                        <connections>
-                                                            <outlet property="delegate" destination="screen-vc" id="place-map-delegate"/>
-                                                        </connections>
-                                                    </mapView>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                <integer key="value" value="12"/>
+                                                            </userDefinedRuntimeAttribute>
+                                                        </userDefinedRuntimeAttributes>
+                                                    </view>
                                                     <label hidden="YES" opaque="NO" contentMode="scaleToFill" text="경로 미리보기" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="route-caption">
                                                         <rect key="frame" x="0.0000" y="504.0000" width="359.0000" height="0.0000"/>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
@@ -432,7 +453,7 @@
                         <outlet property="durationLabel" destination="duration-label" id="rts-122-id"/>
                         <outlet property="durationRow" destination="duration-row" id="rts-124-id"/>
                         <outlet property="favoriteButton" destination="detail-heart" id="rts-127-id"/>
-                        <outlet property="mapView" destination="place-map" id="rts-129-id"/>
+                        <outlet property="mapContainerView" destination="recommendation-map-container" id="rts-129-id"/>
                         <outlet property="photoView" destination="place-photo" id="rts-112-id"/>
                         <outlet property="placeLabel" destination="place-label" id="rts-116-id"/>
                         <outlet property="reasonCard" destination="reason-card" id="rts-119-id"/>
@@ -500,5 +521,11 @@
         <systemColor name="systemOrangeColor">
             <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
+        <namedColor name="RoutusCanvas">
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RecommendationMapShade">
+            <color red="0" green="0" blue="0" alpha="0" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
 </document>
