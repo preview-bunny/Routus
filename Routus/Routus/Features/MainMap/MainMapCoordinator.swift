@@ -14,16 +14,16 @@ final class MainMapCoordinator: NSObject {
   private enum SearchSurface {
     /// 다른 모달을 열 수 있는 지도 화면이다.
     case map
-    /// 검색어를 편집하는 시스템 검색 화면이다.
+    /// 검색어를 편집하는 전체 화면이다.
     case input
-    /// 검색 결과를 표시하는 시스템 시트다.
+    /// 검색 결과를 표시하는 하단 시트다.
     case results
-    /// 지역을 고르는 시스템 시트다.
+    /// 지역을 고르는 하단 시트다.
     case region
     /// 이전 화면이 닫히거나 새 화면이 표시될 때까지 기다리는 단계다.
     case transitioning
     /// 상세 또는 추천 조건 화면이 내비게이션에 표시된 단계다.
-    case detail
+    case pushed
   }
 
   // MARK: Properties
@@ -53,8 +53,10 @@ final class MainMapCoordinator: NSObject {
   private var searchSurface = SearchSurface.map
   /// UIKit이 현재 표시 중인 검색 컨트롤러나 시트다.
   private weak var searchModal: UIViewController?
+  /// 화면 가장자리에 붙는 검색 결과 시트 전환이다.
+  private let resultsTransition = BottomSheetTransition()
   /// 지역 선택이나 상세에서 돌아왔을 때 복원할 결과 시트 높이다.
-  private var resultsDetent = UISheetPresentationController.Detent.Identifier.medium
+  private var resultsHeight = BottomSheetTransition.Height.medium
 
   /// 내비게이션 컨트롤러와 서비스 묶음으로 Coordinator와 ViewModel을 만든다.
   ///
@@ -212,18 +214,17 @@ final class MainMapCoordinator: NSObject {
     onSuccess: @escaping (Coordinate) -> Void
   ) {
     self.locationTask?.cancel()
+    /// 현재 위치를 확인할 서비스다.
+    let service = self.dependencies.locationService
     self.locationTask = Task { [weak self] in
-      guard let self = self else {
-        return
-      }
       defer {
         if !Task.isCancelled {
-          self.locationTask = nil
+          self?.locationTask = nil
         }
       }
       do {
         /// 확인한 현재 위치 좌표.
-        let coordinate = try await self.dependencies.locationService.currentCoordinate()
+        let coordinate = try await service.currentCoordinate()
         guard !Task.isCancelled else {
           return
         }
@@ -232,7 +233,7 @@ final class MainMapCoordinator: NSObject {
         return
       } catch {
         guard showsErrors, !Task.isCancelled else { return }
-        self.presentLocationProblem(error as? LocationError ?? .unavailable, retry: retry)
+        self?.presentLocationProblem(error as? LocationError ?? .unavailable, retry: retry)
       }
     }
   }
@@ -251,6 +252,13 @@ final class MainMapCoordinator: NSObject {
     return map
   }
 
+  /// 지도 또는 상위 컨테이너에 다른 모달이 표시 중인지 나타낸다.
+  private var isPresentingModal: Bool {
+    self.mainMapViewController?.presentedViewController != nil
+      || self.navigationController.presentedViewController != nil
+      || self.navigationController.tabBarController?.presentedViewController != nil
+  }
+
   /// 결과 시트가 열려 있으면 닫기가 끝난 뒤 다음 화면을 띄운다.
   ///
   /// - Parameter next: 지도에서 실행할 다음 전환.
@@ -258,14 +266,15 @@ final class MainMapCoordinator: NSObject {
     guard let map = self.visibleMap else { return }
     switch self.searchSurface {
     case .map:
-      guard self.navigationController.presentedViewController == nil,
-        map.presentedViewController == nil else { return }
+      guard !self.isPresentingModal else { return }
+      self.searchSurface = .transitioning
       next(map)
     case .results:
       guard let sheet = self.searchModal as? SearchResultsViewController,
         sheet.presentedViewController == nil else { return }
-      self.resultsDetent = sheet.sheetPresentationController?.selectedDetentIdentifier ?? .medium
-      self.dismissSearchModal {
+      self.resultsHeight = self.resultsTransition.height
+      self.dismissSearchModal { [weak self, weak map] in
+        guard let self, let map, self.visibleMap === map, !self.isPresentingModal else { return }
         next(map)
       }
     default:
@@ -277,14 +286,17 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter completion: 지도에서 이어서 실행할 동작.
   private func dismissSearchModal(completion: @escaping () -> Void) {
-    guard let modal = self.searchModal, !modal.isBeingDismissed,
+    guard let modal = self.searchModal, !modal.isBeingPresented, !modal.isBeingDismissed,
       let presenter = modal.presentingViewController else { return }
     self.searchSurface = .transitioning
-    presenter.dismiss(animated: true) { [weak self] in
-      guard let self else { return }
+    modal.viewIfLoaded?.endEditing(true)
+    presenter.dismiss(animated: true) { [weak self, weak modal] in
+      guard let self, self.searchModal === modal else { return }
       self.searchModal = nil
-      self.searchSurface = .map
       completion()
+      if self.searchSurface == .transitioning {
+        self.searchSurface = .map
+      }
       self.syncSearchResults()
     }
   }
@@ -292,29 +304,26 @@ final class MainMapCoordinator: NSObject {
   /// 결과 시트를 닫은 뒤 빈 검색 바에서 검색 입력을 시작한다.
   func openPlaceSearch() {
     self.leaveResults { [weak self] map in
-      guard let self else { return }
-      self.searchSurface = .input
-      self.cancelKeywordLookup()
-      self.locationTask?.cancel()
-      self.locationTask = nil
-      self.pendingSearch = nil
+      self?.cancelPendingInput()
+      map.showPlaceSearch()
+    }
+  }
 
-      /// 최근 검색 기록과 추천 키워드를 표시할 스토리보드다.
-      let storyboard = UIStoryboard(name: "PlaceSearch", bundle: nil)
-      /// 검색 바 아래에 최근 검색어와 추천 키워드를 표시한다.
-      let search = storyboard.instantiateViewController(
-        identifier: "PlaceSearchViewController"
-      ) as PlaceSearchViewController
-      search.recentSearchStore = self.dependencies.recentSearchStore
-      search.onSubmit = { [weak self] keyword in self?.acceptKeyword(keyword) }
-      search.onClose = { [weak self] in
-        guard let self, self.searchSurface == .input else { return }
-        self.dismissSearchModal {}
-      }
-
-      search.modalPresentationStyle = .fullScreen
-      self.searchModal = search
-      map.present(search, animated: true)
+  /// 검색 세그웨이가 여는 화면에 기록과 제출·닫기 동작을 연결한다.
+  ///
+  /// - Parameter search: 스토리보드 참조가 생성한 장소 검색 화면이다.
+  func preparePlaceSearch(_ search: PlaceSearchViewController) {
+    self.searchSurface = .input
+    self.searchModal = search
+    search.recentSearchStore = self.dependencies.recentSearchStore
+    search.onSubmit = { [weak self, weak search] keyword in
+      guard let self, let search, self.searchModal === search else { return }
+      self.acceptKeyword(keyword)
+    }
+    search.onClose = { [weak self, weak search] in
+      guard let self, let search, self.searchModal === search,
+        self.searchSurface == .input else { return }
+      self.dismissSearchModal {}
     }
   }
 
@@ -324,9 +333,10 @@ final class MainMapCoordinator: NSObject {
   private func acceptKeyword(_ rawKeyword: String) {
     /// 앞뒤 공백을 제거한 실제 검색어다.
     let keyword = rawKeyword.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !keyword.isEmpty, self.searchSurface == .input else { return }
+    guard !keyword.isEmpty, self.searchSurface == .input,
+      self.searchModal?.isBeingPresented == false else { return }
     self.dependencies.recentSearchStore.add(keyword)
-    self.resultsDetent = .medium
+    self.resultsHeight = .medium
     self.viewModel.beginKeywordLookup()
     self.dismissSearchModal { [weak self] in self?.submitKeywordSearch(keyword) }
   }
@@ -334,18 +344,17 @@ final class MainMapCoordinator: NSObject {
   /// 추천 조건을 열기 전에 표시 중인 검색 결과 시트를 닫는다.
   func openRecommendationConditions() {
     self.leaveResults { [weak self] map in
-      self?.searchSurface = .detail
+      self?.searchSurface = .pushed
       map.showRecommendationConditions()
     }
   }
 
-  /// 현재 검색 결과에 해당하는 네이티브 시트를 표시하거나 갱신한다.
+  /// 현재 검색 결과에 해당하는 하단 시트를 표시하거나 갱신한다.
   func syncSearchResults() {
     switch self.searchSurface {
     case .map:
       guard self.viewModel.isResultsSheetVisible, let map = self.visibleMap,
-        self.navigationController.presentedViewController == nil,
-        map.presentedViewController == nil else { return }
+        !self.isPresentingModal else { return }
       /// 기존 셀과 시트 레이아웃을 정의한 스토리보드다.
       let storyboard = UIStoryboard(name: "SearchResults", bundle: nil)
       /// 검색 모드와 장소 목록을 공유하는 시트다.
@@ -354,21 +363,14 @@ final class MainMapCoordinator: NSObject {
       ) as SearchResultsViewController
       results.viewModel = self.viewModel
       results.coordinator = self
-      results.modalPresentationStyle = .pageSheet
-      if let sheet = results.sheetPresentationController {
-        sheet.detents = [.medium(), .large()]
-        sheet.selectedDetentIdentifier = self.resultsDetent
-        sheet.largestUndimmedDetentIdentifier = .medium
-        sheet.prefersGrabberVisible = true
-        sheet.prefersScrollingExpandsWhenScrolledToEdge = false
-        sheet.preferredCornerRadius = 24
-        sheet.delegate = self
-      }
+      self.resultsTransition.configure(results, height: self.resultsHeight)
+      self.resultsTransition.onClose = { [weak self] in self?.closeSearchResults() }
       self.searchSurface = .transitioning
       self.searchModal = results
-      map.present(results, animated: true) { [weak self] in
-        self?.searchSurface = .results
-        self?.syncSearchResults()
+      map.present(results, animated: true) { [weak self, weak results] in
+        guard let self, let results, self.searchModal === results else { return }
+        self.searchSurface = .results
+        self.syncSearchResults()
       }
     case .results:
       if self.viewModel.isResultsSheetVisible {
@@ -384,7 +386,7 @@ final class MainMapCoordinator: NSObject {
   /// 사용자가 닫기를 누르면 결과는 유지하고 시트의 표시 상태를 내린다.
   func closeSearchResults() {
     guard self.searchSurface == .results else { return }
-    self.resultsDetent = .medium
+    self.resultsHeight = .medium
     self.viewModel.closeSheet()
   }
 
@@ -396,20 +398,18 @@ final class MainMapCoordinator: NSObject {
 
   /// 적용했던 추천 조건과 해당 화면의 제출 동작을 연결한다.
   ///
-  /// - Parameter viewController: 버튼의 세그웨이가 여는 추천 조건 화면.
+  /// - Parameter viewController: 시트 닫기 이후 세그웨이가 여는 추천 조건 화면.
   func prepareRecommendationConditions(_ viewController: QuickSearchConditionsViewController) {
-    self.cancelKeywordLookup()
-    self.locationTask?.cancel()
-    self.locationTask = nil
-    self.pendingSearch = nil
+    self.cancelPendingInput()
     viewController.viewModel = QuickSearchConditionsViewModel(
       criteria: self.viewModel.recommendationCriteria
     )
     viewController.hidesBottomBarWhenPushed = true
-    viewController.onSubmit = { [weak self] criteria in
-      guard let self else { return }
+    viewController.onSubmit = { [weak self, weak viewController] criteria in
+      guard let self, let viewController, self.searchSurface == .pushed,
+        self.navigationController.topViewController === viewController else { return }
       self.viewModel.recommendationCriteria = criteria
-      self.resultsDetent = .medium
+      self.resultsHeight = .medium
       self.searchAfterReturn = .conditions(
         center: self.viewModel.searchCenter,
         keyword: nil,
@@ -443,16 +443,19 @@ final class MainMapCoordinator: NSObject {
       regionSelection.modalTransitionStyle = .crossDissolve
       regionSelection.regionSearchService = self.dependencies.regionSearchService
       regionSelection.initialQuery = query
-      regionSelection.onSelect = { [weak self] region in
-        guard let self, self.searchSurface == .region else { return }
+      regionSelection.onSelect = { [weak self, weak regionSelection] region in
+        guard let self, let regionSelection, self.searchSurface == .region,
+          self.searchModal === regionSelection else { return }
         self.dismissSearchModal { [weak self] in
           guard let self else { return }
-          self.resultsDetent = .medium
+          self.resultsHeight = .medium
           self.viewModel.selectRegion(region, pendingRequest: request)
         }
       }
-      regionSelection.onClose = { [weak self] in
-        self?.dismissSearchModal {}
+      regionSelection.onClose = { [weak self, weak regionSelection] in
+        guard let self, let regionSelection, self.searchSurface == .region,
+          self.searchModal === regionSelection else { return }
+        self.dismissSearchModal {}
       }
       self.searchModal = regionSelection
       map.present(regionSelection, animated: true)
@@ -478,7 +481,7 @@ final class MainMapCoordinator: NSObject {
     }
 
     self.leaveResults { [weak self] map in
-      self?.searchSurface = .detail
+      self?.searchSurface = .pushed
       if mode == .conditions {
         map.showRecommendationDetail(for: place)
       } else {
@@ -605,6 +608,14 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
+  /// 새 입력에 앞서 이전 검색의 지역 조회와 위치 확인을 정리한다.
+  private func cancelPendingInput() {
+    self.cancelKeywordLookup()
+    self.locationTask?.cancel()
+    self.locationTask = nil
+    self.pendingSearch = nil
+  }
+
   /// 화면 전환이나 새 입력이 시작되면 이전 키워드 확인 작업을 무효화한다.
   private func cancelKeywordLookup() {
     self.keywordLookupTask?.cancel()
@@ -656,7 +667,7 @@ final class MainMapCoordinator: NSObject {
     editor.onStartGuidance = { [weak editor] origin, resolved, route in
       guard let editor, editor.presentedViewController == nil else { return }
       /// 지도 탭에서 쓰는 화면을 독립적인 안내 화면으로 사용한다.
-      let storyboard = UIStoryboard(name: "Main", bundle: nil)
+      let storyboard = UIStoryboard(name: "MainMap", bundle: nil)
       guard let map = storyboard.instantiateViewController(
         withIdentifier: "MainMapViewController"
       ) as? MainMapViewController else {
@@ -847,11 +858,11 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     didShow viewController: UIViewController,
     animated: Bool
   ) {
-    // 상세·검색에서 지도로 돌아오면 진입 직전의 지도 상태를 복원한다.
+    // 상세·추천 조건에서 지도로 돌아오면 진입 직전의 탐색 상태를 복원한다.
     guard viewController === self.mainMapViewController else {
       return
     }
-    guard self.searchSurface == .detail || self.searchSurface == .map else { return }
+    guard self.searchSurface == .pushed || self.searchSurface == .map else { return }
     self.searchSurface = .transitioning
     self.viewModel.restoreAfterDetail()
     /// 조건을 제출한 경우 지도가 표시된 후 새 요청을 보낸다.
@@ -862,45 +873,6 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
       self.submitAtBrowsingCenter(request)
     }
     self.searchSurface = .map
-    self.syncSearchResults()
-  }
-}
-
-// MARK: - UIAdaptivePresentationControllerDelegate
-
-/// 손잡이로 시트를 닫는 동작과 중단된 제스처를 처리한다.
-extension MainMapCoordinator: UISheetPresentationControllerDelegate {
-  /// 내려서 닫는 도중에는 새 검색 화면이 열리지 않도록 제어한다.
-  ///
-  /// - Parameter presentationController: 닫기 제스처를 처리하는 UIKit 프레젠테이션.
-  func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
-    guard self.searchSurface == .results || self.searchSurface == .region,
-      let modal = self.searchModal,
-      modal === presentationController.presentedViewController else { return }
-    /// 닫기 제스처가 취소되면 돌아갈 검색 화면 단계다.
-    let surface = self.searchSurface
-    self.searchSurface = .transitioning
-    modal.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] context in
-      if context.isCancelled {
-        self?.searchSurface = surface
-        self?.syncSearchResults()
-      }
-    }
-  }
-
-  /// 드래그가 끝나 시트가 닫혔을 때 검색 표시 상태에 반영한다.
-  ///
-  /// - Parameter presentationController: 닫힌 시트의 UIKit 프레젠테이션.
-  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-    /// 사용자가 손잡이를 끌어 닫은 시트다.
-    let dismissed = presentationController.presentedViewController
-    guard self.searchModal === dismissed else { return }
-    self.searchModal = nil
-    self.searchSurface = .map
-    if dismissed is SearchResultsViewController {
-      self.resultsDetent = .medium
-      self.viewModel.closeSheet()
-    }
     self.syncSearchResults()
   }
 }

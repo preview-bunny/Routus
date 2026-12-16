@@ -1,6 +1,6 @@
 import UIKit
 
-/// 지도에 적용된 장소 목록과 장소 선택, 검색 지역 변경을 표시하는 시스템 시트다.
+/// 지도에 적용된 장소 목록과 장소 선택, 검색 지역 변경을 표시하는 하단 시트다.
 @MainActor
 final class SearchResultsViewController: UIViewController {
   /// 결과 시트의 제목이다.
@@ -10,7 +10,7 @@ final class SearchResultsViewController: UIViewController {
   /// 검색 결과 장소 목록이다.
   @IBOutlet private weak var resultsTableView: UITableView!
 
-  /// 추천 결과를 보고 적용한 조건을 다시 편집하는 버튼이다.
+  /// AI 추천을 열거나 적용한 추천 조건을 다시 편집하는 버튼이다.
   @IBOutlet private weak var sheetConditionsButton: UIButton!
 
   /// 지도와 공유하는 검색 상태다.
@@ -128,7 +128,10 @@ final class SearchResultsViewController: UIViewController {
 
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
     self.renderMoreRecommendations()
-    self.sheetConditionsButton.isHidden = self.viewModel.resultMode != .conditions
+    self.sheetConditionsButton.setTitle(
+      self.viewModel.resultMode == .conditions ? "조건 수정" : "AI 추천",
+      for: .normal
+    )
   }
 
   /// 추천 결과에서만 다른 묶음으로 이동하는 버튼을 붙인다.

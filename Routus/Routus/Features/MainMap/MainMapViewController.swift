@@ -193,6 +193,8 @@ final class MainMapViewController: UIViewController {
     super.prepare(for: segue, sender: sender)
 
     switch segue.destination {
+    case let search as PlaceSearchViewController:
+      self.coordinator?.preparePlaceSearch(search)
     case let conditions as QuickSearchConditionsViewController:
       self.coordinator?.prepareRecommendationConditions(conditions)
     case let recommendation as RecommendationDetailViewController:
@@ -206,6 +208,11 @@ final class MainMapViewController: UIViewController {
     default:
       break
     }
+  }
+
+  /// 검색 결과 시트가 닫힌 뒤 장소 검색 세그웨이를 실행한다.
+  func showPlaceSearch() {
+    self.performSegue(withIdentifier: "ShowPlaceSearch", sender: nil)
   }
 
   /// 선택한 결과를 스토리보드의 상세 세그웨이로 전달한다.
@@ -318,19 +325,28 @@ final class MainMapViewController: UIViewController {
   // MARK: Public
 
   /// 첫 실행 위치 접근 안내(S1-1)를 지도 위에 표시하거나 닫는다.
+  ///
+  /// - Parameter isVisible: 안내 표시와 배경 터치 차단을 활성화할지 여부다.
   func setLocationIntroVisible(_ isVisible: Bool) {
-    guard self.isViewLoaded else {
-      return
+    guard self.isViewLoaded else { return }
+    self.dimView.isUserInteractionEnabled = isVisible
+    self.locationIntroCardView.isUserInteractionEnabled = isVisible
+    if isVisible {
+      self.dimView.isHidden = false
+      self.locationIntroCardView.isHidden = false
     }
-    UIView.animate(withDuration: Metric.animationDuration) {
+    UIView.animate(
+      withDuration: Metric.animationDuration,
+      delay: 0,
+      options: [.beginFromCurrentState]
+    ) {
       self.dimView.alpha = isVisible ? 1 : 0
       self.locationIntroCardView.alpha = isVisible ? 1 : 0
-    } completion: { _ in
-      self.dimView.isHidden = !isVisible
-      self.locationIntroCardView.isHidden = !isVisible
+    } completion: { [weak self] finished in
+      guard finished, !isVisible else { return }
+      self?.dimView.isHidden = true
+      self?.locationIntroCardView.isHidden = true
     }
-    self.dimView.isHidden = false
-    self.locationIntroCardView.isHidden = false
     if isVisible {
       UIAccessibility.post(notification: .screenChanged, argument: self.locationIntroCardView)
     }

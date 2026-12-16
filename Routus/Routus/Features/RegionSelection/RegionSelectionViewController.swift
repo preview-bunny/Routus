@@ -117,7 +117,7 @@ final class RegionSelectionViewController: UIViewController {
   /// 시트의 위쪽 모서리와 손잡이, 키보드에 맞춘 목록 영역을 설정한다.
   private func configureSheet() {
     self.view.accessibilityViewIsModal = true
-    self.sheetView.layer.cornerRadius = 24
+    self.sheetView.layer.cornerRadius = BottomSheetTransition.cornerRadius
     self.sheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     self.sheetHandleButton.addGestureRecognizer(
       UIPanGestureRecognizer(target: self, action: #selector(self.dragSheetHandle(_:)))

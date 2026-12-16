@@ -27,8 +27,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     // Main.storyboard가 만든 탭 바 컨트롤러에 Coordinator와 서비스를 연결한다.
-    guard scene is UIWindowScene,
-          let tabBarController = self.window?.rootViewController as? UITabBarController
+    guard let windowScene = scene as? UIWindowScene,
+          let storyboardWindow = self.window,
+          let tabBarController = storyboardWindow.rootViewController as? UITabBarController
     else {
       return
     }
@@ -39,6 +40,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     )
     coordinator.start()
     self.appCoordinator = coordinator
+
+    /// 중간 높이의 시트 밖에 있는 지도에 터치를 전달하는 창이다.
+    let window = BottomSheetWindow(windowScene: windowScene)
+    storyboardWindow.isHidden = true
+    storyboardWindow.rootViewController = nil
+    window.rootViewController = tabBarController
+    self.window = window
+    window.makeKeyAndVisible()
   }
 
   /// 앱이 백그라운드로 가기 전에 Core Data 변경 사항을 저장한다.

@@ -136,19 +136,19 @@
 <color key="backgroundColor" name="CardPaper"/>
 <constraints>
 <constraint firstItem="mGV-jU-b8e" firstAttribute="top" secondItem="RegionSelectionSheet" secondAttribute="top" constant="32" id="orj-Ts-LqX"/>
-<constraint firstItem="mGV-jU-b8e" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" constant="20" id="KB2-SR-dLA"/>
-<constraint firstItem="tW9-Ki-Bvt" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-12" id="9wK-lj-q4I"/>
+<constraint firstItem="mGV-jU-b8e" firstAttribute="leading" secondItem="RegionSheetSafeArea" secondAttribute="leading" constant="20" id="KB2-SR-dLA"/>
+<constraint firstItem="tW9-Ki-Bvt" firstAttribute="trailing" secondItem="RegionSheetSafeArea" secondAttribute="trailing" constant="-12" id="9wK-lj-q4I"/>
 <constraint firstItem="tW9-Ki-Bvt" firstAttribute="centerY" secondItem="mGV-jU-b8e" secondAttribute="centerY" id="FUA-7i-UKe"/>
 <constraint firstItem="F1F-jG-zXw" firstAttribute="top" secondItem="mGV-jU-b8e" secondAttribute="bottom" constant="16" id="MS4-cO-1Tg"/>
-<constraint firstItem="F1F-jG-zXw" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" constant="20" id="Fzf-Ra-T8m"/>
-<constraint firstItem="F1F-jG-zXw" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-20" id="nLg-dZ-u7z"/>
+<constraint firstItem="F1F-jG-zXw" firstAttribute="leading" secondItem="RegionSheetSafeArea" secondAttribute="leading" constant="20" id="Fzf-Ra-T8m"/>
+<constraint firstItem="F1F-jG-zXw" firstAttribute="trailing" secondItem="RegionSheetSafeArea" secondAttribute="trailing" constant="-20" id="nLg-dZ-u7z"/>
 <constraint firstItem="6TC-2V-DzC" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="bottom" constant="8" id="a7u-66-RZg"/>
-<constraint firstItem="6TC-2V-DzC" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" id="Ihi-L9-7jI"/>
+<constraint firstItem="6TC-2V-DzC" firstAttribute="leading" secondItem="RegionSheetSafeArea" secondAttribute="leading" id="Ihi-L9-7jI"/>
 <constraint firstItem="6TC-2V-DzC" firstAttribute="bottom" secondItem="RegionSheetSafeArea" secondAttribute="bottom" priority="750" id="VfR-ec-oJh"/>
-<constraint firstItem="6TC-2V-DzC" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" id="1mP-Zn-UBD"/>
+<constraint firstItem="6TC-2V-DzC" firstAttribute="trailing" secondItem="RegionSheetSafeArea" secondAttribute="trailing" id="1mP-Zn-UBD"/>
 <constraint firstItem="iyz-4E-eBw" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="bottom" constant="48" id="uOx-hP-kpj"/>
-<constraint firstItem="iyz-4E-eBw" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" constant="32" id="oZI-K3-jzL"/>
-<constraint firstItem="iyz-4E-eBw" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-32" id="Wq3-qn-ydM"/>
+<constraint firstItem="iyz-4E-eBw" firstAttribute="leading" secondItem="RegionSheetSafeArea" secondAttribute="leading" constant="32" id="oZI-K3-jzL"/>
+<constraint firstItem="iyz-4E-eBw" firstAttribute="trailing" secondItem="RegionSheetSafeArea" secondAttribute="trailing" constant="-32" id="Wq3-qn-ydM"/>
 <constraint firstItem="m3g-YT-3A5" firstAttribute="centerX" secondItem="RegionSelectionSheet" secondAttribute="centerX" id="41I-uV-3He"/>
 <constraint firstItem="m3g-YT-3A5" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="bottom" constant="32" id="Z2H-JT-dEJ"/>
 <constraint firstItem="RegionSheetHandle" firstAttribute="top" secondItem="RegionSelectionSheet" secondAttribute="top" id="RegionHandleTop"/>

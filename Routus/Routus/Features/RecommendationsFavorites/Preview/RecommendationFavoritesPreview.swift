@@ -16,6 +16,8 @@ final class RecommendationFavoritesPreview: UITabBarController {
   private var screens: RecommendationFavoritesScreens?
   /// 지도에서 닫았다가 다시 열 수 있는 결과 시트다.
   private var resultSheet: UINavigationController?
+  /// 화면 가장자리에 붙는 추천 미리보기 결과 시트 전환이다.
+  private let resultTransition = BottomSheetTransition()
   /// 마지막으로 적용한 추천 조건이다.
   private var criteria = RecommendationCriteria()
 
@@ -118,8 +120,14 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
   /// 지도에서 마지막 입력 조건을 다시 연다.
   private func restoreConditions() {
-    guard self.navigation.topViewController === self.browse,
-          let controller = self.makeConditions() else { return }
+    guard self.navigation.topViewController === self.browse else { return }
+    if let sheet = self.resultSheet, self.browse.presentedViewController === sheet {
+      guard !sheet.isBeingPresented, !sheet.isBeingDismissed,
+        sheet.presentedViewController == nil else { return }
+      sheet.dismiss(animated: true) { [weak self] in self?.restoreConditions() }
+      return
+    }
+    guard let controller = self.makeConditions() else { return }
     self.navigation.pushViewController(controller, animated: true)
   }
 
@@ -177,10 +185,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
     /// 지도 위에서 결과 목록을 표시할 시트다.
     let sheet = UINavigationController(rootViewController: results)
-    sheet.modalPresentationStyle = .pageSheet
-    sheet.sheetPresentationController?.detents = [.medium(), .large()]
-    sheet.sheetPresentationController?.prefersGrabberVisible = true
-    sheet.sheetPresentationController?.largestUndimmedDetentIdentifier = .medium
+    sheet.additionalSafeAreaInsets.top = 18
+    self.resultTransition.configure(sheet)
+    self.resultTransition.onClose = { [weak sheet] in sheet?.dismiss(animated: true) }
     self.resultSheet = sheet
     self.browse.present(sheet, animated: true)
   }
@@ -190,6 +197,8 @@ final class RecommendationFavoritesPreview: UITabBarController {
     guard let sheet = self.resultSheet, self.navigation.topViewController === self.browse,
           self.selectedViewController === self.navigation else { return }
     if self.browse.presentedViewController === sheet {
+      guard !sheet.isBeingPresented, !sheet.isBeingDismissed,
+        sheet.presentedViewController == nil else { return }
       sheet.dismiss(animated: true)
     } else if self.browse.presentedViewController == nil {
       self.browse.present(sheet, animated: true)
