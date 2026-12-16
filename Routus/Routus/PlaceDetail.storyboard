@@ -28,15 +28,18 @@
                                                     <accessibilityTraits key="traits" image="YES"/>
                                                 </accessibility>
                                                 <constraints>
-                                                    <constraint firstAttribute="height" secondItem="detail-photo" secondAttribute="width" multiplier="0.71" id="hero-height"/>
+                                                    <constraint firstAttribute="height" secondItem="detail-photo" secondAttribute="width" multiplier="0.74" id="hero-height"/>
                                                 </constraints>
                                             </imageView>
                                             <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-fade">
                                                 <rect key="frame" x="0.0" y="0.0" width="393" height="279"/>
                                             </view>
-                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-paper">
+                                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-paper">
                                                 <rect key="frame" x="0.0" y="253" width="393" height="528"/>
                                                 <subviews>
+                                                    <view userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="place-information-fill">
+                                                        <color key="backgroundColor" name="CardPaper"/>
+                                                    </view>
                                                     <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="place-information" translatesAutoresizingMaskIntoConstraints="NO" id="place-information-background">
                                                         <color key="tintColor" name="CardPaper"/>
                                                     </imageView>
@@ -288,9 +291,13 @@
                                                     </stackView>
                                                 </subviews>
                                                 <constraints>
+                                                    <constraint firstItem="place-information-fill" firstAttribute="top" secondItem="detail-paper" secondAttribute="top" constant="38" id="place-information-fill-top"/>
+                                                    <constraint firstItem="place-information-fill" firstAttribute="leading" secondItem="detail-paper" secondAttribute="leading" id="place-information-fill-leading"/>
+                                                    <constraint firstItem="place-information-fill" firstAttribute="bottom" secondItem="detail-paper" secondAttribute="bottom" id="place-information-fill-bottom"/>
+                                                    <constraint firstItem="place-information-fill" firstAttribute="trailing" secondItem="detail-paper" secondAttribute="trailing" id="place-information-fill-trailing"/>
                                                     <constraint firstItem="place-information-background" firstAttribute="top" secondItem="detail-paper" secondAttribute="top" id="place-information-paper-top"/>
                                                     <constraint firstItem="place-information-background" firstAttribute="leading" secondItem="detail-paper" secondAttribute="leading" id="place-information-paper-leading"/>
-                                                    <constraint firstItem="place-information-background" firstAttribute="bottom" secondItem="detail-paper" secondAttribute="bottom" id="place-information-paper-bottom"/>
+                                                    <constraint firstItem="place-information-background" firstAttribute="height" constant="300" id="place-information-paper-height"/>
                                                     <constraint firstItem="place-information-background" firstAttribute="trailing" secondItem="detail-paper" secondAttribute="trailing" id="place-information-paper-trailing"/>
                                                     <constraint firstItem="detail-body" firstAttribute="bottom" relation="lessThanOrEqual" secondItem="detail-paper" secondAttribute="bottom" constant="-26" id="body-bottom"/>
                                                     <constraint firstItem="detail-body" firstAttribute="bottom" secondItem="detail-paper" secondAttribute="bottom" priority="249" constant="-26" id="body-bottom-fit"/>
@@ -311,7 +318,7 @@
                                             <constraint firstItem="detail-fade" firstAttribute="trailing" secondItem="detail-photo" secondAttribute="trailing" id="fade-trailing"/>
                                             <constraint firstItem="detail-photo" firstAttribute="top" secondItem="detail-content" secondAttribute="top" id="hero-top"/>
                                             <constraint firstItem="detail-paper" firstAttribute="bottom" secondItem="detail-content" secondAttribute="bottom" id="paper-bottom"/>
-                                            <constraint firstItem="detail-paper" firstAttribute="top" secondItem="detail-photo" secondAttribute="bottom" constant="-26" id="paper-overlap"/>
+                                            <constraint firstItem="detail-paper" firstAttribute="top" secondItem="detail-photo" secondAttribute="bottom" constant="-38" id="paper-overlap"/>
                                         </constraints>
                                     </view>
                                 </subviews>
