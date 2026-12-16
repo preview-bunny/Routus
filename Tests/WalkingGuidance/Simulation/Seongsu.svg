@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 386" width="740" height="386" role="img">
+  <title>성수역에서 조각 키친까지의 모의 보행 경로와 이탈 구간</title>
+  <rect width="740" height="386" rx="20" fill="#f4f7f6"/>
+  <g font-family="Apple SD Gothic Neo, sans-serif" fill="#163d38">
+    <text x="34" y="44" font-size="22" font-weight="bold">성수역 모의 보행  ·  GPX 10개 지점</text>
+    <path d="M535 328 V198 H378 V67" fill="none" stroke="#1c65d6" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M456 198 V276" stroke="#d86024" stroke-width="6" stroke-dasharray="8 5"/>
+    <path d="M526 250 l9 -14 9 14 M506 189 l-14 9 14 9 M369 140 l9 -14 9 14" fill="#1c65d6"/>
+    <g stroke="white" stroke-width="3">
+      <circle cx="535" cy="328" r="11" fill="#13835d"/>
+      <circle cx="378" cy="67" r="11" fill="#d53e47"/>
+      <circle cx="456" cy="276" r="9" fill="#d86024"/>
+      <circle cx="456" cy="198" r="8" fill="#1c65d6"/>
+    </g>
+    <g font-size="17">
+      <text x="557" y="334">출발 · 성수역</text>
+      <text x="400" y="73">도착 · [가상] 조각 키친</text>
+      <text x="557" y="204">좌회전</text>
+      <text x="304" y="204">우회전</text>
+      <text x="434" y="181">복귀</text>
+      <text x="440" y="282" text-anchor="end" fill="#af4311">약 67m 이탈</text>
+      <path d="M35 125 H75" stroke="#1c65d6" stroke-width="6"/>
+      <text x="88" y="131">기준 경로</text>
+      <path d="M35 161 H75" stroke="#d86024" stroke-width="5" stroke-dasharray="7 4"/>
+      <text x="88" y="167">이탈 후 같은 길로 복귀</text>
+      <text x="34" y="350" fill="#536d68" font-size="15">시뮬레이터 검증용 좌표 · 실제 보행로와 다를 수 있음</text>
+    </g>
+  </g>
+</svg>

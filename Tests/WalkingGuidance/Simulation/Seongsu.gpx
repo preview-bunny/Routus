@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Routus" xmlns="http://www.topografix.com/GPX/1/1">
+  <wpt lat="37.544500" lon="127.056000"><name>출발</name></wpt>
+  <wpt lat="37.545000" lon="127.056000"><name>직진</name></wpt>
+  <wpt lat="37.545500" lon="127.056000"><name>좌회전</name></wpt>
+  <wpt lat="37.545500" lon="127.055240"><name>분기</name></wpt>
+  <wpt lat="37.544900" lon="127.055240"><name>이탈</name></wpt>
+  <wpt lat="37.545500" lon="127.055240"><name>복귀</name></wpt>
+  <wpt lat="37.545500" lon="127.054480"><name>우회전</name></wpt>
+  <wpt lat="37.546000" lon="127.054480"><name>마지막 직진</name></wpt>
+  <wpt lat="37.546300" lon="127.054480"><name>도착권 진입</name></wpt>
+  <wpt lat="37.546509" lon="127.054480"><name>조각 키친</name></wpt>
+</gpx>
