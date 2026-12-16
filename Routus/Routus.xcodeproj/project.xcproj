@@ -21,6 +21,7 @@
     },
   ],
   "files": [
+    { "path": "../성수.gpx" },
     {
       "kind": "folder",
       "path": "Routus",

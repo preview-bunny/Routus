@@ -28,6 +28,16 @@ Routus는 자투리 시간에 주변에서 할 수 있는 활동과 장소를 �
 - 데이터 영구 저장
 - 코드 컨벤션 준수
 
+## 시뮬레이터 위치 설정
+
+`Routus` 실행 스킴의 기본 위치는 [성수.gpx](성수.gpx)에 지정되어 있습니다. Xcode에서 iOS 시뮬레이터를 선택하고 실행하면 위도 `37.544440`, 경도 `127.056110`을 테스트 위치로 사용합니다.
+
+1. Xcode에서 `Product → Scheme → Edit Scheme… → Run → Options`를 엽니다.
+2. `Allow Location Simulation`을 켜고 `Default Location`에서 `성수`를 선택합니다.
+3. 처음 실행할 때 iOS 위치 권한 팝업에서 `앱을 사용하는 동안 허용`을 선택합니다. 이전에 거부했다면 앱의 `설정 열기`에서 위치 접근을 허용합니다.
+
+[Apple 공식 문서 — Xcode 실행 스킴 설정](https://developer.apple.com/documentation/xcode/customizing-the-build-schemes-for-a-project)
+
 ## 주요 기능
 추후 작성 예정
 
