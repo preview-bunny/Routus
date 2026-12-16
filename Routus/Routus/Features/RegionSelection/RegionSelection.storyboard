@@ -28,6 +28,15 @@
 <rect key="frame" x="0" y="426" width="393" height="426"/>
 <accessibility key="accessibilityConfiguration" identifier="RegionSelectionSheet" isElement="NO"/>
 <subviews>
+<button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="RegionSheetHandle">
+<rect key="frame" x="160" y="0" width="72" height="28"/>
+<color key="tintColor" systemColor="secondaryLabelColor"/>
+<state key="normal" image="minus" catalog="system"/>
+<accessibility key="accessibilityConfiguration" label="지역 선택 시트 높이 변경"/>
+<connections>
+<action selector="toggleSheetHeight:" destination="XKz-8a-Ivf" eventType="touchUpInside" id="RegionSheetHandleAction"/>
+</connections>
+</button>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="검색 지역 선택" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mGV-jU-b8e">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleTitle3"/>
@@ -126,7 +135,7 @@
 <viewLayoutGuide key="safeArea" id="RegionSheetSafeArea"/>
 <color key="backgroundColor" name="CardPaper"/>
 <constraints>
-<constraint firstItem="mGV-jU-b8e" firstAttribute="top" secondItem="RegionSelectionSheet" secondAttribute="top" constant="24" id="orj-Ts-LqX"/>
+<constraint firstItem="mGV-jU-b8e" firstAttribute="top" secondItem="RegionSelectionSheet" secondAttribute="top" constant="32" id="orj-Ts-LqX"/>
 <constraint firstItem="mGV-jU-b8e" firstAttribute="leading" secondItem="RegionSelectionSheet" secondAttribute="leading" constant="20" id="KB2-SR-dLA"/>
 <constraint firstItem="tW9-Ki-Bvt" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-12" id="9wK-lj-q4I"/>
 <constraint firstItem="tW9-Ki-Bvt" firstAttribute="centerY" secondItem="mGV-jU-b8e" secondAttribute="centerY" id="FUA-7i-UKe"/>
@@ -142,12 +151,20 @@
 <constraint firstItem="iyz-4E-eBw" firstAttribute="trailing" secondItem="RegionSelectionSheet" secondAttribute="trailing" constant="-32" id="Wq3-qn-ydM"/>
 <constraint firstItem="m3g-YT-3A5" firstAttribute="centerX" secondItem="RegionSelectionSheet" secondAttribute="centerX" id="41I-uV-3He"/>
 <constraint firstItem="m3g-YT-3A5" firstAttribute="top" secondItem="F1F-jG-zXw" secondAttribute="bottom" constant="32" id="Z2H-JT-dEJ"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="top" secondItem="RegionSelectionSheet" secondAttribute="top" id="RegionHandleTop"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="centerX" secondItem="RegionSelectionSheet" secondAttribute="centerX" id="RegionHandleCenter"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="width" constant="72" id="RegionHandleWidth"/>
+<constraint firstItem="RegionSheetHandle" firstAttribute="height" constant="28" id="RegionHandleHeight"/>
 </constraints>
 </view>
 </subviews>
 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
 <constraints>
-<constraint firstItem="RegionSelectionSheet" firstAttribute="top" secondItem="bwQ-NM-PTO" secondAttribute="top" id="RegionSheetTop"/>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="top" secondItem="bwQ-NM-PTO" secondAttribute="top" id="RegionBackdropTop"/>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="leading" secondItem="bwQ-NM-PTO" secondAttribute="leading" id="RegionBackdropLeading"/>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="trailing" secondItem="bwQ-NM-PTO" secondAttribute="trailing" id="RegionBackdropTrailing"/>
+<constraint firstItem="RegionSheetBackdrop" firstAttribute="bottom" secondItem="bwQ-NM-PTO" secondAttribute="bottom" id="RegionBackdropBottom"/>
+<constraint firstItem="RegionSelectionSheet" firstAttribute="height" constant="426" id="RegionSheetHeight"/>
 <constraint firstItem="RegionSelectionSheet" firstAttribute="leading" secondItem="bwQ-NM-PTO" secondAttribute="leading" id="RegionSheetLeading"/>
 <constraint firstItem="RegionSelectionSheet" firstAttribute="trailing" secondItem="bwQ-NM-PTO" secondAttribute="trailing" id="RegionSheetTrailing"/>
 <constraint firstItem="RegionSelectionSheet" firstAttribute="bottom" secondItem="bwQ-NM-PTO" secondAttribute="bottom" id="RegionSheetBottom"/>
@@ -155,6 +172,9 @@
 </view>
 <navigationItem key="navigationItem" id="ccj-LV-b0x"/>
 <connections>
+<outlet property="sheetView" destination="RegionSelectionSheet" id="RegionSheetViewOutlet"/>
+<outlet property="sheetHeightConstraint" destination="RegionSheetHeight" id="RegionSheetHeightOutlet"/>
+<outlet property="sheetHandleButton" destination="RegionSheetHandle" id="RegionSheetHandleOutlet"/>
 <outlet property="searchTextField" destination="zDi-oc-vgW" id="OCe-ew-x9R"/>
 <outlet property="resultsTableView" destination="6TC-2V-DzC" id="j5C-py-uXR"/>
 <outlet property="messageLabel" destination="iyz-4E-eBw" id="XaO-vh-l4S"/>
@@ -167,6 +187,7 @@
 </scene>
 </scenes>
 <resources>
+<image name="minus" catalog="system" width="16" height="4"/>
 <namedColor name="BackgroundCream"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <namedColor name="BrandGreen"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <namedColor name="CardLightGreen"><color red="0.91" green="0.937" blue="0.796" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
