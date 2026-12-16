@@ -53,7 +53,7 @@ struct SamplePlaceSearchService: PlaceSearchService {
     let recommends: Bool
 
     switch request {
-    case let .conditions(center, term, selectedFilters):
+    case let .conditions(center, term, selectedFilters, _):
       (origin, keyword, filters, recommends) = (center, term, selectedFilters, true)
     case let .keyword(center, term, selectedFilters):
       (origin, keyword, filters, recommends) = (center, term, selectedFilters, false)

@@ -19,6 +19,15 @@ struct RecommendationCriteria: Equatable {
     )
   }
 
+  /// 선택한 남은 시간과 활동을 서버 요청 형식으로 바꾼다.
+  var recommendationPreferences: RecommendationPreferences? {
+    guard self.time != nil || !self.activities.isEmpty else { return nil }
+    return RecommendationPreferences(
+      availableTime: self.time?.serverCode,
+      activityTypes: self.activities.isEmpty ? nil : self.activities.map(\.serverCode).sorted()
+    )
+  }
+
   /// 추천 활동에 사용할 수 있는 시간 구간을 나타낸다.
   enum AvailableTime: Int, CaseIterable {
     /// 사용 가능한 시간이 30분인 조건이다.
@@ -27,6 +36,15 @@ struct RecommendationCriteria: Equatable {
     case oneHour
     /// 시간 상한을 적용하지 않는 두 시간 이상 조건이다.
     case twoHoursOrMore
+
+    /// 서버에 전달하는 남은 시간 코드다.
+    var serverCode: String {
+      switch self {
+      case .thirtyMinutes: return "30_minutes"
+      case .oneHour: return "one_hour"
+      case .twoHoursOrMore: return "two_hours_or_more"
+      }
+    }
 
     /// 활동에 허용하는 최대 시간이며 단위는 초다.
     var maximumSeconds: Int? {
@@ -80,6 +98,18 @@ struct RecommendationCriteria: Equatable {
     case walk
     /// 먹거리 활동을 나타낸다.
     case food
+
+    /// 서버에 전달하는 활동 종류 코드다.
+    var serverCode: String {
+      switch self {
+      case .rest: return "rest"
+      case .date: return "date"
+      case .solo: return "solo"
+      case .culture: return "culture"
+      case .walk: return "walk"
+      case .food: return "food"
+      }
+    }
   }
 }
 

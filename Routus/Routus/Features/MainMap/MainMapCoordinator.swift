@@ -432,7 +432,8 @@ final class MainMapCoordinator: NSObject {
       self.searchAfterReturn = .conditions(
         center: self.viewModel.searchCenter,
         keyword: nil,
-        filters: criteria.filters
+        filters: criteria.filters,
+        preferences: criteria.recommendationPreferences
       )
       self.navigationController.popToRootViewController(animated: true)
     }

@@ -117,7 +117,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-002",
@@ -156,7 +168,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-003",
@@ -193,7 +217,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-004",
@@ -232,7 +268,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-005",
@@ -271,7 +319,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-006",
@@ -308,7 +368,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-007",
@@ -346,7 +418,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-008",
@@ -385,7 +469,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-009",
@@ -422,7 +518,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-010",
@@ -461,7 +569,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-011",
@@ -500,7 +620,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-012",
@@ -537,7 +669,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-013",
@@ -576,7 +720,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-014",
@@ -614,7 +770,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-015",
@@ -651,7 +819,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-016",
@@ -690,7 +870,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-017",
@@ -729,7 +921,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-018",
@@ -766,7 +970,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-019",
@@ -805,7 +1021,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-020",
@@ -844,7 +1072,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-021",
@@ -880,7 +1120,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-022",
@@ -919,7 +1171,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-023",
@@ -958,7 +1222,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-024",
@@ -995,7 +1271,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-025",
@@ -1034,7 +1322,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-026",
@@ -1073,7 +1373,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-027",
@@ -1110,7 +1422,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-028",
@@ -1148,7 +1472,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-029",
@@ -1187,7 +1523,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-030",
@@ -1224,7 +1572,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-031",
@@ -1263,7 +1623,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-032",
@@ -1302,7 +1674,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-033",
@@ -1339,7 +1723,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-034",
@@ -1378,7 +1774,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-035",
@@ -1416,7 +1824,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-036",
@@ -1453,7 +1873,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-037",
@@ -1492,7 +1924,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-038",
@@ -1531,7 +1975,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-039",
@@ -1568,7 +2024,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-040",
@@ -1607,7 +2075,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-041",
@@ -1646,7 +2126,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-042",
@@ -1682,7 +2174,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-043",
@@ -1721,7 +2225,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-044",
@@ -1760,7 +2276,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-045",
@@ -1797,7 +2325,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-046",
@@ -1836,7 +2376,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-047",
@@ -1875,7 +2427,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-048",
@@ -1912,7 +2476,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-049",
@@ -1950,7 +2526,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-cafe-050",
@@ -1989,7 +2577,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "음료 마시며 쉬기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "차 마시며 대화하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-001",
@@ -2026,7 +2626,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-002",
@@ -2061,7 +2673,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-003",
@@ -2100,7 +2724,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-004",
@@ -2137,7 +2773,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-005",
@@ -2172,7 +2820,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-006",
@@ -2210,7 +2870,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-007",
@@ -2247,7 +2919,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-008",
@@ -2282,7 +2966,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-009",
@@ -2321,7 +3017,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-010",
@@ -2358,7 +3066,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-011",
@@ -2393,7 +3113,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-012",
@@ -2432,7 +3164,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-013",
@@ -2468,7 +3212,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-014",
@@ -2503,7 +3259,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-015",
@@ -2542,7 +3310,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-016",
@@ -2579,7 +3359,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-017",
@@ -2614,7 +3406,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-018",
@@ -2653,7 +3457,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-019",
@@ -2690,7 +3506,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-020",
@@ -2724,7 +3552,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-021",
@@ -2763,7 +3603,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-022",
@@ -2800,7 +3652,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-023",
@@ -2835,7 +3699,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-024",
@@ -2874,7 +3750,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-025",
@@ -2911,7 +3799,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-026",
@@ -2946,7 +3846,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-027",
@@ -2984,7 +3896,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-028",
@@ -3021,7 +3945,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-029",
@@ -3056,7 +3992,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-030",
@@ -3095,7 +4043,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-031",
@@ -3132,7 +4092,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-032",
@@ -3167,7 +4139,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-033",
@@ -3206,7 +4190,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-034",
@@ -3242,7 +4238,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-035",
@@ -3277,7 +4285,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-036",
@@ -3316,7 +4336,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-037",
@@ -3353,7 +4385,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-038",
@@ -3388,7 +4432,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-039",
@@ -3427,7 +4483,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-040",
@@ -3464,7 +4532,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-041",
@@ -3498,7 +4578,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-042",
@@ -3537,7 +4629,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-043",
@@ -3574,7 +4678,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-044",
@@ -3609,7 +4725,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-045",
@@ -3648,7 +4776,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-046",
@@ -3685,7 +4825,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-047",
@@ -3720,7 +4872,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-048",
@@ -3758,7 +4922,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-049",
@@ -3795,7 +4971,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-restaurant-050",
@@ -3830,7 +5018,19 @@
           "sun": []
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "food",
+          "name": "간단히 식사하기",
+          "durationMinutes": 35
+        },
+        {
+          "type": "date",
+          "name": "함께 식사하기",
+          "durationMinutes": 55
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-001",
@@ -3869,7 +5069,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-002",
@@ -3908,7 +5120,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-003",
@@ -3943,7 +5167,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-004",
@@ -3982,7 +5218,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-005",
@@ -4020,7 +5268,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-006",
@@ -4055,7 +5315,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-007",
@@ -4094,7 +5366,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-008",
@@ -4133,7 +5417,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-009",
@@ -4168,7 +5464,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-010",
@@ -4207,7 +5515,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-011",
@@ -4246,7 +5566,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-012",
@@ -4280,7 +5612,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-013",
@@ -4319,7 +5663,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-014",
@@ -4358,7 +5714,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-015",
@@ -4393,7 +5761,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-016",
@@ -4432,7 +5812,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-017",
@@ -4471,7 +5863,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-018",
@@ -4506,7 +5910,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-019",
@@ -4544,7 +5960,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-020",
@@ -4583,7 +6011,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-021",
@@ -4618,7 +6058,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-022",
@@ -4657,7 +6109,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-023",
@@ -4696,7 +6160,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-024",
@@ -4731,7 +6207,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-025",
@@ -4770,7 +6258,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-026",
@@ -4808,7 +6308,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-027",
@@ -4843,7 +6355,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-028",
@@ -4882,7 +6406,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-029",
@@ -4921,7 +6457,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-030",
@@ -4956,7 +6504,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-031",
@@ -4995,7 +6555,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-032",
@@ -5034,7 +6606,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-033",
@@ -5068,7 +6652,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-034",
@@ -5107,7 +6703,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-035",
@@ -5146,7 +6754,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-036",
@@ -5181,7 +6801,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-037",
@@ -5220,7 +6852,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-038",
@@ -5259,7 +6903,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-039",
@@ -5294,7 +6950,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-040",
@@ -5332,7 +7000,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-041",
@@ -5371,7 +7051,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-042",
@@ -5406,7 +7098,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-043",
@@ -5445,7 +7149,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-044",
@@ -5484,7 +7200,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-045",
@@ -5519,7 +7247,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-046",
@@ -5558,7 +7298,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-047",
@@ -5596,7 +7348,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-048",
@@ -5631,7 +7395,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-049",
@@ -5670,7 +7446,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-bookstore-050",
@@ -5709,7 +7497,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "solo",
+          "name": "책 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "culture",
+          "name": "관심 분야 책 읽기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-001",
@@ -5748,7 +7548,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-002",
@@ -5787,7 +7599,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-003",
@@ -5826,7 +7650,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-004",
@@ -5864,7 +7700,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-005",
@@ -5903,7 +7751,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-006",
@@ -5942,7 +7802,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-007",
@@ -5981,7 +7853,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-008",
@@ -6020,7 +7904,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-009",
@@ -6059,7 +7955,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-010",
@@ -6098,7 +8006,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-011",
@@ -6136,7 +8056,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-012",
@@ -6175,7 +8107,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-013",
@@ -6214,7 +8158,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-014",
@@ -6253,7 +8209,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-015",
@@ -6292,7 +8260,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-016",
@@ -6331,7 +8311,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-017",
@@ -6370,7 +8362,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-018",
@@ -6408,7 +8412,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-019",
@@ -6447,7 +8463,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-020",
@@ -6486,7 +8514,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-021",
@@ -6525,7 +8565,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-022",
@@ -6564,7 +8616,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-023",
@@ -6603,7 +8667,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-024",
@@ -6642,7 +8718,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-025",
@@ -6680,7 +8768,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-026",
@@ -6719,7 +8819,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-027",
@@ -6758,7 +8870,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-028",
@@ -6797,7 +8921,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-029",
@@ -6836,7 +8972,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-030",
@@ -6875,7 +9023,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-031",
@@ -6914,7 +9074,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-032",
@@ -6952,7 +9124,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-033",
@@ -6991,7 +9175,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-034",
@@ -7030,7 +9226,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-035",
@@ -7069,7 +9277,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-036",
@@ -7108,7 +9328,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-037",
@@ -7147,7 +9379,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-038",
@@ -7186,7 +9430,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-039",
@@ -7224,7 +9480,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-040",
@@ -7263,7 +9531,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-041",
@@ -7302,7 +9582,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-042",
@@ -7341,7 +9633,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-043",
@@ -7380,7 +9684,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-044",
@@ -7419,7 +9735,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-045",
@@ -7458,7 +9786,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-046",
@@ -7496,7 +9836,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-047",
@@ -7535,7 +9887,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-048",
@@ -7574,7 +9938,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 25
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-049",
@@ -7613,7 +9989,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 30
+        }
+      ]
     },
     {
       "id": "mock-seongsu-park-050",
@@ -7652,7 +10040,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "walk",
+          "name": "가볍게 산책하기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "rest",
+          "name": "야외에서 쉬기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-001",
@@ -7691,7 +10091,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-002",
@@ -7726,7 +10138,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-003",
@@ -7762,7 +10186,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-004",
@@ -7801,7 +10237,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-005",
@@ -7836,7 +10284,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-006",
@@ -7873,7 +10333,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-007",
@@ -7912,7 +10384,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-008",
@@ -7947,7 +10431,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-009",
@@ -7984,7 +10480,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-010",
@@ -8022,7 +10530,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-011",
@@ -8057,7 +10577,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-012",
@@ -8094,7 +10626,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-013",
@@ -8133,7 +10677,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-014",
@@ -8168,7 +10724,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-015",
@@ -8205,7 +10773,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-016",
@@ -8244,7 +10824,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-017",
@@ -8278,7 +10870,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-018",
@@ -8315,7 +10919,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-019",
@@ -8354,7 +10970,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-020",
@@ -8389,7 +11017,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-021",
@@ -8426,7 +11066,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-022",
@@ -8465,7 +11117,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-023",
@@ -8500,7 +11164,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-024",
@@ -8536,7 +11212,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-025",
@@ -8575,7 +11263,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-026",
@@ -8610,7 +11310,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-027",
@@ -8647,7 +11359,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-028",
@@ -8686,7 +11410,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-029",
@@ -8721,7 +11457,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-030",
@@ -8758,7 +11506,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-031",
@@ -8796,7 +11556,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-032",
@@ -8831,7 +11603,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-033",
@@ -8868,7 +11652,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-034",
@@ -8907,7 +11703,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-035",
@@ -8942,7 +11750,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-036",
@@ -8979,7 +11799,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-037",
@@ -9018,7 +11850,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-038",
@@ -9052,7 +11896,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-039",
@@ -9089,7 +11945,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-040",
@@ -9128,7 +11996,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-041",
@@ -9163,7 +12043,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-042",
@@ -9200,7 +12092,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-043",
@@ -9239,7 +12143,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-044",
@@ -9274,7 +12190,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-045",
@@ -9310,7 +12238,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-046",
@@ -9349,7 +12289,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-047",
@@ -9384,7 +12336,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-048",
@@ -9421,7 +12385,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-049",
@@ -9460,7 +12436,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-gallery-050",
@@ -9495,7 +12483,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "전시 일부 둘러보기",
+          "durationMinutes": 30
+        },
+        {
+          "type": "solo",
+          "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-001",
@@ -9534,7 +12534,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-002",
@@ -9572,7 +12584,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-003",
@@ -9603,7 +12627,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-004",
@@ -9642,7 +12678,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-005",
@@ -9681,7 +12729,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-006",
@@ -9712,7 +12772,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-007",
@@ -9751,7 +12823,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-008",
@@ -9790,7 +12874,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-009",
@@ -9820,7 +12916,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-010",
@@ -9859,7 +12967,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-011",
@@ -9898,7 +13018,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-012",
@@ -9929,7 +13061,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-013",
@@ -9968,7 +13112,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-014",
@@ -10007,7 +13163,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-015",
@@ -10038,7 +13206,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-016",
@@ -10076,7 +13256,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-017",
@@ -10115,7 +13307,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-018",
@@ -10146,7 +13350,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-019",
@@ -10185,7 +13401,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-020",
@@ -10224,7 +13452,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-021",
@@ -10255,7 +13495,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-022",
@@ -10294,7 +13546,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-023",
@@ -10332,7 +13596,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-024",
@@ -10363,7 +13639,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-025",
@@ -10402,7 +13690,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-026",
@@ -10441,7 +13741,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-027",
@@ -10472,7 +13784,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-028",
@@ -10511,7 +13835,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-029",
@@ -10550,7 +13886,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-030",
@@ -10580,7 +13928,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-031",
@@ -10619,7 +13979,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-032",
@@ -10658,7 +14030,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-033",
@@ -10689,7 +14073,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-034",
@@ -10728,7 +14124,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-035",
@@ -10767,7 +14175,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-036",
@@ -10798,7 +14218,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-037",
@@ -10836,7 +14268,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-038",
@@ -10875,7 +14319,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-039",
@@ -10906,7 +14362,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-040",
@@ -10945,7 +14413,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-041",
@@ -10984,7 +14464,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-042",
@@ -11015,7 +14507,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-043",
@@ -11054,7 +14558,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-044",
@@ -11092,7 +14608,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-045",
@@ -11123,7 +14651,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-046",
@@ -11162,7 +14702,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-047",
@@ -11201,7 +14753,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-048",
@@ -11232,7 +14796,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 15
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 35
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-049",
@@ -11271,7 +14847,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 20
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 40
+        }
+      ]
     },
     {
       "id": "mock-seongsu-popup-050",
@@ -11310,7 +14898,19 @@
           ]
         }
       },
-      "isMock": true
+      "isMock": true,
+      "activities": [
+        {
+          "type": "culture",
+          "name": "팝업 둘러보기",
+          "durationMinutes": 25
+        },
+        {
+          "type": "date",
+          "name": "함께 팝업 체험하기",
+          "durationMinutes": 45
+        }
+      ]
     }
   ],
   "events": [
