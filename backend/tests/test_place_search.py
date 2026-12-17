@@ -43,6 +43,7 @@ class PlaceSearchTests(unittest.TestCase):
         )
         self.log = patches.enter_context(patch.object(lambda_function, "log_recommendation"))
         self.gemini_inputs = []
+        self.gemini_statuses = []
         self.weather_code = 0
         self.weather_error = None
         self.walking_times = {}
@@ -77,8 +78,12 @@ class PlaceSearchTests(unittest.TestCase):
 
         self.assertEqual(url.hostname, "generativelanguage.googleapis.com")
         body = json.loads(request.data)
+        self.assertEqual(body["generationConfig"]["maxOutputTokens"], 4096)
         gemini_input = json.loads(body["contents"][0]["parts"][0]["text"])
         self.gemini_inputs.append(gemini_input)
+        if self.gemini_statuses:
+            status = self.gemini_statuses.pop(0)
+            raise HTTPError(request.full_url, status, "unavailable", {}, io.BytesIO())
         recommendations = [
             {"placeID": candidate["placeID"], "reason": RECOMMENDATION["reason"],
              "activityName": candidate.get("plannedActivity", {}).get("name", RECOMMENDATION["activityName"])}
@@ -91,7 +96,7 @@ class PlaceSearchTests(unittest.TestCase):
         response.status = 200
         return response
 
-    def search(self, local_time, data, *, mode="conditions", **fields):
+    def invoke_search(self, local_time, data, *, mode="conditions", context=None, **fields):
         self.s3.reset_mock()
         self.upstream.reset_mock()
         self.log.reset_mock()
@@ -101,11 +106,22 @@ class PlaceSearchTests(unittest.TestCase):
         self.s3.get_object.return_value = {"Body": io.StringIO(json.dumps(data))}
 
         request = {"mode": mode, "center": CENTER, **fields}
-        result = lambda_function.lambda_handler({"body": json.dumps(request)}, None)
+        result = lambda_function.lambda_handler({"body": json.dumps(request)}, context)
 
-        self.assertEqual(result["statusCode"], 200, result["body"])
         self.s3.get_object.assert_called_once_with(Bucket="test-places", Key="demo/seongsu.json")
+        return result
+
+    def search(self, local_time, data, **fields):
+        result = self.invoke_search(local_time, data, **fields)
+        self.assertEqual(result["statusCode"], 200, result["body"])
         return json.loads(result["body"])["places"]
+
+    def logged_stages(self):
+        return {
+            entry.kwargs["stage"]: entry.kwargs
+            for entry in self.log.call_args_list
+            if entry.args[1] == "search_stage"
+        }
 
     def assert_recommendations(self, places, expected_ids):
         self.assertEqual([p["id"] for p in places], expected_ids)
@@ -209,6 +225,7 @@ class PlaceSearchTests(unittest.TestCase):
                 self.assert_recommendations(self.search("2026-12-16T15:00", data), ["outdoor", "indoor"])
                 self.assertNotIn("weather", self.gemini_inputs[0])
                 self.log.assert_any_call(None, "weather_unavailable")
+                self.assertEqual(self.logged_stages()["weather"]["status"], "unavailable")
 
     def test_empty_result_skips_weather_and_gemini(self):
         data = {"places": [place("priced", "유료 장소", details={"priceKRWPerPerson": 8000})]}
@@ -216,6 +233,9 @@ class PlaceSearchTests(unittest.TestCase):
 
         self.assertEqual(places, [])
         self.upstream.assert_not_called()
+        self.assertEqual(list(self.logged_stages()), ["s3"])
+        self.log.assert_any_call(None, "empty_result", httpStatus=200, placeCount=0,
+                                 emptyReason="no_matching_places")
 
     def test_time_includes_walking_and_only_passes_the_fitting_activity(self):
         short = {"name": "전시 일부 관람", "type": "culture", "durationMinutes": 20}
@@ -277,3 +297,98 @@ class PlaceSearchTests(unittest.TestCase):
             })
         self.assertEqual([p["id"] for p in places], ["1", "2"])
         self.assertEqual(self.upstream.call_count, 4)
+        stages = self.logged_stages()
+        self.assertEqual(list(stages), ["s3", "weather", "kakao_walking", "gemini"])
+        for stage, expected_in, expected_out in (
+            ("s3", None, 3), ("weather", 3, 3), ("kakao_walking", 3, 2), ("gemini", 2, 2),
+        ):
+            with self.subTest(stage=stage):
+                self.assertEqual(stages[stage]["candidateCountIn"], expected_in)
+                self.assertEqual(stages[stage]["candidateCountOut"], expected_out)
+                self.assertGreaterEqual(stages[stage]["elapsedMs"], 0)
+        self.assertEqual(stages["kakao_walking"]["notEvaluatedCount"], 1)
+        self.assertEqual(stages["kakao_walking"]["routeFailedCount"], 0)
+
+    def test_empty_time_results_distinguish_unavailable_routes_from_over_limit(self):
+        activity = {"name": "관람", "type": "culture", "durationMinutes": 20}
+        near = place("near", "전시장", latitude_offset=0.001, activities=[activity])
+        far = place("far", "다른 전시장", latitude_offset=0.002, activities=[activity])
+        for times, reason, failed, over_time in (
+            ((601, 602), "no_places_within_available_time", 0, 2),
+            ((TimeoutError(), TimeoutError()), "walking_lookup_failed", 2, 0),
+            ((601, TimeoutError()), "walking_lookup_incomplete", 1, 1),
+        ):
+            with self.subTest(reason=reason):
+                self.walking_times = dict(zip((near["latitude"], far["latitude"]), times))
+                places = self.search(
+                    "2026-12-16T15:00", {"places": [near, far]},
+                    recommendationPreferences={"availableTime": "30_minutes"},
+                )
+
+                self.assertEqual(places, [])
+                walking = self.logged_stages()["kakao_walking"]
+                self.assertEqual(walking["routeFailedCount"], failed)
+                self.assertEqual(walking["overTimeCount"], over_time)
+                self.assertEqual(walking["candidateCountOut"], 0)
+                self.assertNotIn("gemini", self.logged_stages())
+                self.log.assert_any_call(None, "empty_result", httpStatus=200, placeCount=0,
+                                         emptyReason=reason)
+
+    def test_gemini_retries_one_503_only_when_time_remains(self):
+        data = {"places": [place("venue", "전시장")]}
+        for statuses, lambda_ms, first_call_seconds, expected_http, attempts, skipped in (
+            ([503], 25_000, 2, 200, 2, False),
+            ([503, 503], 25_000, 2, 502, 2, False),
+            ([503], 7_000, 1, 502, 1, True),
+            ([503], 25_000, 7, 502, 1, True),
+            ([429], 25_000, 1, 502, 1, False),
+        ):
+            with self.subTest(statuses=statuses, lambda_ms=lambda_ms, seconds=first_call_seconds):
+                self.gemini_statuses = list(statuses)
+                context = Mock(aws_request_id="test-request")
+                context.get_remaining_time_in_millis.return_value = lambda_ms
+                now = 100.0
+                timeouts = []
+                requests = []
+
+                def advance(seconds):
+                    nonlocal now
+                    now += seconds
+
+                def upstream(request, *, timeout):
+                    if not isinstance(request, str):
+                        requests.append(request.data)
+                        timeouts.append(timeout)
+                        if len(timeouts) == 1:
+                            advance(first_call_seconds)
+                    return self.open_upstream(request, timeout=timeout)
+
+                self.upstream.side_effect = upstream
+                with (
+                    patch.object(lambda_function, "monotonic", side_effect=lambda: now),
+                    patch.object(lambda_function, "sleep", side_effect=advance) as sleep,
+                ):
+                    result = self.invoke_search("2026-12-16T15:00", data, context=context)
+
+                self.assertEqual(result["statusCode"], expected_http)
+                self.assertEqual(len(requests), attempts)
+                self.assertEqual(self.upstream.call_count, attempts + 1)
+                self.assertEqual(timeouts[0], min(12, lambda_ms / 1000 - 1))
+                logged = {entry.args[1] for entry in self.log.call_args_list}
+                self.assertEqual("gemini_retry_skipped" in logged, skipped)
+                if attempts == 2:
+                    self.assertEqual(requests[0], requests[1])
+                    self.assertEqual(timeouts[1], timeouts[0] - first_call_seconds - 0.5)
+                    sleep.assert_called_once_with(0.5)
+                    self.assertIn("gemini_retry", logged)
+                else:
+                    sleep.assert_not_called()
+                body = json.loads(result["body"])
+                if expected_http == 200:
+                    self.assertEqual(body["places"][0]["recommendation"], RECOMMENDATION)
+                    self.log.assert_any_call(
+                        context, "gemini_http_response", attempt=2, geminiResponseID=None,
+                        httpStatus=200, finishReason="STOP", placeCount=1,
+                    )
+                else:
+                    self.assertEqual(body["error"]["code"], "recommendation_unavailable")

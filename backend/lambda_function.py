@@ -2,13 +2,14 @@ import json
 import logging
 import os
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import date, datetime
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
-from time import monotonic
+from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -48,6 +49,9 @@ GEMINI_GENERATE_CONTENT_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 )
 GEMINI_TIMEOUT_SECONDS = 12
+GEMINI_RETRY_DELAY_SECONDS = 0.5
+GEMINI_RETRY_MIN_SECONDS = 5
+LAMBDA_RESPONSE_BUFFER_SECONDS = 1
 
 RECOMMENDATION_SCHEMA = {
     "type": "object",
@@ -328,12 +332,13 @@ def place_activities(place):
 
 
 def walking_time_seconds(origin, place, api_key, deadline):
+    """도보 시간(초)과 후보별 조회 상태를 반환합니다."""
     destination = place["latitude"], place["longitude"]
     if origin == destination:
-        return 0
+        return 0, "same_location"
     timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
     if timeout <= 0:
-        return None
+        return None, "not_evaluated"
     query = urlencode({
         "start_y": origin[0], "start_x": origin[1],
         "end_y": destination[0], "end_x": destination[1],
@@ -343,15 +348,17 @@ def walking_time_seconds(origin, place, api_key, deadline):
         with urlopen(request, timeout=timeout) as upstream:
             data = json.load(upstream)
         if data.get("status") != "OK":
-            return None
+            return None, "failed"
         seconds = data["route"]["properties"]["totalTime"]
     except HTTPError as error:
         if error.fp is not None:
             error.close()
-        return None
+        return None, "failed"
     except (AttributeError, HTTPException, OSError, ValueError, KeyError, TypeError):
-        return None
-    return seconds if type(seconds) is int and seconds > 0 else None
+        return None, "failed"
+    if type(seconds) is not int or seconds <= 0:
+        return None, "failed"
+    return seconds, "resolved"
 
 
 def prioritize_matches(matches, options_by_place, activity_types, is_raining):
@@ -364,11 +371,12 @@ def prioritize_matches(matches, options_by_place, activity_types, is_raining):
 
 
 def match_available_time(matches, options_by_place, origin, limit_seconds, activity_types, api_key):
-    matches = [match for match in matches if options_by_place[match[1]["id"]]]
+    candidate_count = len(matches)
     matches = matches[:WALKING_ROUTE_LIMIT]
     deadline = monotonic() + WALKING_ROUTE_BUDGET_SECONDS
     accepted = []
     planned = {}
+    outcomes = Counter()
     with ThreadPoolExecutor(max_workers=WALKING_ROUTE_WORKERS) as executor:
         for start in range(0, len(matches), WALKING_ROUTE_WORKERS):
             if monotonic() >= deadline or len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
@@ -377,7 +385,8 @@ def match_available_time(matches, options_by_place, origin, limit_seconds, activ
             times = executor.map(
                 lambda match: walking_time_seconds(origin, match[1], api_key, deadline), batch
             )
-            for match, travel_seconds in zip(batch, times):
+            for match, (travel_seconds, outcome) in zip(batch, times):
+                outcomes[outcome] += 1
                 if travel_seconds is None:
                     continue
                 place_id = match[1]["id"]
@@ -391,7 +400,14 @@ def match_available_time(matches, options_by_place, origin, limit_seconds, activ
                 activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
                 planned[place_id] = {**activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60}
                 accepted.append(match)
-    return accepted, planned
+    evaluated_count = outcomes["resolved"] + outcomes["same_location"] + outcomes["failed"]
+    return accepted, planned, {
+        "routeFailedCount": outcomes["failed"],
+        "routeResolvedCount": outcomes["resolved"],
+        "sameLocationCount": outcomes["same_location"],
+        "notEvaluatedCount": candidate_count - evaluated_count,
+        "overTimeCount": outcomes["resolved"] + outcomes["same_location"] - len(accepted),
+    }
 
 
 class RecommendationError(Exception):
@@ -405,6 +421,14 @@ def log_recommendation(context, result, **metadata):
         "result": result,
         **metadata,
     }))
+
+
+def log_recommendation_stage(context, stage, started_at, status, candidates_in, candidates_out, **metadata):
+    log_recommendation(
+        context, "search_stage", stage=stage, status=status,
+        elapsedMs=round((monotonic() - started_at) * 1000, 1),
+        candidateCountIn=candidates_in, candidateCountOut=candidates_out, **metadata,
+    )
 
 
 def request_recommendations(
@@ -484,41 +508,72 @@ def request_recommendations(
         headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
         method="POST",
     )
+    return fetch_gemini_recommendations(request, context, len(places))
 
-    try:
-        with urlopen(request, timeout=GEMINI_TIMEOUT_SECONDS) as upstream:
-            payload = json.load(upstream)
-            metadata = payload if isinstance(payload, dict) else {}
-            response_candidates = metadata.get("candidates")
-            first_candidate = (
-                response_candidates[0]
-                if isinstance(response_candidates, list) and response_candidates
-                else {}
-            )
+
+def fetch_gemini_recommendations(request, context, place_count):
+    """같은 요청을 사용하며 첫 503 이후 시간 여유가 있을 때만 한 번 재시도합니다."""
+    remaining_time = getattr(context, "get_remaining_time_in_millis", None)
+    budget = GEMINI_TIMEOUT_SECONDS
+    if remaining_time is not None:
+        budget = min(budget, remaining_time() / 1000 - LAMBDA_RESPONSE_BUFFER_SECONDS)
+    deadline = monotonic() + budget
+    attempt = 1
+
+    while True:
+        timeout = deadline - monotonic()
+        if timeout <= 0:
+            raise TimeoutError
+        try:
+            with urlopen(request, timeout=timeout) as upstream:
+                payload = json.load(upstream)
+                metadata = payload if isinstance(payload, dict) else {}
+                response_candidates = metadata.get("candidates")
+                first_candidate = (
+                    response_candidates[0]
+                    if isinstance(response_candidates, list) and response_candidates
+                    else {}
+                )
+                log_recommendation(
+                    context, "gemini_http_response",
+                    attempt=attempt, geminiResponseID=metadata.get("responseId"),
+                    httpStatus=upstream.status,
+                    finishReason=(
+                        first_candidate.get("finishReason") if isinstance(first_candidate, dict) else None
+                    ),
+                    placeCount=place_count,
+                )
+                return payload
+        except HTTPError as error:
+            with error:
+                log_recommendation(context, "gemini_http_error", httpStatus=error.code, attempt=attempt)
+            if error.code in (408, 504):
+                raise TimeoutError from error
+            if error.code != 503 or attempt == 2:
+                raise RecommendationError("gemini_http_error") from error
+
+            if deadline - monotonic() >= GEMINI_RETRY_DELAY_SECONDS + GEMINI_RETRY_MIN_SECONDS:
+                sleep(GEMINI_RETRY_DELAY_SECONDS)
+                remaining = deadline - monotonic()
+                if remaining >= GEMINI_RETRY_MIN_SECONDS:
+                    attempt += 1
+                    log_recommendation(
+                        context, "gemini_retry", attempt=attempt, remainingMs=round(remaining * 1000),
+                    )
+                    continue
+
             log_recommendation(
-                context, "gemini_http_response",
-                geminiResponseID=metadata.get("responseId"),
-                httpStatus=upstream.status,
-                finishReason=(
-                    first_candidate.get("finishReason") if isinstance(first_candidate, dict) else None
-                ),
-                placeCount=len(places),
+                context, "gemini_retry_skipped", reason="insufficient_time", attempt=attempt,
             )
-            return payload
-    except HTTPError as error:
-        with error:
-            log_recommendation(context, "gemini_http_error", httpStatus=error.code)
-        if error.code in (408, 504):
-            raise TimeoutError from error
-        raise RecommendationError("gemini_http_error") from error
-    except URLError as error:
-        if isinstance(error.reason, TimeoutError):
-            raise TimeoutError from error
-        raise RecommendationError("gemini_network_error") from error
-    except TimeoutError:
-        raise
-    except (HTTPException, OSError, ValueError) as error:
-        raise RecommendationError("unreadable_gemini_response") from error
+            raise RecommendationError("gemini_http_error") from error
+        except URLError as error:
+            if isinstance(error.reason, TimeoutError):
+                raise TimeoutError from error
+            raise RecommendationError("gemini_network_error") from error
+        except TimeoutError:
+            raise
+        except (HTTPException, OSError, ValueError) as error:
+            raise RecommendationError("unreadable_gemini_response") from error
 
 
 def recommendations_by_place_id(payload, candidate_ids):
@@ -601,14 +656,19 @@ def lambda_handler(event, context):
             "message": "검색 모드, 검색어, 기준 좌표, 필터를 확인해 주세요.",
         }})
 
+    s3_started_at = monotonic()
     try:
         source_places, events = load_place_data()
     except (BotoCoreError, ClientError, ValueError):
+        if mode == "conditions":
+            log_recommendation_stage(context, "s3", s3_started_at, "failed", None, 0)
         LOGGER.exception("place_data_unavailable")
         return response(503, {"error": {
             "code": "place_data_unavailable",
             "message": "장소 데이터를 불러오지 못했어요.",
         }})
+    if mode == "conditions":
+        log_recommendation_stage(context, "s3", s3_started_at, "ok", None, len(source_places))
 
     scheduled_place_ids, active_event_titles = set(), {}
     if mode == "conditions":
@@ -648,6 +708,7 @@ def lambda_handler(event, context):
         matches.sort(key=lambda match: match[0])
     is_raining = None
     planned_activities = {}
+    empty_reason = "no_matching_places"
     if mode == "conditions" and matches:
         options_by_place = {}
         if available_time is not None or activity_types:
@@ -660,9 +721,15 @@ def lambda_handler(event, context):
                     for place_id, options in options_by_place.items()
                 }
             matches = [match for match in matches if options_by_place[match[1]["id"]]]
+            if not matches:
+                empty_reason = "no_time_eligible_activities"
             if matches:
+                key_check_started_at = monotonic()
                 walking_key = os.getenv("KAKAO_REST_API_KEY", "").strip()
                 if not walking_key:
+                    log_recommendation_stage(
+                        context, "kakao_walking", key_check_started_at, "key_missing", len(matches), 0,
+                    )
                     log_recommendation(context, "walking_route_key_missing", httpStatus=503)
                     return response(503, {"error": {
                         "code": "walking_route_unavailable",
@@ -670,13 +737,35 @@ def lambda_handler(event, context):
                     }})
 
         if matches:
+            weather_started_at = monotonic()
             is_raining = get_rain_status(lat, lon)
+            log_recommendation_stage(
+                context, "weather", weather_started_at,
+                "unavailable" if is_raining is None else "ok", len(matches), len(matches),
+            )
             if is_raining is None:
                 log_recommendation(context, "weather_unavailable")
             prioritize_matches(matches, options_by_place, activity_types, is_raining)
         if available_time is not None and matches:
-            matches, planned_activities = match_available_time(
+            walking_started_at = monotonic()
+            walking_candidates = len(matches)
+            matches, planned_activities, walking_outcomes = match_available_time(
                 matches, options_by_place, (lat, lon), limit_seconds, activity_types, walking_key
+            )
+            failed_count = walking_outcomes["routeFailedCount"]
+            verified_count = walking_outcomes["routeResolvedCount"] + walking_outcomes["sameLocationCount"]
+            if failed_count and not verified_count:
+                walking_status = "failed"
+                empty_reason = "walking_lookup_failed"
+            elif failed_count or walking_outcomes["notEvaluatedCount"]:
+                walking_status = "partial"
+                empty_reason = "walking_lookup_incomplete"
+            else:
+                walking_status = "ok"
+                empty_reason = "no_places_within_available_time"
+            log_recommendation_stage(
+                context, "kakao_walking", walking_started_at, walking_status,
+                walking_candidates, len(matches), **walking_outcomes,
             )
             prioritize_matches(
                 matches, {key: [activity] for key, activity in planned_activities.items()},
@@ -693,6 +782,7 @@ def lambda_handler(event, context):
             weekday=KOREAN_WEEKDAYS[requested_at.weekday()],
             isRaining=is_raining,
         )
+        gemini_started_at = monotonic()
         try:
             payload = request_recommendations(
                 places, context, requested_at, is_raining, matched_event_titles, activity_types,
@@ -703,6 +793,10 @@ def lambda_handler(event, context):
         except (RecommendationError, TimeoutError) as error:
             timed_out = isinstance(error, TimeoutError)
             status = 504 if timed_out else 502
+            log_recommendation_stage(
+                context, "gemini", gemini_started_at,
+                "timeout" if timed_out else "failed", len(places), 0,
+            )
             log_recommendation(
                 context, "gemini_timeout" if timed_out else str(error), httpStatus=status
             )
@@ -711,6 +805,9 @@ def lambda_handler(event, context):
                 "message": "추천 결과를 불러오지 못했어요.",
             }})
 
+        log_recommendation_stage(
+            context, "gemini", gemini_started_at, "ok", len(places), len(recommendations),
+        )
         for place in places:
             recommendation = recommendations[place["id"]]
             activity = planned_activities.get(place["id"])
@@ -721,6 +818,10 @@ def lambda_handler(event, context):
                 recommendation["estimatedDurationSeconds"] = activity["durationMinutes"] * 60
             place["recommendation"] = recommendation
         log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
+    elif mode == "conditions":
+        log_recommendation(
+            context, "empty_result", httpStatus=200, placeCount=0, emptyReason=empty_reason,
+        )
     for place in places:
         place.pop("indoorOutdoor", None)
         place.pop("hoursSource", None)
