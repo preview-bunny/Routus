@@ -13,6 +13,15 @@ final class MainMapViewController: UIViewController {
   private var walkingDebugPanel: WalkingDebugViewController?
   #endif
 
+  #if DEBUG && targetEnvironment(simulator)
+  /// 안내 화면에서 모의 위치 점의 방향을 확인하는 고정 각도(라디안)다.
+  private static let simulatedHeading: Double? = {
+    guard let value = ProcessInfo.processInfo.environment["ROUTUS_SIMULATED_HEADING_DEGREES"],
+      let degrees = Double(value), (0..<360).contains(degrees) else { return nil }
+    return degrees * .pi / 180
+  }()
+  #endif
+
   // MARK: Outlets - 지도와 탐색 요소
 
   /// 카카오맵을 붙이는 영역.
@@ -369,6 +378,16 @@ final class MainMapViewController: UIViewController {
     self.onEndGuidance?()
   }
 
+  /// 현재 안내를 닫고 같은 목적지의 경로 미리보기로 돌아간다.
+  @IBAction private func guidanceBackDidTap() {
+    if let selfCoordinator = self.coordinator {
+      selfCoordinator.returnToWalkingPreview()
+    } else {
+      self.viewModel.endWalkingRoute()
+      self.onEndGuidance?()
+    }
+  }
+
   /// 위치 권한 안내에서 계속을 눌러 시스템 권한 요청으로 이동한다.
   ///
   /// - Parameter sender: 위치 권한 안내 카드의 계속 버튼.
@@ -488,8 +507,19 @@ final class MainMapViewController: UIViewController {
     return MapContent(
       markers: markers,
       currentLocation: self.viewModel.userCoordinate,
+      heading: self.displayedGuidanceHeading,
       route: self.viewModel.routeState.mapPath
     )
+  }
+
+  /// 안내에서 표시할 기기 방향이다. 디버그 시뮬레이터에는 명시한 모의 방향을 쓴다.
+  private var displayedGuidanceHeading: Double? {
+    #if DEBUG && targetEnvironment(simulator)
+    if self.viewModel.progress?.hasArrived == false, let heading = Self.simulatedHeading {
+      return heading
+    }
+    #endif
+    return self.viewModel.guidanceHeading
   }
 
   /// 지도가 화면에 나타나고 경로 응답을 받은 뒤 전체 범위를 한 번만 맞춘다.

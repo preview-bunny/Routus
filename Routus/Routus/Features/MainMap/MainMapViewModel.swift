@@ -32,6 +32,8 @@ final class MainMapViewModel {
   var recommendationCriteria = RecommendationCriteria()
   /// 확인한 사용자의 현재 위치.
   private(set) var userCoordinate: Coordinate?
+  /// 안내 중 측정한 기기의 북쪽 기준 방향(라디안)이다.
+  private(set) var guidanceHeading: Double?
   /// 결과 시트가 열려 있는지 여부.
   private(set) var isSheetOpen = false
   /// 검색창과 탐색 버튼을 숨긴 지도만 보기 상태인지 여부.
@@ -669,6 +671,7 @@ final class MainMapViewModel {
     } else {
       self.progress?.interruptArrivalCheck()
       self.tracker.stop()
+      self.guidanceHeading = nil
     }
   }
 
@@ -726,6 +729,12 @@ final class MainMapViewModel {
     guard self.isMapActive, self.progress?.hasArrived == false else { return }
     /// 이전 경로에서 지연된 위치를 제외하기 위한 요청 번호다.
     let generation = self.routeGeneration
+    self.tracker.observeHeading { [weak self] heading in
+      guard let self, self.isMapActive, generation == self.routeGeneration,
+        self.progress?.hasArrived == false, self.guidanceHeading != heading else { return }
+      self.guidanceHeading = heading
+      self.notify()
+    }
     self.tracker.start { [weak self] result in
       guard let self, self.isMapActive, generation == self.routeGeneration,
         self.progress?.hasArrived == false else { return }
@@ -741,10 +750,12 @@ final class MainMapViewModel {
         }
         if self.progress?.hasArrived == true {
           self.isFollowing = false
+          self.guidanceHeading = nil
           self.tracker.stop()
         }
       case let .failure(error):
         self.progress?.interruptArrivalCheck()
+        self.guidanceHeading = nil
         self.trackingMessage = error.userMessage
       }
       #if DEBUG
@@ -766,6 +777,7 @@ final class MainMapViewModel {
     self.routeCamera = nil
     self.trackingMessage = nil
     self.progress = nil
+    self.guidanceHeading = nil
     self.pendingCameraTarget = nil
   }
 
