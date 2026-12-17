@@ -33,6 +33,7 @@ final class WalkingDebugViewController: UIViewController {
     self.view.translatesAutoresizingMaskIntoConstraints = false
     self.view.layer.cornerRadius = 12
     self.view.tintColor = .white
+    self.configureLegibility()
     self.width = self.view.widthAnchor.constraint(equalToConstant: 100)
     self.width?.isActive = true
     NSLayoutConstraint.activate([
@@ -46,6 +47,19 @@ final class WalkingDebugViewController: UIViewController {
     self.render()
   }
 
+  /// 지도 글자가 비치거나 값이 바뀔 때 숫자 폭이 흔들려 읽기 어려운 문제를 막는다.
+  private func configureLegibility() {
+    /// 지도 위에서도 글자가 비치지 않도록 투명도 없는 배경색이다.
+    let background = UIColor(red: 0.04, green: 0.12, blue: 0.10, alpha: 1)
+    self.view.backgroundColor = background
+    self.view.clipsToBounds = true
+    self.summary.backgroundColor = background
+    self.summary.textColor = .white
+    self.summary.font = .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+    self.summary.lineBreakMode = .byWordWrapping
+    self.summary.setContentCompressionResistancePriority(.required, for: .vertical)
+  }
+
   /// 저장 상태와 안내 상태에 맞춰 버튼과 측정값을 갱신한다.
   func render() {
     guard let model = self.map?.viewModel else { return }
@@ -55,6 +69,7 @@ final class WalkingDebugViewController: UIViewController {
     let canRecord = model.progress?.hasArrived == false
     self.view.isHidden = model.progress == nil && !log.hasLog
     if self.view.isHidden { self.expanded = false }
+    self.map?.view.bringSubviewToFront(self.view)
     self.width?.constant = self.expanded ? 248 : 168
     self.actions.isHidden = !self.expanded
     self.summary.isHidden = !self.expanded
