@@ -73,6 +73,14 @@ final class MainMapViewModel {
   #if DEBUG
   /// 개발 빌드에서만 사용하는 도보 안내 측정 기록이다.
   var walkingDebug = WalkingDebugRecorder()
+  #if targetEnvironment(simulator) || os(macOS)
+  /// 실제 위치와 분리한 현재 모의 보행 상태다.
+  private(set) var simulation: WalkingSimulation?
+  /// 다음 위치를 전달하는 재생 작업이다.
+  private var simulationTask: Task<Void, Never>?
+  /// 안내 종료 후 복구할 모의 보행 직전 좌표다.
+  private var originalLocation: Coordinate?
+  #endif
   #endif
 
   // MARK: Private state
@@ -260,6 +268,9 @@ final class MainMapViewModel {
   ///
   /// - Parameter coordinate: 확인한 현재 위치.
   func updateUserCoordinate(_ coordinate: Coordinate) {
+    #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+    guard self.simulation == nil else { return }
+    #endif
     self.userCoordinate = coordinate
     self.notify()
   }
@@ -665,6 +676,12 @@ final class MainMapViewModel {
       self.walkingDebug.pause()
     }
     #endif
+    #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+    if !active {
+      self.simulationTask?.cancel()
+      self.simulation?.isPlaying = false
+    }
+    #endif
     self.isMapActive = active
     if active {
       self.resumeTrackingIfNeeded()
@@ -727,49 +744,72 @@ final class MainMapViewModel {
   /// 경로가 준비되고 도착하기 전인 경우에만 위치를 받는다.
   private func resumeTrackingIfNeeded() {
     guard self.isMapActive, self.progress?.hasArrived == false else { return }
+    #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+    guard self.simulation == nil else { return }
+    #endif
     /// 이전 경로에서 지연된 위치를 제외하기 위한 요청 번호다.
     let generation = self.routeGeneration
     self.tracker.observeHeading { [weak self] heading in
       guard let self, self.isMapActive, generation == self.routeGeneration,
         self.progress?.hasArrived == false, self.guidanceHeading != heading else { return }
+      #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+      guard self.simulation == nil else { return }
+      #endif
       self.guidanceHeading = heading
       self.notify()
     }
     self.tracker.start { [weak self] result in
       guard let self, self.isMapActive, generation == self.routeGeneration,
         self.progress?.hasArrived == false else { return }
-      switch result {
-      case let .success(fix):
-        self.trackingMessage = fix.accuracy > 30 ? "정확한 위치를 확인하고 있어요." : nil
-        self.progress?.update(at: fix.coordinate, accuracy: fix.accuracy, date: fix.date)
-        if fix.accuracy <= 30 {
-          self.userCoordinate = fix.coordinate
-          if self.isFollowing {
-            self.pendingCameraTarget = self.followingCamera(at: fix.coordinate)
-          }
-        }
-        if self.progress?.hasArrived == true {
-          self.isFollowing = false
-          self.guidanceHeading = nil
-          self.tracker.stop()
-        }
-      case let .failure(error):
-        self.progress?.interruptArrivalCheck()
-        self.guidanceHeading = nil
-        self.trackingMessage = error.userMessage
-      }
-      #if DEBUG
-      if let progress = self.progress {
-        self.walkingDebug.receive(result, progress: progress)
-      }
+      #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+      guard self.simulation == nil else { return }
       #endif
-      self.notify()
+      self.applyWalkingLocation(result)
     }
+  }
+
+  /// 실제 위치와 모의 위치에 같은 안내 및 기록 기준을 적용한다.
+  ///
+  /// - Parameter result: 이번 위치 측정값 또는 수신 오류다.
+  private func applyWalkingLocation(_ result: Result<WalkingFix, LocationError>) {
+    switch result {
+    case let .success(fix):
+      self.trackingMessage = fix.accuracy > 30 ? "정확한 위치를 확인하고 있어요." : nil
+      self.progress?.update(at: fix.coordinate, accuracy: fix.accuracy, date: fix.date)
+      if fix.accuracy <= 30 {
+        self.userCoordinate = fix.coordinate
+        if self.isFollowing {
+          self.pendingCameraTarget = self.followingCamera(at: fix.coordinate)
+        }
+      }
+      if self.progress?.hasArrived == true {
+        self.isFollowing = false
+        self.guidanceHeading = nil
+        self.tracker.stop()
+      }
+    case let .failure(error):
+      self.progress?.interruptArrivalCheck()
+      self.guidanceHeading = nil
+      self.trackingMessage = error.userMessage
+    }
+    #if DEBUG
+    if let progress = self.progress {
+      self.walkingDebug.receive(result, progress: progress)
+    }
+    #endif
+    self.notify()
   }
 
   /// 종료하거나 새 경로를 요청할 때 이전 추적 상태를 비운다.
   private func resetGuidance() {
     #if DEBUG
+    #if targetEnvironment(simulator) || os(macOS)
+    if self.simulation != nil { self.userCoordinate = self.originalLocation }
+    self.originalLocation = nil
+    self.simulationTask?.cancel()
+    self.simulationTask = nil
+    self.simulation = nil
+    #endif
     self.walkingDebug.reset()
     #endif
     self.tracker.stop()
@@ -943,3 +983,101 @@ final class MainMapViewModel {
     self.onChange?()
   }
 }
+
+#if DEBUG && (targetEnvironment(simulator) || os(macOS))
+// MARK: - 모의 보행
+
+/// 디버그 패널에서 선택한 경로를 재생하고 위치 입력을 전환한다.
+extension MainMapViewModel {
+  /// 모의 보행을 제어하는 동작이다.
+  enum SimulationAction {
+    /// 이동과 일시 정지를 전환한다.
+    case play
+    /// 경로 이탈과 복귀를 전환한다.
+    case deviation
+    /// 마지막 지점에서 도착 확인을 시작한다.
+    case arrival
+    /// 처음 상태로 돌아가 기기 위치를 다시 받는다.
+    case reset
+  }
+
+  /// 기존 경로 조회 결과를 유지한 채 재생 상태만 바꾼다.
+  ///
+  /// - Parameter action: 패널에서 선택한 동작이다.
+  func controlSimulation(_ action: SimulationAction) {
+    guard self.isMapActive, let progress = self.progress else { return }
+    guard case let .loaded(origin, destination, route) = self.routeState else { return }
+
+    if action == .reset {
+      self.beginWalkingRoute(origin: origin, destination: destination, preview: route)
+      return
+    }
+    guard !progress.hasArrived else { return }
+
+    if self.simulation == nil {
+      guard let simulation = WalkingSimulation(points: progress.simulationPoints) else { return }
+      self.tracker.stop()
+      self.guidanceHeading = nil
+      self.originalLocation = self.userCoordinate
+      self.simulation = simulation
+      self.progress = WalkingRouteProgress(
+        route: route,
+        destination: destination.coordinate,
+        origin: origin
+      )
+    }
+
+    self.simulationTask?.cancel()
+    self.progress?.interruptArrivalCheck()
+    switch action {
+    case .play:
+      self.simulation?.isPlaying.toggle()
+    case .deviation:
+      self.simulation?.toggleDeviation(using: progress)
+    case .arrival:
+      self.simulation?.approachDestination()
+    case .reset:
+      return
+    }
+
+    self.publishSimulation()
+    guard self.simulation?.isPlaying == true else { return }
+    self.simulationTask = Task { [weak self] in
+      while !Task.isCancelled {
+        do {
+          try await Task.sleep(for: .seconds(1))
+        } catch {
+          return
+        }
+        guard let self, !Task.isCancelled, self.simulation?.isPlaying == true else { return }
+        self.simulation?.advance(1.5)
+        self.publishSimulation()
+      }
+    }
+  }
+
+  /// 현재 모의 위치를 전달하고 도착 또는 경로 끝에서 재생을 멈춘다.
+  private func publishSimulation() {
+    guard let simulation = self.simulation else { return }
+    /// 이탈하거나 멈춰 있을 때는 이동 속도가 0이다.
+    let moving = simulation.isPlaying && simulation.deviation == nil && !simulation.atEnd
+    /// 안내 판정과 CSV에 함께 사용할 모의 측정값이다.
+    let fix = WalkingFix(
+      coordinate: simulation.deviation ?? simulation.position,
+      accuracy: 5,
+      date: Date(),
+      speed: moving ? 1.5 : 0
+    )
+    self.applyWalkingLocation(.success(fix))
+
+    /// 경로 끝에서도 도착 확인 중에는 다음 위치 측정을 기다린다.
+    let reachedEnd = simulation.atEnd && simulation.deviation == nil
+    /// 도착 조건을 충족하지 못하고 경로가 끝나면 재생만 멈춘다.
+    let shouldStopAtEnd = reachedEnd && self.progress?.isConfirmingArrival == false
+    if self.progress?.hasArrived == true || shouldStopAtEnd {
+      self.simulation?.isPlaying = false
+      self.notify()
+    }
+  }
+}
+#endif
