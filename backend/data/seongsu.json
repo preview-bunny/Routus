@@ -15437,6 +15437,111 @@
         "https://www.seouliteum.com/136",
         "https://nol.yanolja.com/ticket/products/26015306"
       ]
+    },
+    {
+      "id": "mock-seongsu-event-city-photo-exhibit",
+      "placeID": "mock-seongsu-gallery-001",
+      "title": "골목의 빛 사진전",
+      "category": "전시",
+      "setting": "indoor",
+      "startsOn": "2026-12-15",
+      "endsOn": "2027-01-31",
+      "dailyHours": {
+        "opensAt": "12:00",
+        "closesAt": "19:30",
+        "lastEntryAt": "19:00"
+      },
+      "admissionKRWPerPerson": 22000,
+      "entryNote": "성수 골목의 아침과 저녁을 담은 사진을 관람할 수 있어요.",
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-seongsu-event-tile-game-session",
+      "placeID": "mock-seongsu-cafe-004",
+      "title": "커피와 타일 게임 한 판",
+      "category": "체험",
+      "setting": "indoor",
+      "startsOn": "2026-12-17",
+      "endsOn": "2027-01-17",
+      "dailyHours": {
+        "opensAt": "12:00",
+        "closesAt": "19:00",
+        "lastEntryAt": "18:00"
+      },
+      "admissionKRWPerPerson": 9000,
+      "entryNote": "2인용 타일 보드게임을 빌려 즐기는 체험으로, 1인 참가비에 음료가 포함돼요.",
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-seongsu-event-essay-reading",
+      "placeID": "mock-seongsu-bookstore-001",
+      "title": "동네 산책 에세이 낭독회",
+      "category": "낭독회",
+      "setting": "indoor",
+      "startsOn": "2026-12-18",
+      "endsOn": "2027-01-10",
+      "dailyHours": {
+        "opensAt": "14:00",
+        "closesAt": "18:00"
+      },
+      "admissionKRWPerPerson": 12000,
+      "entryNote": "비치된 산책 에세이를 골라 함께 읽어요. 1인 참가비에 낭독용 소책자가 포함돼요.",
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-seongsu-event-stationery-popup",
+      "placeID": "mock-seongsu-popup-001",
+      "title": "작은 노트 문구 장터",
+      "category": "팝업",
+      "setting": "outdoor",
+      "startsOn": "2026-12-18",
+      "endsOn": "2027-01-03",
+      "dailyHours": {
+        "opensAt": "13:00",
+        "closesAt": "19:00"
+      },
+      "admissionKRWPerPerson": 0,
+      "entryNote": "입장은 무료예요. 작은 노트와 엽서를 둘러볼 수 있고, 상품 구매는 선택이에요.",
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-seongsu-event-garden-walk",
+      "placeID": "mock-seongsu-park-001",
+      "title": "겨울 화단 관찰 산책",
+      "category": "산책",
+      "setting": "outdoor",
+      "startsOn": "2026-12-19",
+      "endsOn": "2027-01-31",
+      "dailyHours": {
+        "opensAt": "10:00",
+        "closesAt": "16:00"
+      },
+      "admissionKRWPerPerson": 0,
+      "entryNote": "화단을 따라 걸으며 겨울에도 볼 수 있는 식물을 살펴보는 자유 산책이에요.",
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-seongsu-event-badge-workshop",
+      "placeID": "mock-seongsu-popup-004",
+      "title": "마이 데스크 배지 만들기",
+      "category": "공예",
+      "setting": "outdoor",
+      "startsOn": "2026-12-22",
+      "endsOn": "2027-01-24",
+      "dailyHours": {
+        "opensAt": "13:00",
+        "closesAt": "19:00",
+        "lastEntryAt": "18:00"
+      },
+      "admissionKRWPerPerson": 18000,
+      "entryNote": "야외 테이블에서 책상 소품을 장식할 배지를 만들어요. 1인 참가비에 재료가 포함돼요.",
+      "isMock": true,
+      "sourceURLs": []
     }
   ]
 }
