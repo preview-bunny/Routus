@@ -148,6 +148,7 @@ final class MainMapViewController: UIViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
+    self.updateGuidanceTabBar()
     // 안내 시작 시 미리보기 지도가 내려간 후 메인 지도의 경로를 등록한다.
     if !self.viewModel.isRouteActive {
       self.mapDisplay.setActive(true)
@@ -161,6 +162,7 @@ final class MainMapViewController: UIViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     self.isMapVisible = true
+    self.updateGuidanceTabBar()
     if self.viewModel.isRouteActive {
       self.mapDisplay.setActive(UIApplication.shared.applicationState == .active)
     }
@@ -547,6 +549,19 @@ final class MainMapViewController: UIViewController {
     )
   }
 
+  /// 안내 중에는 하단 탭 바를 숨기고 탐색으로 돌아오면 안전 영역을 복원한다.
+  private func updateGuidanceTabBar() {
+    guard let tabs = self.tabBarController,
+      tabs.selectedViewController === self.navigationController,
+      self.navigationController?.topViewController === self else { return }
+
+    /// 경로를 조회하거나 다시 시도하는 동안에도 안내 화면을 유지한다.
+    let hidden = self.viewModel.isRouteActive
+    guard tabs.isTabBarHidden != hidden else { return }
+    tabs.setTabBarHidden(hidden, animated: false)
+    tabs.view.layoutIfNeeded()
+  }
+
   /// 검색창과 탐색 버튼, 경로 패널의 표시를 맞춘다.
   private func renderChrome() {
     /// 검색창과 탐색 버튼을 보여줄지 여부.
@@ -554,6 +569,7 @@ final class MainMapViewController: UIViewController {
     /// 길찾기 중인지 여부.
     let isRouteActive = self.viewModel.isRouteActive
 
+    if self.isMapVisible { self.updateGuidanceTabBar() }
     self.searchBarView.isHidden = !isChromeVisible
     self.searchBarPrompt.text = self.viewModel.lastRequest?.keyword ?? "지금, 어디서 뭐 할까?"
     self.cardsStackView.isHidden = !isChromeVisible || self.viewModel.isResultsSheetVisible

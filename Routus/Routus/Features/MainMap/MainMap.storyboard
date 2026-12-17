@@ -414,10 +414,8 @@
 <constraints>
 <constraint firstItem="5Ez-AC-kEN" firstAttribute="top" secondItem="e4K-hh-2iV" secondAttribute="top" constant="14" id="Mkd-5g-ose"/>
 <constraint firstItem="5Ez-AC-kEN" firstAttribute="leading" secondItem="e4K-hh-2iV" secondAttribute="leading" constant="15" id="uYO-TZ-Z1E"/>
-<constraint firstItem="5Ez-AC-kEN" firstAttribute="bottom" secondItem="Rte-pn-Saf" secondAttribute="bottom" constant="-12" id="Nuw-97-pUN"/>
 <constraint firstItem="5Ez-AC-kEN" firstAttribute="trailing" secondItem="e4K-hh-2iV" secondAttribute="trailing" constant="-15" id="ajc-dL-Mn8"/>
 </constraints>
-<viewLayoutGuide key="safeArea" id="Rte-pn-Saf"/>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="24"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BLZ-Z8-awA">
@@ -505,6 +503,7 @@
 <constraint firstItem="e4K-hh-2iV" firstAttribute="leading" secondItem="R1T-PI-xwE" secondAttribute="leading" id="Rte-pn-Lft"/>
 <constraint firstItem="e4K-hh-2iV" firstAttribute="trailing" secondItem="R1T-PI-xwE" secondAttribute="trailing" id="Rte-pn-Rgt"/>
 <constraint firstItem="e4K-hh-2iV" firstAttribute="bottom" secondItem="R1T-PI-xwE" secondAttribute="bottom" id="Rte-pn-Btm"/>
+<constraint firstItem="5Ez-AC-kEN" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" constant="-12" id="Nuw-97-pUN"/>
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="1Ia-2a-RQ0"/>
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" constant="-12" id="8V1-so-k8K"/>
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="mDB-rX-1E1"/>
