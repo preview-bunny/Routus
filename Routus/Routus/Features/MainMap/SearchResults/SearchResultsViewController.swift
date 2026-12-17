@@ -9,6 +9,8 @@ final class SearchResultsViewController: UIViewController {
   @IBOutlet private weak var sheetCloseButton: UIButton!
   /// 검색 결과 장소 목록이다.
   @IBOutlet private weak var resultsTableView: UITableView!
+  /// 추천 활동을 생성하지 못했을 때 장소 목록 위에 표시할 안내다.
+  @IBOutlet private weak var recommendationNoticeLabel: UILabel!
   /// 일반 검색 결과에서 분리되더라도 보관할 추천 목록 하단 뷰다.
   @IBOutlet private var moreRecommendationsFooter: UIView!
   /// 다음 추천 후보 묶음을 여는 버튼이다.
@@ -126,6 +128,7 @@ final class SearchResultsViewController: UIViewController {
     }
 
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
+    self.recommendationNoticeLabel.isHidden = !self.viewModel.isShowingRecommendationFallback
     self.renderMoreRecommendations()
     self.sheetConditionsButton.setTitle(
       self.viewModel.resultMode == .conditions ? "조건 수정" : "AI 추천",
@@ -135,7 +138,7 @@ final class SearchResultsViewController: UIViewController {
 
   /// 추천 결과에서만 다른 묶음으로 이동하는 버튼을 붙인다.
   private func renderMoreRecommendations() {
-    guard self.viewModel.resultMode == .conditions else {
+    guard self.viewModel.showsRecommendationPages else {
       self.resultsTableView.tableFooterView = nil
       return
     }

@@ -27,8 +27,8 @@ nonisolated enum SearchState: Equatable, Sendable {
   case idle
   /// 검색 요청을 보내고 응답을 기다리는 상태.
   case loading(request: PlaceSearchRequest)
-  /// 검색이 성공해 장소가 한 곳 이상 있는 상태.
-  case results(mode: PlaceSearchMode, places: [Place])
+  /// 검색이 성공해 장소와 추천 생성 상태를 표시할 수 있는 상태다.
+  case results(mode: PlaceSearchMode, response: PlaceSearchResponse)
   /// 검색이 성공했지만 결과가 없는 상태.
   case empty(mode: PlaceSearchMode)
   /// 검색이 실패한 상태. 같은 지역의 이전 결과가 있으면 함께 보관한다.

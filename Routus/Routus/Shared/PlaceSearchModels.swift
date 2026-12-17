@@ -36,8 +36,12 @@ nonisolated enum PlaceSearchRequest: Equatable, Hashable, Sendable {
   case nearby(center: Coordinate)
 }
 
+/// 장소 목록과 활동 추천을 함께 제공할 수 있는지 나타내는 검색 응답이다.
 nonisolated struct PlaceSearchResponse: Equatable, Sendable {
+  /// 서버가 반환한 순서의 장소 목록이다.
   let places: [Place]
+  /// 조건에 맞는 장소는 찾았지만 추천 활동을 생성하지 못한 경우 참이다.
+  var recommendationUnavailable = false
 }
 
 nonisolated struct Place: Equatable, Hashable, Sendable {

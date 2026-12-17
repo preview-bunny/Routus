@@ -2,6 +2,65 @@ import Foundation
 
 /// 마커에서 길찾기를 시작하고 종료했을 때 지도와 목록이 함께 복원되는지 검사한다.
 extension Checks {
+  /// 장소만 반환한 조건 검색, 정상 추천, 빈 결과를 차례로 반영하는지 검사한다.
+  ///
+  /// - Throws: 안내와 목록, 지도 마커 또는 추천 묶음 상태가 예상과 다르면 실패한다.
+  static func checkRecommendationFallback() async throws {
+    /// 조건 검색에 전달할 응답을 제어하는 모의 서비스다.
+    let search = Search()
+    search.places = self.markerPlaces(count: 12)
+    search.recommendationUnavailable = true
+    /// 검색 결과와 상세 복귀 상태를 확인할 지도 모델이다.
+    let model = MainMapViewModel(
+      placeSearchService: search,
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    /// 세 가지 서버 응답을 동일한 검색 조건에서 비교하기 위한 요청이다.
+    let request = PlaceSearchRequest.conditions(center: self.start, keyword: nil, filters: .init())
+
+    model.submitSearch(request)
+    try await self.wait("장소 결과 목록이 열리지 않음") { model.isResultsSheetVisible }
+    try check(model.isShowingRecommendationFallback, "추천을 생성하지 못했다는 안내 누락")
+    try check(model.resultsTitle == "조건에 맞는 장소", "장소 결과 제목")
+    try check(model.places == search.places && model.visiblePlaces == search.places, "전체 장소 표시")
+    try check(!model.showsRecommendationPages, "장소 목록에 추천 묶음 표시")
+    model.prepareForDetailEntry()
+    model.restoreAfterDetail()
+    try check(model.isShowingRecommendationFallback, "상세 복귀 시 안내 누락")
+
+    search.recommendationUnavailable = false
+    search.places = search.places.map { place in
+      Place(
+        id: place.id,
+        name: place.name,
+        category: place.category,
+        coordinate: place.coordinate,
+        distanceMeters: place.distanceMeters,
+        details: place.details,
+        recommendation: Recommendation(
+          activityName: "둘러보기",
+          reason: "가까운 장소입니다.",
+          estimatedDurationSeconds: nil,
+          estimatedCostKRWPerPerson: nil
+        )
+      )
+    }
+    model.submitSearch(request)
+    try await self.wait("정상 추천 결과 목록이 열리지 않음") { model.isResultsSheetVisible }
+    try check(!model.isShowingRecommendationFallback, "정상 추천에 예외 안내가 남음")
+    try check(model.showsRecommendationPages && model.canShowMoreRecommendations, "추천 묶음 누락")
+    try check(model.places.allSatisfy { $0.recommendation != nil }, "추천 활동 누락")
+
+    search.places = []
+    model.submitSearch(request)
+    try await self.wait("빈 결과 안내가 표시되지 않음") {
+      model.statusBanner == .empty(mode: .conditions)
+    }
+    try check(!model.isResultsSheetVisible && model.visiblePlaces.isEmpty, "빈 결과에 장소가 남음")
+    try check(!model.isShowingRecommendationFallback, "빈 결과에 추천 실패 안내가 표시됨")
+  }
+
   /// 키워드 결과 목록이 열린 상태에서 두 번째 마커로 진입한다.
   ///
   /// - Throws: 검색 조건, 지도 또는 목록의 복원 결과가 다르면 실패한다.
