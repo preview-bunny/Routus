@@ -21,6 +21,7 @@
     },
   ],
   "files": [
+    { "path": "../seungsu.gpx" },
     {
       "kind": "folder",
       "path": "Routus",

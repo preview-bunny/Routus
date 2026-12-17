@@ -2,6 +2,5 @@
   <title>출발 길찾기 핀</title>
   <g transform="translate(5 2.5)">
     <path fill="#008044" stroke="#FFFDF6" stroke-width="2" d="M17 2a15 15 0 0 1 11 25l-11 9L6 27A15 15 0 0 1 17 2Z"/>
-    <path d="M11 21.5 22.5 10M14.2 10h8.3v8.3" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

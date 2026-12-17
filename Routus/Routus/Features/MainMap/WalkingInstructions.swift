@@ -161,7 +161,7 @@ extension Coordinate {
   ///
   /// - Parameter destination: 바라볼 목적지다.
   /// - Returns: 북쪽에서 시계 방향으로 잰 각도(라디안)다.
-  func bearing(to destination: Coordinate) -> Double {
+  nonisolated func bearing(to destination: Coordinate) -> Double {
     /// 경도 차이에 위도에 따른 축척을 반영한다.
     let east = (destination.longitude - self.longitude) * cos(self.latitude * .pi / 180)
     return atan2(east, destination.latitude - self.latitude)

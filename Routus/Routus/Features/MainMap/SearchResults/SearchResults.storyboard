@@ -36,25 +36,17 @@
 <action selector="closeDidTap:" destination="ResultsController" eventType="touchUpInside" id="33S-dd-N2X"/>
 </connections>
 </button>
-<stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="16" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="ResultsTools">
-<rect key="frame" x="20" y="58" width="220" height="44"/>
-<subviews>
-<button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="ResultsRegionButton">
-<rect key="frame" x="0" y="0" width="100" height="44"/>
-<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<state key="normal" title="지역 직접 선택"><color key="titleColor" name="BrandGreen"/></state>
-<connections><action selector="regionDidTap:" destination="ResultsController" eventType="touchUpInside" id="ResultsRegionButtonAction"/></connections>
-</button>
 <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="SheetConditionsButton">
-<rect key="frame" x="0" y="0" width="100" height="44"/>
+<rect key="frame" x="20" y="64" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
 <state key="normal" title="조건 수정"><color key="titleColor" name="BrandGreen"/></state>
+<constraints>
+<constraint firstAttribute="height" constant="44" id="SheetConditionsHeight"/>
+</constraints>
 <connections><action selector="conditionsDidTap:" destination="ResultsController" eventType="touchUpInside" id="SheetConditionsButtonAction"/></connections>
 </button>
-</subviews>
-</stackView>
 <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="RecommendationNoticeStack">
-<rect key="frame" x="20" y="102" width="353" height="0.0"/>
+<rect key="frame" x="20" y="108" width="353" height="0.0"/>
 <subviews>
 <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" text="AI 추천을 불러오지 못했어요. 조건에 맞는 장소를 먼저 보여드려요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RecommendationNoticeLabel">
 <rect key="frame" x="0.0" y="0.0" width="353" height="0.0"/>
@@ -203,17 +195,16 @@
 <constraint firstItem="uYx-yY-kS3" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="20" id="ResultsConstraint2"/>
 <constraint firstItem="uYx-yY-kS3" firstAttribute="centerY" secondItem="PP7-kf-zun" secondAttribute="centerY" constant="0" id="ResultsConstraint3"/>
 <constraint firstItem="uYx-yY-kS3" firstAttribute="trailing" secondItem="PP7-kf-zun" secondAttribute="leading" constant="-8" id="ResultsConstraint4" relation="lessThanOrEqual"/>
-<constraint firstItem="ResultsTools" firstAttribute="top" secondItem="PP7-kf-zun" secondAttribute="bottom" constant="0" id="ResultsConstraint5"/>
-<constraint firstItem="ResultsTools" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="20" id="ResultsConstraint6"/>
-<constraint firstItem="ResultsTools" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="-20" id="ResultsConstraint7" relation="lessThanOrEqual"/>
-<constraint firstItem="RecommendationNoticeStack" firstAttribute="top" secondItem="ResultsTools" secondAttribute="bottom" id="RecommendationNoticeTop"/>
+<constraint firstItem="SheetConditionsButton" firstAttribute="top" secondItem="PP7-kf-zun" secondAttribute="bottom" constant="0" id="ResultsConstraint5"/>
+<constraint firstItem="SheetConditionsButton" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="20" id="ResultsConstraint6"/>
+<constraint firstItem="SheetConditionsButton" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="-20" id="ResultsConstraint7" relation="lessThanOrEqual"/>
+<constraint firstItem="RecommendationNoticeStack" firstAttribute="top" secondItem="SheetConditionsButton" secondAttribute="bottom" id="RecommendationNoticeTop"/>
 <constraint firstItem="RecommendationNoticeStack" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="20" id="RecommendationNoticeLeading"/>
 <constraint firstItem="RecommendationNoticeStack" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="-20" id="RecommendationNoticeTrailing"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="top" secondItem="RecommendationNoticeStack" secondAttribute="bottom" constant="0" id="ResultsConstraint8"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="leading" secondItem="ResultsSafe" secondAttribute="leading" constant="0" id="ResultsConstraint9"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="0" id="ResultsConstraint10"/>
 <constraint firstItem="bIP-tD-5aa" firstAttribute="bottom" secondItem="ResultsSafe" secondAttribute="bottom" constant="0" id="ResultsConstraint11"/>
-<constraint firstItem="ResultsTools" firstAttribute="height" constant="44" id="ResultsToolsHeight"/>
 </constraints>
 </view>
 <connections>

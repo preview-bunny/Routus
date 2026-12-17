@@ -1,6 +1,6 @@
 import UIKit
 
-/// 지도에 적용된 장소 목록과 장소 선택, 검색 지역 변경을 표시하는 하단 시트다.
+/// 지도에 적용된 장소 목록을 표시하고 장소 선택과 추천 조건 진입을 처리하는 하단 시트다.
 @MainActor
 final class SearchResultsViewController: UIViewController {
   /// 결과 시트의 제목이다.
@@ -79,13 +79,6 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter sender: 닫기 버튼.
   @IBAction private func closeDidTap(_ sender: UIButton) {
     self.coordinator?.closeSearchResults()
-  }
-
-  /// 결과 목록에서 검색 기준 지역을 변경한다.
-  ///
-  /// - Parameter sender: 지역 선택 버튼.
-  @IBAction private func regionDidTap(_ sender: UIButton) {
-    self.coordinator?.openRegionSelection()
   }
 
   /// 현재 추천 조건을 편집한다.
