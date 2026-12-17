@@ -22,7 +22,6 @@
   ],
   "files": [
     { "path": "../seungsu.gpx" },
-    { "path": "../성수.gpx" },
     {
       "kind": "folder",
       "path": "Routus",
