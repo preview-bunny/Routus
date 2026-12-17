@@ -2,13 +2,14 @@ import json
 import logging
 import os
 import re
-from collections import Counter
+from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import date, datetime
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
+from threading import Lock
 from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -34,6 +35,10 @@ WALKING_ROUTE_LIMIT = 24
 WALKING_ROUTE_WORKERS = 6
 WALKING_ROUTE_TIMEOUT_SECONDS = 1
 WALKING_ROUTE_BUDGET_SECONDS = 4
+WALKING_ROUTE_CACHE_TTL_SECONDS = 300
+WALKING_ROUTE_CACHE_MAX_ENTRIES = 512
+walking_route_cache = OrderedDict()
+walking_route_cache_lock = Lock()
 AVAILABLE_TIME_SECONDS = {"30_minutes": 1800, "one_hour": 3600, "two_hours_or_more": None}
 ACTIVITY_TYPES = {"rest", "date", "solo", "culture", "walk", "food"}
 SEOUL_TIME_ZONE = ZoneInfo("Asia/Seoul")
@@ -343,6 +348,15 @@ def walking_time_seconds(origin, place, api_key, deadline):
     destination = place["latitude"], place["longitude"]
     if origin == destination:
         return 0, "same_location"
+    route_key = origin, destination
+    with walking_route_cache_lock:
+        now = monotonic()
+        while walking_route_cache and next(iter(walking_route_cache.values()))[0] <= now:
+            walking_route_cache.popitem(last=False)
+        cached_route = walking_route_cache.get(route_key)
+        if cached_route is not None:
+            return cached_route[1], "cached"
+
     timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
     if timeout <= 0:
         return None, "not_evaluated"
@@ -365,6 +379,12 @@ def walking_time_seconds(origin, place, api_key, deadline):
         return None, "failed"
     if type(seconds) is not int or seconds <= 0:
         return None, "failed"
+
+    with walking_route_cache_lock:
+        walking_route_cache[route_key] = monotonic() + WALKING_ROUTE_CACHE_TTL_SECONDS, seconds
+        walking_route_cache.move_to_end(route_key)
+        if len(walking_route_cache) > WALKING_ROUTE_CACHE_MAX_ENTRIES:
+            walking_route_cache.popitem(last=False)
     return seconds, "resolved"
 
 
@@ -407,13 +427,16 @@ def match_available_time(matches, options_by_place, origin, limit_seconds, activ
                 activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
                 planned[place_id] = {**activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60}
                 accepted.append(match)
-    evaluated_count = outcomes["resolved"] + outcomes["same_location"] + outcomes["failed"]
+    resolved_count = outcomes["resolved"] + outcomes["cached"]
+    evaluated_count = resolved_count + outcomes["same_location"] + outcomes["failed"]
     return accepted, planned, {
         "routeFailedCount": outcomes["failed"],
-        "routeResolvedCount": outcomes["resolved"],
+        "routeResolvedCount": resolved_count,
+        "routeCacheHitCount": outcomes["cached"],
+        "kakaoRequestCount": outcomes["resolved"] + outcomes["failed"],
         "sameLocationCount": outcomes["same_location"],
         "notEvaluatedCount": candidate_count - evaluated_count,
-        "overTimeCount": outcomes["resolved"] + outcomes["same_location"] - len(accepted),
+        "overTimeCount": resolved_count + outcomes["same_location"] - len(accepted),
     }
 
 

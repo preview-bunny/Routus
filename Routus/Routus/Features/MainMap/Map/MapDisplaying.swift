@@ -82,6 +82,8 @@ nonisolated struct MapContent: Equatable, Sendable {
   var markers: [MapMarker] = []
   /// 표시할 현재 위치. 없으면 nil이다.
   var currentLocation: Coordinate?
+  /// 현재 위치에 표시할 기기 방향(북쪽 기준 라디안)이다.
+  var heading: Double?
   /// 표시할 도보 경로. 없으면 nil이다.
   var route: MapRoutePath?
 }
@@ -290,6 +292,38 @@ enum MapMarkerImageFactory {
   /// - Returns: 지정한 색의 핀 이미지.
   static func pin(color: UIColor, pointSize: CGFloat) -> UIImage {
     return self.symbol("mappin.circle.fill", color: color, pointSize: pointSize)
+  }
+
+  /// 현재 위치 점과 북쪽 기준 방향 화살표를 한 이미지로 그린다.
+  ///
+  /// - Parameter degrees: 화면 위쪽 기준 시계 방향 각도(도)다.
+  /// - Returns: 중심이 현재 위치에 맞춰진 이미지다.
+  static func currentLocationHeading(degrees: Int) -> UIImage {
+    /// 회전해도 중심이 바뀌지 않는 정사각형 이미지의 한 변이다.
+    let side: CGFloat = 48
+    /// 회전 중심과 위치 점의 중심이다.
+    let center = CGPoint(x: side / 2, y: side / 2)
+    /// 기존 지도와 같은 현재 위치 점이다.
+    let dot = self.currentLocationDot(diameter: 22)
+    return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+      context.cgContext.saveGState()
+      context.cgContext.translateBy(x: center.x, y: center.y)
+      context.cgContext.rotate(by: CGFloat(degrees) * .pi / 180)
+      /// 위치 점 바깥에서 기기의 방향을 가리키는 화살표다.
+      let arrow = UIBezierPath()
+      arrow.move(to: CGPoint(x: 0, y: -21))
+      arrow.addLine(to: CGPoint(x: 6, y: -11))
+      arrow.addLine(to: CGPoint(x: -6, y: -11))
+      arrow.close()
+      UIColor.systemBlue.setFill()
+      arrow.fill()
+      UIColor.white.setStroke()
+      arrow.lineWidth = 2
+      arrow.lineJoinStyle = .round
+      arrow.stroke()
+      context.cgContext.restoreGState()
+      dot.draw(at: CGPoint(x: center.x - 11, y: center.y - 11))
+    }
   }
 
   /// 현재 위치를 나타내는 흰 테두리의 파란 점.

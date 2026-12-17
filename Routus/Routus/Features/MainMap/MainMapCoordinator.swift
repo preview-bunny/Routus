@@ -806,6 +806,31 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
+  /// 안내를 닫고 같은 목적지와 확인한 위치로 미리보기를 다시 연다.
+  func returnToWalkingPreview() {
+    guard let path = self.viewModel.routeState.mapPath else { return }
+    /// 안내 상태가 보관한 실제 목적지다.
+    let destination: Place
+    switch self.viewModel.routeState {
+    case .idle:
+      return
+    case let .loading(_, place), let .loaded(_, place, _), let .failed(_, place):
+      destination = place
+    }
+    /// 미리보기에서 다시 조회할 출발지와 도착지다.
+    let entry = WalkingRouteEntry(
+      origin: self.viewModel.userCoordinate ?? path.origin,
+      destination: destination
+    )
+    /// 상세에서 길찾기를 열 때와 동일한 미리보기 화면이다.
+    let editor = UIStoryboard(name: "WalkingDirections", bundle: nil)
+      .instantiateInitialViewController() as? WalkingDirectionsViewController
+    guard let editor else { return }
+    self.configureWalkingDirections(editor, entry: entry, from: self.navigationController)
+    self.navigationController.pushViewController(editor, animated: false)
+    self.viewModel.endWalkingRoute()
+  }
+
   // MARK: - 안내
 
   /// 위치 권한이나 확인 실패를 경고 창으로 알리고 다음 행동을 제안한다.
