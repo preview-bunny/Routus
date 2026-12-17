@@ -148,7 +148,10 @@ final class MainMapViewController: UIViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
-    self.mapDisplay.setActive(true)
+    // 안내 시작 시 미리보기 지도가 내려간 후 메인 지도의 경로를 등록한다.
+    if !self.viewModel.isRouteActive {
+      self.mapDisplay.setActive(true)
+    }
     self.observeAppActivity()
   }
 
@@ -158,6 +161,9 @@ final class MainMapViewController: UIViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     self.isMapVisible = true
+    if self.viewModel.isRouteActive {
+      self.mapDisplay.setActive(UIApplication.shared.applicationState == .active)
+    }
     self.viewModel.setMapActive(UIApplication.shared.applicationState == .active)
     self.fitRouteIfNeeded()
     self.coordinator?.syncSearchResults()
@@ -478,27 +484,8 @@ final class MainMapViewController: UIViewController {
     return MapContent(
       markers: markers,
       currentLocation: self.viewModel.userCoordinate,
-      route: self.makeRoutePath()
+      route: self.viewModel.routeState.mapPath
     )
-  }
-
-  /// 길찾기 상태로 지도에 그릴 경로를 만든다.
-  /// - Returns: 내 위치 보기에서도 유지할 경로다. 안내를 종료하면 nil이다.
-  private func makeRoutePath() -> MapRoutePath? {
-    switch self.viewModel.routeState {
-    case .idle:
-      return nil
-    case let .loading(origin, destination):
-      return MapRoutePath(origin: origin, destination: destination.coordinate, points: nil)
-    case let .loaded(origin, destination, route):
-      return MapRoutePath(
-        origin: origin,
-        destination: destination.coordinate,
-        points: route.coordinates
-      )
-    case let .failed(origin, destination):
-      return MapRoutePath(origin: origin, destination: destination.coordinate, points: nil)
-    }
   }
 
   /// 지도가 화면에 나타나고 경로 응답을 받은 뒤 전체 범위를 한 번만 맞춘다.

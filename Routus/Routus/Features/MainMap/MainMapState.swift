@@ -47,6 +47,22 @@ nonisolated enum WalkingRouteState: Equatable, Sendable {
   case loaded(origin: Coordinate, destination: Place, route: WalkingRoute)
   /// 도보 경로 조회가 실패한 상태.
   case failed(origin: Coordinate, destination: Place)
+
+  /// 내 위치 보기와 전체 경로에서 공통으로 유지하고 안내 종료 시 제거할 경로다.
+  var mapPath: MapRoutePath? {
+    switch self {
+    case .idle:
+      return nil
+    case let .loading(origin, destination), let .failed(origin, destination):
+      return MapRoutePath(origin: origin, destination: destination.coordinate, points: nil)
+    case let .loaded(origin, destination, route):
+      return MapRoutePath(
+        origin: origin,
+        destination: destination.coordinate,
+        points: route.coordinates
+      )
+    }
+  }
 }
 
 // MARK: - 탐색 상태 보관
