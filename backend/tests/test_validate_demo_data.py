@@ -49,6 +49,20 @@ class DemoDataValidationTests(unittest.TestCase):
             "places[1] (cafe).activities[2].durationMinutes",
         ])
 
+    def test_search_tags_require_supported_keys_and_nonempty_reasons(self):
+        data = {"places": [
+            place(searchTags={"date_spot": "함께 전시를 관람할 수 있어요."}),
+            place(id="other", searchTags={"unknown": "테스트", "food_pick": " "}),
+            place(id="invalid", searchTags=["indoor_activity"]),
+        ]}
+
+        fields = [error.split(" — ", 1)[0] for error in validate_demo_data(data)]
+        self.assertEqual(fields, [
+            "places[1] (other).searchTags.unknown",
+            "places[1] (other).searchTags.food_pick",
+            "places[2] (invalid).searchTags",
+        ])
+
     def test_event_dates_and_hours_identify_an_event_and_its_place(self):
         events = [
             {
