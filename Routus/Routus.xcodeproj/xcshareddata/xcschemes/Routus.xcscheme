@@ -50,7 +50,7 @@
          </BuildableReference>
       </BuildableProductRunnable>
       <LocationScenarioReference
-         identifier = "../../../&#x1109;&#x1165;&#x11bc;&#x1109;&#x116e;.gpx"
+         identifier = "../../../seungsu.gpx"
          referenceType = "0">
       </LocationScenarioReference>
    </LaunchAction>
