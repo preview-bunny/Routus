@@ -56,18 +56,26 @@ nonisolated struct KakaoWalkingRouteResponse: Decodable {
 
 /// 카카오맵 도보 또는 자전거 길찾기로 경로, 거리, 예상 시간을 조회한다.
 nonisolated struct KakaoWalkingRouteService: WalkingRouteService {
+  /// 카카오맵의 공통 경로 응답을 사용하는 이동 수단이다.
+  enum Mode {
+    /// 보행자 경로다.
+    case walking
+    /// 자전거 경로다.
+    case bicycle
+  }
+
   /// 카카오 REST API를 호출하는 HTTP 클라이언트.
   private let client: KakaoHTTPClient
 
   /// 조회할 이동 수단이다.
-  private let mode: RouteTransportMode
+  private let mode: Mode
 
   /// HTTP 클라이언트와 이동 수단으로 서비스를 만든다.
   ///
   /// - Parameters:
   ///   - client: 카카오 REST API 호출에 쓰는 HTTP 클라이언트다.
   ///   - mode: 경로 조회에 사용할 이동 수단이다.
-  init(client: KakaoHTTPClient = KakaoHTTPClient(), mode: RouteTransportMode = .walking) {
+  init(client: KakaoHTTPClient = KakaoHTTPClient(), mode: Mode = .walking) {
     self.mode = mode
     self.client = client
   }

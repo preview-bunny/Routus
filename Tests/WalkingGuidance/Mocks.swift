@@ -78,11 +78,17 @@ nonisolated struct KakaoHTTPClient {
   ) async throws -> T {
     /// 항목 순서와 무관하게 비교할 요청 값이다.
     let items = queryItems.map { "\($0.name)=\($0.value ?? "")" }
-    guard path == self.expectedPath,
-      items.sorted() == ["end_x=127.003", "end_y=37.002", "start_x=127.0", "start_y=37.0"] else {
+    /// 자동차는 두 좌표를 각각 경도와 위도가 담긴 한 항목으로 전송한다.
+    let expected = self.expectedPath == "/v1/directions"
+      ? ["destination=127.003,37.002", "origin=127.0,37.0", "summary=false"]
+      : ["end_x=127.003", "end_y=37.002", "start_x=127.0", "start_y=37.0"]
+    guard path == self.expectedPath, items.sorted() == expected else {
       throw Failure(description: "조회 경로나 출발·도착 경위도가 다릅니다.")
     }
-    return try JSONDecoder().decode(type, from: self.body)
+    /// 앱의 공통 HTTP 클라이언트와 같은 키 변환 규칙을 사용한다.
+    let decoder = JSONDecoder()
+    decoder.keyDecodingStrategy = .convertFromSnakeCase
+    return try decoder.decode(type, from: self.body)
   }
 }
 

@@ -34,6 +34,8 @@ final class WalkingDirectionsViewModel {
   private let walkingService: WalkingRouteService
   /// 자전거 경로를 조회하는 서비스다.
   private let bicycleService: WalkingRouteService
+  /// 자동차 전용 도로와 요금을 조회하는 서비스다.
+  private let drivingService: WalkingRouteService
   /// 주소와 역 이름을 검색하는 서비스입니다.
   private let regions: RegionSearchService
   /// 장소 이름을 검색하는 서비스입니다.
@@ -68,6 +70,8 @@ final class WalkingDirectionsViewModel {
       return self.walkingService
     case .bicycle:
       return self.bicycleService
+    case .driving:
+      return self.drivingService
     }
   }
 
@@ -81,6 +85,7 @@ final class WalkingDirectionsViewModel {
     self.locationService = dependencies.locationService
     self.walkingService = dependencies.walkingRouteService
     self.bicycleService = dependencies.bicycleRouteService
+    self.drivingService = dependencies.drivingRouteService
     self.regions = dependencies.regionSearchService
     self.places = dependencies.placeSearchService
     self.destination = destination
@@ -357,6 +362,8 @@ struct WalkingRouteDetails {
   let destination: String
   /// 경로 시작부터 도착까지의 거리와 방향이다.
   let steps: [WalkingInstruction]
+  /// 보행자용 회전을 추정하지 않고 서버에서 받은 운전 안내만 표시한다.
+  let drivingGuides: [DrivingDetails.Guide]
 
   /// 지도에 표시한 경로로 실시간 안내와 동일한 순서의 이동 동작을 계산한다.
   ///
@@ -369,10 +376,27 @@ struct WalkingRouteDetails {
     self.mode = mode
     self.origin = origin
     self.destination = destination
-    /// 경로 좌표와 제공자의 안내 문구를 함께 분석한 결과다.
-    var instructions = WalkingInstructions(route: route)
-    self.steps = instructions.remaining(fraction: 1)
-    self.summary = Self.summary(for: route, mode: mode)
+    /// 이동 수단과 시간, 거리를 합친 기본 문구다.
+    let base = Self.summary(for: route, mode: mode)
+    if mode == .driving {
+      self.steps = []
+      self.drivingGuides = route.driving?.guides ?? []
+      /// 서버가 제공한 요금만 원 단위로 표시한다.
+      var fares: [String] = []
+      if let toll = route.driving?.toll, toll >= 0 {
+        fares.append("통행료 \(toll.formatted())원")
+      }
+      if let taxi = route.driving?.taxi, taxi > 0 {
+        fares.append("예상 택시비 \(taxi.formatted())원")
+      }
+      self.summary = fares.isEmpty ? base : base + "\n" + fares.joined(separator: " · ")
+    } else {
+      /// 경로 좌표와 제공자의 안내 문구를 함께 분석한 결과다.
+      var instructions = WalkingInstructions(route: route)
+      self.steps = instructions.remaining(fraction: 1)
+      self.drivingGuides = []
+      self.summary = base
+    }
   }
 
   /// 미리보기와 상세 시트에서 같은 시간과 거리를 표시한다.
@@ -383,7 +407,7 @@ struct WalkingRouteDetails {
   /// - Returns: 이동 수단과 예상 시간, 총거리 문구다.
   static func summary(for route: WalkingRoute, mode: RouteTransportMode) -> String {
     /// 요약에 표시할 이동 수단이다.
-    let transport = mode == .walking ? "도보" : "자전거"
+    let transport = mode.title
     /// 예상 시간이 없는 경우 임의의 시간을 표시하지 않는다.
     let seconds = route.expectedTravelTimeSeconds
     /// 이동 수단과 제공된 예상 시간을 함께 표기한다.

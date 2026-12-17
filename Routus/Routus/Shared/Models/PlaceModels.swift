@@ -71,16 +71,36 @@ nonisolated struct FavoritePlace: Equatable, Sendable {
   let recommendation: Recommendation?
 }
 
-/// 도보 경로의 좌표, 거리, 예상 소요 시간.
+/// 자동차 경로 상세에 표시할 요금과 운전 안내다.
+nonisolated struct DrivingDetails: Equatable, Sendable {
+  /// 통행료(원)다. 누락된 요금과 무료 구간을 구분한다.
+  let toll: Int?
+  /// 일반 택시 예상 요금(원)이다.
+  let taxi: Int?
+  /// 도로 순서대로 받은 운전 안내다.
+  let guides: [Guide]
+
+  /// 직전 지점부터의 거리와 해당 지점의 안내다.
+  struct Guide: Equatable, Sendable, Decodable {
+    /// 직전 안내 이후 이동 거리(미터)다.
+    let distance: Int
+    /// 제공자가 반환한 회전 또는 진입 안내다.
+    let guidance: String
+  }
+}
+
+/// 이동 경로의 좌표, 거리, 예상 소요 시간이다.
 nonisolated struct WalkingRoute: Equatable, Sendable {
   /// 경로선을 이루는 좌표 목록.
   let coordinates: [Coordinate]
   /// 경로 길이(미터).
   let distanceMeters: Int
-  /// 예상 도보 이동 시간(초).
+  /// 예상 이동 시간(초)이다.
   let expectedTravelTimeSeconds: Int
   /// 중복 좌표를 제거한 경로의 시작점 인덱스별 도보 안내 문구다.
   var guidanceByIndex: [Int: String] = [:]
+  /// 자동차 경로에만 포함되는 추가 정보다.
+  var driving: DrivingDetails? = nil
 }
 
 // MARK: - PlaceSearchRequest 보조

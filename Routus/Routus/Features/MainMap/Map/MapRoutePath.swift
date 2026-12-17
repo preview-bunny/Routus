@@ -11,6 +11,8 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   let destination: Coordinate
   /// 경로를 조회하는 동안에는 `nil`이다.
   var points: [Coordinate]?
+  /// 차량 우회 구간에는 보행자용 선분 단축과 핀 연결을 적용하지 않는다.
+  var isDriving = false
 
   /// 확대 구간과 표시선 보정에 사용할 핀 사이의 직선거리(미터)다.
   var distanceMeters: Double {
@@ -25,6 +27,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   /// 출발 좌표를 안내용 원본에 추가하지 않는다. 다른 골목으로 이어질 수 있는 간격은
   /// 실선으로 추정하지 않고 보조선으로 구분한다.
   var displayPoints: [Coordinate]? {
+    if self.isDriving { return self.points }
     /// 핀 바깥으로 연장된 구간을 잘라낸 표시용 선이다.
     guard var line = self.trimmedPoints else { return nil }
     guard let points = self.points, points.count >= 2, let first = line.first,
@@ -206,7 +209,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   ///
   /// 실제 보행 안내와 거리에 포함하지 않는다. 지나치게 먼 지점은 직선으로 잇지 않는다.
   var connections: [[Coordinate]] {
-    guard let points = self.displayPoints,
+    guard !self.isDriving, let points = self.displayPoints,
       let first = points.first, let last = points.last else { return [] }
 
     return [(self.origin, first), (last, self.destination)].compactMap { start, end in
