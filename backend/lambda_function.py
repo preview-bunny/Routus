@@ -311,6 +311,18 @@ def is_indoor(place):
     return place["category"].strip() in INDOOR_CATEGORIES
 
 
+def matches_suggested_keyword(place, keyword):
+    """검색 화면의 추천 키워드를 장소 분류와 활동 정보로 확인합니다."""
+    is_restaurant = place["category"].strip() in {"음식점", "식당"}
+    if keyword == "맛집":
+        return is_restaurant
+    if keyword == "데이트":
+        return any(activity["type"] == "date" for activity in place_activities(place))
+    if keyword == "실내놀거리":
+        return not is_restaurant and is_indoor(place)
+    return False
+
+
 def recommendation_preferences(request, mode):
     preferences = request.get("recommendationPreferences", {})
     if "recommendationPreferences" in request and mode != "conditions":
@@ -704,6 +716,7 @@ def lambda_handler(event, context):
     if mode == "conditions":
         scheduled_place_ids, active_event_titles = event_titles_for_time(events, requested_at)
 
+    suggested_keyword = "".join(keyword.split()) if mode == "keyword" else None
     matches = []
     matched_event_titles = {}
     for place in source_places:
@@ -714,8 +727,10 @@ def lambda_handler(event, context):
             and place_id in scheduled_place_ids and not titles
         ):
             continue
-        if keyword is not None and (
-            keyword not in place["name"].casefold() and keyword not in place["category"].casefold()
+        if keyword is not None and not (
+            keyword in place["name"].casefold()
+            or keyword in place["category"].casefold()
+            or matches_suggested_keyword(place, suggested_keyword)
         ):
             titles = [title for title in titles if keyword in title.casefold()]
             if not titles:
