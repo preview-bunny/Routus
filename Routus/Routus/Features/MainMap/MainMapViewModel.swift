@@ -985,6 +985,8 @@ final class MainMapViewModel {
 }
 
 #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+// MARK: - 모의 보행
+
 /// 디버그 패널에서 선택한 경로를 재생하고 위치 입력을 전환한다.
 extension MainMapViewModel {
   /// 모의 보행을 제어하는 동작이다.
@@ -1003,13 +1005,15 @@ extension MainMapViewModel {
   ///
   /// - Parameter action: 패널에서 선택한 동작이다.
   func controlSimulation(_ action: SimulationAction) {
-    guard self.isMapActive, case let .loaded(origin, destination, route) = self.routeState,
-      let progress = self.progress else { return }
+    guard self.isMapActive, let progress = self.progress else { return }
+    guard case let .loaded(origin, destination, route) = self.routeState else { return }
+
     if action == .reset {
       self.beginWalkingRoute(origin: origin, destination: destination, preview: route)
       return
     }
     guard !progress.hasArrived else { return }
+
     if self.simulation == nil {
       guard let simulation = WalkingSimulation(points: progress.simulationPoints) else { return }
       self.tracker.stop()
@@ -1022,6 +1026,7 @@ extension MainMapViewModel {
         origin: origin
       )
     }
+
     self.simulationTask?.cancel()
     self.progress?.interruptArrivalCheck()
     switch action {
@@ -1034,6 +1039,7 @@ extension MainMapViewModel {
     case .reset:
       return
     }
+
     self.publishSimulation()
     guard self.simulation?.isPlaying == true else { return }
     self.simulationTask = Task { [weak self] in
@@ -1063,8 +1069,12 @@ extension MainMapViewModel {
       speed: moving ? 1.5 : 0
     )
     self.applyWalkingLocation(.success(fix))
-    if self.progress?.hasArrived == true || (simulation.atEnd && simulation.deviation == nil
-      && self.progress?.isConfirmingArrival == false) {
+
+    /// 경로 끝에서도 도착 확인 중에는 다음 위치 측정을 기다린다.
+    let reachedEnd = simulation.atEnd && simulation.deviation == nil
+    /// 도착 조건을 충족하지 못하고 경로가 끝나면 재생만 멈춘다.
+    let shouldStopAtEnd = reachedEnd && self.progress?.isConfirmingArrival == false
+    if self.progress?.hasArrived == true || shouldStopAtEnd {
       self.simulation?.isPlaying = false
       self.notify()
     }

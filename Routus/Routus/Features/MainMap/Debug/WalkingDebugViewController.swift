@@ -34,6 +34,13 @@ final class WalkingDebugViewController: UIViewController {
   /// 사용자가 상세 정보를 펼쳤는지 나타낸다.
   private var expanded = false
 
+  #if targetEnvironment(simulator)
+  /// 새 위치가 없어도 마지막 수신 이후 경과 시간을 갱신하는 작업이다.
+  private var refresh: Task<Void, Never>?
+  #endif
+
+  // MARK: - 패널 구성과 표시
+
   /// 지도 위에 자식 화면을 연결한다.
   ///
   /// - Parameters:
@@ -104,6 +111,8 @@ final class WalkingDebugViewController: UIViewController {
     self.export.isEnabled = log.hasLog && !log.isRecording
   }
 
+  // MARK: - 시뮬레이터 제어와 현황 표시
+
   /// 시뮬레이터에서 선택한 동작을 지도에 전달한다.
   ///
   /// - Parameter sender: 사용자가 누른 제어 버튼이다.
@@ -121,9 +130,6 @@ final class WalkingDebugViewController: UIViewController {
   }
 
   #if targetEnvironment(simulator)
-  /// 새 위치가 없어도 마지막 수신 이후 경과 시간을 갱신하는 작업이다.
-  private var refresh: Task<Void, Never>?
-
   /// 진행률과 제어 상태를 안내 중에만 표시한다.
   ///
   /// - Parameter model: 지도에서 사용 중인 안내 및 모의 보행 상태다.
@@ -200,6 +206,8 @@ final class WalkingDebugViewController: UIViewController {
     self.summary.text = [log.errorMessage, text].compactMap { $0 }.joined(separator: "\n")
   }
   #endif
+
+  // MARK: - 패널 전환과 기록 관리
 
   /// 기록을 중단하지 않고 패널의 표시 범위만 바꾼다.
   @IBAction private func togglePanel() {

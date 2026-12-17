@@ -5,18 +5,21 @@ import Foundation
 struct WalkingSimulation {
   /// 재생할 경로의 좌표다.
   private let points: [Coordinate]
+
   /// 현재 구간의 시작점 순번이다.
   private var index = 0
-  /// 마지막 구간까지 이동했는지 나타낸다.
-  var atEnd: Bool { self.index == self.points.count - 1 }
   /// 현재 구간에서 이동한 거리(미터)다.
   private var distance = 0.0
+
   /// 현재 경로 위의 가상 위치다.
   private(set) var position: Coordinate
   /// 이탈 시 복귀 지점을 유지하며 표시하는 좌표다.
   private(set) var deviation: Coordinate?
+
   /// 자동 이동을 실행하는지 나타낸다.
   var isPlaying = false
+  /// 마지막 구간까지 이동했는지 나타낸다.
+  var atEnd: Bool { self.index == self.points.count - 1 }
 
   /// 길이가 있는 경로의 첫 위치에서 시작한다.
   ///
