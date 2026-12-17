@@ -84,12 +84,10 @@ final class WalkingDirectionsViewController: UIViewController {
       ? self.destinationAddress : self.viewModel.destinationText
     self.destinationField.accessibilityLabel = "도착지"
     self.map.delegate = self
-    /// 상세에서 전달받아 지도에 표시할 목적지입니다.
+    /// 상세 화면에서 전달받아 경로 조회 전 지도에 표시할 목적지다.
     if let place = self.viewModel.destination {
       self.camera.center = place.coordinate
-      self.content.markers = [
-        MapMarker(id: place.id, coordinate: place.coordinate, isSelected: true)
-      ]
+      self.content.markers = [MapMarker(place: place, isSelected: true)]
     }
     self.renderZoomButtons()
   }

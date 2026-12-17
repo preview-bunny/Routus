@@ -85,7 +85,35 @@ Lambda의 **모니터링** 탭에서 CloudWatch 로그를 열고 요청 시각�
 - `recommendation_context`에서 `localTime`, `weekday`, `isRaining`을 확인한다. 후보가 남아 Gemini 호출로 이어진 조건 검색에서 기록된다.
 - `weather_unavailable`은 날씨를 확인하지 못해 나머지 조건으로 검색을 이어간 경우다.
 - `gemini_http_response`에서 `finishReason`으로 Gemini가 응답을 끝낸 이유를 확인한다. Lambda는 `STOP`으로 끝났고 모든 후보의 추천이 들어 있는 응답을 사용한다.
+- Gemini가 첫 호출에서 HTTP 503을 반환하면 0.5초 기다린 뒤 같은 후보로 한 번만 재시도한다. 두 호출은 최대 12초의 공통 시간 한도를 사용하며 Lambda의 남은 실행 시간에서 응답용 1초를 확보한다. 대기 후 실행 시간이 5초 이상 남는 경우에만 재시도한다.
+- `gemini_retry`와 각 Gemini HTTP 로그의 `attempt`로 재시도 결과를 확인한다. 시간이 부족해 재시도하지 못하면 `gemini_retry_skipped`가 기록된다.
+- 첫 호출과 재시도가 모두 `503`이면 `recommendation_fallback`이 기록된다. 조건을 통과한 장소는 `200`으로 반환하며 `recommendationStatus`는 `unavailable`이다. 앱에서 추천 안내와 함께 장소 목록이 표시되고, 장소를 선택하면 일반 상세가 열린다.
 - `completed`의 `placeCount`는 추천을 붙인 장소 수다. S3나 추천 처리 중 오류가 발생하면 [API 오류 코드](shared-contract.md#http-요청과-응답)를 함께 확인한다.
+
+### 성수역 30분 조건 검색의 단계별 로그 확인
+
+키워드 없이 성수역 반경 500m를 검색한다. 데모 장소가 영업 중일 때 실행하면 도보 조회와 Gemini 로그를 함께 확인하기 쉽다.
+
+```bash
+curl -sS --max-time 28 -w '\nHTTP %{http_code} / %{time_total}s\n' \
+  "$routus_demo_endpoint" -H 'Content-Type: application/json' \
+  --data-raw '{"mode":"conditions","center":{"latitude":37.544628,"longitude":127.055983},"filters":{"maxDistanceMeters":500},"recommendationPreferences":{"availableTime":"30_minutes"}}'
+```
+
+CloudWatch에서 같은 `lambdaRequestID`의 `search_stage` 로그를 찾는다. `elapsedMs`는 서버가 해당 단계를 처리하는 데 걸린 밀리초다. 호출하지 않은 단계는 기록되지 않는다.
+
+| 단계 | 후보 수 읽는 법 |
+| --- | --- |
+| `s3` | `candidateCountOut`은 S3에서 읽어 검증한 장소 수다. 이 시점의 입력 후보 수는 정해져 있지 않다. |
+| `weather` | 입력과 출력 후보 수는 같다. `unavailable`이면 날씨 확인에 실패해 나머지 조건으로 계속 검색했다는 뜻이다. |
+| `kakao_walking` | 입력은 도보 조회 전 후보 수, 출력은 도보·활동 시간 조건을 통과한 수다. `routeResolvedCount`는 도보 조회 성공, `sameLocationCount`는 출발점과 장소가 같아 도보 시간이 0초인 경우, `routeFailedCount`는 조회에 실패한 수다. `overTimeCount`는 시간 초과, `notEvaluatedCount`는 조회 한도나 시간 예산 등으로 평가를 건너뛴 수다. |
+| `gemini` | 입력은 Gemini에 보낸 후보 수, 출력은 검증을 통과한 추천 수다. 실패 시 상태와 기존 종료 사유 로그를 함께 확인한다. |
+
+HTTP 200에 장소가 0건이면 `empty_result`의 `emptyReason`을 확인한다.
+
+- `no_matching_places`는 기본 검색·필터에 맞는 장소가 없었음을 뜻한다. `no_time_eligible_activities`는 도보 조회 전에 확인 가능한 소요시간을 가진 활동이 없거나 활동 시간만으로도 상한을 넘었음을 뜻한다.
+- `no_places_within_available_time`은 도보 시간까지 확인한 후보가 모두 선택한 시간을 넘었음을 뜻한다.
+- `walking_lookup_failed`는 도보 조회 실패가 있었고 확인된 도보 시간이 하나도 없었음을 뜻한다. 일부 조회만 실패했거나 평가하지 못한 후보가 남은 상태에서 결과가 0건이면 `walking_lookup_incomplete`로 기록한다.
 
 ## 5. iOS 시뮬레이터에서 확인
 

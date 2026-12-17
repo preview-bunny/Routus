@@ -42,6 +42,20 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
     return line
   }
 
+  /// 지도에 그리는 첫 보행 선분의 방위각을 북쪽 기준 시계 방향 라디안으로 구한다.
+  ///
+  /// 좌표가 겹치면 다음 지점을 확인하고, 보행 선분이 없으면 `nil`을 반환한다.
+  var departureBearing: Double? {
+    guard let line = self.displayPoints,
+          let start = line.first,
+          let next = line.dropFirst().first(where: { $0 != start })
+    else {
+      return nil
+    }
+
+    return start.bearing(to: next)
+  }
+
   /// 출발 핀과 첫 보행로를 연장한 직선 사이의 거리를 확인한다.
   ///
   /// - Parameters:

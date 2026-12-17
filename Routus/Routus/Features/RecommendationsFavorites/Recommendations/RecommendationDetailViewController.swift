@@ -323,8 +323,8 @@ final class RecommendationDetailViewController: UIViewController {
   ///
   /// - Parameter place: 화면에 표시하거나 저장할 장소다.
   private func showLocation(_ place: Place) {
-    /// 추천 장소의 좌표를 표시하는 목적지 마커다.
-    let marker = MapMarker(id: place.id, coordinate: place.coordinate, isSelected: true)
+    /// 추천 장소의 좌표와 카테고리를 표시하는 마커다.
+    let marker = MapMarker(place: place, isSelected: true)
     self.mapDisplay.moveCamera(
       to: MapCamera(center: place.coordinate, zoomLevel: MapCamera.defaultZoomLevel),
       animated: false

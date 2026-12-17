@@ -90,8 +90,8 @@ final class MainMapViewModel {
   private var searchGeneration = 0
   /// 경로 요청을 구분하는 번호. 종료 뒤 늦은 응답을 무시하는 데 쓴다.
   private var routeGeneration = 0
-  /// 직전에 성공한 결과와 그 기준점. 같은 지역에서 실패했을 때 `이전 검색 결과`로 보여준다.
-  private var lastSuccess: (request: PlaceSearchRequest, places: [Place])?
+  /// 직전에 성공한 요청과 응답이다. 같은 지역에서 실패했을 때 이전 결과로 보여준다.
+  private var lastSuccess: (request: PlaceSearchRequest, response: PlaceSearchResponse)?
   /// 현재 표시할 추천 결과 묶음이다.
   private var recommendationPage = RecommendationResultsPage()
 
@@ -124,24 +124,42 @@ final class MainMapViewModel {
     return self.routeState != .idle
   }
 
-  /// 목록과 마커에 표시할 결과다. 추천에서는 현재 묶음만 돌려준다.
+  /// 목록과 마커에 표시할 결과다. 활동 추천이 있으면 현재 묶음만 돌려준다.
   var places: [Place] {
     /// 조회에서 받은 전체 장소다.
     let places = self.allPlaces
-    return self.resultMode == .conditions ? self.recommendationPage.places(in: places) : places
+    return self.showsRecommendationPages ? self.recommendationPage.places(in: places) : places
+  }
+
+  /// 조건 검색에서 추천 활동을 생성하지 못해 장소 목록만 표시하는지 나타낸다.
+  var isShowingRecommendationFallback: Bool {
+    guard self.resultMode == .conditions else { return false }
+    switch self.searchState {
+    case let .results(_, response):
+      return response.recommendationUnavailable
+    case .failed(_, .some(_)):
+      return self.lastSuccess?.response.recommendationUnavailable == true
+    default:
+      return false
+    }
+  }
+
+  /// 조건 검색 결과를 추천 묶음 단위로 표시하는지 나타낸다.
+  var showsRecommendationPages: Bool {
+    self.resultMode == .conditions && !self.isShowingRecommendationFallback
   }
 
   /// 같은 추천 결과에 다음 묶음이 있는지 나타낸다.
   var canShowMoreRecommendations: Bool {
-    self.resultMode == .conditions
+    self.showsRecommendationPages
       && self.recommendationPage.canAdvance(count: self.allPlaces.count)
   }
 
   /// 현재 검색 응답에서 받은 전체 후보이며 길찾기 중에도 유지한다.
   private var allPlaces: [Place] {
     switch self.searchState {
-    case let .results(_, places):
-      return places
+    case let .results(_, response):
+      return response.places
     case let .failed(_, previousResults):
       return previousResults ?? []
     case .idle, .loading, .empty:
@@ -190,7 +208,7 @@ final class MainMapViewModel {
     case let .keyword(_, keyword, _):
       return keyword
     case .conditions:
-      return "AI 추천 결과"
+      return self.isShowingRecommendationFallback ? "조건에 맞는 장소" : "AI 추천 결과"
     case nil:
       return "검색 결과"
     }
@@ -400,7 +418,7 @@ final class MainMapViewModel {
     guard case .loading = self.searchState else { return }
     if let lastSuccess = self.lastSuccess {
       self.lastRequest = lastSuccess.request
-      self.searchState = .results(mode: lastSuccess.request.mode, places: lastSuccess.places)
+      self.searchState = .results(mode: lastSuccess.request.mode, response: lastSuccess.response)
       self.isSheetOpen = true
     } else {
       self.lastRequest = nil
@@ -748,8 +766,8 @@ final class MainMapViewModel {
       self.lastSuccess = nil
       self.isSheetOpen = false
     } else {
-      self.searchState = .results(mode: request.mode, places: response.places)
-      self.lastSuccess = (request, response.places)
+      self.searchState = .results(mode: request.mode, response: response)
+      self.lastSuccess = (request, response)
       self.isSheetOpen = true
     }
     self.notify()
@@ -769,7 +787,7 @@ final class MainMapViewModel {
     /// 같은 지역에서 직전에 성공한 결과.
     let previous: [Place]?
     if let success = self.lastSuccess, success.request.center == request.center {
-      previous = success.places
+      previous = success.response.places
     } else {
       previous = nil
     }

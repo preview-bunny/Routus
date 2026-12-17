@@ -1,6 +1,6 @@
 import UIKit
 
-/// 지도에 적용된 장소 목록과 장소 선택, 검색 지역 변경을 표시하는 하단 시트다.
+/// 지도에 적용된 장소 목록을 표시하고 장소 선택과 추천 조건 진입을 처리하는 하단 시트다.
 @MainActor
 final class SearchResultsViewController: UIViewController {
   /// 결과 시트의 제목이다.
@@ -9,6 +9,8 @@ final class SearchResultsViewController: UIViewController {
   @IBOutlet private weak var sheetCloseButton: UIButton!
   /// 검색 결과 장소 목록이다.
   @IBOutlet private weak var resultsTableView: UITableView!
+  /// 추천 활동을 생성하지 못했을 때 장소 목록 위에 표시할 안내다.
+  @IBOutlet private weak var recommendationNoticeLabel: UILabel!
   /// 일반 검색 결과에서 분리되더라도 보관할 추천 목록 하단 뷰다.
   @IBOutlet private var moreRecommendationsFooter: UIView!
   /// 다음 추천 후보 묶음을 여는 버튼이다.
@@ -79,13 +81,6 @@ final class SearchResultsViewController: UIViewController {
     self.coordinator?.closeSearchResults()
   }
 
-  /// 결과 목록에서 검색 기준 지역을 변경한다.
-  ///
-  /// - Parameter sender: 지역 선택 버튼.
-  @IBAction private func regionDidTap(_ sender: UIButton) {
-    self.coordinator?.openRegionSelection()
-  }
-
   /// 현재 추천 조건을 편집한다.
   ///
   /// - Parameter sender: 조건 수정 버튼.
@@ -133,6 +128,7 @@ final class SearchResultsViewController: UIViewController {
     }
 
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
+    self.recommendationNoticeLabel.isHidden = !self.viewModel.isShowingRecommendationFallback
     self.renderMoreRecommendations()
     self.sheetConditionsButton.setTitle(
       self.viewModel.resultMode == .conditions ? "조건 수정" : "AI 추천",
@@ -142,7 +138,7 @@ final class SearchResultsViewController: UIViewController {
 
   /// 추천 결과에서만 다른 묶음으로 이동하는 버튼을 붙인다.
   private func renderMoreRecommendations() {
-    guard self.viewModel.resultMode == .conditions else {
+    guard self.viewModel.showsRecommendationPages else {
       self.resultsTableView.tableFooterView = nil
       return
     }

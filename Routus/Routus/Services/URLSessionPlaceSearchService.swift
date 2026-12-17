@@ -38,7 +38,10 @@ extension URLSessionPlaceSearchService: PlaceSearchService {
     }
 
     let decoded = try JSONDecoder().decode(SearchPayload.self, from: data)
-    return PlaceSearchResponse(places: decoded.places.map(\.place))
+    return PlaceSearchResponse(
+      places: decoded.places.map(\.place),
+      recommendationUnavailable: decoded.recommendationStatus == "unavailable"
+    )
   }
 }
 
@@ -77,8 +80,12 @@ private struct SearchBody: Encodable {
   }
 }
 
+/// 장소 검색의 응답 본문을 디코딩한다.
 private struct SearchPayload: Decodable {
+  /// 서버가 반환한 장소 목록이다.
   let places: [PlacePayload]
+  /// 추천 생성 없이 장소만 반환할 때 서버가 제공하는 상태다.
+  let recommendationStatus: String?
 }
 
 private struct PlacePayload: Decodable {

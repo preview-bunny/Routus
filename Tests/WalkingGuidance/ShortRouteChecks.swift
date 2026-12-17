@@ -185,6 +185,24 @@ extension Checks {
     try check(path.connections == [[self.start, first]], "출발 보조선 단독 표시")
   }
 
+  /// 출발 핀의 화살표가 표시 경로의 첫 보행 선분을 가리키는지 확인한다.
+  ///
+  /// - Throws: 선분이 없는데 방위각이 생기거나 첫 보행 방향이 달라지면 실패한다.
+  static func checkDepartureBearing() throws {
+    /// 출발 후 서쪽으로 먼저 움직이는 경로의 첫 교차로다.
+    let turn = Coordinate(latitude: self.start.latitude, longitude: self.start.longitude - 0.001)
+    /// 첫 교차로와 반대로 출발점 동쪽에 있는 도착지다.
+    let end = Coordinate(latitude: self.start.latitude + 0.003, longitude: 127.02)
+    /// 보행 선분을 불러오기 전의 경로다.
+    var path = MapRoutePath(origin: self.start, destination: end, points: nil)
+
+    try check(path.departureBearing == nil, "경로 조회 전 출발 방향 없음")
+    path.points = [self.start, self.start]
+    try check(path.departureBearing == nil, "겹치는 두 좌표의 출발 방향 없음")
+    path.points = [self.start, self.start, turn, end]
+    try check(path.departureBearing == -.pi / 2, "중복 좌표를 건너뛰고 첫 서쪽 구간을 표시")
+  }
+
   /// 성수역에서 소담 디저트 바로 가는 첫 도로의 되돌림과 회전 지점을 확인한다.
   ///
   /// - Throws: 출발점부터 첫 교차로까지의 실선이나 도착 점선이 달라지면 실패한다.

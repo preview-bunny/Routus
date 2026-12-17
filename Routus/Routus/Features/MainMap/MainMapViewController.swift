@@ -465,14 +465,15 @@ final class MainMapViewController: UIViewController {
     self.fitRouteIfNeeded()
   }
 
-  /// ViewModel 상태로 지도에 그릴 내용을 만든다.
+  /// ViewModel 상태로 카테고리별 장소 핀과 지도에 표시할 내용을 만든다.
+  ///
   /// - Returns: 지도에 그릴 마커, 현재 위치, 경로.
   private func makeMapContent() -> MapContent {
     /// 선택된 장소 ID.
     let selectedID = self.viewModel.selectedPlaceID
     /// 지도에 표시할 마커 목록.
-    let markers = self.viewModel.visiblePlaces.map {
-      MapMarker(id: $0.id, coordinate: $0.coordinate, isSelected: $0.id == selectedID)
+    let markers = self.viewModel.visiblePlaces.map { place in
+      MapMarker(place: place, isSelected: place.id == selectedID)
     }
     return MapContent(
       markers: markers,

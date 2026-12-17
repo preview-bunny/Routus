@@ -482,7 +482,7 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
-  /// 선택한 장소와 검색 모드에 맞는 상세 화면을 연다.
+  /// 조건 검색에서 활동 추천이 있는 장소는 추천 상세로 열고, 그 외에는 일반 상세로 연다.
   ///
   /// - Parameters:
   ///   - place: 지도 결과나 즐겨찾기에서 선택한 장소다.
@@ -502,7 +502,7 @@ final class MainMapCoordinator: NSObject {
 
     self.leaveResults { [weak self] map in
       self?.searchSurface = .pushed
-      if mode == .conditions {
+      if mode == .conditions && place.recommendation != nil {
         map.showRecommendationDetail(for: place)
       } else {
         map.showPlaceDetail(for: place)
