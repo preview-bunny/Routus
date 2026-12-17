@@ -44,8 +44,6 @@ final class MainMapViewModel {
   var resultsScrollOffset: Double = 0
   /// 지도의 현재 중심과 확대 수준.
   private(set) var camera = MapCamera.default
-  /// 메인 지도에서 내 위치 보기를 켜기 직전의 중심, 확대 단계와 회전각이다.
-  private var savedBrowsingCamera: MapCamera?
   /// 화면이 한 번만 소비하는 지도 이동 요청.
   private(set) var pendingCameraTarget: MapCamera?
   /// 상세 화면으로 이동하기 직전에 보관한 탐색 상태.
@@ -57,9 +55,9 @@ final class MainMapViewModel {
   private var savedGuidanceCamera: MapCamera?
   /// 안내 중 내 위치 보기를 켰는지 나타낸다.
   private var isGuidanceLocationFocused = false
-  /// 현재 화면에서 내 위치 보기가 켜져 있는지 나타낸다.
+  /// 도보 안내 중 내 위치 보기가 켜져 있는지 나타낸다.
   var isLocationFocused: Bool {
-    self.isRouteActive ? self.isGuidanceLocationFocused : self.savedBrowsingCamera != nil
+    self.isRouteActive && self.isGuidanceLocationFocused
   }
   /// 위치 갱신 후에도 유지할 따라가기 확대 단계다.
   private var followingZoomLevel = 18
@@ -200,9 +198,9 @@ final class MainMapViewModel {
     return false
   }
 
-  /// 새 검색의 기준점. 수동 지역 > 현재 위치 > 기본 지역 순서로 사용한다.
-  var searchCenter: Coordinate {
-    return self.region?.center ?? self.userCoordinate ?? MapCamera.defaultCenter
+  /// 선택 지역 또는 확인한 현재 위치를 검색 기준으로 사용한다.
+  var searchCenter: Coordinate? {
+    return self.region?.center ?? self.userCoordinate
   }
 
   /// 결과 시트에 표시할 제목.
@@ -275,26 +273,18 @@ final class MainMapViewModel {
     self.notify()
   }
 
-  /// 탐색 화면을 저장하고 확대 단계와 회전각을 유지한 채 내 위치로 이동한다.
+  /// 위치 확인에 성공하면 검색 기준을 내 위치로 전환하고 지도를 옮긴다.
   ///
-  /// - Parameter coordinate: 위치 서비스가 확인한 기기 좌표다.
-  func focusBrowsingLocation(at coordinate: Coordinate) {
-    guard !self.isRouteActive, self.savedBrowsingCamera == nil else { return }
-
-    self.savedBrowsingCamera = self.camera
+  /// - Parameter coordinate: 위치 서비스가 확인한 기기 좌표다. 확인에 실패하면 nil이다.
+  func returnToUserLocation(at coordinate: Coordinate?) {
+    guard !self.isRouteActive, let coordinate else { return }
     self.userCoordinate = coordinate
+    if self.region != nil {
+      self.region = nil
+      self.resetPlaceSearch()
+    }
     self.camera.center = coordinate
     self.pendingCameraTarget = self.camera
-    self.notify()
-  }
-
-  /// 위치를 다시 조회하지 않고 내 위치 보기 직전의 탐색 화면으로 돌아간다.
-  func restoreBrowsingCamera() {
-    guard !self.isRouteActive, let saved = self.savedBrowsingCamera else { return }
-
-    self.savedBrowsingCamera = nil
-    self.camera = saved
-    self.pendingCameraTarget = saved
     self.notify()
   }
 
@@ -362,13 +352,25 @@ final class MainMapViewModel {
   func moveCamera(to center: Coordinate, zoomLevel: Int? = nil) {
     /// 이동할 카메라 위치.
     let target = MapCamera(center: center, zoomLevel: zoomLevel ?? self.camera.zoomLevel)
-    self.savedBrowsingCamera = nil
     self.camera = target
     self.pendingCameraTarget = target
     self.notify()
   }
 
   // MARK: Input - 검색
+
+  /// 세 검색 모드에 같은 기준 좌표를 전달하고, 좌표가 없으면 요청을 보류한다.
+  ///
+  /// - Parameter makeRequest: 확인한 기준 좌표로 검색 요청을 만드는 함수다.
+  func submitSearchAtCenter(_ makeRequest: (Coordinate) -> PlaceSearchRequest) {
+    guard let center = self.searchCenter else { return }
+    /// 기준 좌표를 적용한 검색 요청이다.
+    let request = makeRequest(center)
+    self.submitSearch(request)
+    if request.mode == .nearby {
+      self.moveCamera(to: center, zoomLevel: MapCamera.defaultZoomLevel)
+    }
+  }
 
   /// 검색어 확인이나 추천 요청 준비 중에 기존 시트와 지도 마커를 숨긴다.
   func beginKeywordLookup() {
@@ -477,15 +479,6 @@ final class MainMapViewModel {
   func selectRegion(_ region: SearchRegion) {
     self.region = region
     self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
-  }
-
-  /// 수동 검색 지역을 유지하면서 현재 위치를 기준으로 가까운 곳을 검색한다.
-  ///
-  /// - Parameter coordinate: 현재 위치의 위도와 경도.
-  func searchNearby(from coordinate: Coordinate) {
-    self.userCoordinate = coordinate
-    self.submitSearch(.nearby(center: coordinate))
-    self.moveCamera(to: coordinate, zoomLevel: MapCamera.defaultZoomLevel)
   }
 
   // MARK: Input - 결과 시트와 마커

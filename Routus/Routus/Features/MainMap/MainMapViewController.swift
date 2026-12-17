@@ -59,7 +59,7 @@ final class MainMapViewController: UIViewController {
   @IBOutlet private weak var guidanceControlsBottom: NSLayoutConstraint!
   /// 지도 하단이나 검색 결과 시트 위에 버튼을 배치하는 제약이다.
   @IBOutlet private weak var browseControlsBottom: NSLayoutConstraint!
-  /// 탐색과 안내에서 내 위치 보기를 전환하는 버튼이다.
+  /// 탐색에서 검색 기준을 내 위치로 돌리거나 안내에서 내 위치 보기를 전환하는 버튼이다.
   @IBOutlet private weak var locateButton: UIButton!
   /// 지도를 한 단계 확대하는 버튼이다.
   @IBOutlet private weak var zoomInButton: UIButton!
@@ -320,7 +320,7 @@ final class MainMapViewController: UIViewController {
     self.coordinator?.openRecommendationConditions()
   }
 
-  /// 탐색과 안내에서 내 위치 보기와 직전 지도 화면을 전환한다.
+  /// 탐색 중에는 내 위치로 복귀하고 안내 중에는 내 위치 보기를 전환한다.
   ///
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func locateButtonDidTap(_ sender: UIButton) {
@@ -328,7 +328,7 @@ final class MainMapViewController: UIViewController {
       if self.viewModel.routeCamera == nil { self.fittedRouteKey = nil }
       self.viewModel.toggleGuidanceLocation()
     } else {
-      self.coordinator?.toggleBrowsingLocation()
+      self.coordinator?.returnToUserLocation()
     }
   }
 
@@ -341,7 +341,7 @@ final class MainMapViewController: UIViewController {
     self.viewModel.zoomMap(by: delta, within: self.mapDisplay.zoomRange)
   }
 
-  /// 현재 위치를 기준으로 가까운 곳을 검색한다.
+  /// 장소 검색과 AI 추천에 사용하는 기준점에서 가까운 곳을 검색한다.
   ///
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func nearbyDidTap(_ sender: UIButton) {
@@ -603,7 +603,16 @@ final class MainMapViewController: UIViewController {
 
     if self.isMapVisible { self.updateGuidanceTabBar() }
     self.searchBarView.isHidden = !isChromeVisible
-    self.searchBarPrompt.text = self.viewModel.lastRequest?.keyword ?? "지금, 어디서 뭐 할까?"
+    /// 다음 검색에 적용할 지역을 검색창에 표시한다.
+    let scope = self.viewModel.region?.name
+      ?? (self.viewModel.userCoordinate == nil ? nil : "내 위치")
+    /// 사용자가 마지막으로 입력한 일반 장소 검색어다.
+    let keyword = self.viewModel.lastRequest?.keyword
+    self.searchBarPrompt.text = if let scope {
+      keyword.map { "\(scope) · \($0)" } ?? "\(scope) 기준"
+    } else {
+      keyword ?? "지금, 어디서 뭐 할까?"
+    }
     self.cardsStackView.isHidden = !isChromeVisible || self.viewModel.isResultsSheetVisible
 
     /// 하단 카드가 없으면 안전 영역이나 결과 시트를 기준으로 정렬한다.
@@ -757,11 +766,13 @@ final class MainMapViewController: UIViewController {
     /// 길찾기 미리보기와 동일한 색과 동작을 제공한다.
     let active = self.viewModel.isLocationFocused
     self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
-    self.locateButton.accessibilityLabel = "내 위치 보기"
-    self.locateButton.accessibilityValue = active ? "켬" : "끔"
-    /// 현재 모드에서 내 위치 보기를 끄면 돌아갈 화면을 설명한다.
-    let restoreHint = guiding ? "이전 경로로 돌아갑니다." : "이전 지도 화면으로 돌아갑니다."
-    self.locateButton.accessibilityHint = active ? restoreHint : "현재 위치를 표시합니다."
+    self.locateButton.accessibilityLabel = guiding ? "내 위치 보기" : "내 위치로 이동"
+    self.locateButton.accessibilityValue = guiding ? (active ? "켬" : "끔") : nil
+    if guiding {
+      self.locateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."
+    } else {
+      self.locateButton.accessibilityHint = "지도와 검색 기준을 현재 위치로 바꿉니다."
+    }
     self.renderZoomButtons()
     self.routeRetryButton.isHidden = true
     self.routeSpinner.stopAnimating()

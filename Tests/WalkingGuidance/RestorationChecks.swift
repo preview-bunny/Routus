@@ -142,8 +142,8 @@ extension Checks {
       request = .conditions(center: region.center, keyword: "산책", filters: filters)
       model.submitSearch(request)
     case .nearby:
-      request = .nearby(center: self.start)
-      model.searchNearby(from: self.start)
+      request = .nearby(center: region.center)
+      model.submitSearchAtCenter { .nearby(center: $0) }
     }
     try await self.wait("결과 목록이 열리지 않음") { model.isResultsSheetVisible }
     if mode == .conditions { model.showMoreRecommendations() }
@@ -408,14 +408,15 @@ extension Checks {
     weak var pending: RequestToken?
     self.token.withValue(RequestToken()) {
       pending = self.token.get()
-      model.searchNearby(from: self.start)
+      model.updateUserCoordinate(self.start)
+      model.submitSearchAtCenter { .nearby(center: $0) }
     }
     try check(pending != nil, "검색 작업 누락")
     model.beginWalkingRoute(origin: self.start, destination: search.places[0], preview: self.route)
     model.endWalkingRoute()
     try await self.wait("이전 검색 종료 지연") { pending == nil }
     try self.checkInitialMap(model)
-    model.searchNearby(from: self.start)
+    model.submitSearchAtCenter { .nearby(center: $0) }
     try await self.wait("새 검색 결과 누락") { model.isResultsSheetVisible }
     try check(model.places == search.places, "새 검색 결과 불일치")
   }

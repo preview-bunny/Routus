@@ -85,7 +85,7 @@ nonisolated struct WalkingRoute: Equatable, Sendable {
 
 // MARK: - PlaceSearchRequest 보조
 
-/// 검색 요청의 모드, 기준점, 검색어를 꺼내고 기준점을 바꾼다.
+/// 검색 요청의 모드, 기준점, 검색어를 꺼낸다.
 extension PlaceSearchRequest {
   /// 요청의 검색 모드.
   var mode: PlaceSearchMode {
@@ -111,23 +111,6 @@ extension PlaceSearchRequest {
     case let .keyword(_, keyword, _): return keyword
     case let .conditions(_, keyword, _, _): return keyword
     case .nearby: return nil
-    }
-  }
-
-  /// 같은 검색어와 조건으로 기준점만 바꾼 요청을 만든다.
-  ///
-  /// - Parameter newCenter: 새 검색 기준 좌표.
-  /// - Returns: 검색 기준 좌표를 바꾼 요청.
-  func moving(to newCenter: Coordinate) -> PlaceSearchRequest {
-    switch self {
-    case let .keyword(_, keyword, filters):
-      return .keyword(center: newCenter, keyword: keyword, filters: filters)
-    case let .conditions(_, keyword, filters, preferences):
-      return .conditions(
-        center: newCenter, keyword: keyword, filters: filters, preferences: preferences
-      )
-    case .nearby:
-      return .nearby(center: newCenter)
     }
   }
 }

@@ -43,12 +43,10 @@ final class MainMapCoordinator: NSObject {
   private weak var mainMapViewController: MainMapViewController?
   /// 진행 중인 현재 위치 확인 작업.
   private var locationTask: Task<Void, Never>?
-  /// 진행 중인 위치 요청이 지도 버튼에서 시작됐는지 나타낸다.
-  private var isRequestingMapFocus = false
   /// 제출한 검색어가 지역 이름인지 확인하는 작업이다.
   private var keywordLookupTask: Task<Void, Never>?
-  /// 추천 입력에서 지도로 돌아온 뒤 전송할 요청이다.
-  private var searchAfterReturn: PlaceSearchRequest?
+  /// 추천 입력에서 지도로 돌아온 뒤 전송할 요청을 만든다.
+  private var searchAfterReturn: ((Coordinate) -> PlaceSearchRequest)?
   /// 지도, 검색 입력, 검색 시트 사이의 현재 표시 단계다.
   private var searchSurface = SearchSurface.map
   /// UIKit이 현재 표시 중인 검색 컨트롤러나 시트다.
@@ -118,9 +116,11 @@ final class MainMapCoordinator: NSObject {
         self.mainMapViewController?.setLocationIntroVisible(true)
       }
     case .authorizedWhenInUse, .authorizedAlways:
-      self.refreshCurrentLocation(moveCamera: true, showsErrors: false)
-    case .denied, .restricted:
-      break
+      self.refreshCurrentLocation(moveCamera: true, showsErrors: true)
+    case .denied:
+      self.presentLocationProblem(.denied)
+    case .restricted:
+      self.presentLocationProblem(.restricted)
     @unknown default:
       break
     }
@@ -169,36 +169,22 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: - 현재 위치
 
-  /// 내 위치 보기를 전환하며 위치 확인 중에 다시 누르면 해당 요청만 취소한다.
-  func toggleBrowsingLocation() {
+  /// 위치를 확인한 뒤 지도와 검색 기준을 내 위치로 돌린다.
+  func returnToUserLocation() {
     guard !self.viewModel.isRouteActive else { return }
-    if self.viewModel.isLocationFocused {
-      self.viewModel.restoreBrowsingCamera()
-      return
-    }
-    if self.isRequestingMapFocus, let task = self.locationTask {
-      task.cancel()
-      self.locationTask = nil
-      return
-    }
-
+    self.cancelPendingInput()
     self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.toggleBrowsingLocation()
+      self?.returnToUserLocation()
     }) { [weak self] coordinate in
-      self?.viewModel.focusBrowsingLocation(at: coordinate)
+      self?.viewModel.returnToUserLocation(at: coordinate)
     }
-    self.isRequestingMapFocus = true
   }
 
-  /// `가까운 곳`. 현재 위치만 검색 기능에 전달한다.
+  /// 선택 지역이나 현재 위치를 기준으로 가까운 곳을 검색한다.
   func searchNearby() {
     guard self.searchSurface == .map || self.searchSurface == .results else { return }
-    self.cancelKeywordLookup()
-    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.searchNearby()
-    }) { [weak self] coordinate in
-      self?.viewModel.searchNearby(from: coordinate)
-    }
+    self.cancelPendingInput()
+    self.submitAtSearchCenter { .nearby(center: $0) }
   }
 
   /// 현재 위치를 확인해 지도에 반영한다.
@@ -230,7 +216,6 @@ final class MainMapCoordinator: NSObject {
     onSuccess: @escaping (Coordinate) -> Void
   ) {
     self.locationTask?.cancel()
-    self.isRequestingMapFocus = false
     /// 현재 위치를 확인할 서비스다.
     let service = self.dependencies.locationService
     self.locationTask = Task { [weak self] in
@@ -442,12 +427,17 @@ final class MainMapCoordinator: NSObject {
         self.navigationController.topViewController === viewController else { return }
       self.viewModel.recommendationCriteria = criteria
       self.resultsHeight = .medium
-      self.searchAfterReturn = .conditions(
-        center: self.viewModel.searchCenter,
-        keyword: nil,
-        filters: criteria.filters,
-        preferences: criteria.recommendationPreferences
-      )
+      self.searchAfterReturn = { center in
+        /// 사용자가 거리 제한을 선택하지 않으면 기준점 반경 500m를 사용한다.
+        var filters = criteria.filters
+        filters.maxDistanceMeters = filters.maxDistanceMeters ?? SearchFilters.defaultRadiusMeters
+        return .conditions(
+          center: center,
+          keyword: nil,
+          filters: filters,
+          preferences: criteria.recommendationPreferences
+        )
+      }
       self.navigationController.popToRootViewController(animated: true)
     }
   }
@@ -496,7 +486,6 @@ final class MainMapCoordinator: NSObject {
   private func resetSearchForRegionChange() {
     self.viewModel.resetPlaceSearch()
     self.cancelPendingInput()
-    self.isRequestingMapFocus = false
     self.resultsHeight = .medium
     self.resultsTransition.onClose = nil
   }
@@ -644,28 +633,36 @@ final class MainMapCoordinator: NSObject {
 
       self.resultsHeight = .medium
       self.viewModel.beginKeywordLookup()
-      self.submitAtBrowsingCenter(
-        .keyword(center: self.viewModel.searchCenter, keyword: keyword, filters: SearchFilters())
-      )
+      self.submitAtSearchCenter { center in
+        .keyword(
+          center: center,
+          keyword: keyword,
+          filters: SearchFilters(maxDistanceMeters: SearchFilters.defaultRadiusMeters)
+        )
+      }
     }
   }
 
-  /// 사용자가 고른 지역이나 확인한 현재 위치를 기준으로 검색 요청을 보낸다.
+  /// 선택한 지역이 없으면 위치를 확인한 다음 공통 기준으로 검색한다.
   ///
-  /// - Parameter request: 적용한 검색어와 필터를 보관한 요청.
-  private func submitAtBrowsingCenter(_ request: PlaceSearchRequest) {
-    if self.viewModel.region != nil || self.viewModel.userCoordinate != nil {
-      self.viewModel.submitSearch(request.moving(to: self.viewModel.searchCenter))
+  /// - Parameter makeRequest: 확인한 기준 좌표와 적용한 조건으로 검색 요청을 만드는 함수다.
+  private func submitAtSearchCenter(_ makeRequest: @escaping (Coordinate) -> PlaceSearchRequest) {
+    if self.viewModel.region != nil {
+      self.viewModel.submitSearchAtCenter(makeRequest)
       return
     }
 
     self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.submitAtBrowsingCenter(request)
+      self?.submitAtSearchCenter(makeRequest)
     }) { [weak self] coordinate in
       guard let self else { return }
+      /// 지도를 기본 화면에서 현재 위치로 처음 옮겨야 하는지 나타낸다.
+      let isFirstFix = self.viewModel.userCoordinate == nil
       self.viewModel.updateUserCoordinate(coordinate)
-      self.viewModel.moveCamera(to: coordinate)
-      self.viewModel.submitSearch(request.moving(to: coordinate))
+      if isFirstFix {
+        self.viewModel.moveCamera(to: coordinate)
+      }
+      self.viewModel.submitSearchAtCenter(makeRequest)
     }
   }
 
@@ -957,7 +954,7 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     self.searchAfterReturn = nil
     if let request {
       self.viewModel.beginKeywordLookup()
-      self.submitAtBrowsingCenter(request)
+      self.submitAtSearchCenter(request)
     }
     self.searchSurface = .map
     self.syncSearchResults()
