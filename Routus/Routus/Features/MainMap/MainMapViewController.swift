@@ -245,7 +245,7 @@ final class MainMapViewController: UIViewController {
 
     switch segue.destination {
     case let search as PlaceSearchViewController:
-      self.coordinator?.preparePlaceSearch(search)
+      self.coordinator?.preparePlaceSearch(search, selectingRegion: sender as? Bool == true)
     case let conditions as QuickSearchConditionsViewController:
       self.coordinator?.prepareRecommendationConditions(conditions)
     case let recommendation as RecommendationDetailViewController:
@@ -262,8 +262,10 @@ final class MainMapViewController: UIViewController {
   }
 
   /// 검색 결과 시트가 닫힌 뒤 장소 검색 세그웨이를 실행한다.
-  func showPlaceSearch() {
-    self.performSegue(withIdentifier: "ShowPlaceSearch", sender: nil)
+  ///
+  /// - Parameter selectingRegion: 검색 결과를 지역 후보로만 제한할지 여부다.
+  func showPlaceSearch(selectingRegion: Bool) {
+    self.performSegue(withIdentifier: "ShowPlaceSearch", sender: selectingRegion)
   }
 
   /// 선택한 결과를 스토리보드의 상세 세그웨이로 전달한다.

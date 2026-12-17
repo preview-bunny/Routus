@@ -152,7 +152,7 @@
 <constraints>
 <constraint firstItem="gVH-lQ-CC0" firstAttribute="top" secondItem="7eh-ok-PDO" secondAttribute="top" constant="20" id="JCn-zq-oco"/>
 <constraint firstItem="gVH-lQ-CC0" firstAttribute="leading" secondItem="7eh-ok-PDO" secondAttribute="leading" constant="20" id="ebP-wP-acr"/>
-<constraint firstItem="gVH-lQ-CC0" firstAttribute="bottom" secondItem="7eh-ok-PDO" secondAttribute="bottom" constant="-8" id="mMj-4W-Sxp"/>
+<constraint firstItem="gVH-lQ-CC0" firstAttribute="bottom" secondItem="7eh-ok-PDO" secondAttribute="bottom" constant="-8" priority="999" id="mMj-4W-Sxp"/>
 <constraint firstItem="gVH-lQ-CC0" firstAttribute="trailing" secondItem="7eh-ok-PDO" secondAttribute="trailing" constant="-20" id="5J6-KA-bG6"/>
 </constraints>
 </view>
@@ -306,7 +306,7 @@
 <constraints>
 <constraint firstItem="E4H-iQ-BRN" firstAttribute="top" secondItem="fRC-Xf-y55" secondAttribute="top" constant="4" id="Fk3-wX-8pm"/>
 <constraint firstItem="E4H-iQ-BRN" firstAttribute="leading" secondItem="fRC-Xf-y55" secondAttribute="leading" constant="20" id="0At-ya-v5M"/>
-<constraint firstItem="E4H-iQ-BRN" firstAttribute="bottom" secondItem="fRC-Xf-y55" secondAttribute="bottom" constant="-24" id="yxf-Yt-Dua"/>
+<constraint firstItem="E4H-iQ-BRN" firstAttribute="bottom" secondItem="fRC-Xf-y55" secondAttribute="bottom" constant="-24" priority="999" id="yxf-Yt-Dua"/>
 <constraint firstItem="E4H-iQ-BRN" firstAttribute="trailing" secondItem="fRC-Xf-y55" secondAttribute="trailing" constant="-20" id="NYs-u6-dUf"/>
 </constraints>
 </view>
@@ -346,6 +346,8 @@
 <outlet property="recentTableHeightConstraint" destination="aMf-CV-0o3" id="Duh-be-lv3"/>
 <outlet property="emptyRecentView" destination="mxq-ik-bSx" id="ovo-SV-sVF"/>
 <outlet property="clearAllButton" destination="uZD-Qf-4Qb" id="ZnR-W9-JNZ"/>
+<outlet property="suggestedKeywordsHeader" destination="7eh-ok-PDO" id="SuggestedKeywordsHeaderOutlet"/>
+<outlet property="suggestedKeywordsContent" destination="fRC-Xf-y55" id="SuggestedKeywordsContentOutlet"/>
 </connections>
 </viewController>
 <placeholder placeholderIdentifier="IBFirstResponder" id="129-ic-RKD" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
