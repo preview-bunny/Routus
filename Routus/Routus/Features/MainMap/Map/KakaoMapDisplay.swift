@@ -29,6 +29,10 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     static let currentLocationStyle = "currentLocationStyle"
     /// 길안내에서 출발 지점에 표시할 핀 스타일입니다.
     static let departurePin = "departurePin"
+    /// 회전한 화살표를 포함한 출발 핀의 첫 번째 스타일 ID다.
+    static let departureArrow = "departureArrow"
+    /// 기존 화살표를 교체하는 동안 사용하는 두 번째 스타일 ID다.
+    static let alternateDepartureArrow = "alternateDepartureArrow"
     /// 길안내에서 도착 지점에 표시할 핀 스타일입니다.
     static let arrivalPin = "arrivalPin"
     /// 현재 위치 점 POI의 ID.
@@ -49,6 +53,22 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     static let tapAfterCameraMoveInterval: TimeInterval = 0.4
     /// 마커 탭과 지도 탭이 연달아 들어오면 마커 탭을 우선하기 위해 기다리는 시간.
     static let blankTapDelay: TimeInterval = 0.15
+
+    /// 장소와 길찾기 핀 에셋의 한 변 길이(포인트)다.
+    static let pinAssetSide: CGFloat = 44
+    /// 선택한 장소 핀의 한 변 길이(포인트)다.
+    static let selectedPlacePinSide: CGFloat = 54
+    /// 에셋의 핀 끝 높이를 전체 이미지 높이로 나눈 값이다.
+    static let pinTipRatio: CGFloat = 38.5 / Metric.pinAssetSide
+
+    /// 길찾기 핀과 연결선을 담는 이미지의 높이(포인트)다.
+    static let routePinHeight: CGFloat = 54
+    /// 길찾기 핀이 지도 좌표와 만나는 이미지의 높이(포인트)다.
+    static let routePinAnchorY: CGFloat = 52
+    /// 가까운 길찾기 핀을 옆으로 분리할 때 연결선에 확보할 높이(포인트)다.
+    static let routePinConnectorHeight: CGFloat = 9
+    /// 출발 핀 에셋의 위쪽에서 원형 머리 중심까지의 거리(포인트)다.
+    static let departurePinHeadY: CGFloat = 19.5
   }
 
   // MARK: Properties
@@ -72,8 +92,13 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   private var pendingContent = MapContent()
   /// 지도에 실제로 반영한 내용.
   private var appliedContent = MapContent()
-  /// 현재 출발 핀 문구의 수평 이동량(포인트)이다.
+
+  /// 현재 출발 핀의 수평 이동량(포인트)이다.
   private var departureOffset = 0
+  /// 출발 핀에 적용한 화살표의 회전각(라디안)이다.
+  private var departureArrowRotation: Double?
+  /// 회전한 화살표가 포함된 출발 핀의 스타일 ID다.
+  private var departureArrowStyleID: String?
 
   /// 지도 준비 전에 받아 둔 카메라 이동 요청.
   private var pendingCamera: (camera: MapCamera, animated: Bool)?
@@ -261,7 +286,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     self.appliedContent = content
   }
 
-  /// 마커를 변경분만 반영한다. 사라진 마커는 지우고 선택이 바뀐 마커는 스타일을 바꾼다.
+  /// 마커를 변경분만 반영하고 핀 종류나 선택 상태가 바뀌면 스타일을 갱신한다.
   ///
   /// - Parameters:
   ///   - markers: 반영할 마커 목록.
@@ -270,6 +295,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     guard let layer = map.getLabelManager().getLabelLayer(layerID: Identifier.markerLayer) else {
       return
     }
+
     /// 이전에 반영한 마커를 ID로 찾는 사전.
     let previous = Dictionary(
       self.appliedContent.markers.map { ($0.id, $0) },
@@ -288,13 +314,16 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
 
     for marker in markers {
       /// 마커에 적용할 스타일 ID.
-      let styleID = marker.isSelected ? Identifier.selectedMarkerStyle : Identifier.markerStyle
+      let styleID = self.placeStyleID(pin: marker.pin, isSelected: marker.isSelected)
+      /// 동일한 장소 ID로 이전에 지도에 반영한 마커다.
+      let previousMarker = previous[marker.id]
       if let existing = self.markerPois[marker.id] {
-        if previous[marker.id]?.isSelected != marker.isSelected {
+        if previousMarker?.pin != marker.pin || previousMarker?.isSelected != marker.isSelected {
           existing.changeStyle(styleID: styleID)
         }
         continue
       }
+
       /// 마커 POI 생성 옵션.
       let options = PoiOptions(styleID: styleID, poiID: marker.id)
       options.clickable = true
@@ -350,15 +379,20 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     /// 엔진이 이전 레이어를 제거한 경우 다시 등록한다.
     let routeLayer = manager.getRouteLayer(layerID: Identifier.routeLayer)
       ?? manager.addRouteLayer(layerID: Identifier.routeLayer, zOrder: 10_001)
-    /// 출발과 도착 풍선 핀을 보관하는 레이어다.
-    let endpointLayer = map.getLabelManager().getLabelLayer(
-      layerID: Identifier.routeEndpointLayer
-    )
+    /// 출발·도착 핀 레이어와 스타일을 관리하는 지도 객체다.
+    let labelManager = map.getLabelManager()
+    /// 출발과 도착 핀을 표시하는 레이어다.
+    let endpointLayer = labelManager.getLabelLayer(layerID: Identifier.routeEndpointLayer)
     routeLayer?.visible = true
     endpointLayer?.visible = true
 
     routeLayer?.clearAllRoutes()
     endpointLayer?.clearAllItems()
+    if let styleID = self.departureArrowStyleID {
+      labelManager.removePoiStyle(styleID)
+    }
+    self.departureArrowStyleID = nil
+    self.departureArrowRotation = nil
 
     guard let route = route else {
       return
@@ -377,6 +411,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       coordinate: route.destination,
       layer: endpointLayer
     )
+    self.updatePins(for: route, on: map)
 
     guard let points = route.displayPoints, let routeLayer else { return }
     for (index, connection) in route.connections.enumerated() {
@@ -420,7 +455,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// - Parameters:
   ///   - route: 두 핀을 표시할 경로다.
   ///   - map: 현재 화면의 지도다.
-  /// - Returns: 출발 핀 문구의 수평 이동량(포인트)이다.
+  /// - Returns: 출발 핀의 수평 이동량(포인트)이다.
   private func pinOffset(for route: MapRoutePath, on map: KakaoMap) -> Int {
     guard !map.viewRect.isEmpty else { return 0 }
 
@@ -439,21 +474,62 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     )
   }
 
-  /// 지도를 조작한 뒤 핀이 겹치거나 순서가 바뀌면 문구 위치만 조정한다.
+  /// 지도 방향과 확대 단계에 맞춰 출발 화살표와 두 핀의 배치를 갱신한다.
   ///
-  /// - Parameter map: 이동이 끝난 지도다.
-  private func updatePins(on map: KakaoMap) {
-    guard let route = self.appliedContent.route else { return }
+  /// - Parameters:
+  ///   - route: 두 핀이 표시되는 경로다.
+  ///   - map: 핀을 표시하는 지도다.
+  private func updatePins(for route: MapRoutePath, on map: KakaoMap) {
+    /// 핀 레이어와 화살표 스타일을 관리하는 객체다.
+    let manager = map.getLabelManager()
+    guard let layer = manager.getLabelLayer(layerID: Identifier.routeEndpointLayer),
+          let origin = layer.getPoi(poiID: Identifier.originPoi),
+          let destination = layer.getPoi(poiID: Identifier.destinationPoi)
+    else {
+      return
+    }
+
     /// 새 지도 방향과 확대 단계에서 필요한 이동량(포인트)이다.
     let offset = self.pinOffset(for: route, on: map)
-    guard offset != self.departureOffset,
-      let layer = map.getLabelManager().getLabelLayer(layerID: Identifier.routeEndpointLayer),
-      let origin = layer.getPoi(poiID: Identifier.originPoi),
-      let destination = layer.getPoi(poiID: Identifier.destinationPoi) else { return }
+    /// 오른쪽 위를 향하는 에셋을 첫 보행 구간에 맞춰 회전할 각도(라디안)다.
+    ///
+    /// 카카오맵의 카메라 회전각은 북쪽에서 반시계 방향으로 잰다.
+    let rotation = route.departureBearing.map { $0 + map.rotationAngle - .pi / 4 }
+    guard offset != self.departureOffset || rotation != self.departureArrowRotation else { return }
 
-    origin.changeStyle(styleID: Identifier.departurePin + String(offset))
-    destination.changeStyle(styleID: Identifier.arrivalPin + String(-offset))
+    /// 교체 후 해제할 이전 출발 화살표 스타일 ID다.
+    let previousStyleID = self.departureArrowStyleID
+    if let rotation {
+      /// 기존 스타일을 사용하는 동안 새 이미지를 등록할 ID다.
+      let styleID = previousStyleID == Identifier.departureArrow
+        ? Identifier.alternateDepartureArrow
+        : Identifier.departureArrow
+      self.addPoiStyle(
+        styleID,
+        image: self.routePin(
+          assetName: "route-pin-departure",
+          color: Palette.departurePin,
+          offset: CGFloat(offset),
+          arrowRotation: rotation
+        ),
+        anchor: self.routePinAnchor(offset: offset),
+        to: manager
+      )
+      origin.changeStyle(styleID: styleID)
+      self.departureArrowStyleID = styleID
+    } else {
+      origin.changeStyle(styleID: Identifier.departurePin + String(offset))
+      self.departureArrowStyleID = nil
+    }
+    if let previousStyleID {
+      manager.removePoiStyle(previousStyleID)
+    }
+    if offset != self.departureOffset {
+      destination.changeStyle(styleID: Identifier.arrivalPin + String(-offset))
+    }
+
     self.departureOffset = offset
+    self.departureArrowRotation = rotation
   }
 
   /// 출발지 또는 도착지 마커를 지도에 올린다.
@@ -497,6 +573,33 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       anchor: CGPoint(x: 0.5, y: 0.9),
       to: labelManager
     )
+
+    for pin in MapPlacePin.allCases {
+      /// 카테고리별로 앱에 등록된 마커 핀 이미지다.
+      let asset = UIImage(named: pin.rawValue)
+      for isSelected in [false, true] {
+        /// 선택 상태에 맞춰 표시할 핀 이미지의 한 변 길이(포인트)다.
+        let side = isSelected ? Metric.selectedPlacePinSide : Metric.pinAssetSide
+        /// 마커에 사용할 이미지 크기(포인트)다.
+        let size = CGSize(width: side, height: side)
+        /// 카카오맵에 전달할 마커 이미지다.
+        let image = asset.map { pinImage in
+          UIGraphicsImageRenderer(size: size).image { _ in
+            pinImage.draw(in: CGRect(origin: .zero, size: size))
+          }
+        } ?? MapMarkerImageFactory.pin(
+          color: isSelected ? Palette.selectedMarker : Palette.marker,
+          pointSize: isSelected ? 46 : 34
+        )
+        self.addPoiStyle(
+          self.placeStyleID(pin: pin, isSelected: isSelected),
+          image: image,
+          anchor: CGPoint(x: 0.5, y: asset == nil ? 0.9 : Metric.pinTipRatio),
+          to: labelManager
+        )
+      }
+    }
+
     self.addPoiStyle(
       Identifier.currentLocationStyle,
       image: MapMarkerImageFactory.currentLocationDot(diameter: 22),
@@ -504,16 +607,14 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       to: labelManager
     )
 
-    /// 핀 꼬리의 위치를 이미지 폭에 맞춰 정규화할 기준이다.
-    let margin = WalkingViewport.pinMargin
     for offset in [-WalkingViewport.pinOffset, 0, WalkingViewport.pinOffset] {
-      /// 핀 머리가 옆으로 이동해도 꼬리 끝은 원래 지도 좌표에 고정한다.
-      let anchor = CGPoint(x: (margin - CGFloat(offset)) / (2 * margin), y: 1)
+      /// 핀을 옆으로 분리해도 연결선 끝은 원래 지도 좌표에 고정한다.
+      let anchor = self.routePinAnchor(offset: offset)
       self.addPoiStyle(
         Identifier.departurePin + String(offset),
         image: self.routePin(
-          title: "출발",
-          color: UIColor(red: 0.09, green: 0.55, blue: 0.3, alpha: 1),
+          assetName: "route-pin-departure",
+          color: Palette.departurePin,
           offset: CGFloat(offset)
         ),
         anchor: anchor,
@@ -522,7 +623,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       self.addPoiStyle(
         Identifier.arrivalPin + String(offset),
         image: self.routePin(
-          title: "도착",
+          assetName: "route-pin-arrival",
           color: UIColor(red: 0.88, green: 0.23, blue: 0.16, alpha: 1),
           offset: CGFloat(offset)
         ),
@@ -587,55 +688,95 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     _ = routeManager.addRouteLayer(layerID: Identifier.routeLayer, zOrder: 10_001)
   }
 
-  /// 핀의 뾰족한 끝을 경로 좌표에 맞추고 원 안에 지점의 역할을 적습니다.
+  /// 카테고리와 선택 상태를 조합해 장소 마커 스타일 ID를 정한다.
   ///
   /// - Parameters:
-  ///   - title: 핀에 표시할 출발 또는 도착 문구입니다.
-  ///   - color: 출발과 도착을 구분하는 배경색입니다.
-  ///   - offset: 핀 끝에서 머리까지의 수평 이동량(포인트)이다.
-  /// - Returns: 지도 좌표 위에 표시할 핀 이미지입니다.
-  private func routePin(title: String, color: UIColor, offset: CGFloat) -> UIImage {
-    /// 좌우 어느 쪽으로 분리해도 원형 머리를 유지할 이미지 중심이다.
-    let middle = WalkingViewport.pinMargin
-    /// 핀의 전체 이미지 크기(포인트)다.
-    let size = CGSize(width: middle * 2, height: 54)
-    return UIGraphicsImageRenderer(size: size).image { _ in
-      /// 원형 머리와 아래쪽 꼭짓점을 연결한 핀의 외곽선입니다.
-      let pin = UIBezierPath()
-      /// 원의 중심에서 꼬리 끝으로 향하는 각도(라디안)다.
-      let angle = atan2(30, -offset)
-      /// 꼬리 방향과 원의 접점 방향 사이의 중심각(라디안)이다.
-      let spread = acos(20 / hypot(30, offset))
-      pin.addArc(
-        withCenter: CGPoint(x: middle, y: 22),
-        radius: 20,
-        startAngle: angle - spread,
-        endAngle: angle + spread,
-        clockwise: false
-      )
-      pin.addLine(to: CGPoint(x: middle - offset, y: 52))
-      pin.close()
-      color.setFill()
-      pin.fill()
-      UIColor.white.setStroke()
-      pin.lineWidth = 2
-      pin.lineJoinStyle = .round
-      pin.stroke()
+  ///   - pin: 카테고리별 에셋이다. nil이면 기본 핀을 사용한다.
+  ///   - isSelected: 사용자가 선택한 마커인지 여부다.
+  /// - Returns: 카카오맵에 등록할 스타일 ID다.
+  private func placeStyleID(pin: MapPlacePin?, isSelected: Bool) -> String {
+    guard let pin else {
+      return isSelected ? Identifier.selectedMarkerStyle : Identifier.markerStyle
+    }
 
-      /// 지도 배경과 무관하게 읽을 수 있도록 색을 고정한 글자입니다.
-      let label = NSAttributedString(
-        string: title,
-        attributes: [
-          .font: UIFont.systemFont(ofSize: 13, weight: .bold),
-          .foregroundColor: UIColor.white
-        ]
-      )
-      label.draw(
-        at: CGPoint(
-          x: middle - label.size().width / 2,
-          y: 22 - label.size().height / 2
+    return isSelected ? pin.rawValue + "Selected" : pin.rawValue
+  }
+
+  /// 길찾기 핀 이미지에서 지도 좌표에 맞출 기준점을 구한다.
+  ///
+  /// - Parameter offset: 핀이 좌표에서 수평으로 이동하는 거리(포인트)다.
+  /// - Returns: 이미지 가로·세로 길이에 대한 0~1 비율의 기준점이다.
+  private func routePinAnchor(offset: Int) -> CGPoint {
+    /// 양쪽으로 분리되는 핀을 담은 이미지의 절반 폭(포인트)이다.
+    let margin = WalkingViewport.pinMargin
+    return CGPoint(
+      x: (margin - CGFloat(offset)) / (2 * margin),
+      y: Metric.routePinAnchorY / Metric.routePinHeight
+    )
+  }
+
+  /// 출발·도착 에셋을 그리고, 핀이 옆으로 분리되면 끝을 지도 좌표에 연결한다.
+  ///
+  /// - Parameters:
+  ///   - assetName: 출발 또는 도착 핀 에셋의 이름이다.
+  ///   - color: 연결선과 대체 핀에 적용할 색이다.
+  ///   - offset: 지도 좌표에서 핀 이미지까지의 수평 이동량(포인트)이다.
+  ///   - arrowRotation: 출발 핀 화살표의 회전각(라디안)이다. `nil`이면 표시하지 않는다.
+  /// - Returns: 경로 끝점에 표시할 핀 이미지다.
+  private func routePin(
+    assetName: String,
+    color: UIColor,
+    offset: CGFloat,
+    arrowRotation: Double? = nil
+  ) -> UIImage {
+    /// 좌우로 분리된 핀을 담을 이미지의 수평 중심이다.
+    let centerX = WalkingViewport.pinMargin
+    /// 연결선까지 포함하는 전체 이미지의 크기(포인트)다.
+    let size = CGSize(width: centerX * 2, height: Metric.routePinHeight)
+    /// 지도 좌표와 만나는 연결선의 끝점이다.
+    let anchor = CGPoint(x: centerX - offset, y: Metric.routePinAnchorY)
+
+    /// 핀 에셋의 한 변 길이(포인트)다.
+    let side = Metric.pinAssetSide
+    /// 연결선의 높이를 고려한 핀 끝의 세로 위치(포인트)다.
+    let tipY = anchor.y - (offset == 0 ? 0 : Metric.routePinConnectorHeight)
+    /// 핀 끝을 지도 좌표 또는 연결선 시작점에 맞춘 이미지 영역이다.
+    let imageRect = CGRect(
+      x: centerX - side / 2,
+      y: tipY - side * Metric.pinTipRatio,
+      width: side,
+      height: side
+    )
+    /// 해당 경로 끝점의 핀 에셋이다.
+    let image = UIImage(named: assetName)
+      ?? MapMarkerImageFactory.pin(color: color, pointSize: side)
+
+    return UIGraphicsImageRenderer(size: size).image { context in
+      if offset != 0 {
+        /// 옆으로 이동한 핀의 끝과 실제 지도 좌표를 잇는 선이다.
+        let line = UIBezierPath()
+        line.move(to: CGPoint(x: centerX, y: tipY - 1))
+        line.addLine(to: anchor)
+        line.lineCapStyle = .round
+        UIColor.white.setStroke()
+        line.lineWidth = 4
+        line.stroke()
+        color.setStroke()
+        line.lineWidth = 2
+        line.stroke()
+      }
+
+      image.draw(in: imageRect)
+      if let arrowRotation, let arrow = UIImage(named: "route-pin-departure-arrow") {
+        context.cgContext.saveGState()
+        context.cgContext.translateBy(
+          x: imageRect.midX,
+          y: imageRect.minY + Metric.departurePinHeadY
         )
-      )
+        context.cgContext.rotate(by: CGFloat(arrowRotation))
+        arrow.draw(at: CGPoint(x: -arrow.size.width / 2, y: -arrow.size.height / 2))
+        context.cgContext.restoreGState()
+      }
     }
   }
 
@@ -715,6 +856,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     static let marker = UIColor(red: 0.29, green: 0.50, blue: 0.22, alpha: 1)
     /// 선택된 장소의 마커 색이다.
     static let selectedMarker = UIColor(red: 0.89, green: 0.35, blue: 0.20, alpha: 1)
+    /// 출발 핀의 연결선과 대체 이미지에 적용할 색이다.
+    static let departurePin = UIColor(red: 0.09, green: 0.55, blue: 0.3, alpha: 1)
   }
 }
 
@@ -754,6 +897,8 @@ extension KakaoMapDisplay: MapControllerDelegate {
     map.viewRect = self.viewContainer?.bounds ?? .zero
     self.kakaoMap = map
     self.appliedContent = MapContent()
+    self.departureArrowRotation = nil
+    self.departureArrowStyleID = nil
     self.markerPois.removeAll()
     self.prepareStylesAndLayers(on: map)
 
@@ -841,14 +986,16 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
     }
   }
 
-  /// 카메라가 멈추면 현재 카메라를 화면에 전달한다.
+  /// 카메라가 멈추면 길찾기 핀을 갱신하고 현재 카메라 상태를 화면에 전달한다.
   ///
   /// - Parameters:
   ///   - kakaoMap: 이벤트가 발생한 카카오맵.
   ///   - by: 카메라 이동의 원인.
   func cameraDidStopped(kakaoMap: KakaoMap, by: MoveBy) {
     self.lastCameraMoveDate = Date()
-    self.updatePins(on: kakaoMap)
+    if let route = self.appliedContent.route {
+      self.updatePins(for: route, on: kakaoMap)
+    }
     self.delegate?.mapDisplay(self, didStopMovingCameraTo: self.currentCamera(of: kakaoMap))
   }
 }

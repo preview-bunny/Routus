@@ -8,8 +8,72 @@ nonisolated struct MapMarker: Equatable, Sendable {
   let id: String
   /// 마커를 표시할 좌표.
   let coordinate: Coordinate
+  /// 장소 카테고리에 대응하는 핀이다.
+  ///
+  /// 대응하는 에셋이 없으면 `nil`이다.
+  let pin: MapPlacePin?
   /// 선택된 마커인지 여부.
   let isSelected: Bool
+
+  /// 장소의 좌표와 카테고리로 지도 마커를 만든다.
+  ///
+  /// - Parameters:
+  ///   - place: 지도에 표시할 장소다.
+  ///   - isSelected: 선택 상태로 표시할지 여부다.
+  init(place: Place, isSelected: Bool) {
+    self.id = place.id
+    self.coordinate = place.coordinate
+    self.pin = MapPlacePin(category: place.category)
+    self.isSelected = isSelected
+  }
+}
+
+/// 장소 카테고리에 따라 사용할 지도 핀 에셋이다.
+nonisolated enum MapPlacePin: String, CaseIterable, Sendable {
+  /// 관광명소 핀이다.
+  case attraction = "map-pin-attraction"
+  /// 서점 핀이다.
+  case bookstore = "map-pin-bookstore"
+  /// 카페 핀이다.
+  case cafe = "map-pin-cafe"
+  /// 행사와 전시 핀이다.
+  case event = "map-pin-event"
+  /// 여가 시설 핀이다.
+  case leisure = "map-pin-leisure"
+  /// 공원 핀이다.
+  case park = "map-pin-park"
+  /// 주점 핀이다.
+  case pub = "map-pin-pub"
+  /// 음식점 핀이다.
+  case restaurant = "map-pin-restaurant"
+
+  /// 장소 검색 응답의 카테고리로 핀을 선택한다.
+  ///
+  /// 지원하는 카테고리에 해당하지 않으면 초기화에 실패한다.
+  ///
+  /// - Parameter category: 검색 응답에 포함된 장소 카테고리 이름이다.
+  init?(category: String) {
+    switch category.trimmingCharacters(in: .whitespacesAndNewlines) {
+    case "관광명소", "관광 명소", "관광지", "명소":
+      self = .attraction
+    case "서점", "독립서점", "독립 서점":
+      self = .bookstore
+    case "카페":
+      self = .cafe
+    case "행사", "이벤트", "축제", "팝업", "팝업 공간", "전시", "전시장":
+      self = .event
+    case "여가", "여가시설", "여가 시설", "레저", "문화시설", "문화 시설", "영화관", "박물관", "미술관":
+      self = .leisure
+    case "공원":
+      self = .park
+    case "주점", "술집", "바":
+      self = .pub
+    case "음식점", "식당", "레스토랑":
+      self = .restaurant
+    default:
+      return nil
+    }
+  }
 }
 
 /// 지도에 그려야 할 전체 상태. 같은 값을 여러 번 적용해도 마커가 중복되지 않는다.
