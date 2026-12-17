@@ -30,7 +30,15 @@ final class PlaceSearchViewController: UIViewController {
   /// 추천 키워드 버튼을 담는 영역이다.
   @IBOutlet private weak var suggestedKeywordsContent: UIView!
 
+  /// 길찾기에서만 현재 위치를 선택하는 버튼이다.
+  @IBOutlet private weak var currentLocationButton: UIButton!
+
   // MARK: Dependencies
+
+  /// 길찾기에서 검색할 입력란의 이름이다.
+  var endpointTitle: String?
+  /// 일반 검색과 분리된 길찾기 전용 전환을 담당한다.
+  var endpointCoordinator: WalkingEndpointSearchCoordinator?
 
   /// 위치 확인 안내에서 들어와 지역만 검색하는 모드다.
   var isRegionSearch = false
@@ -63,6 +71,8 @@ final class PlaceSearchViewController: UIViewController {
     self.recentTableView.delegate = self
     self.recentTableView.backgroundColor = .clear
 
+    self.currentLocationButton.isHidden = self.endpointCoordinator == nil
+    if let title = self.endpointTitle { self.searchBar.placeholder = title }
     if self.isRegionSearch {
       self.searchBar.placeholder = "동네나 역 이름 검색"
       self.suggestedKeywordsHeader.isHidden = true
@@ -82,7 +92,30 @@ final class PlaceSearchViewController: UIViewController {
     self.searchBar.searchTextField.becomeFirstResponder()
   }
 
+  /// 목록에서 검색어 입력으로 돌아왔을 때 새 검색 기록과 키보드를 복원한다.
+  func resumeEndpointSearch() {
+    self.reloadRecentKeywords()
+    self.searchBar.searchTextField.becomeFirstResponder()
+  }
+
+  /// 길찾기 검색 결과 화면에 선택 동작을 전달한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 검색 결과 화면으로 이어지는 전환이다.
+  ///   - sender: 제출한 검색어다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard let results = segue.destination as? SearchResultsViewController,
+      let query = sender as? String else { return }
+    self.endpointCoordinator?.prepare(results, query: query)
+  }
+
   // MARK: Actions
+
+  /// 기기 위치를 현재 편집 중인 길찾기 지점으로 지정한다.
+  @IBAction private func useCurrentLocation() {
+    self.endpointCoordinator?.selectCurrentLocation()
+  }
 
   /// 최근 검색어를 모두 지운다.
   ///

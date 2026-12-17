@@ -48,6 +48,15 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 출발지 입력과 독립적으로 진행하는 현재 위치 주소 조회입니다.
   private var addressTask: Task<Void, Never>?
 
+  /// 도착지 주소를 출발지와 독립적으로 확인하는 작업이다.
+  private var destinationAddressTask: Task<Void, Never>?
+
+  /// 단독 실행에서 검색으로 목적지를 교체했는지 나타낸다.
+  var hasSelectedDestination: Bool {
+    self.viewModel.selectedEndpoints?.destination.place != nil
+      && self.viewModel.selectedEndpoints?.destination.place != self.viewModel.destination
+  }
+
   /// 단독으로 연 화면에서 사용할 초기 도착 주소입니다.
   var destinationAddress: String?
 
@@ -127,6 +136,7 @@ final class WalkingDirectionsViewController: UIViewController {
     /// 최초 경로와 출발지 주소에 사용할 동일한 좌표다.
     let origin = self.initialOrigin
     self.initialOrigin = nil
+    self.viewModel.prepareInitialEndpoints(origin: origin)
     self.fillCurrentAddress(origin: origin)
     guard self.destinationField.hasText, !self.originField.isEditing,
       !self.destinationField.isEditing else { return }
@@ -140,6 +150,7 @@ final class WalkingDirectionsViewController: UIViewController {
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
     self.addressTask?.cancel()
+    self.destinationAddressTask?.cancel()
     self.cancelRequest()
     self.pauseMap()
     NotificationCenter.default.removeObserver(
@@ -232,30 +243,113 @@ final class WalkingDirectionsViewController: UIViewController {
     }
   }
 
-  /// 출발지에서 다음을 누르면 도착지로 이동하고 완료를 누르면 키보드를 닫습니다.
+  // MARK: - 출발지와 도착지 선택
+
+  /// 출발 제목을 눌러도 주소를 눌렀을 때와 같은 장소 검색을 연다.
+  @IBAction private func searchOrigin() {
+    self.openEndpointSearch(.origin)
+  }
+
+  /// 도착 제목에서 목적지 검색을 연다.
+  @IBAction private func searchDestination() {
+    self.openEndpointSearch(.destination)
+  }
+
+  /// 출발지와 도착지가 확정된 미리보기에서만 검색을 한 번 연다.
   ///
-  /// - Parameter sender: 키보드의 다음 또는 완료 버튼을 누른 입력란입니다.
-  @IBAction private func finishEditing(_ sender: UITextField) {
-    if sender === self.originField {
-      self.destinationField.becomeFirstResponder()
+  /// - Parameter field: 선택한 주소 입력란이다.
+  private func openEndpointSearch(_ field: WalkingDirectionsViewModel.Field) {
+    guard self.presentedViewController == nil, self.viewModel.displayedEndpoints != nil else {
+      return
+    }
+    self.performSegue(withIdentifier: "ShowEndpointSearch", sender: field)
+  }
+
+  /// 기존 검색 화면을 길찾기 전용 장소 선택 모드로 연다.
+  ///
+  /// - Parameters:
+  ///   - segue: 장소 검색 화면으로 연결되는 전환이다.
+  ///   - sender: 사용자가 누른 주소 입력란이다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard let search = segue.destination as? PlaceSearchViewController,
+      let field = sender as? WalkingDirectionsViewModel.Field else { return }
+    search.endpointCoordinator = WalkingEndpointSearchCoordinator(
+      editor: self,
+      search: search,
+      model: self.viewModel,
+      field: field
+    )
+  }
+
+  /// 반대쪽 지점은 그대로 두고 선택한 장소만 교체한다.
+  ///
+  /// - Parameters:
+  ///   - endpoint: 선택한 장소와 표시 주소다.
+  ///   - field: 출발 또는 도착 입력란이다.
+  func applyEndpoint(
+    _ endpoint: WalkingEndpoint,
+    to field: WalkingDirectionsViewModel.Field
+  ) {
+    guard var pair = self.viewModel.displayedEndpoints else { return }
+    if field == .origin {
+      pair.origin = endpoint
     } else {
-      sender.resignFirstResponder()
+      pair.destination = endpoint
+    }
+    self.updateRoute(pair)
+  }
+
+  /// 출발지와 도착지의 이름, 주소, 좌표를 함께 바꾸고 역방향 경로를 요청한다.
+  @IBAction private func swapEndpoints() {
+    guard self.presentedViewController == nil,
+      var pair = self.viewModel.displayedEndpoints else { return }
+    pair.swap()
+    self.updateRoute(pair)
+  }
+
+  /// 이전 경로의 응답과 주소 조회를 취소하고 선택한 두 지점으로 다시 조회한다.
+  ///
+  /// - Parameter pair: 변경을 확정할 두 지점이다.
+  private func updateRoute(_ pair: WalkingEndpoints) {
+    guard pair.origin.place.coordinate != pair.destination.place.coordinate else {
+      self.showMessage("출발지와 도착지가 같아요. 다른 위치를 선택해 주세요.")
+      return
+    }
+    self.cancelRequest()
+    self.addressTask?.cancel()
+    self.destinationAddressTask?.cancel()
+    self.viewModel.replaceEndpoints(pair)
+    self.originField.text = pair.origin.title
+    self.destinationField.text = pair.destination.title
+    self.renderLocateButton()
+    self.content.route = nil
+    self.content.markers = []
+    self.map.apply(self.content)
+    self.loadRoute(showDetails: false)
+
+    self.addressTask = self.resolveAddress(for: .origin, in: self.originField)
+    self.destinationAddressTask = self.resolveAddress(for: .destination, in: self.destinationField)
+  }
+
+  /// 교환 전 조회가 끝나도 새 지점의 주소를 덮어쓰지 않는다.
+  ///
+  /// - Parameters:
+  ///   - field: 주소를 조회할 지점이다.
+  ///   - input: 주소가 표시될 입력란이다.
+  /// - Returns: 재선택이나 화면 이탈 시 취소할 작업이다.
+  private func resolveAddress(
+    for field: WalkingDirectionsViewModel.Field,
+    in input: UITextField
+  ) -> Task<Void, Never> {
+    return Task { [weak self, weak input] in
+      guard !Task.isCancelled, let model = self?.viewModel,
+        let address = await model.resolveAddress(for: field), !Task.isCancelled else { return }
+      input?.text = address
     }
   }
 
-  /// 직접 수정 시 키보드를 닫고 입력값과 경로는 그대로 유지합니다.
-  private func showEditingUnavailable() {
-    guard self.presentedViewController == nil else { return }
-    self.view.endEditing(true)
-    self.showMessage("출발지와 도착지 수정 기능은 아직 준비 중이에요.")
-  }
-
-  /// 출발지와 도착지를 유지하고 전환 기능의 준비 상태를 알린다.
-  @IBAction private func swapEndpoints() {
-    guard self.presentedViewController == nil else { return }
-    self.view.endEditing(true)
-    self.showMessage("아직 준비중입니다.")
-  }
+  // MARK: - 지도 조작
 
   /// 현재 중심에서 지도를 한 단계 확대합니다.
   @IBAction private func zoomIn() {
@@ -373,12 +467,39 @@ final class WalkingDirectionsViewController: UIViewController {
           cached.origin == origin && cached.destination == destination
             ? self.viewModel.preview.route : nil
         }
+        if let pair = self.viewModel.selectedEndpoints, !pair.origin.isCurrentLocation {
+          guard GeoMath.distanceMeters(from: origin, to: destination.coordinate) > 1 else {
+            self.showMessage("현재 위치가 도착지와 같아요.")
+            return
+          }
+          if GeoMath.distanceMeters(from: origin, to: pair.origin.place.coordinate) > 50 {
+            self.confirmCurrentOrigin {
+              onStartGuidance(origin, destination, route)
+            }
+            return
+          }
+        }
         onStartGuidance(origin, destination, route)
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
         try Task.checkCancellation()
         self.choose(field: field, candidates: candidates, showDetails: false, start: true)
       }
     }
+  }
+
+  /// 직접 선택한 출발지가 멀면 실제 위치로 안내를 시작할지 확인한다.
+  ///
+  /// - Parameter start: 사용자가 동의한 경우에 실행할 안내 전환이다.
+  private func confirmCurrentOrigin(_ start: @escaping () -> Void) {
+    /// 경로 미리보기의 출발지와 실제 위치가 다른 이유를 안내한다.
+    let alert = UIAlertController(
+      title: "출발지가 현재 위치와 달라요.",
+      message: "현재 위치에서 목적지까지 경로를 다시 찾을까요?",
+      preferredStyle: .alert
+    )
+    alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+    alert.addAction(UIAlertAction(title: "현재 위치로 출발", style: .default) { _ in start() })
+    self.present(alert, animated: true)
   }
 
   /// 지도에 표시된 경로를 재사용하고 조회 실패 후에는 경로를 다시 요청한다.
@@ -436,6 +557,7 @@ final class WalkingDirectionsViewController: UIViewController {
           points: nil
         )
         self.map.apply(self.content)
+        if self.viewModel.selectedEndpoints != nil { self.showOverview() }
 
         /// 실패해도 최초 요청 좌표를 유지하는 도보 경로다.
         let route: WalkingRoute
@@ -635,30 +757,14 @@ final class WalkingDirectionsViewController: UIViewController {
   }
 }
 
-/// 출발지와 도착지의 직접 편집을 차단하고 자동으로 채운 주소를 유지합니다.
+/// 입력란을 누르면 장소 검색 화면에서 좌표가 있는 장소를 선택한다.
 extension WalkingDirectionsViewController: UITextFieldDelegate {
-  /// 키보드 입력, 삭제 또는 붙여넣기로 주소를 변경하려 하면 준비 중임을 알립니다.
+  /// 주소를 직접 덮어쓰지 않고 검색 결과가 확정될 때만 경로를 변경한다.
   ///
-  /// - Parameters:
-  ///   - textField: 사용자가 수정하려는 출발지 또는 도착지 입력란입니다.
-  ///   - ranges: 변경하려는 문자열 범위입니다.
-  ///   - string: 선택한 범위에 삽입할 문자열입니다.
-  /// - Returns: 기존 주소를 유지하기 위해 항상 false를 반환합니다.
-  func textField(
-    _ textField: UITextField,
-    shouldChangeCharactersInRanges ranges: [NSValue],
-    replacementString string: String
-  ) -> Bool {
-    self.showEditingUnavailable()
-    return false
-  }
-
-  /// 입력란의 지우기 버튼에도 동일한 안내를 표시합니다.
-  ///
-  /// - Parameter textField: 지우기 버튼을 누른 입력란입니다.
-  /// - Returns: 기존 주소를 지우지 않도록 항상 false를 반환합니다.
-  func textFieldShouldClear(_ textField: UITextField) -> Bool {
-    self.showEditingUnavailable()
+  /// - Parameter textField: 사용자가 누른 주소 입력란이다.
+  /// - Returns: 검색 화면의 키보드만 사용하므로 false를 반환한다.
+  func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
+    self.openEndpointSearch(textField === self.originField ? .origin : .destination)
     return false
   }
 }

@@ -53,3 +53,46 @@ nonisolated struct KakaoLocationAddressService {
     return response.displayAddress
   }
 }
+
+/// 주소가 누락된 장소의 좌표를 도로명 또는 지번 주소로 변환한다.
+extension KakaoLocationAddressService {
+  /// 선택한 좌표의 주소 응답이다.
+  nonisolated private struct AddressResponse: Decodable {
+    /// 한 위치의 도로명과 지번 정보다.
+    struct Document: Decodable {
+      /// 주소 전체를 담는 공통 형식이다.
+      struct Address: Decodable {
+        /// 전체 주소다.
+        let addressName: String
+      }
+
+      /// 건물의 도로명 주소다.
+      let roadAddress: Address?
+      /// 해당 위치의 지번 주소다.
+      let address: Address?
+    }
+
+    /// 해당 좌표에서 확인한 주소 목록이다.
+    let documents: [Document]
+  }
+
+  /// 실제 위치 좌표를 바꾸지 않고 입력란에 표시할 주소만 확인한다.
+  ///
+  /// - Parameter point: 검색 결과에서 선택한 좌표다.
+  /// - Returns: 도로명 주소를 우선하며 조회에 실패하면 nil이다.
+  func streetAddress(at point: Coordinate) async -> String? {
+    /// 카카오 좌표 주소 변환 결과다.
+    let response = try? await self.client.decode(
+      AddressResponse.self,
+      path: "/v2/local/geo/coord2address.json",
+      queryItems: [
+        URLQueryItem(name: "x", value: String(point.longitude)),
+        URLQueryItem(name: "y", value: String(point.latitude))
+      ]
+    )
+    guard let document = response?.documents.first else { return nil }
+    return [document.roadAddress, document.address]
+      .compactMap { $0?.addressName.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .first { !$0.isEmpty }
+  }
+}

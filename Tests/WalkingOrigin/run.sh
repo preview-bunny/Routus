@@ -7,5 +7,6 @@ trap 'rm -rf "$build"' EXIT
 xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   Shared/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
   Shared/Services/ServiceProtocols.swift Features/MainMap/WalkingOriginRequest.swift \
-  Features/MainMap/WalkingRoutePreview.swift ../../Tests/WalkingOrigin/*.swift -o "$build/checks"
+  Features/MainMap/WalkingRoutePreview.swift Features/WalkingDirections/WalkingEndpoint.swift \
+  ../../Tests/WalkingOrigin/*.swift -o "$build/checks"
 "$build/checks"

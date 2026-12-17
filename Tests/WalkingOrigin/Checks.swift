@@ -40,6 +40,7 @@ private enum Checks {
   /// - Throws: 경로 재시도에서 예상하지 않은 오류가 발생하면 전달한다.
   static func main() async throws {
     try await checkPreviewRetry()
+    try await checkEndpointSelection()
 
     /// 기기 대신 위치를 제공하는 서비스다.
     let service = LocationStub()

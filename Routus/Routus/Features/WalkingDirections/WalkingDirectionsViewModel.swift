@@ -37,6 +37,13 @@ final class WalkingDirectionsViewModel {
   /// 장소 이름을 검색하는 서비스입니다.
   private let places: PlaceSearchService
 
+  /// 메인 지도와 공유하는 최근 검색어 저장소다.
+  let history: RecentSearchStore
+  /// 최초 경로 요청이 끝나기 전에 검색과 교환에 사용할 상세 진입 정보다.
+  private var initialEntry: WalkingRouteEntry?
+  /// 검색 또는 교환으로 확정한 지점이다. 입력란 문자열을 다시 검색하지 않는다.
+  private(set) var selectedEndpoints: WalkingEndpoints?
+
   /// 상세 화면에서 선택한 장소입니다.
   let destination: Place?
   /// 내 위치를 보는 동안 보관하는 이전 지도 범위다.
@@ -58,6 +65,7 @@ final class WalkingDirectionsViewModel {
   ///   - dependencies: 위치와 장소, 경로를 조회하는 서비스 모음입니다.
   ///   - destination: 상세 화면에서 선택한 목적지입니다.
   init(dependencies: AppDependencies, destination: Place?) {
+    self.history = dependencies.recentSearchStore
     self.locationService = dependencies.locationService
     self.routeService = dependencies.walkingRouteService
     self.regions = dependencies.regionSearchService
@@ -86,6 +94,108 @@ final class WalkingDirectionsViewModel {
     defer { self.savedRouteView = nil }
     return self.savedRouteView
   }
+
+  // MARK: - 길찾기 검색과 지점 교환
+
+  /// 상세에서 확보한 두 지점은 미리보기 조회를 기다리지 않고 편집할 수 있다.
+  ///
+  /// - Parameter origin: 상세 화면을 떠날 때 확인한 출발지다.
+  func prepareInitialEndpoints(origin: Coordinate?) {
+    guard let origin, let destination = self.destination else { return }
+    self.initialEntry = WalkingRouteEntry(origin: origin, destination: destination)
+  }
+
+  /// 최초 미리보기의 좌표와 이후에 직접 선택한 두 지점을 구분한다.
+  var displayedEndpoints: WalkingEndpoints? {
+    if let selected = self.selectedEndpoints { return selected }
+    guard let entry = self.preview.entry ?? self.initialEntry else { return nil }
+    /// 출발지의 자동 주소가 늦게 표시되어도 실제 좌표는 바꾸지 않는다.
+    var origin = WalkingEndpoint.current(at: entry.origin)
+    origin.resolvedAddress = self.locationAddress
+    return WalkingEndpoints(origin: origin, destination: WalkingEndpoint(place: entry.destination))
+  }
+
+  /// 선택한 두 지점을 확정하고 기존 경로와 내 위치 보기만 초기화한다.
+  ///
+  /// - Parameter endpoints: 지도에 새로 표시할 두 지점이다.
+  func replaceEndpoints(_ endpoints: WalkingEndpoints) {
+    self.selectedEndpoints = endpoints
+    self.savedRouteView = nil
+    self.preview.reset()
+  }
+
+  /// 장소 정보에 없는 주소를 확인한 뒤 원래 선택한 좌표와 함께 저장한다.
+  ///
+  /// - Parameter field: 주소가 필요한 입력란이다.
+  /// - Returns: 취소되거나 조회에 실패하면 nil, 성공하면 표시 주소다.
+  func resolveAddress(for field: Field) async -> String? {
+    guard let pair = self.selectedEndpoints else { return nil }
+    /// 주소를 확인하는 동안 바뀔 수 있는 지점이다.
+    let endpoint = field == .origin ? pair.origin : pair.destination
+    guard endpoint.address == nil,
+      let address = await self.addressService.streetAddress(at: endpoint.place.coordinate),
+      !Task.isCancelled else { return nil }
+
+    if field == .origin {
+      self.selectedEndpoints?.origin.resolvedAddress = address
+    } else {
+      self.selectedEndpoints?.destination.resolvedAddress = address
+    }
+    return address
+  }
+
+  /// 일반 검색과 같은 장소 목록을 먼저 찾고 결과가 없으면 주소와 역을 확인한다.
+  ///
+  /// - Parameter query: 사용자가 제출한 장소명이나 주소다.
+  /// - Returns: 상세 화면을 열지 않고 선택할 수 있는 후보들이다.
+  /// - Throws: 검색 요청이 취소되거나 조회에 실패하면 오류를 전달한다.
+  func searchEndpoints(_ query: String) async throws -> [Place] {
+    /// 출발지 기준으로 거리 정보를 요청한다.
+    let center = self.displayedEndpoints?.origin.place.coordinate ?? MapCamera.defaultCenter
+    /// 일반 키워드 검색과 같은 조건을 사용한다.
+    let request = PlaceSearchRequest.keyword(
+      center: center,
+      keyword: query,
+      filters: SearchFilters()
+    )
+    /// 프로젝트 서버의 가상 장소도 원본 ID와 좌표를 유지한다.
+    let results = try await self.places.search(request).places
+    try Task.checkCancellation()
+    if !results.isEmpty { return results }
+
+    /// 일반 검색에 없는 도로명 주소와 역 후보를 확인한다.
+    let regions = try await self.regions.searchRegions(matching: query)
+    try Task.checkCancellation()
+    if !regions.isEmpty {
+      return regions.map { region in
+        /// 역은 주소를 별도로 표시하고 일반 주소는 전체 이름을 사용한다.
+        let station = region.id.hasPrefix("station-")
+        /// 동 또는 지번 앞에 상위 주소를 붙인다.
+        let address = [region.subtitle, region.name].compactMap { $0 }.joined(separator: " ")
+        return Place(
+          id: region.id,
+          name: station ? region.name : address,
+          category: station ? "지하철역" : "주소",
+          coordinate: region.center,
+          distanceMeters: nil,
+          details: PlaceDetails(
+            address: station ? region.subtitle : address,
+            summary: nil,
+            imageURL: nil,
+            rating: nil,
+            reviewCount: nil,
+            openingHoursText: nil,
+            priceKRWPerPerson: nil
+          ),
+          recommendation: nil
+        )
+      }
+    }
+    guard self.places is URLSessionPlaceSearchService else { return [] }
+    return try await KakaoPlaceSearchService().search(request).places
+  }
+
+  // MARK: - 최초 경로 확인
 
   /// 후보에서 선택한 장소를 해당 입력란에 연결합니다.
   ///
@@ -117,6 +227,7 @@ final class WalkingDirectionsViewModel {
   /// - Parameter text: 출발지 입력란에 표시된 문구입니다.
   /// - Returns: 동 중심 대신 기기의 실제 좌표를 사용해야 하면 참입니다.
   func usesCurrentLocation(_ text: String) -> Bool {
+    if let pair = self.selectedEndpoints { return pair.origin.isCurrentLocation }
     return text == Self.currentLocation || text == self.locationAddress
   }
 
@@ -131,7 +242,8 @@ final class WalkingDirectionsViewModel {
     cachedDestination: Place?,
     address: String
   ) async throws -> (origin: Coordinate, destination: Place) {
-    if let place = cachedDestination ?? self.destination {
+    if let place = self.selectedEndpoints?.destination.place ?? cachedDestination
+      ?? self.selections[.destination] ?? self.destination {
       return (try await self.locationService.currentCoordinate(), place)
     }
     return try await self.endpoints(from: Self.currentLocation, to: address)
@@ -150,6 +262,7 @@ final class WalkingDirectionsViewModel {
     to: String,
     current: Coordinate? = nil
   ) async throws -> (origin: Coordinate, destination: Place) {
+    if let entry = self.selectedEndpoints?.entry { return (entry.origin, entry.destination) }
     guard !from.isEmpty else { throw InputError.notFound(.origin) }
     guard !to.isEmpty else { throw InputError.notFound(.destination) }
 
