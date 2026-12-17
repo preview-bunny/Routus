@@ -49,7 +49,7 @@ nonisolated private struct DrivingResponse: Decodable {
 }
 
 /// 도보와 별도로 자동차 추천 경로를 조회한다.
-nonisolated struct KakaoDrivingRouteService: WalkingRouteService {
+nonisolated struct KakaoDrivingRouteService {
   /// 인증과 오류 처리를 담당하는 클라이언트다.
   private let client: KakaoHTTPClient
 
@@ -59,7 +59,10 @@ nonisolated struct KakaoDrivingRouteService: WalkingRouteService {
   init(client: KakaoHTTPClient = KakaoHTTPClient()) {
     self.client = client
   }
+}
 
+/// 자동차 경로 조회를 구현한다.
+extension KakaoDrivingRouteService: WalkingRouteService {
   /// 두 지점 사이의 추천 도로와 예상 운행 비용을 조회한다.
   ///
   /// - Parameters:
