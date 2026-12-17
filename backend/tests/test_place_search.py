@@ -86,7 +86,7 @@ class PlaceSearchTests(unittest.TestCase):
             raise HTTPError(request.full_url, status, "unavailable", {}, io.BytesIO())
         recommendations = [
             {"placeID": candidate["placeID"], "reason": RECOMMENDATION["reason"],
-             "activityName": candidate.get("plannedActivity", {}).get("name", RECOMMENDATION["activityName"])}
+             "activityName": candidate.get("plannedActivity", RECOMMENDATION["activityName"])}
             for candidate in gemini_input["candidates"]
         ]
         response = io.StringIO(json.dumps({"candidates": [{
@@ -312,6 +312,40 @@ class PlaceSearchTests(unittest.TestCase):
                 self.assertGreaterEqual(stages[stage]["elapsedMs"], 0)
         self.assertEqual(stages["kakao_walking"]["notEvaluatedCount"], 1)
         self.assertEqual(stages["kakao_walking"]["routeFailedCount"], 0)
+
+    def test_compact_gemini_input_keeps_all_twenty_recommendations(self):
+        activity = {"name": "전시 관람", "type": "culture", "durationMinutes": 20}
+        candidates = [place(
+            f"venue-{index}", "전시장", latitude_offset=index * 0.0001,
+            activities=[activity], details={"priceKRWPerPerson": 8000}, indoorOutdoor="indoor",
+        ) for index in range(23)]
+        self.walking_times = {candidate["latitude"]: 300 for candidate in candidates[1:]}
+        self.weather_code = 61
+
+        results = self.search(
+            "2026-12-16T15:00", {"places": candidates},
+            recommendationPreferences={"availableTime": "30_minutes", "activityTypes": ["culture"]},
+        )
+
+        expected_ids = [f"venue-{index}" for index in range(20)]
+        self.assertEqual([result["id"] for result in results], expected_ids)
+        self.assertEqual(len(self.gemini_inputs), 1)
+        gemini_input = self.gemini_inputs[0]
+        self.assertEqual([candidate["placeID"] for candidate in gemini_input["candidates"]], expected_ids)
+        self.assertEqual(gemini_input["candidates"][0], {
+            "placeID": "venue-0", "name": "전시장", "category": "전시장",
+            "plannedActivity": "전시 관람", "isIndoor": True,
+        })
+        for result in results:
+            self.assertEqual(result["recommendation"], {
+                **RECOMMENDATION, "estimatedDurationSeconds": 1200,
+            })
+            self.assertEqual(result["details"]["priceKRWPerPerson"], 8000)
+            self.assertIn("distanceMeters", result)
+
+        gemini_request = json.loads(self.upstream.call_args.args[0].data)
+        prompt = gemini_request["systemInstruction"]["parts"][0]["text"]
+        self.assertIn("핵심 이유 한 문장, 40자 이내", prompt)
 
     def test_empty_time_results_distinguish_unavailable_routes_from_over_limit(self):
         activity = {"name": "관람", "type": "culture", "durationMinutes": 20}
