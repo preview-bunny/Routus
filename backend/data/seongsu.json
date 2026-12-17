@@ -10102,6 +10102,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -10109,8 +10114,8 @@
       "id": "mock-seongsu-gallery-002",
       "name": "[가상] 온기 전시실",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.544197,
       "longitude": 127.05649,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -10248,6 +10253,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -10255,8 +10265,8 @@
       "id": "mock-seongsu-gallery-005",
       "name": "[가상] 온기 전시마루",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.544555,
       "longitude": 127.054955,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -10344,6 +10354,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 40
         }
       ]
     },
@@ -10402,8 +10417,8 @@
       "id": "mock-seongsu-gallery-008",
       "name": "[가상] 새벽빛 아트룸",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.54463,
       "longitude": 127.057243,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -10491,6 +10506,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 40
         }
       ]
     },
@@ -10548,8 +10568,8 @@
       "id": "mock-seongsu-gallery-011",
       "name": "[가상] 소담 갤러리",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.543615,
       "longitude": 127.055055,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -10587,6 +10607,11 @@
         {
           "type": "solo",
           "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
           "durationMinutes": 50
         }
       ]
@@ -10695,8 +10720,8 @@
       "id": "mock-seongsu-gallery-014",
       "name": "[가상] 소담 사진 전시장",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.545454,
       "longitude": 127.05753,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -10734,6 +10759,11 @@
         {
           "type": "solo",
           "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
           "durationMinutes": 50
         }
       ]
@@ -10835,6 +10865,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -10842,8 +10877,8 @@
       "id": "mock-seongsu-gallery-017",
       "name": "[가상] 물결 전시실",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.543681,
       "longitude": 127.057852,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -10981,6 +11016,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -10988,8 +11028,8 @@
       "id": "mock-seongsu-gallery-020",
       "name": "[가상] 물결 전시마루",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.546463,
       "longitude": 127.056655,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -11077,6 +11117,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 40
         }
       ]
     },
@@ -11135,8 +11180,8 @@
       "id": "mock-seongsu-gallery-023",
       "name": "[가상] 조각 아트룸",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.546805,
       "longitude": 127.055859,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -11223,6 +11268,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 40
         }
       ]
     },
@@ -11281,8 +11331,8 @@
       "id": "mock-seongsu-gallery-026",
       "name": "[가상] 노을 갤러리",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.547034,
       "longitude": 127.056595,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -11320,6 +11370,11 @@
         {
           "type": "solo",
           "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
           "durationMinutes": 50
         }
       ]
@@ -11428,8 +11483,8 @@
       "id": "mock-seongsu-gallery-029",
       "name": "[가상] 노을 사진 전시장",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.542472,
       "longitude": 127.054108,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -11467,6 +11522,11 @@
         {
           "type": "solo",
           "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
           "durationMinutes": 50
         }
       ]
@@ -11567,6 +11627,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -11574,8 +11639,8 @@
       "id": "mock-seongsu-gallery-032",
       "name": "[가상] 이음 전시실",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.546602,
       "longitude": 127.053291,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -11714,6 +11779,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -11721,8 +11791,8 @@
       "id": "mock-seongsu-gallery-035",
       "name": "[가상] 이음 전시마루",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.546675,
       "longitude": 127.052959,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -11810,6 +11880,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 40
         }
       ]
     },
@@ -11868,8 +11943,8 @@
       "id": "mock-seongsu-gallery-038",
       "name": "[가상] 느린 오후 아트룸",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.547774,
       "longitude": 127.057584,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -11956,6 +12031,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 40
         }
       ]
     },
@@ -12014,8 +12094,8 @@
       "id": "mock-seongsu-gallery-041",
       "name": "[가상] 잔향 갤러리",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.542768,
       "longitude": 127.05989,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12053,6 +12133,11 @@
         {
           "type": "solo",
           "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
           "durationMinutes": 50
         }
       ]
@@ -12161,8 +12246,8 @@
       "id": "mock-seongsu-gallery-044",
       "name": "[가상] 잔향 사진 전시장",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.546909,
       "longitude": 127.0598,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12200,6 +12285,11 @@
         {
           "type": "solo",
           "name": "작품 천천히 감상하기",
+          "durationMinutes": 50
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
           "durationMinutes": 50
         }
       ]
@@ -12300,6 +12390,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -12307,8 +12402,8 @@
       "id": "mock-seongsu-gallery-047",
       "name": "[가상] 사이 전시실",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.548222,
       "longitude": 127.058497,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12447,6 +12542,11 @@
           "type": "solo",
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
+        },
+        {
+          "type": "date",
+          "name": "함께 전시 관람하기",
+          "durationMinutes": 45
         }
       ]
     },
@@ -12454,8 +12554,8 @@
       "id": "mock-seongsu-gallery-050",
       "name": "[가상] 사이 전시마루",
       "category": "전시장",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.543845,
       "longitude": 127.050614,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12501,8 +12601,8 @@
       "id": "mock-seongsu-popup-001",
       "name": "[가상] 온기 팝업룸",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.544132,
       "longitude": 127.055937,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12645,8 +12745,8 @@
       "id": "mock-seongsu-popup-004",
       "name": "[가상] 온기 체험 스튜디오",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.544534,
       "longitude": 127.056889,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12696,8 +12796,8 @@
       "id": "mock-seongsu-popup-005",
       "name": "[가상] 온기 팝업마당",
       "category": "팝업 공간",
-      "setting": "indoor",
-      "indoorOutdoor": "indoor",
+      "setting": "outdoor",
+      "indoorOutdoor": "outdoor",
       "latitude": 37.544227,
       "longitude": 127.055184,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12747,8 +12847,8 @@
       "id": "mock-seongsu-popup-006",
       "name": "[가상] 새벽빛 팝업룸",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.543786,
       "longitude": 127.055764,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12790,8 +12890,8 @@
       "id": "mock-seongsu-popup-007",
       "name": "[가상] 새벽빛 쇼룸",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.544785,
       "longitude": 127.054778,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -12892,8 +12992,8 @@
       "id": "mock-seongsu-popup-009",
       "name": "[가상] 새벽빛 체험 스튜디오",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.54358,
       "longitude": 127.056418,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13036,8 +13136,8 @@
       "id": "mock-seongsu-popup-012",
       "name": "[가상] 소담 쇼룸",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.545575,
       "longitude": 127.054834,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13181,8 +13281,8 @@
       "id": "mock-seongsu-popup-015",
       "name": "[가상] 소담 팝업마당",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "outdoor",
+      "indoorOutdoor": "outdoor",
       "latitude": 37.544139,
       "longitude": 127.057846,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13224,8 +13324,8 @@
       "id": "mock-seongsu-popup-016",
       "name": "[가상] 물결 팝업룸",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.543032,
       "longitude": 127.055483,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13368,8 +13468,8 @@
       "id": "mock-seongsu-popup-019",
       "name": "[가상] 물결 체험 스튜디오",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.545144,
       "longitude": 127.053685,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13419,8 +13519,8 @@
       "id": "mock-seongsu-popup-020",
       "name": "[가상] 물결 팝업마당",
       "category": "팝업 공간",
-      "setting": "indoor",
-      "indoorOutdoor": "indoor",
+      "setting": "outdoor",
+      "indoorOutdoor": "outdoor",
       "latitude": 37.543424,
       "longitude": 127.057868,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13470,8 +13570,8 @@
       "id": "mock-seongsu-popup-021",
       "name": "[가상] 조각 팝업룸",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.546156,
       "longitude": 127.057696,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13513,8 +13613,8 @@
       "id": "mock-seongsu-popup-022",
       "name": "[가상] 조각 쇼룸",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.542484,
       "longitude": 127.055795,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13614,8 +13714,8 @@
       "id": "mock-seongsu-popup-024",
       "name": "[가상] 조각 체험 스튜디오",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.543908,
       "longitude": 127.058661,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13759,8 +13859,8 @@
       "id": "mock-seongsu-popup-027",
       "name": "[가상] 노을 쇼룸",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.542239,
       "longitude": 127.057054,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13904,8 +14004,8 @@
       "id": "mock-seongsu-popup-030",
       "name": "[가상] 노을 팝업마당",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "outdoor",
+      "indoorOutdoor": "outdoor",
       "latitude": 37.546925,
       "longitude": 127.054113,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -13946,8 +14046,8 @@
       "id": "mock-seongsu-popup-031",
       "name": "[가상] 이음 팝업룸",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.541861,
       "longitude": 127.056604,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14091,8 +14191,8 @@
       "id": "mock-seongsu-popup-034",
       "name": "[가상] 이음 체험 스튜디오",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.545071,
       "longitude": 127.059796,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14142,8 +14242,8 @@
       "id": "mock-seongsu-popup-035",
       "name": "[가상] 이음 팝업마당",
       "category": "팝업 공간",
-      "setting": "indoor",
-      "indoorOutdoor": "indoor",
+      "setting": "outdoor",
+      "indoorOutdoor": "outdoor",
       "latitude": 37.547557,
       "longitude": 127.054702,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14193,8 +14293,8 @@
       "id": "mock-seongsu-popup-036",
       "name": "[가상] 느린 오후 팝업룸",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.541796,
       "longitude": 127.053972,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14236,8 +14336,8 @@
       "id": "mock-seongsu-popup-037",
       "name": "[가상] 느린 오후 쇼룸",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.5428,
       "longitude": 127.052539,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14337,8 +14437,8 @@
       "id": "mock-seongsu-popup-039",
       "name": "[가상] 느린 오후 체험 스튜디오",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.543053,
       "longitude": 127.059891,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14482,8 +14582,8 @@
       "id": "mock-seongsu-popup-042",
       "name": "[가상] 잔향 쇼룸",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.548124,
       "longitude": 127.05722,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14626,8 +14726,8 @@
       "id": "mock-seongsu-popup-045",
       "name": "[가상] 잔향 팝업마당",
       "category": "팝업 공간",
-      "setting": "mixed",
-      "indoorOutdoor": "mixed",
+      "setting": "outdoor",
+      "indoorOutdoor": "outdoor",
       "latitude": 37.540733,
       "longitude": 127.055585,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14669,8 +14769,8 @@
       "id": "mock-seongsu-popup-046",
       "name": "[가상] 사이 팝업룸",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.544847,
       "longitude": 127.061,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14814,8 +14914,8 @@
       "id": "mock-seongsu-popup-049",
       "name": "[가상] 사이 체험 스튜디오",
       "category": "팝업 공간",
-      "setting": "outdoor",
-      "indoorOutdoor": "outdoor",
+      "setting": "indoor",
+      "indoorOutdoor": "indoor",
       "latitude": 37.540446,
       "longitude": 127.055542,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
@@ -14865,8 +14965,8 @@
       "id": "mock-seongsu-popup-050",
       "name": "[가상] 사이 팝업마당",
       "category": "팝업 공간",
-      "setting": "indoor",
-      "indoorOutdoor": "indoor",
+      "setting": "outdoor",
+      "indoorOutdoor": "outdoor",
       "latitude": 37.545133,
       "longitude": 127.061381,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
