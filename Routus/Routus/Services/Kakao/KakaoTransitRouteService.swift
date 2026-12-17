@@ -82,7 +82,7 @@ nonisolated private struct TransitResponse: Decodable {
 }
 
 /// 버스와 지하철을 조합한 경로를 한 번에 조회한다.
-nonisolated struct KakaoTransitRouteService: RouteOptionsService {
+nonisolated struct KakaoTransitRouteService {
   /// 카카오맵 요청과 오류 변환을 담당한다.
   private let client: KakaoHTTPClient
 
@@ -92,7 +92,10 @@ nonisolated struct KakaoTransitRouteService: RouteOptionsService {
   init(client: KakaoHTTPClient = KakaoHTTPClient()) {
     self.client = client
   }
+}
 
+/// 대중교통 경로 조회를 구현한다.
+extension KakaoTransitRouteService: RouteOptionsService {
   /// 지도와 상세에 사용할 후보를 제공자 순서대로 반환한다.
   ///
   /// - Parameters:

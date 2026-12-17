@@ -20,17 +20,17 @@ extension Checks {
     let service = self.transitService("""
       {"status":"OK","routes":[
         {"properties":{"totalTime":220,"totalDistance":600,"transfers":0,"fare":{"value":1550}},
-         "steps":[{"properties":{"type":"SUBWAY","time":120,"distance":500,
-         "vehicles":[{"name":"2호선"}]},"path":{"points":[[127,37],[127.003,37.002]]}}]},
+          "steps":[{"properties":{"type":"SUBWAY","time":120,"distance":500,
+          "vehicles":[{"name":"2호선"}]},"path":{"points":[[127,37],[127.003,37.002]]}}]},
         {"properties":{"totalTime":520,"totalDistance":850,"transfers":1,
-         "fare":{"min":1500,"max":2500}},"steps":[
+          "fare":{"min":1500,"max":2500}},"steps":[
           {"properties":{"type":"BUS","time":120,"distance":420,"vehicles":[{"name":"2016"}],
-           "stops":[{"name":"성수역"},{"name":"건대입구역"}]},
-           "path":{"points":[[127,37],[127.001,37]]}},
+            "stops":[{"name":"성수역"},{"name":"건대입구역"}]},
+            "path":{"points":[[127,37],[127.001,37]]}},
           {"properties":{"type":"WALKING","time":80,"distance":90,"guidance":"3번 출구"},
-           "path":{"points":[[127.001,37],[127.002,37.001]]}},
+            "path":{"points":[[127.001,37],[127.002,37.001]]}},
           {"properties":{"type":"SUBWAY","time":150,"distance":340,"vehicles":[{"name":"7호선"}]},
-           "path":{"points":[[127.002,37.001],[127.003,37.002]]}}]}]}
+            "path":{"points":[[127.002,37.001],[127.003,37.002]]}}]}]}
       """)
     /// 선택 후에도 두 지점이 바뀌지 않는 미리보기다.
     let preview = WalkingRoutePreview()
