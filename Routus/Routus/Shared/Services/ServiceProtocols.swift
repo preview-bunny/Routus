@@ -3,14 +3,22 @@ import Foundation
 
 // MARK: - 공통 서비스 계약
 
-/// 두 지점 사이의 도보 경로를 조회하는 서비스 계약.
+/// 길찾기 화면에서 선택할 이동 수단과 표시 순서다.
+nonisolated enum RouteTransportMode: Int {
+  /// 실시간 안내를 지원하는 기본 이동 수단이다.
+  case walking
+  /// 자전거 도로를 이용하는 경로 미리보기다.
+  case bicycle
+}
+
+/// 도보와 자전거가 같은 응답 형식을 사용하는 경로 조회 계약이다.
 nonisolated protocol WalkingRouteService: Sendable {
-  /// 두 지점 사이의 도보 경로를 조회한다.
+  /// 두 지점 사이의 경로를 조회한다.
   ///
   /// - Parameters:
   ///   - origin: 출발지 좌표.
   ///   - destination: 도착지 좌표.
-  /// - Returns: 조회한 도보 경로.
+  /// - Returns: 조회한 이동 경로.
   /// - Throws: 요청이 실패하거나 경로가 없으면 `ServiceError`.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute
 }

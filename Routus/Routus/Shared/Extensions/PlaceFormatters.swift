@@ -17,17 +17,30 @@ nonisolated enum PlaceFormatters {
     return String(format: "%.1fkm", rounded)
   }
 
-  /// 도보 예상 시간 표기. 예: `도보 12분`, `도보 1시간 5분`
+  /// 도보 예상 시간을 표시한다.
+  ///
+  /// - Parameter seconds: 이동 시간(초)이다.
+  /// - Returns: 도보 이동 시간 문구다.
   static func walkingDurationText(seconds: Int) -> String {
-    /// 분 단위로 올림한 소요 시간. 최소 1분이다.
+    self.durationText(seconds: seconds, transport: "도보")
+  }
+
+  /// 이동 수단 이름과 함께 예상 시간을 표시한다.
+  ///
+  /// - Parameters:
+  ///   - seconds: 이동 시간(초)이다.
+  ///   - transport: 화면에 표시할 이동 수단 이름이다.
+  /// - Returns: 시간과 분으로 표현한 예상 시간이다.
+  static func durationText(seconds: Int, transport: String) -> String {
+    /// 분 단위로 반올림한 소요 시간이다. 최소 1분이다.
     let minutes = max(Int((Double(seconds) / 60).rounded()), 1)
     guard minutes >= 60 else {
-      return "도보 \(minutes)분"
+      return "\(transport) \(minutes)분"
     }
     /// 소요 시간 중 시간 단위.
     let hours = minutes / 60
     /// 시간 단위를 뺀 나머지 분.
     let rest = minutes % 60
-    return rest == 0 ? "도보 \(hours)시간" : "도보 \(hours)시간 \(rest)분"
+    return rest == 0 ? "\(transport) \(hours)시간" : "\(transport) \(hours)시간 \(rest)분"
   }
 }

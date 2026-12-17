@@ -42,6 +42,27 @@ extension Checks {
     try check(result.distanceMeters == 240 && result.expectedTravelTimeSeconds == 180, "단위")
   }
 
+  /// 자전거 요청 주소와 좌표 순서, 거리와 시간을 함께 확인한다.
+  ///
+  /// - Throws: 자전거 경로 요청이나 응답 변환이 잘못되면 실패한다.
+  static func checkBicycleResponse() async throws {
+    /// 자전거 서비스가 반환하는 두 지점 간 이동 정보다.
+    let json = """
+      {"status":"OK","route":{
+        "properties":{"totalDistance":550,"totalTime":120},
+        "legs":[{"steps":[{"path":{"points":[[127,37],[127.003,37.002]]}}]}]
+      }}
+      """
+    /// 도보 요청과 혼동하면 실패하는 모의 클라이언트다.
+    let client = KakaoHTTPClient(body: Data(json.utf8), expectedPath: "/v2/routing/bicycle")
+    /// 자전거 전용 경로 조회 서비스다.
+    let service = KakaoWalkingRouteService(client: client, mode: .bicycle)
+    /// 지도에 그릴 자전거 미리보기다.
+    let route = try await service.route(from: self.start, to: self.responseEnd)
+    try check(route.coordinates == [self.start, self.responseEnd], "자전거 좌표 순서")
+    try check(route.distanceMeters == 550 && route.expectedTravelTimeSeconds == 120, "자전거 단위")
+  }
+
   /// 실패 코드와 좌표 부족을 구분한다.
   ///
   /// - Throws: 잘못된 응답을 허용하거나 오류 종류가 다르면 실패한다.

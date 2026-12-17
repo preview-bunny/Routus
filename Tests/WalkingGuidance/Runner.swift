@@ -73,6 +73,7 @@ struct Runner {
       ("도착 시간 경계와 중복 좌표", Checks.checkArrival),
       ("장소 상세 누락 정보와 근사 좌표", Checks.checkMissing),
       ("장소 평점, 가격, 직선거리와 목적지", Checks.checkDetails),
+      ("자전거 요청 경로, 좌표와 단위", Checks.checkBicycleResponse),
       ("도보 응답 좌표, 구간 안내와 단위", Checks.checkResponse),
       ("조회 실패와 유효하지 않은 경로", Checks.checkInvalid),
       ("경로 재사용, 지도 조작, 실시간 추적과 종료", Checks.checkGuidance),

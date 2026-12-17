@@ -8,6 +8,8 @@ final class AppDependencies {
   let favoritesStore: FavoritesEditingStore
   /// 도보 경로를 조회하는 서비스.
   let walkingRouteService: WalkingRouteService
+  /// 자전거 미리보기 전용 경로 조회 서비스다.
+  let bicycleRouteService: WalkingRouteService
   /// 검색 기준 지역을 찾는 서비스.
   let regionSearchService: RegionSearchService
   /// 위치 권한과 현재 위치를 다루는 서비스.
@@ -23,6 +25,7 @@ final class AppDependencies {
   ///   - placeSearchService: 장소 검색 서비스.
   ///   - favoritesStore: 목록과 상세가 공유할 즐겨찾기 저장소.
   ///   - walkingRouteService: 도보 경로 조회 서비스.
+  ///   - bicycleRouteService: 자전거 경로 조회 서비스다.
   ///   - regionSearchService: 지역 검색 서비스.
   ///   - locationService: 위치 권한과 현재 위치 서비스. nil이면 CoreLocation 서비스를 만든다.
   ///   - recentSearchStore: 최근 검색어 저장소.
@@ -31,6 +34,7 @@ final class AppDependencies {
     placeSearchService: PlaceSearchService? = nil,
     favoritesStore: FavoritesEditingStore? = nil,
     walkingRouteService: WalkingRouteService = KakaoWalkingRouteService(),
+    bicycleRouteService: WalkingRouteService = KakaoWalkingRouteService(mode: .bicycle),
     regionSearchService: RegionSearchService = KakaoRegionSearchService(),
     locationService: (LocationService & LocationAuthorizing)? = nil,
     recentSearchStore: RecentSearchStore = RecentSearchStore(),
@@ -39,6 +43,7 @@ final class AppDependencies {
     self.placeSearchService = placeSearchService ?? Self.makePlaceSearchService()
     self.favoritesStore = favoritesStore ?? Self.makeFavoritesStore()
     self.walkingRouteService = walkingRouteService
+    self.bicycleRouteService = bicycleRouteService
     self.regionSearchService = regionSearchService
     self.locationService = locationService ?? CoreLocationService()
     self.recentSearchStore = recentSearchStore

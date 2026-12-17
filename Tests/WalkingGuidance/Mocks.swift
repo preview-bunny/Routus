@@ -60,12 +60,14 @@ extension Tracker: WalkingLocationTracking {
 nonisolated struct KakaoHTTPClient {
   /// 실제 서버에 전송하지 않고 읽을 응답이다.
   var body = Data()
+  /// 이동 수단에 맞게 요청해야 하는 경로다.
+  var expectedPath = "/v2/routing/walk"
 
   /// 요청 경로와 좌표 순서를 확인한 뒤 준비된 데이터를 읽는다.
   ///
   /// - Parameters:
   ///   - type: 서비스가 기대하는 응답 타입이다.
-  ///   - path: 도보 조회 경로다.
+  ///   - path: 이동 수단별 조회 경로다.
   ///   - queryItems: 출발지와 도착지의 경위도다.
   /// - Returns: 변환된 응답이다.
   /// - Throws: 요청 값이나 응답 형식이 맞지 않으면 실패한다.
@@ -76,7 +78,7 @@ nonisolated struct KakaoHTTPClient {
   ) async throws -> T {
     /// 항목 순서와 무관하게 비교할 요청 값이다.
     let items = queryItems.map { "\($0.name)=\($0.value ?? "")" }
-    guard path == "/v2/routing/walk",
+    guard path == self.expectedPath,
       items.sorted() == ["end_x=127.003", "end_y=37.002", "start_x=127.0", "start_y=37.0"] else {
       throw Failure(description: "조회 경로나 출발·도착 경위도가 다릅니다.")
     }
