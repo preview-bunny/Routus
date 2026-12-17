@@ -264,6 +264,10 @@ extension Checks {
       model.userCoordinate == mid && model.progress?.remainingMeters == 120,
       "추적 재개 실패"
     )
+    try check(
+      model.routeState.mapPath == loaded.mapPath,
+      "지도 조작과 이동 후에도 출발·도착 좌표와 경로 유지"
+    )
   }
 }
 

@@ -56,6 +56,16 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
     return start.bearing(to: next)
   }
 
+  /// 화면에서 첫 보행 구간을 가리키도록 출발 화살표 에셋의 회전각을 구한다.
+  ///
+  /// 에셋의 기본 화살표는 오른쪽 위를 향한다.
+  ///
+  /// - Parameter cameraRotation: 카카오맵이 북쪽에서 반시계 방향으로 회전한 각도(라디안)다.
+  /// - Returns: 화살표 중심에서 시계 방향으로 돌릴 각도(라디안)다. 경로가 없으면 `nil`이다.
+  func departureArrowRotation(cameraRotation: Double) -> Double? {
+    return self.departureBearing.map { $0 + cameraRotation - .pi / 4 }
+  }
+
   /// 출발 핀과 첫 보행로를 연장한 직선 사이의 거리를 확인한다.
   ///
   /// - Parameters:

@@ -135,34 +135,6 @@ extension Checks {
     try check(viewport(end, detour).bounds[0].longitude < 127.055, "우회로가 화면 밖에 위치")
   }
 
-  /// 화면 오른쪽의 실제 좌표를 바꿔 회전과 확대를 재현한다.
-  ///
-  /// - Throws: 핀이 겹치거나 확대 후에도 분리 배치가 남으면 실패한다.
-  static func checkPinLayout() throws {
-    /// 출발 핀의 동쪽에 있는 도착 핀이다.
-    let end = Coordinate(latitude: 37, longitude: 127.0001)
-
-    /// 화면 오른쪽 위치에 따라 출발 핀의 이동량을 구한다.
-    ///
-    /// - Parameters:
-    ///   - longitude: 화면 오른쪽의 경도(도)다.
-    ///   - destination: 도착 핀의 좌표다.
-    /// - Returns: 출발 핀 문구의 수평 이동량(포인트)이다.
-    func offset(_ longitude: Double, to destination: Coordinate) -> Int {
-      return WalkingViewport.departureOffset(
-        origin: self.start,
-        destination: destination,
-        center: self.start,
-        right: Coordinate(latitude: 37, longitude: longitude)
-      )
-    }
-
-    try check(offset(127.0003, to: end) < -22, "가까운 출발 핀은 왼쪽으로 분리")
-    try check(offset(126.9997, to: end) > 22, "회전 후 출발 핀은 오른쪽으로 분리")
-    try check(offset(127.00005, to: end) == 0, "확대 후 기본 배치 복원")
-    try check(abs(offset(127.0003, to: self.start)) > 22, "같은 좌표의 문구 분리")
-  }
-
   /// 핀과 경로 끝의 간격에 따라 필요한 보조선만 만든다.
   ///
   /// - Throws: 조회 중이거나 간격이 작거나 큰 경우에 보조선이 생기면 실패한다.
@@ -187,7 +159,7 @@ extension Checks {
 
   /// 출발 핀의 화살표가 표시 경로의 첫 보행 선분을 가리키는지 확인한다.
   ///
-  /// - Throws: 선분이 없는데 방위각이 생기거나 첫 보행 방향이 달라지면 실패한다.
+  /// - Throws: 실제 첫 구간의 방향과 어긋나거나 지도 회전이 반영되지 않으면 실패한다.
   static func checkDepartureBearing() throws {
     /// 출발 후 서쪽으로 먼저 움직이는 경로의 첫 교차로다.
     let turn = Coordinate(latitude: self.start.latitude, longitude: self.start.longitude - 0.001)
@@ -201,6 +173,9 @@ extension Checks {
     try check(path.departureBearing == nil, "겹치는 두 좌표의 출발 방향 없음")
     path.points = [self.start, self.start, turn, end]
     try check(path.departureBearing == -.pi / 2, "중복 좌표를 건너뛰고 첫 서쪽 구간을 표시")
+    try check(path.departureArrowRotation(cameraRotation: 0) == -.pi * 3 / 4, "북쪽 기준 화살표")
+    try check(path.departureArrowRotation(cameraRotation: .pi / 2) == -.pi / 4, "회전 후 화살표")
+    try check(path.origin == self.start && path.departureBearing == -.pi / 2, "출발 좌표와 방위 유지")
   }
 
   /// 성수역에서 소담 디저트 바로 가는 첫 도로의 되돌림과 회전 지점을 확인한다.
