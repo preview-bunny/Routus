@@ -57,18 +57,19 @@ extension Checks {
       let end = Coordinate(latitude: place.latitude, longitude: place.longitude)
       /// 실제 응답 또는 양쪽 끝을 10% 연장한 테스트용 직선이다.
       let points: [Coordinate]
+      /// 카카오 응답이 있으면 시간과 거리 및 구간 안내도 그대로 전달한다.
+      let preview: WalkingRoute
       if let directory {
         /// 장소 응답 순번과 일치하는 도보 조회 결과다.
         let url = URL(fileURLWithPath: directory).appendingPathComponent("\(index).json")
         /// 요청 정보와 경로 원본이다.
         let sample = try JSONDecoder().decode(Sample.self, from: Data(contentsOf: url))
         try check(sample.place == place, "장소 순번 불일치 \(place.name)")
-        /// 안내에 실제로 전달하는 카카오 도보 경로다.
-        let route = try KakaoWalkingRouteService.walkingRoute(from: sample.response)
-        points = route.coordinates
+        preview = try KakaoWalkingRouteService.walkingRoute(from: sample.response)
+        points = preview.coordinates
         if let output = ProcessInfo.processInfo.environment["ROUTUS_REPLAY_OUTPUT"] {
           try self.replayWalk(
-            route: route,
+            route: preview,
             origin: origin,
             destination: end,
             file: URL(fileURLWithPath: output).appendingPathComponent(String(index))
@@ -81,6 +82,11 @@ extension Checks {
             longitude: origin.longitude + (end.longitude - origin.longitude) * fraction
           )
         }
+        preview = WalkingRoute(
+          coordinates: points,
+          distanceMeters: Int(GeoMath.distanceMeters(from: origin, to: end)),
+          expectedTravelTimeSeconds: 400
+        )
       }
 
       /// 화면에 그릴 파란 실선과 점선을 구한다.
@@ -89,6 +95,7 @@ extension Checks {
         throw Failure(description: "경로 누락 \(place.name)")
       }
 
+      try self.checkGuidanceLines(path, preview: preview, place: place)
       try check(path.points == points, "원본 경로 손실 \(place.name)")
       try check(line.count >= 2 && first == origin, "출발 실선 누락 \(place.name)")
       try check(line[1] != origin, "출발점 중복 \(place.name)")
@@ -148,5 +155,77 @@ extension Checks {
     /// 실제 응답과 가상 직선의 검사 결과를 구분한다.
     let source = directory == nil ? "모의 직선" : "카카오 응답"
     print("\(source) \(ids.count)곳, 확대 상한별 \(counts), 출발·도착 점선 \(links)")
+  }
+
+  /// 미리보기에서 안내로 넘어갈 때 모든 실선과 보조선을 복원하는지 확인한다.
+  ///
+  /// - Parameters:
+  ///   - path: 미리보기의 경로다.
+  ///   - preview: 안내 시작 시 전달할 도보 경로다.
+  ///   - place: 도착 핀으로 표시할 가상 장소다.
+  /// - Throws: 선이 누락되거나 복원 중 중복 등록되면 실패한다.
+  private static func checkGuidanceLines(
+    _ path: MapRoutePath,
+    preview: WalkingRoute,
+    place: Catalog.Location
+  ) throws {
+    /// 실제 지도 화면에서 사용하는 안내 상태다.
+    let model = MainMapViewModel(
+      placeSearchService: Search(),
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    /// 경로 전환에 필요한 장소 식별자와 좌표다.
+    let destination = Place(
+      id: place.id,
+      name: place.name,
+      category: "",
+      coordinate: path.destination,
+      distanceMeters: nil,
+      details: nil,
+      recommendation: nil
+    )
+    model.beginWalkingRoute(origin: path.origin, destination: destination, preview: preview)
+    model.setMapActive(true)
+    /// 안내 지도에 전달된 실선과 점선이다.
+    let lines = model.routeState.mapPath?.lines ?? []
+    try check(lines == path.lines, "미리보기와 안내 불일치 \(place.name)")
+    try check(Set(lines.map(\.id)).count == lines.count, "선 ID 중복 \(place.name)")
+    try check(
+      lines.filter { !$0.isConnection }.map(\.points) == [path.displayPoints ?? []],
+      "안내 실선 누락 \(place.name)"
+    )
+    try check(
+      lines.filter(\.isConnection).map(\.points) == path.connections,
+      "안내 점선 누락 \(place.name)"
+    )
+
+    for line in lines {
+      /// 사라진 선과 숨겨진 선에 대한 지도 등록 횟수다.
+      var additions = 0
+      /// 기존 선을 다시 표시한 횟수다.
+      var shows = 0
+      /// 등록과 표시가 각각 필요한 상태를 순서대로 재현한다.
+      ///
+      /// - Parameter visible: 지도에 등록한 선의 표시 여부다. 미등록이면 nil이다.
+      func restore(_ visible: Bool?) {
+        line.restore(visible: visible) { additions += 1 } show: { shows += 1 }
+      }
+      restore(nil)
+      try check(additions == 1 && shows == 0, "경로 등록 누락 \(place.name)")
+      restore(false)
+      try check(additions == 1 && shows == 1, "숨긴 경로 복원 오류 \(place.name)")
+      restore(true)
+      try check(additions == 1 && shows == 1, "경로 중복 표시 \(place.name)")
+    }
+
+    model.toggleGuidanceLocation()
+    try check(model.routeState.mapPath?.lines == lines, "내 위치 경로 누락 \(place.name)")
+    model.setMapActive(false)
+    model.setMapActive(true)
+    model.showRouteOverview()
+    try check(model.routeState.mapPath?.lines == lines, "전체 경로 누락 \(place.name)")
+    model.endWalkingRoute()
+    try check(model.routeState.mapPath == nil, "안내 종료 후 경로 잔존 \(place.name)")
   }
 }

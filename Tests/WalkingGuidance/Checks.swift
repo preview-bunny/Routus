@@ -31,10 +31,14 @@ enum Checks {
     try check(!model.isLocationFocused, "안내에 탐색 토글이 반영됨")
     model.toggleGuidanceLocation()
     model.endWalkingRoute()
-    try check(model.isLocationFocused && model.camera.zoomLevel == 16, "탐색 토글 복귀")
-
+    try check(!model.isLocationFocused, "종료 후 탐색 토글 잔존")
+    try check(model.consumePendingCameraTarget()?.center == self.start, "현재 위치 초기화")
     model.restoreBrowsingCamera()
-    try check(!model.isLocationFocused, "내 위치 끄기")
+    try check(model.consumePendingCameraTarget() == nil, "종료 후 이전 탐색 카메라 잔존")
+
+    model.updateCamera(original)
+    model.focusBrowsingLocation(at: self.start)
+    model.restoreBrowsingCamera()
     try check(model.consumePendingCameraTarget() == original, "이전 지도 복원")
     model.restoreBrowsingCamera()
     try check(model.consumePendingCameraTarget() == nil, "중복 복원")
@@ -324,8 +328,10 @@ enum Checks {
     try check(!model.isLocationFocused, "종료 후 위치 모드 해제")
     late(.success(WalkingFix(coordinate: start, accuracy: 5, date: Date())))
     try check(model.routeCamera == nil, "지연 위치 무시")
-    try check(model.userCoordinate == end && model.resultsScrollOffset == 42, "스크롤 복원")
-    try check(model.consumePendingCameraTarget() == camera && !model.isRouteActive, "지도 복원")
+    try check(model.userCoordinate == end && model.resultsScrollOffset == 0, "스크롤 초기화")
+    /// 도착 후에는 마지막 위치를 중심으로 기본 배율을 적용한다.
+    let home = MapCamera(center: end, zoomLevel: MapCamera.defaultZoomLevel)
+    try check(model.consumePendingCameraTarget() == home && !model.isRouteActive, "지도 초기화")
     /// 미리보기 경로를 재사용할 때 발생한 조회 횟수다.
     let count = await routes.requests.count
     try check(count == 0, "미리보기 재사용")

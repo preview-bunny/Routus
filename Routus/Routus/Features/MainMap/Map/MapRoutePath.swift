@@ -206,4 +206,44 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
       return [start, end]
     }
   }
+
+  /// 지도에 독립적으로 등록하고 복원하는 보행 실선 또는 핀 연결 점선이다.
+  struct Line: Equatable, Sendable {
+    /// 경로 레이어에서 선을 찾는 식별자다.
+    let id: String
+    /// 지도에 순서대로 그릴 좌표다.
+    let points: [Coordinate]
+    /// 보행로와 핀 사이의 점선인지 나타낸다.
+    let isConnection: Bool
+
+    /// 등록되지 않은 선은 추가하고 숨겨진 선은 다시 표시한다.
+    ///
+    /// - Parameters:
+    ///   - visible: 등록된 선의 표시 여부다. 미등록 상태면 nil이다.
+    ///   - add: 선을 새로 등록하는 작업이다.
+    ///   - show: 이미 등록된 선을 표시하는 작업이다.
+    func restore(visible: Bool?, add: () -> Void, show: () -> Void) {
+      switch visible {
+      case nil:
+        add()
+      case false:
+        show()
+      case true:
+        break
+      }
+    }
+  }
+
+  /// 미리보기와 안내 지도에 표시해야 하는 모든 선이다.
+  var lines: [Line] {
+    guard let points = self.displayPoints else { return [] }
+    /// 실선이 없는 짧은 경로에서도 각 보조선을 개별적으로 관리한다.
+    var lines = self.connections.enumerated().map { index, pair in
+      Line(id: "walkingConnection" + String(index), points: pair, isConnection: true)
+    }
+    if points.count >= 2 {
+      lines.append(Line(id: "walkingRoute", points: points, isConnection: false))
+    }
+    return lines
+  }
 }

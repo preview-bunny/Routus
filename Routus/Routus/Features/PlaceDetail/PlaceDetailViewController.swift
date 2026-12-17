@@ -48,12 +48,10 @@ final class PlaceDetailViewController: UIViewController {
   @IBOutlet private weak var mapPlaceholder: UIStackView!
   /// 지도 조회 진행 상태나 실패 이유를 표시합니다.
   @IBOutlet private weak var mapMessageLabel: UILabel!
-  /// 지도 중심에서 장소 말풍선을 여는 핀입니다.
-  @IBOutlet private weak var mapPin: UIButton!
-  /// 장소 이름과 길찾기 버튼을 담는 말풍선입니다.
-  @IBOutlet private weak var mapCallout: UIStackView!
-  /// 지도에 장소 이름과 대략적인 위치 여부를 표시합니다.
-  @IBOutlet private weak var mapNameLabel: UILabel!
+  /// 지도 중심에 표시할 카테고리별 장소 핀이다.
+  @IBOutlet private weak var mapPin: UIImageView!
+  /// 핀 끝을 지도 중심에 맞추는 아래쪽 여백 제약이다.
+  @IBOutlet private weak var mapPinBottom: NSLayoutConstraint!
   /// 조회한 카카오 지도 이미지를 표시합니다.
   @IBOutlet private weak var mapImageView: UIImageView!
 
@@ -183,15 +181,6 @@ final class PlaceDetailViewController: UIViewController {
   /// 지도와 사진 위 버튼, 길찾기 버튼의 모양을 설정합니다.
   private func styleScreen() {
     self.scrollView.contentInsetAdjustmentBehavior = .never
-    self.mapCallout.layer.cornerRadius = 17
-    self.mapCallout.layer.shadowOpacity = 0.2
-    self.mapCallout.layer.shadowOffset = CGSize(width: 0, height: 2)
-    self.mapCallout.layer.shadowRadius = 3
-    self.mapPin.setImage(self.makeMapPin(), for: .normal)
-    self.mapPin.contentVerticalAlignment = .bottom
-    self.mapPin.layer.shadowOpacity = 0.25
-    self.mapPin.layer.shadowOffset = CGSize(width: 0, height: 1)
-    self.mapPin.layer.shadowRadius = 1
     self.mapContainer.layer.cornerRadius = 15
     self.mapContainer.clipsToBounds = true
     self.mapContainer.backgroundColor = UIColor { traits in
@@ -315,46 +304,12 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 미니 지도에 사용할 파란색 핀을 그립니다.
-  ///
-  /// - Returns: 원래 색상을 유지하는 핀 이미지입니다.
-  private func makeMapPin() -> UIImage {
-    /// 가로 26포인트, 세로 39포인트의 핀을 그리는 도구입니다.
-    let renderer = UIGraphicsImageRenderer(size: CGSize(width: 26, height: 39))
-    return renderer.image { _ in
-      /// 둥근 머리와 뾰족한 끝을 잇는 핀의 외곽선입니다.
-      let pin = UIBezierPath()
-      pin.addArc(
-        withCenter: CGPoint(x: 13, y: 13),
-        radius: 13,
-        startAngle: .pi,
-        endAngle: 2 * .pi,
-        clockwise: true
-      )
-      pin.addCurve(
-        to: CGPoint(x: 13, y: 39),
-        controlPoint1: CGPoint(x: 26, y: 22),
-        controlPoint2: CGPoint(x: 17, y: 25)
-      )
-      pin.addCurve(
-        to: CGPoint(x: 0, y: 13),
-        controlPoint1: CGPoint(x: 9, y: 25),
-        controlPoint2: CGPoint(x: 0, y: 22)
-      )
-      UIColor(red: 0.16, green: 0.53, blue: 0.98, alpha: 1).setFill()
-      pin.fill()
-      UIColor.white.setFill()
-      UIBezierPath(ovalIn: CGRect(x: 9, y: 9, width: 8, height: 8)).fill()
-    }.withRenderingMode(.alwaysOriginal)
-  }
-
   /// 이전 지도 요청을 취소하고 좌표 또는 주소로 미니 지도를 표시합니다.
   ///
-  /// - Parameter viewModel: 지도 중심과 핀 이름을 결정하는 장소 정보입니다.
+  /// - Parameter viewModel: 지도 중심과 핀 종류을 결정하는 장소 정보입니다.
   private func renderMap(for viewModel: PlaceDetailViewModel) {
     self.mapTask?.cancel()
     self.mapPin.isHidden = true
-    self.mapCallout.isHidden = true
     self.mapImageView.image = nil
     self.mapImageView.isHidden = true
     self.mapPlaceholder.isHidden = false
@@ -371,7 +326,15 @@ final class PlaceDetailViewController: UIViewController {
     self.mapMessageLabel.text = "카카오맵 불러오는 중…"
     /// 지도 이미지를 요청할 서비스입니다.
     let mapService = self.mapService
-    /// 핀에 표시할 장소 이름입니다.
+    /// 메인 지도와 동일한 일반 장소 핀이다.
+    let marker = MapMarkerImageFactory.placeMarker(
+      pin: MapPlacePin(category: viewModel.place.category),
+      isSelected: false
+    )
+    self.mapPin.image = marker.image
+    self.mapPinBottom.constant = marker.image.size.height * (1 - marker.anchor.y)
+
+    /// 지도 접근성 설명에 사용할 장소 이름이다.
     let placeName = viewModel.place.name
     self.mapTask = Task { [weak self] in
       do {
@@ -387,8 +350,6 @@ final class PlaceDetailViewController: UIViewController {
         self?.viewModel?.place.isApproximateLocation = result.isApproximate
         /// 동 중심을 사용한 경우 이를 명시한 지도 설명입니다.
         let caption = result.isApproximate ? "\(placeName) · 동 중심" : placeName
-        self?.mapNameLabel.text = "   \(caption)   "
-        self?.mapCallout.isHidden = false
         self?.mapPin.isHidden = false
         self?.mapImageView.image = image
         self?.mapImageView.accessibilityLabel = "\(caption) 주변 카카오맵"
@@ -405,16 +366,6 @@ final class PlaceDetailViewController: UIViewController {
   }
 
   // MARK: - Actions
-
-  /// 지도 핀을 누르면 장소 말풍선을 표시합니다.
-  @IBAction private func showMapCallout() {
-    self.mapCallout.isHidden = false
-  }
-
-  /// 지도 핀은 유지하고 장소 말풍선만 숨깁니다.
-  @IBAction private func hideMapCallout() {
-    self.mapCallout.isHidden = true
-  }
 
   /// 지도와 연결된 상세 및 단독 상세의 길찾기 전환을 준비한다.
   ///
@@ -479,7 +430,7 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 하단 버튼과 지도 핀에서 같은 출발지 확인 절차를 거쳐 길찾기를 엽니다.
+  /// 하단 길찾기 버튼을 누르면 출발지를 확인한 뒤 길찾기를 연다.
   @IBAction private func startWalkingRoute() {
     /// 현재 상세 화면에서 선택한 목적지입니다.
     guard let place = self.viewModel?.place else { return }

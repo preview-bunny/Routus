@@ -791,8 +791,8 @@ final class MainMapCoordinator: NSObject {
         navigation.topViewController === viewController else {
         return
       }
-      self.locationTask?.cancel()
-      self.locationTask = nil
+      self.cancelPendingInput()
+      self.resultsHeight = .medium
       UIView.performWithoutAnimation {
         if navigation !== self.navigationController {
           self.viewModel.prepareForDetailEntry()
