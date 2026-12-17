@@ -617,7 +617,6 @@ final class MainMapViewModel {
 
     self.detailEntrySnapshot = nil
     self.region = nil
-    self.lastRegionalRequest = nil
     self.recommendationCriteria = RecommendationCriteria()
     self.clearSearchResults()
     self.moveCamera(
