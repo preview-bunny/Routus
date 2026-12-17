@@ -448,15 +448,7 @@ final class MainMapViewModel {
     if let request = pendingRequest ?? self.lastRegionalRequest {
       self.submitSearch(request.moving(to: region.center))
     } else {
-      self.searchTask?.cancel()
-      self.searchTask = nil
-      self.searchGeneration += 1
-      self.lastRequest = nil
-      self.searchState = .idle
-      self.selectedPlaceID = nil
-      self.isSheetOpen = false
-      self.isChromeHidden = false
-      self.resultsScrollOffset = 0
+      self.clearSearchResults()
     }
     self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
   }
@@ -599,8 +591,9 @@ final class MainMapViewModel {
     self.beginWalkingRoute(origin: origin, destination: destination)
   }
 
-  /// 안내를 종료하고 상세 진입 전의 탐색 상태로 돌아간다. 검색은 다시 실행하지 않는다.
+  /// 안내를 종료하고 마지막으로 확인한 위치를 중심으로 초기 탐색 화면을 표시한다.
   func endWalkingRoute() {
+    guard self.isRouteActive else { return }
     self.resetGuidance()
     self.routeTask?.cancel()
     self.routeTask = nil
@@ -609,11 +602,32 @@ final class MainMapViewModel {
     self.routeFailureMessage = nil
     self.routeState = .idle
 
-    if let snapshot = self.detailEntrySnapshot {
-      self.restore(snapshot)
-      self.detailEntrySnapshot = nil
-    }
-    self.notify()
+    self.detailEntrySnapshot = nil
+    self.region = nil
+    self.lastRegionalRequest = nil
+    self.recommendationCriteria = RecommendationCriteria()
+    self.clearSearchResults()
+    self.moveCamera(
+      to: self.userCoordinate ?? MapCamera.defaultCenter,
+      zoomLevel: MapCamera.defaultZoomLevel
+    )
+  }
+
+  /// 진행 중인 검색과 이전 응답을 무효화하고 마커와 목록을 함께 비운다.
+  private func clearSearchResults() {
+    self.searchTask?.cancel()
+    self.searchTask = nil
+    self.searchGeneration += 1
+    self.lastRequest = nil
+    self.lastErrorMessage = nil
+    self.searchState = .idle
+    self.selectedPlaceID = nil
+    self.isSheetOpen = false
+    self.isChromeHidden = false
+    self.resultsScrollOffset = 0
+    self.isResolvingKeyword = false
+    self.lastSuccess = nil
+    self.recommendationPage = RecommendationResultsPage()
   }
 
   /// 상세에서 뒤로 돌아왔을 때 진입 전 상태를 복원한다.

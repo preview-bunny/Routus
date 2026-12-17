@@ -112,7 +112,7 @@ extension Checks {
 
   /// 조회 중 종료한 뒤 도착한 성공 응답을 무시한다.
   ///
-  /// - Throws: 이전 화면이 복원되지 않거나 안내가 재개되면 실패한다.
+  /// - Throws: 초기 화면이 표시되지 않거나 안내가 재개되면 실패한다.
   static func checkEnd() async throws {
     try await self.checkLate(replace: false)
   }
@@ -171,12 +171,12 @@ extension Checks {
       await routes.respond(0, with: .success(self.route))
       try await self.wait("종료 후 응답 처리 지연") { pending == nil }
       try check(model.routeState == .idle && tracker.send == nil, "종료 후 안내 재개")
-      try check(model.resultsScrollOffset == 42, "조회 전 목록 위치 복원 실패")
+      try check(model.resultsScrollOffset == 0, "조회 종료 후 스크롤 잔존")
     }
   }
 }
 
-/// 결과 목록에서 안내를 시작하고 종료하는 흐름을 확인한다.
+/// 안내를 시작하지 않고 상세에서 뒤로 가는 흐름을 확인한다.
 extension Checks {
   /// 추천 두 번째 페이지와 목록 표시 상태를 재검색 없이 복원한다.
   ///
@@ -208,11 +208,6 @@ extension Checks {
       if !open { model.closeSheet() }
       model.resultsScrollOffset = 24
       model.prepareForDetailEntry()
-      model.beginWalkingRoute(
-        origin: self.start,
-        destination: search.places[10],
-        preview: self.route
-      )
       model.showMoreRecommendations()
       // 열림 상태를 뒤집어 복원 코드가 빠지면 반드시 실패하게 한다.
       if open {
@@ -221,17 +216,16 @@ extension Checks {
         model.selectPlace(id: "0")
       }
       try check(model.isSheetOpen != open, "복원 전 목록 상태 변경 실패")
-      try check(!model.isResultsSheetVisible, "안내 중 추천 목록 노출")
-      model.endWalkingRoute()
+      model.restoreAfterDetail()
       try check(model.places.map(\.id) == ["10", "11"], "추천 순서 또는 페이지 변경")
       try check(model.isSheetOpen == open, "목록 열림 상태 변경")
       try check(model.resultsScrollOffset == 24, "목록 스크롤 복원 실패")
-      try check(search.count == 1, "안내 종료 시 검색 재실행")
+      try check(search.count == 1, "상세 복귀 시 검색 재실행")
     }
   }
 }
 
-/// 추천 외의 지도 진입 경로에서 안내 종료 후 복귀 상태를 확인한다.
+/// 상세에서 뒤로 가기와 안내 종료의 서로 다른 동작을 확인한다.
 extension Checks {
   /// 검색 조건과 결과 순서를 유지하고 닫힌 목록만 다시 연다.
   ///
@@ -267,11 +261,9 @@ extension Checks {
     model.resultsScrollOffset = 36
     model.closeSheet()
     model.prepareForDetailEntry()
-    model.beginWalkingRoute(origin: self.start, destination: search.places[0], preview: self.route)
     model.resultsScrollOffset = 0
     model.handleBlankMapTap()
-    try check(model.isRouteActive && !model.isChromeVisible, "안내 중 탐색 요소 노출")
-    model.endWalkingRoute()
+    model.restoreAfterDetail()
     try check(model.lastRequest == request && model.resultMode == .keyword, "검색 조건 변경")
     try check(model.places == search.places, "검색 결과 순서 변경")
     try check(!model.isResultsSheetVisible && model.isChromeVisible, "목록 닫기 상태 변경")
@@ -280,9 +272,9 @@ extension Checks {
     try check(search.count == 1, "기존 목록 대신 재검색 실행")
   }
 
-  /// 결과가 없는 지도만 보기에서 종료하면 탐색 요소와 목록을 자동으로 열지 않는다.
+  /// 지도만 보기에서 시작해도 안내 종료 시 초기 탐색 화면을 표시한다.
   ///
-  /// - Throws: 안내 종료로 화면이 바뀌거나 빈 곳을 눌러도 탐색이 재개되지 않으면 실패한다.
+  /// - Throws: 안내 종료 후 탐색 요소가 숨겨져 있거나 목록이 표시되면 실패한다.
   static func checkMapReturn() throws {
     /// 검색 요청 없이 시작하는 지도다.
     let model = MainMapViewModel(
@@ -299,8 +291,7 @@ extension Checks {
     try check(model.isChromeVisible, "복원 전 탐색 상태 변경 실패")
     model.beginWalkingRoute(origin: self.start, destination: target, preview: self.route)
     model.endWalkingRoute()
-    try check(!model.isChromeVisible && !model.isResultsSheetVisible, "지도만 보기 복원 실패")
-    model.handleBlankMapTap()
-    try check(model.isChromeVisible && model.places.isEmpty, "검색 전 탐색 상태 복원 실패")
+    try check(model.isChromeVisible && !model.isResultsSheetVisible, "초기 탐색 화면 누락")
+    try check(model.places.isEmpty && model.searchState == .idle, "검색 결과 잔존")
   }
 }
