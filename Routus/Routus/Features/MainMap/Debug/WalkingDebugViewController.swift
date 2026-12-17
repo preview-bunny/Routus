@@ -55,13 +55,14 @@ final class WalkingDebugViewController: UIViewController {
     let canRecord = model.progress?.hasArrived == false
     self.view.isHidden = model.progress == nil && !log.hasLog
     if self.view.isHidden { self.expanded = false }
-    self.width?.constant = self.expanded ? 248 : 112
+    self.width?.constant = self.expanded ? 248 : 168
     self.actions.isHidden = !self.expanded
     self.summary.isHidden = !self.expanded
 
     /// 기록 중임을 패널을 접은 상태에서도 표시한다.
-    let title = log.isRecording ? "● \(log.count)건" : (log.hasLog ? "GPS · CSV" : "GPS")
+    let title = log.isRecording ? "● \(log.count)건 · \(log.brief)" : log.brief
     self.toggle.setTitle(title + (self.expanded ? " ⌃" : " ⌄"), for: .normal)
+    self.toggle.titleLabel?.adjustsFontSizeToFitWidth = true
     self.toggle.tintColor = log.isRecording ? .systemYellow : .white
     self.summary.text = log.errorMessage ?? (model.progress == nil ? "마지막 도보 기록" : log.summary)
     /// 기존 파일은 사용자가 삭제를 확인하기 전까지 보존한다.

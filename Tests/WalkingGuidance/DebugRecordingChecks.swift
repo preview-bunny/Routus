@@ -24,6 +24,8 @@ extension Checks {
     log.receive(.success(fix), progress: progress)
     try check(log.summary.contains("이탈") && !log.hasLog, "기록 전 표시와 저장")
     try check(!FileManager.default.fileExists(atPath: url.path), "자동 기록 생성")
+    try check(log.brief.hasPrefix("이탈 · "), "접은 패널 상태 표시")
+    try check(log.summary.hasPrefix("이탈 · 진행 "), "펼친 패널 첫 줄 상태")
 
     log.start()
     log.receive(.success(fix), progress: progress)
@@ -32,6 +34,7 @@ extension Checks {
     fix = WalkingFix(coordinate: self.end, accuracy: 31, date: Date())
     log.receive(.success(fix), progress: progress)
     try check(log.summary.contains("부정확"), "오차 경고 누락")
+    try check(log.brief.hasPrefix("부정확"), "부정확 상태 표시")
     log.receive(.failure(.unavailable), progress: progress)
     log.pause()
     log.stop()
