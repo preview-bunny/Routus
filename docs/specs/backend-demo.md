@@ -5,7 +5,7 @@
 1. iOS 또는 터미널에서 API Gateway의 `POST /places/search`로 요청을 보낸다. API Gateway는 앱이 HTTPS로 호출하는 진입 주소를 제공한다.
 2. Lambda가 실행된다. Lambda는 요청이 들어올 때 검색 코드를 실행하는 서비스다. 장소와 행사는 파일을 저장하는 S3에서 읽는다.
 3. 조건 검색은 서울 기준 영업시간과 행사 일정, 검색 거리와 예산을 검사한다. 후보가 남으면 기준 좌표의 날씨를 조회하고, 남은 시간을 선택했다면 카카오의 편도 도보 예상 시간과 현장 활동 시간을 합산해 시간 조건을 적용한다.
-4. 최종 후보가 있으면 Gemini에 최대 20곳을 전달해 활동과 이유를 붙인다. 후보가 없으면 `HTTP 200`과 `{"places":[]}`를 반환한다. 검색 규칙과 요청 필드는 [백엔드 작업 스펙](backend-ios-network.md)과 [공통 구현 계약](shared-contract.md#http-요청과-응답)을 참고한다.
+4. 최종 후보가 있으면 Gemini에 최대 20곳을 전달해 활동과 이유를 붙인다. 후보가 없으면 Gemini 호출을 생략하고 도보 조회 결과에 따라 빈 목록 또는 오류를 반환한다. 검색 규칙과 요청 필드는 [백엔드 작업 스펙](backend-ios-network.md)과 [공통 구현 계약](shared-contract.md#http-요청과-응답)을 참고한다.
 
 ## 1. S3 데이터 올리기
 
@@ -109,17 +109,18 @@ CloudWatch에서 같은 `lambdaRequestID`의 `search_stage` 로그를 찾는다.
 | `kakao_walking` | 입력은 도보 조회 전 후보 수, 출력은 도보·활동 시간 조건을 통과한 수다. `routeResolvedCount`는 도보 조회 성공, `sameLocationCount`는 출발점과 장소가 같아 도보 시간이 0초인 경우, `routeFailedCount`는 조회에 실패한 수다. `overTimeCount`는 시간 초과, `notEvaluatedCount`는 조회 한도나 시간 예산 등으로 평가를 건너뛴 수다. |
 | `gemini` | 입력은 Gemini에 보낸 후보 수, 출력은 검증을 통과한 추천 수다. 실패 시 상태와 기존 종료 사유 로그를 함께 확인한다. |
 
-HTTP 200에 장소가 0건이면 `empty_result`의 `emptyReason`을 확인한다.
+통과한 장소가 0곳이면 `empty_result`의 `httpStatus`와 `emptyReason`, 도보 단계의 후보 수를 확인한다.
 
 - `no_matching_places`는 기본 검색·필터에 맞는 장소가 없었음을 뜻한다. `no_time_eligible_activities`는 도보 조회 전에 확인 가능한 소요시간을 가진 활동이 없거나 활동 시간만으로도 상한을 넘었음을 뜻한다.
 - `no_places_within_available_time`은 도보 시간까지 확인한 후보가 모두 선택한 시간을 넘었음을 뜻한다.
 - `walking_lookup_failed`는 도보 조회 실패가 있었고 확인된 도보 시간이 하나도 없었음을 뜻한다. 일부 조회만 실패했거나 평가하지 못한 후보가 남은 상태에서 결과가 0건이면 `walking_lookup_incomplete`로 기록한다.
+- `routeFailedCount`가 0보다 크고 통과한 장소가 없으면 HTTP 503과 `walking_route_unavailable`을 반환한다. 조회 실패 없이 `notEvaluatedCount`만 0보다 크면 HTTP 200의 빈 목록에 `searchStatus: "walking_evaluation_incomplete"`를 붙인다.
 
 ## 5. iOS 시뮬레이터에서 확인
 
 1. Xcode에서 **Product → Scheme → Edit Scheme → Run → Arguments**를 연다. **Environment Variables**의 `ROUTUS_PLACE_SEARCH_ENDPOINT`에 API Gateway의 전체 HTTPS `/places/search` 주소를 넣는다.
 2. 시뮬레이터에서 앱을 실행하고 **지역 직접 선택**에서 성수역을 선택한다. **AI 추천**에서 남은 시간과 활동 종류를 고르고 결과 목록과 추천 상세를 확인한다.
-3. 결과가 없으면 **조건에 맞는 장소가 없어요**가 표시되고 **조건 수정**을 통해 기존 선택값을 다시 조정할 수 있다.
+3. 조건에 맞는 장소가 0건이면 **조건에 맞는 장소가 없어요**와 **조건 수정**을 표시한다. 도보 조회에 실패해 결과가 없으면 **도보 시간을 확인하지 못했어요**와 **다시 시도**를 표시한다. 조회 오류 없이 한도나 시간 제한 때문에 미평가 후보가 남으면 **확인한 장소 중에는 조건에 맞는 곳이 없어요**와 **조건 수정**을 표시한다.
 
 ## 6. AWS 없이 백엔드 자동 테스트 실행
 

@@ -200,6 +200,13 @@ def response(status_code, content):
     }
 
 
+def walking_route_unavailable_response():
+    return response(503, {"error": {
+        "code": "walking_route_unavailable",
+        "message": "도보 시간을 확인하지 못했어요.",
+    }})
+
+
 def distance_meters(origin_latitude, origin_longitude, latitude, longitude):
     """지구 표면에서 두 좌표 사이의 최단 거리를 미터로 계산합니다."""
     origin_latitude_radians = radians(origin_latitude)
@@ -714,6 +721,7 @@ def lambda_handler(event, context):
         matches.sort(key=lambda match: match[0])
     is_raining = None
     planned_activities = {}
+    walking_outcomes = {}
     empty_reason = "no_matching_places"
     if mode == "conditions" and matches:
         options_by_place = {}
@@ -737,10 +745,7 @@ def lambda_handler(event, context):
                         context, "kakao_walking", key_check_started_at, "key_missing", len(matches), 0,
                     )
                     log_recommendation(context, "walking_route_key_missing", httpStatus=503)
-                    return response(503, {"error": {
-                        "code": "walking_route_unavailable",
-                        "message": "도보 시간을 확인할 수 없어요.",
-                    }})
+                    return walking_route_unavailable_response()
 
         if matches:
             weather_started_at = monotonic()
@@ -835,9 +840,14 @@ def lambda_handler(event, context):
                 place["recommendation"] = recommendation
             log_recommendation(context, "completed", httpStatus=200, placeCount=len(places))
     elif mode == "conditions":
+        status = 503 if walking_outcomes.get("routeFailedCount") else 200
         log_recommendation(
-            context, "empty_result", httpStatus=200, placeCount=0, emptyReason=empty_reason,
+            context, "empty_result", httpStatus=status, placeCount=0, emptyReason=empty_reason,
         )
+        if status == 503:
+            return walking_route_unavailable_response()
+        if walking_outcomes.get("notEvaluatedCount"):
+            result["searchStatus"] = "walking_evaluation_incomplete"
     for place in places:
         place.pop("indoorOutdoor", None)
         place.pop("hoursSource", None)
