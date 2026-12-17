@@ -109,6 +109,8 @@ CloudWatch에서 같은 `lambdaRequestID`의 `search_stage` 로그를 찾는다.
 | `kakao_walking` | 입력은 도보 조회 전 후보 수, 출력은 도보·활동 시간 조건을 통과한 수다. `routeResolvedCount`는 도보 조회 성공, `sameLocationCount`는 출발점과 장소가 같아 도보 시간이 0초인 경우, `routeFailedCount`는 조회에 실패한 수다. `overTimeCount`는 시간 초과, `notEvaluatedCount`는 조회 한도나 시간 예산 등으로 평가를 건너뛴 수다. |
 | `gemini` | 입력은 Gemini에 보낸 후보 수, 출력은 검증을 통과한 추천 수다. 실패 시 상태와 기존 종료 사유 로그를 함께 확인한다. |
 
+추천 입력 변경 전후를 비교할 때는 위 요청을 같은 조건으로 순차 실행한다. `gemini` 단계에서 입력과 출력이 모두 20곳이고 상태가 `ok`인 요청끼리 `elapsedMs`를 비교한다. Gemini 응답 로그의 `attempt`와 Lambda `REPORT`의 `Init Duration`도 확인하면 재시도나 새 실행 환경의 영향을 구분할 수 있다. 추천 이유는 한 문장, 40자 이내를 요청하며 출력 토큰 한도는 4,096을 사용한다.
+
 통과한 장소가 0곳이면 `empty_result`의 `httpStatus`와 `emptyReason`, 도보 단계의 후보 수를 확인한다.
 
 - `no_matching_places`는 기본 검색·필터에 맞는 장소가 없었음을 뜻한다. `no_time_eligible_activities`는 도보 조회 전에 확인 가능한 소요시간을 가진 활동이 없거나 활동 시간만으로도 상한을 넘었음을 뜻한다.

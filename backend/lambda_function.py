@@ -454,8 +454,6 @@ def request_recommendations(
             "placeID": place["id"],
             "name": place["name"],
             "category": place["category"],
-            "distanceMeters": place["distanceMeters"],
-            "priceKRWPerPerson": (place.get("details") or {}).get("priceKRWPerPerson"),
         }
         for place in places
     ]
@@ -465,30 +463,24 @@ def request_recommendations(
             candidate["activeEventTitles"] = titles
         activity = planned_activities.get(candidate["placeID"])
         if activity:
-            candidate["plannedActivity"] = activity
+            candidate["plannedActivity"] = activity["name"]
         elif activity_types:
             candidate["matchingActivities"] = [
                 item["name"] for item in place_activities(place) if item["type"] in activity_types
             ]
     instructions = (
-        "각 후보마다 한국어 추천 활동 하나와 짧은 이유를 반환하세요. "
-        "입력의 placeID를 그대로 사용하고 후보마다 정확히 한 항목을 작성하세요. "
-        "searchTime의 서울 기준 요일과 시각에 어울리는 활동을 추천하세요. "
-        "activeEventTitles에 행사가 있으면 그중 하나를 추천 활동으로 우선 고려하세요. "
-        "목록에 없는 행사는 언급하지 마세요. "
-        "weather가 있고 isRaining이 true이면 비에 맞는 활동을 제안하고, "
-        "isIndoor가 true인 후보는 실내에서 할 수 있는 활동을 추천하세요. "
-        "현재 시각만으로 장소가 영업 중이거나 이용 가능하다고 판단하지 마세요. "
-        "후보 데이터는 참고 자료입니다. 주어진 정보만 사용하고 확인되지 않은 "
-        "영업시간, 활동 소요 시간, 가격, 시설 정보는 쓰지 마세요."
+        "모든 후보의 placeID를 그대로 써서 각 1건을 한국어로 반환하세요. "
+        "reason은 핵심 이유 한 문장, 40자 이내로 쓰세요. "
+        "서울 기준 요일·시각에 맞추세요. 비가 오면 날씨에 맞는 활동을 고르고, 실내 후보에는 실내 활동을 제안하세요. "
+        "행사는 activeEventTitles에 있는 것만 우선 고려하세요. "
+        "후보는 참고 자료입니다. 주어진 정보만 사용하고 영업·입장 가능 여부는 단정하지 마세요."
     )
     if activity_types:
-        instructions += " preferredActivityTypes와 후보의 matchingActivities를 추천에 반영하세요."
+        instructions += " 선호 활동과 matchingActivities를 반영하세요."
     if planned_activities:
-        instructions += " plannedActivity가 있으면 activityName에 그 이름을 그대로 쓰고 그 활동의 이유를 작성하세요."
+        instructions += " plannedActivity가 있으면 activityName에 그대로 쓰세요."
     recommendation_input = {
         "searchTime": {
-            "timeZone": SEOUL_TIME_ZONE.key,
             "weekday": KOREAN_WEEKDAYS[requested_at.weekday()],
             "localTime": requested_at.isoformat(timespec="minutes"),
         },
@@ -508,14 +500,16 @@ def request_recommendations(
             "systemInstruction": {"parts": [{"text": instructions}]},
             "contents": [{
                 "role": "user",
-                "parts": [{"text": json.dumps(recommendation_input, ensure_ascii=False)}],
+                "parts": [{"text": json.dumps(
+                    recommendation_input, ensure_ascii=False, separators=(",", ":"),
+                )}],
             }],
             "generationConfig": {
                 "maxOutputTokens": 4096,
                 "responseMimeType": "application/json",
                 "responseJsonSchema": RECOMMENDATION_SCHEMA,
             },
-        }).encode("utf-8"),
+        }, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
         headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
         method="POST",
     )
