@@ -271,8 +271,8 @@ enum MapMarkerImageFactory {
       return (self.pin(color: color, pointSize: isSelected ? 46 : 34), CGPoint(x: 0.5, y: 0.9))
     }
 
-    /// 선택 상태에 따른 핀 한 변의 길이(포인트)다.
-    let side = isSelected ? 54 : self.pinAssetSide
+    /// 선택 상태별 기준 크기의 절반으로 표시할 카테고리 핀의 한 변 길이(포인트)다.
+    let side = (isSelected ? 54 : self.pinAssetSide) * 0.5
     /// 지도에 표시할 이미지 크기(포인트)다.
     let size = CGSize(width: side, height: side)
     /// 원본 비율을 유지해 그린 카테고리 핀이다.

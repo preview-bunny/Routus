@@ -57,7 +57,6 @@ struct Runner {
       ("성수역 가상 장소별 표시선과 지도 여백", Checks.checkDemoPlaces),
       ("성수역 근거리 표시선과 1km 확대 경계", Checks.checkNearbyRoute),
       ("초근거리와 동일 지점의 지도 표시 범위", Checks.checkShortViewport),
-      ("확대와 회전 시 가까운 핀 분리", Checks.checkPinLayout),
       ("출발 화살표의 첫 보행 방향", Checks.checkDepartureBearing),
       ("우회 경로 원본 보존과 화면 크기 변경", Checks.checkDetour),
       ("소담 디저트 바 출발 실선과 도착 점선", Checks.checkDessertBarDeparture),

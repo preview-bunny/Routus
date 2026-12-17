@@ -17,40 +17,8 @@ struct WalkingViewport {
   /// 전체 경로와 여백을 포함하는 두 모서리다.
   let bounds: [Coordinate]
 
-  /// 두 핀과 현재 위치 점의 겹침을 검사할 화면 거리(포인트)다.
-  static let pinSpacing: CGFloat = 64
-  /// 겹치는 핀의 원형 문구를 좌우로 분리할 거리(포인트)다.
-  static let pinOffset = 26
-  /// 분리된 핀의 반지름과 테두리까지 포함한 한쪽 여백(포인트)이다.
-  static let pinMargin = CGFloat(pinOffset + 22)
-
-  /// 두 핀이 가까우면 출발 문구를 화면 바깥 방향으로 옮길 폭을 구한다.
-  ///
-  /// - Parameters:
-  ///   - origin: 출발 핀의 좌표다.
-  ///   - destination: 도착 핀의 좌표다.
-  ///   - center: 화면 중앙 좌표다.
-  ///   - right: 중앙에서 화면 오른쪽으로 검사 거리만큼 이동한 좌표다.
-  /// - Returns: 출발 문구의 수평 이동량(포인트)이다. 도착 문구는 반대로 이동한다.
-  static func departureOffset(
-    origin: Coordinate,
-    destination: Coordinate,
-    center: Coordinate,
-    right: Coordinate
-  ) -> Int {
-    /// 경도를 위도와 같은 거리 단위로 환산하는 계수다.
-    let scale = cos(center.latitude * .pi / 180)
-    /// 화면 오른쪽을 가리키는 벡터의 동쪽 성분이다.
-    let east = (right.longitude - center.longitude) * scale
-    /// 화면 오른쪽을 가리키는 벡터의 북쪽 성분이다.
-    let north = right.latitude - center.latitude
-    /// 출발지에서 도착지까지의 동쪽 변위다.
-    let dx = (destination.longitude - origin.longitude) * scale
-    /// 출발지에서 도착지까지의 북쪽 변위다.
-    let dy = destination.latitude - origin.latitude
-    guard hypot(dx, dy) < hypot(east, north) else { return 0 }
-    return dx * east + dy * north >= 0 ? -Self.pinOffset : Self.pinOffset
-  }
+  /// 경로 양 끝의 핀과 화면 가장자리 사이에 확보할 여백(포인트)이다.
+  static let pinMargin: CGFloat = 48
 
   /// 경로의 동서·남북 범위를 화면의 빈 영역에 맞춘다.
   ///
