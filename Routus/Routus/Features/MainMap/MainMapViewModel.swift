@@ -30,8 +30,6 @@ final class MainMapViewModel {
   private(set) var lastRequest: PlaceSearchRequest?
   /// 마지막으로 적용한 추천 입력 화면의 선택값이다.
   var recommendationCriteria = RecommendationCriteria()
-  /// 지역이 바뀌면 재실행할 마지막 키워드 또는 추천 요청이다.
-  private var lastRegionalRequest: PlaceSearchRequest?
   /// 확인한 사용자의 현재 위치.
   private(set) var userCoordinate: Coordinate?
   /// 결과 시트가 열려 있는지 여부.
@@ -361,9 +359,7 @@ final class MainMapViewModel {
 
   /// 검색어 확인이나 추천 요청 준비 중에 기존 시트와 지도 마커를 숨긴다.
   func beginKeywordLookup() {
-    self.searchTask?.cancel()
-    self.searchTask = nil
-    self.searchGeneration += 1
+    self.cancelPlaceSearch()
     self.isResolvingKeyword = true
 
     self.restoreAfterCancelledSearch()
@@ -381,17 +377,13 @@ final class MainMapViewModel {
   ///
   /// - Parameter request: 검색 요청.
   func submitSearch(_ request: PlaceSearchRequest) {
-    self.searchTask?.cancel()
-    self.searchGeneration += 1
+    self.cancelPlaceSearch()
     /// 이번 검색 요청의 번호.
     let generation = self.searchGeneration
 
     self.isResolvingKeyword = false
     self.lastRequest = request
     self.recommendationPage = RecommendationResultsPage()
-    if request.mode != .nearby {
-      self.lastRegionalRequest = request
-    }
     self.lastErrorMessage = nil
     self.selectedPlaceID = nil
     self.searchState = .loading(request: request)
@@ -440,21 +432,37 @@ final class MainMapViewModel {
     self.submitSearch(request)
   }
 
-  /// 지역을 바꾸고 키워드나 조건 검색이 있었으면 새 좌표로 다시 실행한다.
-  ///
-  /// - Parameters:
-  ///   - region: 사용자가 고른 검색 기준 지역.
-  ///   - pendingRequest: 위치 확인에 실패해 첫 제출을 기다리던 검색 요청.
-  func selectRegion(_ region: SearchRegion, pendingRequest: PlaceSearchRequest? = nil) {
-    self.region = region
+  /// 지역 선택을 확정하면 이전 장소 검색과 상세 복귀 상태를 초기화한다.
+  func resetPlaceSearch() {
+    self.cancelPlaceSearch()
     self.isResolvingKeyword = false
+    self.searchState = .idle
+    self.lastRequest = nil
     self.lastSuccess = nil
+    self.lastErrorMessage = nil
+    self.recommendationCriteria = RecommendationCriteria()
+    self.recommendationPage = RecommendationResultsPage()
+    self.selectedPlaceID = nil
+    self.isSheetOpen = false
+    self.isChromeHidden = false
+    self.resultsScrollOffset = 0
+    self.detailEntrySnapshot = nil
+    self.pendingCameraTarget = nil
+    self.notify()
+  }
 
-    if let request = pendingRequest ?? self.lastRegionalRequest {
-      self.submitSearch(request.moving(to: region.center))
-    } else {
-      self.clearSearchResults()
-    }
+  /// 이전 장소 검색을 취소하고 뒤늦게 도착하는 응답을 무효화한다.
+  private func cancelPlaceSearch() {
+    self.searchGeneration += 1
+    self.searchTask?.cancel()
+    self.searchTask = nil
+  }
+
+  /// 시트가 닫힌 뒤 선택한 지역을 검색 기준점으로 적용하고 지도를 이동한다.
+  ///
+  /// - Parameter region: 사용자가 고른 검색 기준 지역이다.
+  func selectRegion(_ region: SearchRegion) {
+    self.region = region
     self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
   }
 
