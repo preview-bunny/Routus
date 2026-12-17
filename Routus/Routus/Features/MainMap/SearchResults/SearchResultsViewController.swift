@@ -16,7 +16,7 @@ final class SearchResultsViewController: UIViewController {
   /// 다음 추천 후보 묶음을 여는 버튼이다.
   @IBOutlet private weak var moreRecommendationsButton: UIButton!
 
-  /// AI 추천을 열거나 적용한 추천 조건을 다시 편집하는 버튼이다.
+  /// AI 추천 결과에서 적용한 조건을 다시 편집하는 버튼이다.
   @IBOutlet private weak var sheetConditionsButton: UIButton!
 
   /// 지도와 공유하는 검색 상태다.
@@ -130,10 +130,7 @@ final class SearchResultsViewController: UIViewController {
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
     self.recommendationNoticeLabel.isHidden = !self.viewModel.isShowingRecommendationFallback
     self.renderMoreRecommendations()
-    self.sheetConditionsButton.setTitle(
-      self.viewModel.resultMode == .conditions ? "조건 수정" : "AI 추천",
-      for: .normal
-    )
+    self.sheetConditionsButton.isHidden = mode != .conditions
   }
 
   /// 추천 결과에서만 다른 묶음으로 이동하는 버튼을 붙인다.
