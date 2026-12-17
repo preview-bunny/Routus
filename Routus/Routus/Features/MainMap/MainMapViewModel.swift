@@ -820,7 +820,11 @@ final class MainMapViewModel {
       return
     }
     self.routeState = .loaded(origin: origin, destination: destination, route: route)
-    self.progress = WalkingRouteProgress(route: route, destination: destination.coordinate)
+    self.progress = WalkingRouteProgress(
+      route: route,
+      destination: destination.coordinate,
+      origin: origin
+    )
     self.resumeTrackingIfNeeded()
     self.notify()
   }

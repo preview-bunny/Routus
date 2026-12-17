@@ -51,6 +51,8 @@ struct Runner {
     let cases: [(String, () async throws -> Void)] = [
       ("현장 검증 기록과 위치 정보 제외", Checks.checkDebugRecording),
       ("도착·안내 종료 시 기록 마감", Checks.checkDebugStop),
+      ("핀과 도로 간격이 있는 경로 진행률", Checks.checkPinnedProgress),
+      ("모의 50m 보행 기록과 도착", Checks.checkShortReplay),
       ("회전 순서와 구간 거리, 제공된 안내 우선 적용", Checks.checkTurns),
       ("성수역 가상 장소별 표시선과 지도 여백", Checks.checkDemoPlaces),
       ("성수역 근거리 표시선과 1km 확대 경계", Checks.checkNearbyRoute),
