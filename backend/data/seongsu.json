@@ -85,7 +85,7 @@
     },
     {
       "id": "mock-seongsu-cafe-001",
-      "name": "[가상] 온기 커피룸",
+      "name": "온기 커피룸",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -93,7 +93,7 @@
       "longitude": 127.055387,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -136,7 +136,7 @@
     },
     {
       "id": "mock-seongsu-cafe-002",
-      "name": "[가상] 온기 로스터리",
+      "name": "온기 로스터리",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -144,7 +144,7 @@
       "longitude": 127.055558,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 산미가 다른 원두 두 종류를 작은 잔으로 함께 비교해 볼 수 있어요.",
+        "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 산미가 다른 원두 두 종류를 작은 잔으로 함께 비교해 볼 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -190,7 +190,7 @@
     },
     {
       "id": "mock-seongsu-cafe-003",
-      "name": "[가상] 온기 티라운지",
+      "name": "온기 티라운지",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -198,7 +198,7 @@
       "longitude": 127.055328,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -239,7 +239,7 @@
     },
     {
       "id": "mock-seongsu-cafe-004",
-      "name": "[가상] 온기 카페",
+      "name": "온기 카페",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -247,7 +247,7 @@
       "longitude": 127.056755,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요. 카페에서 제공하는 2인 타일 보드게임을 매장 테이블에서 즐길 수 있어요.",
+        "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요. 카페에서 제공하는 2인 타일 보드게임을 매장 테이블에서 즐길 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -299,7 +299,7 @@
     },
     {
       "id": "mock-seongsu-cafe-005",
-      "name": "[가상] 온기 디저트 바",
+      "name": "온기 디저트 바",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -307,7 +307,7 @@
       "longitude": 127.055068,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -350,7 +350,7 @@
     },
     {
       "id": "mock-seongsu-cafe-006",
-      "name": "[가상] 새벽빛 커피룸",
+      "name": "새벽빛 커피룸",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -358,7 +358,7 @@
       "longitude": 127.054978,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -399,7 +399,7 @@
     },
     {
       "id": "mock-seongsu-cafe-007",
-      "name": "[가상] 새벽빛 로스터리",
+      "name": "새벽빛 로스터리",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -407,7 +407,7 @@
       "longitude": 127.054901,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -450,7 +450,7 @@
     },
     {
       "id": "mock-seongsu-cafe-008",
-      "name": "[가상] 새벽빛 티라운지",
+      "name": "새벽빛 티라운지",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -458,7 +458,7 @@
       "longitude": 127.054868,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요. 차 두 가지를 골라 둘이 나눠 시음할 수 있는 세트가 있어요.",
+        "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요. 차 두 가지를 골라 둘이 나눠 시음할 수 있는 세트가 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -504,7 +504,7 @@
     },
     {
       "id": "mock-seongsu-cafe-009",
-      "name": "[가상] 새벽빛 카페",
+      "name": "새벽빛 카페",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -512,7 +512,7 @@
       "longitude": 127.055379,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -553,7 +553,7 @@
     },
     {
       "id": "mock-seongsu-cafe-010",
-      "name": "[가상] 새벽빛 디저트 바",
+      "name": "새벽빛 디저트 바",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -561,7 +561,7 @@
       "longitude": 127.057222,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 계절 디저트 세 종류를 나눠 먹는 2인 플레이트가 있어요.",
+        "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 계절 디저트 세 종류를 나눠 먹는 2인 플레이트가 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -607,7 +607,7 @@
     },
     {
       "id": "mock-seongsu-cafe-011",
-      "name": "[가상] 소담 커피룸",
+      "name": "소담 커피룸",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -615,7 +615,7 @@
       "longitude": 127.054566,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -658,7 +658,7 @@
     },
     {
       "id": "mock-seongsu-cafe-012",
-      "name": "[가상] 소담 로스터리",
+      "name": "소담 로스터리",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -666,7 +666,7 @@
       "longitude": 127.054293,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -707,7 +707,7 @@
     },
     {
       "id": "mock-seongsu-cafe-013",
-      "name": "[가상] 소담 티라운지",
+      "name": "소담 티라운지",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -715,7 +715,7 @@
       "longitude": 127.054954,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -758,7 +758,7 @@
     },
     {
       "id": "mock-seongsu-cafe-014",
-      "name": "[가상] 소담 카페",
+      "name": "소담 카페",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -766,7 +766,7 @@
       "longitude": 127.057811,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에 협력형 추리 보드게임과 플레이 테이블이 있어요.",
+        "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에 협력형 추리 보드게임과 플레이 테이블이 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -818,7 +818,7 @@
     },
     {
       "id": "mock-seongsu-cafe-015",
-      "name": "[가상] 소담 디저트 바",
+      "name": "소담 디저트 바",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -826,7 +826,7 @@
       "longitude": 127.05401,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -867,7 +867,7 @@
     },
     {
       "id": "mock-seongsu-cafe-016",
-      "name": "[가상] 물결 커피룸",
+      "name": "물결 커피룸",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -875,7 +875,7 @@
       "longitude": 127.055685,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -918,7 +918,7 @@
     },
     {
       "id": "mock-seongsu-cafe-017",
-      "name": "[가상] 물결 로스터리",
+      "name": "물결 로스터리",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -926,7 +926,7 @@
       "longitude": 127.057401,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -969,7 +969,7 @@
     },
     {
       "id": "mock-seongsu-cafe-018",
-      "name": "[가상] 물결 티라운지",
+      "name": "물결 티라운지",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -977,7 +977,7 @@
       "longitude": 127.058218,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -1018,7 +1018,7 @@
     },
     {
       "id": "mock-seongsu-cafe-019",
-      "name": "[가상] 물결 카페",
+      "name": "물결 카페",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1026,7 +1026,7 @@
       "longitude": 127.057422,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에서 짧은 카드 게임과 규칙 안내서를 제공해요.",
+        "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에서 짧은 카드 게임과 규칙 안내서를 제공해요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -1078,7 +1078,7 @@
     },
     {
       "id": "mock-seongsu-cafe-020",
-      "name": "[가상] 물결 디저트 바",
+      "name": "물결 디저트 바",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1086,7 +1086,7 @@
       "longitude": 127.057928,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요. 디저트바에서 작은 타르트를 골라 둘이 나눠 먹을 수 있어요.",
+        "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요. 디저트바에서 작은 타르트를 골라 둘이 나눠 먹을 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -1132,7 +1132,7 @@
     },
     {
       "id": "mock-seongsu-cafe-021",
-      "name": "[가상] 조각 커피룸",
+      "name": "조각 커피룸",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -1140,7 +1140,7 @@
       "longitude": 127.055846,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -1181,7 +1181,7 @@
     },
     {
       "id": "mock-seongsu-cafe-022",
-      "name": "[가상] 조각 로스터리",
+      "name": "조각 로스터리",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1189,7 +1189,7 @@
       "longitude": 127.05857,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -1232,7 +1232,7 @@
     },
     {
       "id": "mock-seongsu-cafe-023",
-      "name": "[가상] 조각 티라운지",
+      "name": "조각 티라운지",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1240,7 +1240,7 @@
       "longitude": 127.05386,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -1283,7 +1283,7 @@
     },
     {
       "id": "mock-seongsu-cafe-024",
-      "name": "[가상] 조각 카페",
+      "name": "조각 카페",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -1291,7 +1291,7 @@
       "longitude": 127.055445,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -1332,7 +1332,7 @@
     },
     {
       "id": "mock-seongsu-cafe-025",
-      "name": "[가상] 조각 디저트 바",
+      "name": "조각 디저트 바",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1340,7 +1340,7 @@
       "longitude": 127.055328,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요. 작은 디저트 두 가지와 음료를 함께 고르는 세트가 있어요.",
+        "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요. 작은 디저트 두 가지와 음료를 함께 고르는 세트가 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -1386,7 +1386,7 @@
     },
     {
       "id": "mock-seongsu-cafe-026",
-      "name": "[가상] 노을 커피룸",
+      "name": "노을 커피룸",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1394,7 +1394,7 @@
       "longitude": 127.059021,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -1437,7 +1437,7 @@
     },
     {
       "id": "mock-seongsu-cafe-027",
-      "name": "[가상] 노을 로스터리",
+      "name": "노을 로스터리",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -1445,7 +1445,7 @@
       "longitude": 127.058491,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -1486,7 +1486,7 @@
     },
     {
       "id": "mock-seongsu-cafe-028",
-      "name": "[가상] 노을 티라운지",
+      "name": "노을 티라운지",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1494,7 +1494,7 @@
       "longitude": 127.052984,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -1537,7 +1537,7 @@
     },
     {
       "id": "mock-seongsu-cafe-029",
-      "name": "[가상] 노을 카페",
+      "name": "노을 카페",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1545,7 +1545,7 @@
       "longitude": 127.053705,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요. 카페의 보드게임 선반에서 체스나 바둑을 골라 즐길 수 있어요.",
+        "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요. 카페의 보드게임 선반에서 체스나 바둑을 골라 즐길 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -1597,7 +1597,7 @@
     },
     {
       "id": "mock-seongsu-cafe-030",
-      "name": "[가상] 노을 디저트 바",
+      "name": "노을 디저트 바",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -1605,7 +1605,7 @@
       "longitude": 127.059382,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -1646,7 +1646,7 @@
     },
     {
       "id": "mock-seongsu-cafe-031",
-      "name": "[가상] 이음 커피룸",
+      "name": "이음 커피룸",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1654,7 +1654,7 @@
       "longitude": 127.05439,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -1697,7 +1697,7 @@
     },
     {
       "id": "mock-seongsu-cafe-032",
-      "name": "[가상] 이음 로스터리",
+      "name": "이음 로스터리",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1705,7 +1705,7 @@
       "longitude": 127.059584,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -1748,7 +1748,7 @@
     },
     {
       "id": "mock-seongsu-cafe-033",
-      "name": "[가상] 이음 티라운지",
+      "name": "이음 티라운지",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -1756,7 +1756,7 @@
       "longitude": 127.056729,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -1797,7 +1797,7 @@
     },
     {
       "id": "mock-seongsu-cafe-034",
-      "name": "[가상] 이음 카페",
+      "name": "이음 카페",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1805,7 +1805,7 @@
       "longitude": 127.052125,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에 퍼즐과 2인 카드 게임을 즐길 수 있는 테이블이 있어요.",
+        "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에 퍼즐과 2인 카드 게임을 즐길 수 있는 테이블이 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -1857,7 +1857,7 @@
     },
     {
       "id": "mock-seongsu-cafe-035",
-      "name": "[가상] 이음 디저트 바",
+      "name": "이음 디저트 바",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1865,7 +1865,7 @@
       "longitude": 127.053081,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요. 제철 과일을 사용한 디저트를 나눠 먹는 2인 세트가 있어요.",
+        "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요. 제철 과일을 사용한 디저트를 나눠 먹는 2인 세트가 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -1911,7 +1911,7 @@
     },
     {
       "id": "mock-seongsu-cafe-036",
-      "name": "[가상] 느린 오후 커피룸",
+      "name": "느린 오후 커피룸",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -1919,7 +1919,7 @@
       "longitude": 127.055711,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -1960,7 +1960,7 @@
     },
     {
       "id": "mock-seongsu-cafe-037",
-      "name": "[가상] 느린 오후 로스터리",
+      "name": "느린 오후 로스터리",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -1968,7 +1968,7 @@
       "longitude": 127.051942,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -2011,7 +2011,7 @@
     },
     {
       "id": "mock-seongsu-cafe-038",
-      "name": "[가상] 느린 오후 티라운지",
+      "name": "느린 오후 티라운지",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2019,7 +2019,7 @@
       "longitude": 127.053718,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 창가 2인석에서 차를 우려 마시며 오후 햇살을 즐길 수 있어요.",
+        "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 창가 2인석에서 차를 우려 마시며 오후 햇살을 즐길 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -2065,7 +2065,7 @@
     },
     {
       "id": "mock-seongsu-cafe-039",
-      "name": "[가상] 느린 오후 카페",
+      "name": "느린 오후 카페",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -2073,7 +2073,7 @@
       "longitude": 127.057083,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -2114,7 +2114,7 @@
     },
     {
       "id": "mock-seongsu-cafe-040",
-      "name": "[가상] 느린 오후 디저트 바",
+      "name": "느린 오후 디저트 바",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2122,7 +2122,7 @@
       "longitude": 127.051623,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -2165,7 +2165,7 @@
     },
     {
       "id": "mock-seongsu-cafe-041",
-      "name": "[가상] 잔향 커피룸",
+      "name": "잔향 커피룸",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2173,7 +2173,7 @@
       "longitude": 127.052276,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -2216,7 +2216,7 @@
     },
     {
       "id": "mock-seongsu-cafe-042",
-      "name": "[가상] 잔향 로스터리",
+      "name": "잔향 로스터리",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -2224,7 +2224,7 @@
       "longitude": 127.058797,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -2265,7 +2265,7 @@
     },
     {
       "id": "mock-seongsu-cafe-043",
-      "name": "[가상] 잔향 티라운지",
+      "name": "잔향 티라운지",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2273,7 +2273,7 @@
       "longitude": 127.060607,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -2316,7 +2316,7 @@
     },
     {
       "id": "mock-seongsu-cafe-044",
-      "name": "[가상] 잔향 카페",
+      "name": "잔향 카페",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2324,7 +2324,7 @@
       "longitude": 127.056823,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요. 실내 테이블에서 매장이 제공하는 단어 맞히기 보드게임을 즐길 수 있어요.",
+        "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요. 실내 테이블에서 매장이 제공하는 단어 맞히기 보드게임을 즐길 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -2376,7 +2376,7 @@
     },
     {
       "id": "mock-seongsu-cafe-045",
-      "name": "[가상] 잔향 디저트 바",
+      "name": "잔향 디저트 바",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -2384,7 +2384,7 @@
       "longitude": 127.052702,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -2425,7 +2425,7 @@
     },
     {
       "id": "mock-seongsu-cafe-046",
-      "name": "[가상] 사이 커피룸",
+      "name": "사이 커피룸",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2433,7 +2433,7 @@
       "longitude": 127.052252,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
         "openingHoursByWeekday": {
@@ -2476,7 +2476,7 @@
     },
     {
       "id": "mock-seongsu-cafe-047",
-      "name": "[가상] 사이 로스터리",
+      "name": "사이 로스터리",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2484,7 +2484,7 @@
       "longitude": 127.051727,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장이 준비한 원두 시음 세트를 둘이 비교해 볼 수 있어요.",
+        "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장이 준비한 원두 시음 세트를 둘이 비교해 볼 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
         "openingHoursByWeekday": {
@@ -2530,7 +2530,7 @@
     },
     {
       "id": "mock-seongsu-cafe-048",
-      "name": "[가상] 사이 티라운지",
+      "name": "사이 티라운지",
       "category": "카페",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -2538,7 +2538,7 @@
       "longitude": 127.054425,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -2579,7 +2579,7 @@
     },
     {
       "id": "mock-seongsu-cafe-049",
-      "name": "[가상] 사이 카페",
+      "name": "사이 카페",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2587,7 +2587,7 @@
       "longitude": 127.060527,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -2630,7 +2630,7 @@
     },
     {
       "id": "mock-seongsu-cafe-050",
-      "name": "[가상] 사이 디저트 바",
+      "name": "사이 디저트 바",
       "category": "카페",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2638,7 +2638,7 @@
       "longitude": 127.061371,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
+        "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -2681,7 +2681,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-001",
-      "name": "[가상] 온기 식탁",
+      "name": "온기 식탁",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2689,7 +2689,7 @@
       "longitude": 127.055552,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 된장찌개와 제철 나물로 구성한 한식 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 된장찌개와 제철 나물로 구성한 한식 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -2733,7 +2733,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-002",
-      "name": "[가상] 온기 부엌",
+      "name": "온기 부엌",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -2741,7 +2741,7 @@
       "longitude": 127.056263,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 양파 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 양파 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -2780,7 +2780,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-003",
-      "name": "[가상] 온기 한상",
+      "name": "온기 한상",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2788,7 +2788,7 @@
       "longitude": 127.055546,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 들깨 솥밥과 수제 장아찌를 곁들인 정식. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 들깨 솥밥과 수제 장아찌를 곁들인 정식. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -2834,7 +2834,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-004",
-      "name": "[가상] 온기 키친",
+      "name": "온기 키친",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2842,7 +2842,7 @@
       "longitude": 127.05658,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 매장에서 반죽한 생면 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 생면 파스타와 작은 접시 메뉴를 둘이 나눠 먹을 수 있어요.",
+        "summary": "대표 메뉴는 매장에서 반죽한 생면 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 생면 파스타와 작은 접시 메뉴를 둘이 나눠 먹을 수 있어요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -2887,7 +2887,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-005",
-      "name": "[가상] 온기 밥집",
+      "name": "온기 밥집",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -2895,7 +2895,7 @@
       "longitude": 127.05679,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -2934,7 +2934,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-006",
-      "name": "[가상] 새벽빛 식탁",
+      "name": "새벽빛 식탁",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2942,7 +2942,7 @@
       "longitude": 127.055312,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -2985,7 +2985,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-007",
-      "name": "[가상] 새벽빛 부엌",
+      "name": "새벽빛 부엌",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -2993,7 +2993,7 @@
       "longitude": 127.055344,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 직접 빚은 만두를 넣은 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 직접 빚은 만두를 넣은 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -3037,7 +3037,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-008",
-      "name": "[가상] 새벽빛 한상",
+      "name": "새벽빛 한상",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -3045,7 +3045,7 @@
       "longitude": 127.057115,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -3084,7 +3084,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-009",
-      "name": "[가상] 새벽빛 키친",
+      "name": "새벽빛 키친",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3092,7 +3092,7 @@
       "longitude": 127.057025,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -3135,7 +3135,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-010",
-      "name": "[가상] 새벽빛 밥집",
+      "name": "새벽빛 밥집",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3143,7 +3143,7 @@
       "longitude": 127.056952,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 매일 우린 육수로 만든 잔치국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 매일 우린 육수로 만든 잔치국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -3187,7 +3187,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-011",
-      "name": "[가상] 소담 식탁",
+      "name": "소담 식탁",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -3195,7 +3195,7 @@
       "longitude": 127.056754,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -3234,7 +3234,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-012",
-      "name": "[가상] 소담 부엌",
+      "name": "소담 부엌",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3242,7 +3242,7 @@
       "longitude": 127.055832,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 버섯을 넣어 주문마다 짓는 솥밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 버섯을 넣어 주문마다 짓는 솥밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -3288,7 +3288,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-013",
-      "name": "[가상] 소담 한상",
+      "name": "소담 한상",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3296,7 +3296,7 @@
       "longitude": 127.05426,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -3337,7 +3337,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-014",
-      "name": "[가상] 소담 키친",
+      "name": "소담 키친",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -3345,7 +3345,7 @@
       "longitude": 127.054666,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 화덕에 구운 마르게리타 피자. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 화덕 피자 한 판을 같이 먹고 구운 채소를 곁들일 수 있어요.",
+        "summary": "대표 메뉴는 화덕에 구운 마르게리타 피자. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 화덕 피자 한 판을 같이 먹고 구운 채소를 곁들일 수 있어요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -3388,7 +3388,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-015",
-      "name": "[가상] 소담 밥집",
+      "name": "소담 밥집",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3396,7 +3396,7 @@
       "longitude": 127.056415,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 구운 두부와 나물 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 구운 두부와 나물 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -3439,7 +3439,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-016",
-      "name": "[가상] 물결 식탁",
+      "name": "물결 식탁",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3447,7 +3447,7 @@
       "longitude": 127.054482,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 오래 끓인 사골 육수의 곰탕. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 오래 끓인 사골 육수의 곰탕. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -3491,7 +3491,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-017",
-      "name": "[가상] 물결 부엌",
+      "name": "물결 부엌",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -3499,7 +3499,7 @@
       "longitude": 127.056225,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -3538,7 +3538,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-018",
-      "name": "[가상] 물결 한상",
+      "name": "물결 한상",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3546,7 +3546,7 @@
       "longitude": 127.053729,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 숯불에 구운 떡갈비와 곁들임 채소. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 떡갈비와 제철 반찬을 한 상에 받아 둘이 나눠 먹을 수 있어요.",
+        "summary": "대표 메뉴는 숯불에 구운 떡갈비와 곁들임 채소. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 떡갈비와 제철 반찬을 한 상에 받아 둘이 나눠 먹을 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -3593,7 +3593,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-019",
-      "name": "[가상] 물결 키친",
+      "name": "물결 키친",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3601,7 +3601,7 @@
       "longitude": 127.056749,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -3642,7 +3642,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-020",
-      "name": "[가상] 물결 밥집",
+      "name": "물결 밥집",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -3650,7 +3650,7 @@
       "longitude": 127.05511,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 들깨 수제비. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 들깨 수제비. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "openingHoursByWeekday": {
           "mon": [
@@ -3689,7 +3689,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-021",
-      "name": "[가상] 조각 식탁",
+      "name": "조각 식탁",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3697,7 +3697,7 @@
       "longitude": 127.056719,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 된장 소스를 곁들인 제철 생선구이 정식. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 된장 소스를 곁들인 제철 생선구이 정식. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -3743,7 +3743,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-022",
-      "name": "[가상] 조각 부엌",
+      "name": "조각 부엌",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3751,7 +3751,7 @@
       "longitude": 127.0533,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -3792,7 +3792,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-023",
-      "name": "[가상] 조각 한상",
+      "name": "조각 한상",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -3800,7 +3800,7 @@
       "longitude": 127.054906,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -3839,7 +3839,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-024",
-      "name": "[가상] 조각 키친",
+      "name": "조각 키친",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3847,7 +3847,7 @@
       "longitude": 127.05448,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 레몬과 허브를 넣은 수제 뇨키. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 뇨키와 구운 채소를 함께 먹는 2인 메뉴가 있어요.",
+        "summary": "대표 메뉴는 레몬과 허브를 넣은 수제 뇨키. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 뇨키와 구운 채소를 함께 먹는 2인 메뉴가 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -3894,7 +3894,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-025",
-      "name": "[가상] 조각 밥집",
+      "name": "조각 밥집",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3902,7 +3902,7 @@
       "longitude": 127.05609,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -3943,7 +3943,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-026",
-      "name": "[가상] 노을 식탁",
+      "name": "노을 식탁",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -3951,7 +3951,7 @@
       "longitude": 127.054667,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 들깨 수제비. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 들깨 수제비. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -3990,7 +3990,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-027",
-      "name": "[가상] 노을 부엌",
+      "name": "노을 부엌",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -3998,7 +3998,7 @@
       "longitude": 127.054909,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 매일 손질한 채소를 넣은 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 매일 손질한 채소를 넣은 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -4044,7 +4044,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-028",
-      "name": "[가상] 노을 한상",
+      "name": "노을 한상",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4052,7 +4052,7 @@
       "longitude": 127.052802,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -4093,7 +4093,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-029",
-      "name": "[가상] 노을 키친",
+      "name": "노을 키친",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -4101,7 +4101,7 @@
       "longitude": 127.052751,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 구운 두부와 나물 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 구운 두부와 나물 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -4140,7 +4140,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-030",
-      "name": "[가상] 노을 밥집",
+      "name": "노을 밥집",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4148,7 +4148,7 @@
       "longitude": 127.05356,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 통깨를 갈아 만든 소스를 곁들인 들기름 막국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 통깨를 갈아 만든 소스를 곁들인 들기름 막국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -4194,7 +4194,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-031",
-      "name": "[가상] 이음 식탁",
+      "name": "이음 식탁",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4202,7 +4202,7 @@
       "longitude": 127.059517,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -4243,7 +4243,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-032",
-      "name": "[가상] 이음 부엌",
+      "name": "이음 부엌",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -4251,7 +4251,7 @@
       "longitude": 127.056807,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -4290,7 +4290,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-033",
-      "name": "[가상] 이음 한상",
+      "name": "이음 한상",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4298,7 +4298,7 @@
       "longitude": 127.05232,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -4341,7 +4341,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-034",
-      "name": "[가상] 이음 키친",
+      "name": "이음 키친",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4349,7 +4349,7 @@
       "longitude": 127.057045,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 직접 숙성한 반죽으로 만든 포카치아 샌드위치. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 포카치아를 나눠 먹을 수 있는 2인 테이블이 있어요.",
+        "summary": "대표 메뉴는 직접 숙성한 반죽으로 만든 포카치아 샌드위치. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 포카치아를 나눠 먹을 수 있는 2인 테이블이 있어요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -4394,7 +4394,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-035",
-      "name": "[가상] 이음 밥집",
+      "name": "이음 밥집",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -4402,7 +4402,7 @@
       "longitude": 127.059905,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -4441,7 +4441,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-036",
-      "name": "[가상] 느린 오후 식탁",
+      "name": "느린 오후 식탁",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4449,7 +4449,7 @@
       "longitude": 127.052865,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -4492,7 +4492,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-037",
-      "name": "[가상] 느린 오후 부엌",
+      "name": "느린 오후 부엌",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4500,7 +4500,7 @@
       "longitude": 127.056213,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 단호박과 버섯으로 만든 채소 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 단호박과 버섯으로 만든 채소 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -4544,7 +4544,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-038",
-      "name": "[가상] 느린 오후 한상",
+      "name": "느린 오후 한상",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -4552,7 +4552,7 @@
       "longitude": 127.057462,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 양파 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 양파 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -4591,7 +4591,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-039",
-      "name": "[가상] 느린 오후 키친",
+      "name": "느린 오후 키친",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4599,7 +4599,7 @@
       "longitude": 127.051841,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 소량씩 굽는 매콤한 닭구이와 구운 채소. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 마주 앉는 창가 2인석에서 닭구이와 채소를 나눠 먹을 수 있어요.",
+        "summary": "대표 메뉴는 소량씩 굽는 매콤한 닭구이와 구운 채소. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 마주 앉는 창가 2인석에서 닭구이와 채소를 나눠 먹을 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -4646,7 +4646,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-040",
-      "name": "[가상] 느린 오후 밥집",
+      "name": "느린 오후 밥집",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4654,7 +4654,7 @@
       "longitude": 127.052395,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -4695,7 +4695,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-041",
-      "name": "[가상] 잔향 식탁",
+      "name": "잔향 식탁",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -4703,7 +4703,7 @@
       "longitude": 127.054961,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "openingHoursByWeekday": {
           "mon": [
@@ -4742,7 +4742,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-042",
-      "name": "[가상] 잔향 부엌",
+      "name": "잔향 부엌",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4750,7 +4750,7 @@
       "longitude": 127.059528,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -4793,7 +4793,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-043",
-      "name": "[가상] 잔향 한상",
+      "name": "잔향 한상",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4801,7 +4801,7 @@
       "longitude": 127.060627,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 직접 담근 김치를 곁들인 수육 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 둘이 먹기 좋은 작은 수육 한상 메뉴가 있어요.",
+        "summary": "대표 메뉴는 직접 담근 김치를 곁들인 수육 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 둘이 먹기 좋은 작은 수육 한상 메뉴가 있어요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -4846,7 +4846,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-044",
-      "name": "[가상] 잔향 키친",
+      "name": "잔향 키친",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -4854,7 +4854,7 @@
       "longitude": 127.060216,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -4893,7 +4893,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-045",
-      "name": "[가상] 잔향 밥집",
+      "name": "잔향 밥집",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4901,7 +4901,7 @@
       "longitude": 127.052619,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -4944,7 +4944,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-046",
-      "name": "[가상] 사이 식탁",
+      "name": "사이 식탁",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -4952,7 +4952,7 @@
       "longitude": 127.051616,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
         "openingHoursByWeekday": {
@@ -4993,7 +4993,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-047",
-      "name": "[가상] 사이 부엌",
+      "name": "사이 부엌",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -5001,7 +5001,7 @@
       "longitude": 127.0517,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
         "openingHoursByWeekday": {
@@ -5040,7 +5040,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-048",
-      "name": "[가상] 사이 한상",
+      "name": "사이 한상",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5048,7 +5048,7 @@
       "longitude": 127.058763,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 해산물로 만든 솥밥과 맑은 국물. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 두 사람이 다른 솥밥을 골라 함께 맛볼 수 있어요.",
+        "summary": "대표 메뉴는 제철 해산물로 만든 솥밥과 맑은 국물. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 두 사람이 다른 솥밥을 골라 함께 맛볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -5095,7 +5095,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-049",
-      "name": "[가상] 사이 키친",
+      "name": "사이 키친",
       "category": "음식점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5103,7 +5103,7 @@
       "longitude": 127.052597,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 25000,
         "openingHoursByWeekday": {
@@ -5144,7 +5144,7 @@
     },
     {
       "id": "mock-seongsu-restaurant-050",
-      "name": "[가상] 사이 밥집",
+      "name": "사이 밥집",
       "category": "음식점",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -5152,7 +5152,7 @@
       "longitude": 127.060542,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 시연 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
+        "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 7500,
         "openingHoursByWeekday": {
@@ -5191,7 +5191,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-001",
-      "name": "[가상] 온기 책방",
+      "name": "온기 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5199,7 +5199,7 @@
       "longitude": 127.05547,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -5242,7 +5242,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-002",
-      "name": "[가상] 온기 독립서점",
+      "name": "온기 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5250,7 +5250,7 @@
       "longitude": 127.055325,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 나만의 작은 책을 접어 만드는 실내 체험을 진행해요.",
+        "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 나만의 작은 책을 접어 만드는 실내 체험을 진행해요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -5302,7 +5302,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-003",
-      "name": "[가상] 온기 책다락",
+      "name": "온기 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5310,7 +5310,7 @@
       "longitude": 127.055459,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -5349,7 +5349,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-004",
-      "name": "[가상] 온기 책마루",
+      "name": "온기 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5357,7 +5357,7 @@
       "longitude": 127.056207,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -5400,7 +5400,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-005",
-      "name": "[가상] 온기 서가",
+      "name": "온기 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5408,7 +5408,7 @@
       "longitude": 127.05664,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -5451,7 +5451,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-006",
-      "name": "[가상] 새벽빛 책방",
+      "name": "새벽빛 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5459,7 +5459,7 @@
       "longitude": 127.056753,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -5498,7 +5498,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-007",
-      "name": "[가상] 새벽빛 독립서점",
+      "name": "새벽빛 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5506,7 +5506,7 @@
       "longitude": 127.054926,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -5549,7 +5549,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-008",
-      "name": "[가상] 새벽빛 책다락",
+      "name": "새벽빛 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5557,7 +5557,7 @@
       "longitude": 127.054961,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 책갈피를 함께 꾸밀 수 있는 재료와 실내 체험 테이블이 있어요.",
+        "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 책갈피를 함께 꾸밀 수 있는 재료와 실내 체험 테이블이 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -5609,7 +5609,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-009",
-      "name": "[가상] 새벽빛 책마루",
+      "name": "새벽빛 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5617,7 +5617,7 @@
       "longitude": 127.056512,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -5656,7 +5656,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-010",
-      "name": "[가상] 새벽빛 서가",
+      "name": "새벽빛 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5664,7 +5664,7 @@
       "longitude": 127.057027,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -5707,7 +5707,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-011",
-      "name": "[가상] 소담 책방",
+      "name": "소담 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5715,7 +5715,7 @@
       "longitude": 127.057154,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -5758,7 +5758,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-012",
-      "name": "[가상] 소담 독립서점",
+      "name": "소담 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5766,7 +5766,7 @@
       "longitude": 127.056065,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -5805,7 +5805,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-013",
-      "name": "[가상] 소담 책다락",
+      "name": "소담 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5813,7 +5813,7 @@
       "longitude": 127.057431,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 짧은 문장을 골라 엽서를 꾸미는 실내 체험이 있어요.",
+        "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 짧은 문장을 골라 엽서를 꾸미는 실내 체험이 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -5865,7 +5865,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-014",
-      "name": "[가상] 소담 책마루",
+      "name": "소담 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5873,7 +5873,7 @@
       "longitude": 127.057389,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -5916,7 +5916,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-015",
-      "name": "[가상] 소담 서가",
+      "name": "소담 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5924,7 +5924,7 @@
       "longitude": 127.05766,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -5963,7 +5963,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-016",
-      "name": "[가상] 물결 책방",
+      "name": "물결 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -5971,7 +5971,7 @@
       "longitude": 127.057549,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -6014,7 +6014,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-017",
-      "name": "[가상] 물결 독립서점",
+      "name": "물결 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6022,7 +6022,7 @@
       "longitude": 127.057005,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -6065,7 +6065,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-018",
-      "name": "[가상] 물결 책다락",
+      "name": "물결 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6073,7 +6073,7 @@
       "longitude": 127.057439,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -6112,7 +6112,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-019",
-      "name": "[가상] 물결 책마루",
+      "name": "물결 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6120,7 +6120,7 @@
       "longitude": 127.054318,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -6163,7 +6163,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-020",
-      "name": "[가상] 물결 서가",
+      "name": "물결 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6171,7 +6171,7 @@
       "longitude": 127.05781,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -6214,7 +6214,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-021",
-      "name": "[가상] 조각 책방",
+      "name": "조각 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6222,7 +6222,7 @@
       "longitude": 127.058425,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -6261,7 +6261,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-022",
-      "name": "[가상] 조각 독립서점",
+      "name": "조각 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6269,7 +6269,7 @@
       "longitude": 127.053497,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 서점에서 제공하는 책 표지 그림 퍼즐을 실내에서 맞출 수 있어요.",
+        "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 서점에서 제공하는 책 표지 그림 퍼즐을 실내에서 맞출 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -6321,7 +6321,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-023",
-      "name": "[가상] 조각 책다락",
+      "name": "조각 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6329,7 +6329,7 @@
       "longitude": 127.053356,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -6372,7 +6372,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-024",
-      "name": "[가상] 조각 책마루",
+      "name": "조각 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6380,7 +6380,7 @@
       "longitude": 127.055115,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -6419,7 +6419,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-025",
-      "name": "[가상] 조각 서가",
+      "name": "조각 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6427,7 +6427,7 @@
       "longitude": 127.058565,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -6470,7 +6470,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-026",
-      "name": "[가상] 노을 책방",
+      "name": "노을 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6478,7 +6478,7 @@
       "longitude": 127.058419,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -6521,7 +6521,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-027",
-      "name": "[가상] 노을 독립서점",
+      "name": "노을 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6529,7 +6529,7 @@
       "longitude": 127.054616,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -6568,7 +6568,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-028",
-      "name": "[가상] 노을 책다락",
+      "name": "노을 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6576,7 +6576,7 @@
       "longitude": 127.05771,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -6619,7 +6619,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-029",
-      "name": "[가상] 노을 책마루",
+      "name": "노을 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6627,7 +6627,7 @@
       "longitude": 127.058989,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -6670,7 +6670,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-030",
-      "name": "[가상] 노을 서가",
+      "name": "노을 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6678,7 +6678,7 @@
       "longitude": 127.059367,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -6717,7 +6717,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-031",
-      "name": "[가상] 이음 책방",
+      "name": "이음 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6725,7 +6725,7 @@
       "longitude": 127.0554,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -6768,7 +6768,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-032",
-      "name": "[가상] 이음 독립서점",
+      "name": "이음 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6776,7 +6776,7 @@
       "longitude": 127.059639,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -6819,7 +6819,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-033",
-      "name": "[가상] 이음 책다락",
+      "name": "이음 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6827,7 +6827,7 @@
       "longitude": 127.054857,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -6866,7 +6866,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-034",
-      "name": "[가상] 이음 책마루",
+      "name": "이음 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6874,7 +6874,7 @@
       "longitude": 127.058851,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -6917,7 +6917,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-035",
-      "name": "[가상] 이음 서가",
+      "name": "이음 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6925,7 +6925,7 @@
       "longitude": 127.052075,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -6968,7 +6968,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-036",
-      "name": "[가상] 느린 오후 책방",
+      "name": "느린 오후 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -6976,7 +6976,7 @@
       "longitude": 127.052224,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -7015,7 +7015,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-037",
-      "name": "[가상] 느린 오후 독립서점",
+      "name": "느린 오후 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7023,7 +7023,7 @@
       "longitude": 127.055476,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -7066,7 +7066,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-038",
-      "name": "[가상] 느린 오후 책다락",
+      "name": "느린 오후 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7074,7 +7074,7 @@
       "longitude": 127.058767,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 마음에 드는 구절로 작은 문장 카드를 만드는 실내 체험이 있어요.",
+        "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 마음에 드는 구절로 작은 문장 카드를 만드는 실내 체험이 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -7126,7 +7126,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-039",
-      "name": "[가상] 느린 오후 책마루",
+      "name": "느린 오후 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7134,7 +7134,7 @@
       "longitude": 127.060213,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -7173,7 +7173,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-040",
-      "name": "[가상] 느린 오후 서가",
+      "name": "느린 오후 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7181,7 +7181,7 @@
       "longitude": 127.051507,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -7224,7 +7224,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-041",
-      "name": "[가상] 잔향 책방",
+      "name": "잔향 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7232,7 +7232,7 @@
       "longitude": 127.059589,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -7275,7 +7275,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-042",
-      "name": "[가상] 잔향 독립서점",
+      "name": "잔향 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7283,7 +7283,7 @@
       "longitude": 127.053079,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 15000,
         "openingHoursByWeekday": {
@@ -7322,7 +7322,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-043",
-      "name": "[가상] 잔향 책다락",
+      "name": "잔향 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7330,7 +7330,7 @@
       "longitude": 127.056183,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -7373,7 +7373,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-044",
-      "name": "[가상] 잔향 책마루",
+      "name": "잔향 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7381,7 +7381,7 @@
       "longitude": 127.053865,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -7424,7 +7424,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-045",
-      "name": "[가상] 잔향 서가",
+      "name": "잔향 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7432,7 +7432,7 @@
       "longitude": 127.060816,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -7471,7 +7471,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-046",
-      "name": "[가상] 사이 책방",
+      "name": "사이 책방",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7479,7 +7479,7 @@
       "longitude": 127.05177,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -7522,7 +7522,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-047",
-      "name": "[가상] 사이 독립서점",
+      "name": "사이 독립서점",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7530,7 +7530,7 @@
       "longitude": 127.059316,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 실내 체험 테이블에서 책갈피에 직접 도장을 찍어 꾸밀 수 있어요.",
+        "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 실내 체험 테이블에서 책갈피에 직접 도장을 찍어 꾸밀 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -7582,7 +7582,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-048",
-      "name": "[가상] 사이 책다락",
+      "name": "사이 책다락",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7590,7 +7590,7 @@
       "longitude": 127.056081,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -7629,7 +7629,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-049",
-      "name": "[가상] 사이 책마루",
+      "name": "사이 책마루",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7637,7 +7637,7 @@
       "longitude": 127.050816,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -7680,7 +7680,7 @@
     },
     {
       "id": "mock-seongsu-bookstore-050",
-      "name": "[가상] 사이 서가",
+      "name": "사이 서가",
       "category": "서점",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -7688,7 +7688,7 @@
       "longitude": 127.051457,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
+        "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -7731,7 +7731,7 @@
     },
     {
       "id": "mock-seongsu-park-001",
-      "name": "[가상] 온기 산책마당",
+      "name": "온기 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -7739,7 +7739,7 @@
       "longitude": 127.056447,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -7782,7 +7782,7 @@
     },
     {
       "id": "mock-seongsu-park-002",
-      "name": "[가상] 온기 정원길",
+      "name": "온기 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -7790,7 +7790,7 @@
       "longitude": 127.055268,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -7836,7 +7836,7 @@
     },
     {
       "id": "mock-seongsu-park-003",
-      "name": "[가상] 온기 쉼터",
+      "name": "온기 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -7844,7 +7844,7 @@
       "longitude": 127.055244,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -7887,7 +7887,7 @@
     },
     {
       "id": "mock-seongsu-park-004",
-      "name": "[가상] 온기 작은숲",
+      "name": "온기 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -7895,7 +7895,7 @@
       "longitude": 127.05558,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -7938,7 +7938,7 @@
     },
     {
       "id": "mock-seongsu-park-005",
-      "name": "[가상] 온기 녹지공원",
+      "name": "온기 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -7946,7 +7946,7 @@
       "longitude": 127.057009,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -7989,7 +7989,7 @@
     },
     {
       "id": "mock-seongsu-park-006",
-      "name": "[가상] 새벽빛 산책마당",
+      "name": "새벽빛 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -7997,7 +7997,7 @@
       "longitude": 127.056425,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8040,7 +8040,7 @@
     },
     {
       "id": "mock-seongsu-park-007",
-      "name": "[가상] 새벽빛 정원길",
+      "name": "새벽빛 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8048,7 +8048,7 @@
       "longitude": 127.05545,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8094,7 +8094,7 @@
     },
     {
       "id": "mock-seongsu-park-008",
-      "name": "[가상] 새벽빛 쉼터",
+      "name": "새벽빛 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8102,7 +8102,7 @@
       "longitude": 127.054772,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8145,7 +8145,7 @@
     },
     {
       "id": "mock-seongsu-park-009",
-      "name": "[가상] 새벽빛 작은숲",
+      "name": "새벽빛 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8153,7 +8153,7 @@
       "longitude": 127.0563,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8196,7 +8196,7 @@
     },
     {
       "id": "mock-seongsu-park-010",
-      "name": "[가상] 새벽빛 녹지공원",
+      "name": "새벽빛 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8204,7 +8204,7 @@
       "longitude": 127.055243,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8247,7 +8247,7 @@
     },
     {
       "id": "mock-seongsu-park-011",
-      "name": "[가상] 소담 산책마당",
+      "name": "소담 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8255,7 +8255,7 @@
       "longitude": 127.055829,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -8298,7 +8298,7 @@
     },
     {
       "id": "mock-seongsu-park-012",
-      "name": "[가상] 소담 정원길",
+      "name": "소담 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8306,7 +8306,7 @@
       "longitude": 127.056544,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8352,7 +8352,7 @@
     },
     {
       "id": "mock-seongsu-park-013",
-      "name": "[가상] 소담 쉼터",
+      "name": "소담 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8360,7 +8360,7 @@
       "longitude": 127.057485,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8403,7 +8403,7 @@
     },
     {
       "id": "mock-seongsu-park-014",
-      "name": "[가상] 소담 작은숲",
+      "name": "소담 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8411,7 +8411,7 @@
       "longitude": 127.054495,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8454,7 +8454,7 @@
     },
     {
       "id": "mock-seongsu-park-015",
-      "name": "[가상] 소담 녹지공원",
+      "name": "소담 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8462,7 +8462,7 @@
       "longitude": 127.054475,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8505,7 +8505,7 @@
     },
     {
       "id": "mock-seongsu-park-016",
-      "name": "[가상] 물결 산책마당",
+      "name": "물결 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8513,7 +8513,7 @@
       "longitude": 127.057723,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8556,7 +8556,7 @@
     },
     {
       "id": "mock-seongsu-park-017",
-      "name": "[가상] 물결 정원길",
+      "name": "물결 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8564,7 +8564,7 @@
       "longitude": 127.054523,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8610,7 +8610,7 @@
     },
     {
       "id": "mock-seongsu-park-018",
-      "name": "[가상] 물결 쉼터",
+      "name": "물결 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8618,7 +8618,7 @@
       "longitude": 127.053927,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "openingHoursByWeekday": {
           "mon": [
@@ -8661,7 +8661,7 @@
     },
     {
       "id": "mock-seongsu-park-019",
-      "name": "[가상] 물결 작은숲",
+      "name": "물결 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8669,7 +8669,7 @@
       "longitude": 127.057299,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8712,7 +8712,7 @@
     },
     {
       "id": "mock-seongsu-park-020",
-      "name": "[가상] 물결 녹지공원",
+      "name": "물결 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8720,7 +8720,7 @@
       "longitude": 127.053616,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8763,7 +8763,7 @@
     },
     {
       "id": "mock-seongsu-park-021",
-      "name": "[가상] 조각 산책마당",
+      "name": "조각 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8771,7 +8771,7 @@
       "longitude": 127.053996,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8814,7 +8814,7 @@
     },
     {
       "id": "mock-seongsu-park-022",
-      "name": "[가상] 조각 정원길",
+      "name": "조각 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8822,7 +8822,7 @@
       "longitude": 127.05347,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8868,7 +8868,7 @@
     },
     {
       "id": "mock-seongsu-park-023",
-      "name": "[가상] 조각 쉼터",
+      "name": "조각 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8876,7 +8876,7 @@
       "longitude": 127.058531,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8919,7 +8919,7 @@
     },
     {
       "id": "mock-seongsu-park-024",
-      "name": "[가상] 조각 작은숲",
+      "name": "조각 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8927,7 +8927,7 @@
       "longitude": 127.056236,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -8970,7 +8970,7 @@
     },
     {
       "id": "mock-seongsu-park-025",
-      "name": "[가상] 조각 녹지공원",
+      "name": "조각 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -8978,7 +8978,7 @@
       "longitude": 127.053067,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -9021,7 +9021,7 @@
     },
     {
       "id": "mock-seongsu-park-026",
-      "name": "[가상] 노을 산책마당",
+      "name": "노을 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9029,7 +9029,7 @@
       "longitude": 127.058757,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9072,7 +9072,7 @@
     },
     {
       "id": "mock-seongsu-park-027",
-      "name": "[가상] 노을 정원길",
+      "name": "노을 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9080,7 +9080,7 @@
       "longitude": 127.058883,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9126,7 +9126,7 @@
     },
     {
       "id": "mock-seongsu-park-028",
-      "name": "[가상] 노을 쉼터",
+      "name": "노을 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9134,7 +9134,7 @@
       "longitude": 127.055653,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9177,7 +9177,7 @@
     },
     {
       "id": "mock-seongsu-park-029",
-      "name": "[가상] 노을 작은숲",
+      "name": "노을 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9185,7 +9185,7 @@
       "longitude": 127.056375,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9228,7 +9228,7 @@
     },
     {
       "id": "mock-seongsu-park-030",
-      "name": "[가상] 노을 녹지공원",
+      "name": "노을 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9236,7 +9236,7 @@
       "longitude": 127.052508,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9279,7 +9279,7 @@
     },
     {
       "id": "mock-seongsu-park-031",
-      "name": "[가상] 이음 산책마당",
+      "name": "이음 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9287,7 +9287,7 @@
       "longitude": 127.05366,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9330,7 +9330,7 @@
     },
     {
       "id": "mock-seongsu-park-032",
-      "name": "[가상] 이음 정원길",
+      "name": "이음 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9338,7 +9338,7 @@
       "longitude": 127.058915,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -9384,7 +9384,7 @@
     },
     {
       "id": "mock-seongsu-park-033",
-      "name": "[가상] 이음 쉼터",
+      "name": "이음 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9392,7 +9392,7 @@
       "longitude": 127.052293,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9435,7 +9435,7 @@
     },
     {
       "id": "mock-seongsu-park-034",
-      "name": "[가상] 이음 작은숲",
+      "name": "이음 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9443,7 +9443,7 @@
       "longitude": 127.052176,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9486,7 +9486,7 @@
     },
     {
       "id": "mock-seongsu-park-035",
-      "name": "[가상] 이음 녹지공원",
+      "name": "이음 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9494,7 +9494,7 @@
       "longitude": 127.059177,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9537,7 +9537,7 @@
     },
     {
       "id": "mock-seongsu-park-036",
-      "name": "[가상] 느린 오후 산책마당",
+      "name": "느린 오후 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9545,7 +9545,7 @@
       "longitude": 127.059749,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9588,7 +9588,7 @@
     },
     {
       "id": "mock-seongsu-park-037",
-      "name": "[가상] 느린 오후 정원길",
+      "name": "느린 오후 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9596,7 +9596,7 @@
       "longitude": 127.054768,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9642,7 +9642,7 @@
     },
     {
       "id": "mock-seongsu-park-038",
-      "name": "[가상] 느린 오후 쉼터",
+      "name": "느린 오후 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9650,7 +9650,7 @@
       "longitude": 127.056861,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9693,7 +9693,7 @@
     },
     {
       "id": "mock-seongsu-park-039",
-      "name": "[가상] 느린 오후 작은숲",
+      "name": "느린 오후 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9701,7 +9701,7 @@
       "longitude": 127.054456,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "openingHoursByWeekday": {
           "mon": [
@@ -9744,7 +9744,7 @@
     },
     {
       "id": "mock-seongsu-park-040",
-      "name": "[가상] 느린 오후 녹지공원",
+      "name": "느린 오후 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9752,7 +9752,7 @@
       "longitude": 127.054153,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9795,7 +9795,7 @@
     },
     {
       "id": "mock-seongsu-park-041",
-      "name": "[가상] 잔향 산책마당",
+      "name": "잔향 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9803,7 +9803,7 @@
       "longitude": 127.058306,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9846,7 +9846,7 @@
     },
     {
       "id": "mock-seongsu-park-042",
-      "name": "[가상] 잔향 정원길",
+      "name": "잔향 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9854,7 +9854,7 @@
       "longitude": 127.05324,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9900,7 +9900,7 @@
     },
     {
       "id": "mock-seongsu-park-043",
-      "name": "[가상] 잔향 쉼터",
+      "name": "잔향 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9908,7 +9908,7 @@
       "longitude": 127.054296,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -9951,7 +9951,7 @@
     },
     {
       "id": "mock-seongsu-park-044",
-      "name": "[가상] 잔향 작은숲",
+      "name": "잔향 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -9959,7 +9959,7 @@
       "longitude": 127.05856,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10002,7 +10002,7 @@
     },
     {
       "id": "mock-seongsu-park-045",
-      "name": "[가상] 잔향 녹지공원",
+      "name": "잔향 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -10010,7 +10010,7 @@
       "longitude": 127.051782,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10053,7 +10053,7 @@
     },
     {
       "id": "mock-seongsu-park-046",
-      "name": "[가상] 사이 산책마당",
+      "name": "사이 산책마당",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -10061,7 +10061,7 @@
       "longitude": 127.057308,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -10104,7 +10104,7 @@
     },
     {
       "id": "mock-seongsu-park-047",
-      "name": "[가상] 사이 정원길",
+      "name": "사이 정원길",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -10112,7 +10112,7 @@
       "longitude": 127.060994,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
+        "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10158,7 +10158,7 @@
     },
     {
       "id": "mock-seongsu-park-048",
-      "name": "[가상] 사이 쉼터",
+      "name": "사이 쉼터",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -10166,7 +10166,7 @@
       "longitude": 127.060221,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10209,7 +10209,7 @@
     },
     {
       "id": "mock-seongsu-park-049",
-      "name": "[가상] 사이 작은숲",
+      "name": "사이 작은숲",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -10217,7 +10217,7 @@
       "longitude": 127.059863,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10260,7 +10260,7 @@
     },
     {
       "id": "mock-seongsu-park-050",
-      "name": "[가상] 사이 녹지공원",
+      "name": "사이 녹지공원",
       "category": "공원",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -10268,7 +10268,7 @@
       "longitude": 127.061379,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
+        "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10311,7 +10311,7 @@
     },
     {
       "id": "mock-seongsu-gallery-001",
-      "name": "[가상] 온기 갤러리",
+      "name": "온기 갤러리",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10319,7 +10319,7 @@
       "longitude": 127.056387,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -10366,7 +10366,7 @@
     },
     {
       "id": "mock-seongsu-gallery-002",
-      "name": "[가상] 온기 전시실",
+      "name": "온기 전시실",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -10374,7 +10374,7 @@
       "longitude": 127.05649,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10416,7 +10416,7 @@
     },
     {
       "id": "mock-seongsu-gallery-003",
-      "name": "[가상] 온기 아트룸",
+      "name": "온기 아트룸",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10424,7 +10424,7 @@
       "longitude": 127.056635,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -10469,7 +10469,7 @@
     },
     {
       "id": "mock-seongsu-gallery-004",
-      "name": "[가상] 온기 사진 전시장",
+      "name": "온기 사진 전시장",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10477,7 +10477,7 @@
       "longitude": 127.056614,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -10524,7 +10524,7 @@
     },
     {
       "id": "mock-seongsu-gallery-005",
-      "name": "[가상] 온기 전시마루",
+      "name": "온기 전시마루",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -10532,7 +10532,7 @@
       "longitude": 127.054955,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -10574,7 +10574,7 @@
     },
     {
       "id": "mock-seongsu-gallery-006",
-      "name": "[가상] 새벽빛 갤러리",
+      "name": "새벽빛 갤러리",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10582,7 +10582,7 @@
       "longitude": 127.056638,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -10627,7 +10627,7 @@
     },
     {
       "id": "mock-seongsu-gallery-007",
-      "name": "[가상] 새벽빛 전시실",
+      "name": "새벽빛 전시실",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10635,7 +10635,7 @@
       "longitude": 127.055011,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10682,7 +10682,7 @@
     },
     {
       "id": "mock-seongsu-gallery-008",
-      "name": "[가상] 새벽빛 아트룸",
+      "name": "새벽빛 아트룸",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -10690,7 +10690,7 @@
       "longitude": 127.057243,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -10732,7 +10732,7 @@
     },
     {
       "id": "mock-seongsu-gallery-009",
-      "name": "[가상] 새벽빛 사진 전시장",
+      "name": "새벽빛 사진 전시장",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10740,7 +10740,7 @@
       "longitude": 127.056816,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -10785,7 +10785,7 @@
     },
     {
       "id": "mock-seongsu-gallery-010",
-      "name": "[가상] 새벽빛 전시마루",
+      "name": "새벽빛 전시마루",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10793,7 +10793,7 @@
       "longitude": 127.057467,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -10840,7 +10840,7 @@
     },
     {
       "id": "mock-seongsu-gallery-011",
-      "name": "[가상] 소담 갤러리",
+      "name": "소담 갤러리",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -10848,7 +10848,7 @@
       "longitude": 127.055055,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -10890,7 +10890,7 @@
     },
     {
       "id": "mock-seongsu-gallery-012",
-      "name": "[가상] 소담 전시실",
+      "name": "소담 전시실",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10898,7 +10898,7 @@
       "longitude": 127.054287,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -10943,7 +10943,7 @@
     },
     {
       "id": "mock-seongsu-gallery-013",
-      "name": "[가상] 소담 아트룸",
+      "name": "소담 아트룸",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -10951,7 +10951,7 @@
       "longitude": 127.054716,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -10998,7 +10998,7 @@
     },
     {
       "id": "mock-seongsu-gallery-014",
-      "name": "[가상] 소담 사진 전시장",
+      "name": "소담 사진 전시장",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -11006,7 +11006,7 @@
       "longitude": 127.05753,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 식물 접사 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "식물 접사 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -11048,7 +11048,7 @@
     },
     {
       "id": "mock-seongsu-gallery-015",
-      "name": "[가상] 소담 전시마루",
+      "name": "소담 전시마루",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11056,7 +11056,7 @@
       "longitude": 127.054182,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -11101,7 +11101,7 @@
     },
     {
       "id": "mock-seongsu-gallery-016",
-      "name": "[가상] 물결 갤러리",
+      "name": "물결 갤러리",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11109,7 +11109,7 @@
       "longitude": 127.054216,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -11156,7 +11156,7 @@
     },
     {
       "id": "mock-seongsu-gallery-017",
-      "name": "[가상] 물결 전시실",
+      "name": "물결 전시실",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -11164,7 +11164,7 @@
       "longitude": 127.057852,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -11206,7 +11206,7 @@
     },
     {
       "id": "mock-seongsu-gallery-018",
-      "name": "[가상] 물결 아트룸",
+      "name": "물결 아트룸",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11214,7 +11214,7 @@
       "longitude": 127.056195,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -11259,7 +11259,7 @@
     },
     {
       "id": "mock-seongsu-gallery-019",
-      "name": "[가상] 물결 사진 전시장",
+      "name": "물결 사진 전시장",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11267,7 +11267,7 @@
       "longitude": 127.057467,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 야간 조명 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "야간 조명 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -11314,7 +11314,7 @@
     },
     {
       "id": "mock-seongsu-gallery-020",
-      "name": "[가상] 물결 전시마루",
+      "name": "물결 전시마루",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -11322,7 +11322,7 @@
       "longitude": 127.056655,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -11364,7 +11364,7 @@
     },
     {
       "id": "mock-seongsu-gallery-021",
-      "name": "[가상] 조각 갤러리",
+      "name": "조각 갤러리",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11372,7 +11372,7 @@
       "longitude": 127.056486,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -11417,7 +11417,7 @@
     },
     {
       "id": "mock-seongsu-gallery-022",
-      "name": "[가상] 조각 전시실",
+      "name": "조각 전시실",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11425,7 +11425,7 @@
       "longitude": 127.055526,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -11472,7 +11472,7 @@
     },
     {
       "id": "mock-seongsu-gallery-023",
-      "name": "[가상] 조각 아트룸",
+      "name": "조각 아트룸",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -11480,7 +11480,7 @@
       "longitude": 127.055859,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -11522,7 +11522,7 @@
     },
     {
       "id": "mock-seongsu-gallery-024",
-      "name": "[가상] 조각 사진 전시장",
+      "name": "조각 사진 전시장",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11530,7 +11530,7 @@
       "longitude": 127.053138,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 계절 기록 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "계절 기록 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -11575,7 +11575,7 @@
     },
     {
       "id": "mock-seongsu-gallery-025",
-      "name": "[가상] 조각 전시마루",
+      "name": "조각 전시마루",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11583,7 +11583,7 @@
       "longitude": 127.055964,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -11630,7 +11630,7 @@
     },
     {
       "id": "mock-seongsu-gallery-026",
-      "name": "[가상] 노을 갤러리",
+      "name": "노을 갤러리",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -11638,7 +11638,7 @@
       "longitude": 127.056595,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -11680,7 +11680,7 @@
     },
     {
       "id": "mock-seongsu-gallery-027",
-      "name": "[가상] 노을 전시실",
+      "name": "노을 전시실",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11688,7 +11688,7 @@
       "longitude": 127.058013,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -11733,7 +11733,7 @@
     },
     {
       "id": "mock-seongsu-gallery-028",
-      "name": "[가상] 노을 아트룸",
+      "name": "노을 아트룸",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11741,7 +11741,7 @@
       "longitude": 127.058108,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -11788,7 +11788,7 @@
     },
     {
       "id": "mock-seongsu-gallery-029",
-      "name": "[가상] 노을 사진 전시장",
+      "name": "노을 사진 전시장",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -11796,7 +11796,7 @@
       "longitude": 127.054108,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -11838,7 +11838,7 @@
     },
     {
       "id": "mock-seongsu-gallery-030",
-      "name": "[가상] 노을 전시마루",
+      "name": "노을 전시마루",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11846,7 +11846,7 @@
       "longitude": 127.057295,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -11891,7 +11891,7 @@
     },
     {
       "id": "mock-seongsu-gallery-031",
-      "name": "[가상] 이음 갤러리",
+      "name": "이음 갤러리",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -11899,7 +11899,7 @@
       "longitude": 127.058482,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -11946,7 +11946,7 @@
     },
     {
       "id": "mock-seongsu-gallery-032",
-      "name": "[가상] 이음 전시실",
+      "name": "이음 전시실",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -11954,7 +11954,7 @@
       "longitude": 127.053291,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -11996,7 +11996,7 @@
     },
     {
       "id": "mock-seongsu-gallery-033",
-      "name": "[가상] 이음 아트룸",
+      "name": "이음 아트룸",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12004,7 +12004,7 @@
       "longitude": 127.05332,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -12049,7 +12049,7 @@
     },
     {
       "id": "mock-seongsu-gallery-034",
-      "name": "[가상] 이음 사진 전시장",
+      "name": "이음 사진 전시장",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12057,7 +12057,7 @@
       "longitude": 127.052256,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -12104,7 +12104,7 @@
     },
     {
       "id": "mock-seongsu-gallery-035",
-      "name": "[가상] 이음 전시마루",
+      "name": "이음 전시마루",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -12112,7 +12112,7 @@
       "longitude": 127.052959,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -12154,7 +12154,7 @@
     },
     {
       "id": "mock-seongsu-gallery-036",
-      "name": "[가상] 느린 오후 갤러리",
+      "name": "느린 오후 갤러리",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12162,7 +12162,7 @@
       "longitude": 127.05999,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -12207,7 +12207,7 @@
     },
     {
       "id": "mock-seongsu-gallery-037",
-      "name": "[가상] 느린 오후 전시실",
+      "name": "느린 오후 전시실",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12215,7 +12215,7 @@
       "longitude": 127.059732,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -12262,7 +12262,7 @@
     },
     {
       "id": "mock-seongsu-gallery-038",
-      "name": "[가상] 느린 오후 아트룸",
+      "name": "느린 오후 아트룸",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -12270,7 +12270,7 @@
       "longitude": 127.057584,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -12312,7 +12312,7 @@
     },
     {
       "id": "mock-seongsu-gallery-039",
-      "name": "[가상] 느린 오후 사진 전시장",
+      "name": "느린 오후 사진 전시장",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12320,7 +12320,7 @@
       "longitude": 127.053329,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 식물 접사 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "식물 접사 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -12365,7 +12365,7 @@
     },
     {
       "id": "mock-seongsu-gallery-040",
-      "name": "[가상] 느린 오후 전시마루",
+      "name": "느린 오후 전시마루",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12373,7 +12373,7 @@
       "longitude": 127.058952,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -12420,7 +12420,7 @@
     },
     {
       "id": "mock-seongsu-gallery-041",
-      "name": "[가상] 잔향 갤러리",
+      "name": "잔향 갤러리",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -12428,7 +12428,7 @@
       "longitude": 127.05989,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -12470,7 +12470,7 @@
     },
     {
       "id": "mock-seongsu-gallery-042",
-      "name": "[가상] 잔향 전시실",
+      "name": "잔향 전시실",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12478,7 +12478,7 @@
       "longitude": 127.057046,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -12523,7 +12523,7 @@
     },
     {
       "id": "mock-seongsu-gallery-043",
-      "name": "[가상] 잔향 아트룸",
+      "name": "잔향 아트룸",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12531,7 +12531,7 @@
       "longitude": 127.051308,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -12578,7 +12578,7 @@
     },
     {
       "id": "mock-seongsu-gallery-044",
-      "name": "[가상] 잔향 사진 전시장",
+      "name": "잔향 사진 전시장",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -12586,7 +12586,7 @@
       "longitude": 127.0598,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 야간 조명 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "야간 조명 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -12628,7 +12628,7 @@
     },
     {
       "id": "mock-seongsu-gallery-045",
-      "name": "[가상] 잔향 전시마루",
+      "name": "잔향 전시마루",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12636,7 +12636,7 @@
       "longitude": 127.054115,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -12681,7 +12681,7 @@
     },
     {
       "id": "mock-seongsu-gallery-046",
-      "name": "[가상] 사이 갤러리",
+      "name": "사이 갤러리",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12689,7 +12689,7 @@
       "longitude": 127.060939,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 22000,
         "openingHoursByWeekday": {
@@ -12736,7 +12736,7 @@
     },
     {
       "id": "mock-seongsu-gallery-047",
-      "name": "[가상] 사이 전시실",
+      "name": "사이 전시실",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -12744,7 +12744,7 @@
       "longitude": 127.058497,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -12786,7 +12786,7 @@
     },
     {
       "id": "mock-seongsu-gallery-048",
-      "name": "[가상] 사이 아트룸",
+      "name": "사이 아트룸",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12794,7 +12794,7 @@
       "longitude": 127.053617,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 5000,
         "openingHoursByWeekday": {
@@ -12839,7 +12839,7 @@
     },
     {
       "id": "mock-seongsu-gallery-049",
-      "name": "[가상] 사이 사진 전시장",
+      "name": "사이 사진 전시장",
       "category": "전시장",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -12847,7 +12847,7 @@
       "longitude": 127.05696,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 계절 기록 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
+        "summary": "계절 기록 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
         "openingHoursByWeekday": {
@@ -12894,7 +12894,7 @@
     },
     {
       "id": "mock-seongsu-gallery-050",
-      "name": "[가상] 사이 전시마루",
+      "name": "사이 전시마루",
       "category": "전시장",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -12902,7 +12902,7 @@
       "longitude": 127.050614,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
+        "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
         "openingHoursByWeekday": {
@@ -12944,7 +12944,7 @@
     },
     {
       "id": "mock-seongsu-popup-001",
-      "name": "[가상] 온기 팝업룸",
+      "name": "온기 팝업룸",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -12952,7 +12952,7 @@
       "longitude": 127.055937,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -12995,7 +12995,7 @@
     },
     {
       "id": "mock-seongsu-popup-002",
-      "name": "[가상] 온기 쇼룸",
+      "name": "온기 쇼룸",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -13003,7 +13003,7 @@
       "longitude": 127.056623,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -13046,7 +13046,7 @@
     },
     {
       "id": "mock-seongsu-popup-003",
-      "name": "[가상] 온기 마켓홀",
+      "name": "온기 마켓홀",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -13054,7 +13054,7 @@
       "longitude": 127.055787,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -13089,7 +13089,7 @@
     },
     {
       "id": "mock-seongsu-popup-004",
-      "name": "[가상] 온기 체험 스튜디오",
+      "name": "온기 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -13097,7 +13097,7 @@
       "longitude": 127.056889,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 테이블에서 배지를 만들어 볼 수 있어요.",
+        "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 테이블에서 배지를 만들어 볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -13143,7 +13143,7 @@
     },
     {
       "id": "mock-seongsu-popup-005",
-      "name": "[가상] 온기 팝업마당",
+      "name": "온기 팝업마당",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -13151,7 +13151,7 @@
       "longitude": 127.055184,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -13194,7 +13194,7 @@
     },
     {
       "id": "mock-seongsu-popup-006",
-      "name": "[가상] 새벽빛 팝업룸",
+      "name": "새벽빛 팝업룸",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -13202,7 +13202,7 @@
       "longitude": 127.055764,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -13237,7 +13237,7 @@
     },
     {
       "id": "mock-seongsu-popup-007",
-      "name": "[가상] 새벽빛 쇼룸",
+      "name": "새벽빛 쇼룸",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -13245,7 +13245,7 @@
       "longitude": 127.054778,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -13288,7 +13288,7 @@
     },
     {
       "id": "mock-seongsu-popup-008",
-      "name": "[가상] 새벽빛 마켓홀",
+      "name": "새벽빛 마켓홀",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -13296,7 +13296,7 @@
       "longitude": 127.056979,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -13339,7 +13339,7 @@
     },
     {
       "id": "mock-seongsu-popup-009",
-      "name": "[가상] 새벽빛 체험 스튜디오",
+      "name": "새벽빛 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -13347,7 +13347,7 @@
       "longitude": 127.056418,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 둘이 고른 색으로 키링을 꾸밀 수 있어요.",
+        "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 둘이 고른 색으로 키링을 꾸밀 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -13385,7 +13385,7 @@
     },
     {
       "id": "mock-seongsu-popup-010",
-      "name": "[가상] 새벽빛 팝업마당",
+      "name": "새벽빛 팝업마당",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -13393,7 +13393,7 @@
       "longitude": 127.054822,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -13436,7 +13436,7 @@
     },
     {
       "id": "mock-seongsu-popup-011",
-      "name": "[가상] 소담 팝업룸",
+      "name": "소담 팝업룸",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -13444,7 +13444,7 @@
       "longitude": 127.05541,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -13487,7 +13487,7 @@
     },
     {
       "id": "mock-seongsu-popup-012",
-      "name": "[가상] 소담 쇼룸",
+      "name": "소담 쇼룸",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -13495,7 +13495,7 @@
       "longitude": 127.054834,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -13530,7 +13530,7 @@
     },
     {
       "id": "mock-seongsu-popup-013",
-      "name": "[가상] 소담 마켓홀",
+      "name": "소담 마켓홀",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -13538,7 +13538,7 @@
       "longitude": 127.056029,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -13581,7 +13581,7 @@
     },
     {
       "id": "mock-seongsu-popup-014",
-      "name": "[가상] 소담 체험 스튜디오",
+      "name": "소담 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -13589,7 +13589,7 @@
       "longitude": 127.055123,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내 체험 테이블에서 스탬프 엽서를 만들 수 있어요.",
+        "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내 체험 테이블에서 스탬프 엽서를 만들 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -13636,7 +13636,7 @@
     },
     {
       "id": "mock-seongsu-popup-015",
-      "name": "[가상] 소담 팝업마당",
+      "name": "소담 팝업마당",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -13644,7 +13644,7 @@
       "longitude": 127.057846,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -13679,7 +13679,7 @@
     },
     {
       "id": "mock-seongsu-popup-016",
-      "name": "[가상] 물결 팝업룸",
+      "name": "물결 팝업룸",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -13687,7 +13687,7 @@
       "longitude": 127.055483,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -13730,7 +13730,7 @@
     },
     {
       "id": "mock-seongsu-popup-017",
-      "name": "[가상] 물결 쇼룸",
+      "name": "물결 쇼룸",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -13738,7 +13738,7 @@
       "longitude": 127.058086,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -13781,7 +13781,7 @@
     },
     {
       "id": "mock-seongsu-popup-018",
-      "name": "[가상] 물결 마켓홀",
+      "name": "물결 마켓홀",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -13789,7 +13789,7 @@
       "longitude": 127.056547,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -13824,7 +13824,7 @@
     },
     {
       "id": "mock-seongsu-popup-019",
-      "name": "[가상] 물결 체험 스튜디오",
+      "name": "물결 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -13832,7 +13832,7 @@
       "longitude": 127.053685,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 체험대에서 작은 장식품을 색칠할 수 있어요.",
+        "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 체험대에서 작은 장식품을 색칠할 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -13878,7 +13878,7 @@
     },
     {
       "id": "mock-seongsu-popup-020",
-      "name": "[가상] 물결 팝업마당",
+      "name": "물결 팝업마당",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -13886,7 +13886,7 @@
       "longitude": 127.057868,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -13929,7 +13929,7 @@
     },
     {
       "id": "mock-seongsu-popup-021",
-      "name": "[가상] 조각 팝업룸",
+      "name": "조각 팝업룸",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -13937,7 +13937,7 @@
       "longitude": 127.057696,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -13972,7 +13972,7 @@
     },
     {
       "id": "mock-seongsu-popup-022",
-      "name": "[가상] 조각 쇼룸",
+      "name": "조각 쇼룸",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -13980,7 +13980,7 @@
       "longitude": 127.055795,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -14023,7 +14023,7 @@
     },
     {
       "id": "mock-seongsu-popup-023",
-      "name": "[가상] 조각 마켓홀",
+      "name": "조각 마켓홀",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -14031,7 +14031,7 @@
       "longitude": 127.057896,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -14074,7 +14074,7 @@
     },
     {
       "id": "mock-seongsu-popup-024",
-      "name": "[가상] 조각 체험 스튜디오",
+      "name": "조각 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -14082,7 +14082,7 @@
       "longitude": 127.058661,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 종이 모형을 조립하는 체험을 제공해요.",
+        "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 종이 모형을 조립하는 체험을 제공해요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -14120,7 +14120,7 @@
     },
     {
       "id": "mock-seongsu-popup-025",
-      "name": "[가상] 조각 팝업마당",
+      "name": "조각 팝업마당",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -14128,7 +14128,7 @@
       "longitude": 127.053829,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -14171,7 +14171,7 @@
     },
     {
       "id": "mock-seongsu-popup-026",
-      "name": "[가상] 노을 팝업룸",
+      "name": "노을 팝업룸",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -14179,7 +14179,7 @@
       "longitude": 127.055239,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -14222,7 +14222,7 @@
     },
     {
       "id": "mock-seongsu-popup-027",
-      "name": "[가상] 노을 쇼룸",
+      "name": "노을 쇼룸",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -14230,7 +14230,7 @@
       "longitude": 127.057054,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -14265,7 +14265,7 @@
     },
     {
       "id": "mock-seongsu-popup-028",
-      "name": "[가상] 노을 마켓홀",
+      "name": "노을 마켓홀",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -14273,7 +14273,7 @@
       "longitude": 127.052887,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -14316,7 +14316,7 @@
     },
     {
       "id": "mock-seongsu-popup-029",
-      "name": "[가상] 노을 체험 스튜디오",
+      "name": "노을 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -14324,7 +14324,7 @@
       "longitude": 127.053047,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내 체험대에서 둘이 작은 키링을 만들 수 있어요.",
+        "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내 체험대에서 둘이 작은 키링을 만들 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -14371,7 +14371,7 @@
     },
     {
       "id": "mock-seongsu-popup-030",
-      "name": "[가상] 노을 팝업마당",
+      "name": "노을 팝업마당",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -14379,7 +14379,7 @@
       "longitude": 127.054113,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "openingHoursByWeekday": {
           "mon": [],
@@ -14414,7 +14414,7 @@
     },
     {
       "id": "mock-seongsu-popup-031",
-      "name": "[가상] 이음 팝업룸",
+      "name": "이음 팝업룸",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -14422,7 +14422,7 @@
       "longitude": 127.056604,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -14465,7 +14465,7 @@
     },
     {
       "id": "mock-seongsu-popup-032",
-      "name": "[가상] 이음 쇼룸",
+      "name": "이음 쇼룸",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -14473,7 +14473,7 @@
       "longitude": 127.054074,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -14516,7 +14516,7 @@
     },
     {
       "id": "mock-seongsu-popup-033",
-      "name": "[가상] 이음 마켓홀",
+      "name": "이음 마켓홀",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -14524,7 +14524,7 @@
       "longitude": 127.059039,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -14559,7 +14559,7 @@
     },
     {
       "id": "mock-seongsu-popup-034",
-      "name": "[가상] 이음 체험 스튜디오",
+      "name": "이음 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -14567,7 +14567,7 @@
       "longitude": 127.059796,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외에서 그림 스티커로 엽서를 꾸미는 체험이 있어요.",
+        "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외에서 그림 스티커로 엽서를 꾸미는 체험이 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -14613,7 +14613,7 @@
     },
     {
       "id": "mock-seongsu-popup-035",
-      "name": "[가상] 이음 팝업마당",
+      "name": "이음 팝업마당",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -14621,7 +14621,7 @@
       "longitude": 127.054702,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -14664,7 +14664,7 @@
     },
     {
       "id": "mock-seongsu-popup-036",
-      "name": "[가상] 느린 오후 팝업룸",
+      "name": "느린 오후 팝업룸",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -14672,7 +14672,7 @@
       "longitude": 127.053972,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -14707,7 +14707,7 @@
     },
     {
       "id": "mock-seongsu-popup-037",
-      "name": "[가상] 느린 오후 쇼룸",
+      "name": "느린 오후 쇼룸",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -14715,7 +14715,7 @@
       "longitude": 127.052539,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -14758,7 +14758,7 @@
     },
     {
       "id": "mock-seongsu-popup-038",
-      "name": "[가상] 느린 오후 마켓홀",
+      "name": "느린 오후 마켓홀",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -14766,7 +14766,7 @@
       "longitude": 127.058027,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -14809,7 +14809,7 @@
     },
     {
       "id": "mock-seongsu-popup-039",
-      "name": "[가상] 느린 오후 체험 스튜디오",
+      "name": "느린 오후 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -14817,7 +14817,7 @@
       "longitude": 127.059891,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 작은 종이 조명을 함께 조립하는 체험을 제공해요.",
+        "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 작은 종이 조명을 함께 조립하는 체험을 제공해요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -14855,7 +14855,7 @@
     },
     {
       "id": "mock-seongsu-popup-040",
-      "name": "[가상] 느린 오후 팝업마당",
+      "name": "느린 오후 팝업마당",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -14863,7 +14863,7 @@
       "longitude": 127.055661,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -14906,7 +14906,7 @@
     },
     {
       "id": "mock-seongsu-popup-041",
-      "name": "[가상] 잔향 팝업룸",
+      "name": "잔향 팝업룸",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -14914,7 +14914,7 @@
       "longitude": 127.053615,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -14957,7 +14957,7 @@
     },
     {
       "id": "mock-seongsu-popup-042",
-      "name": "[가상] 잔향 쇼룸",
+      "name": "잔향 쇼룸",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -14965,7 +14965,7 @@
       "longitude": 127.05722,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -15000,7 +15000,7 @@
     },
     {
       "id": "mock-seongsu-popup-043",
-      "name": "[가상] 잔향 마켓홀",
+      "name": "잔향 마켓홀",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -15008,7 +15008,7 @@
       "longitude": 127.06007,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -15051,7 +15051,7 @@
     },
     {
       "id": "mock-seongsu-popup-044",
-      "name": "[가상] 잔향 체험 스튜디오",
+      "name": "잔향 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -15059,7 +15059,7 @@
       "longitude": 127.051647,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내에서 원하는 도장으로 천 가방을 꾸밀 수 있어요.",
+        "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내에서 원하는 도장으로 천 가방을 꾸밀 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
           "mon": [
@@ -15106,7 +15106,7 @@
     },
     {
       "id": "mock-seongsu-popup-045",
-      "name": "[가상] 잔향 팝업마당",
+      "name": "잔향 팝업마당",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -15114,7 +15114,7 @@
       "longitude": 127.055585,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
@@ -15149,7 +15149,7 @@
     },
     {
       "id": "mock-seongsu-popup-046",
-      "name": "[가상] 사이 팝업룸",
+      "name": "사이 팝업룸",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -15157,7 +15157,7 @@
       "longitude": 127.061,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 0,
         "openingHoursByWeekday": {
@@ -15200,7 +15200,7 @@
     },
     {
       "id": "mock-seongsu-popup-047",
-      "name": "[가상] 사이 쇼룸",
+      "name": "사이 쇼룸",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -15208,7 +15208,7 @@
       "longitude": 127.056128,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 8000,
         "openingHoursByWeekday": {
@@ -15251,7 +15251,7 @@
     },
     {
       "id": "mock-seongsu-popup-048",
-      "name": "[가상] 사이 마켓홀",
+      "name": "사이 마켓홀",
       "category": "팝업 공간",
       "setting": "mixed",
       "indoorOutdoor": "mixed",
@@ -15259,7 +15259,7 @@
       "longitude": 127.051432,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
         "openingHoursByWeekday": {
@@ -15294,7 +15294,7 @@
     },
     {
       "id": "mock-seongsu-popup-049",
-      "name": "[가상] 사이 체험 스튜디오",
+      "name": "사이 체험 스튜디오",
       "category": "팝업 공간",
       "setting": "outdoor",
       "indoorOutdoor": "outdoor",
@@ -15302,7 +15302,7 @@
       "longitude": 127.055542,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 테이블에서 두 사람이 그림 엽서를 만들어 교환할 수 있어요.",
+        "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 테이블에서 두 사람이 그림 엽서를 만들어 교환할 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
         "openingHoursByWeekday": {
@@ -15348,7 +15348,7 @@
     },
     {
       "id": "mock-seongsu-popup-050",
-      "name": "[가상] 사이 팝업마당",
+      "name": "사이 팝업마당",
       "category": "팝업 공간",
       "setting": "indoor",
       "indoorOutdoor": "indoor",
@@ -15356,7 +15356,7 @@
       "longitude": 127.061381,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
-        "summary": "Routus 시연용 가상 장소. 일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
+        "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
         "openingHoursByWeekday": {
