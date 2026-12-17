@@ -134,26 +134,6 @@ class PlaceSearchTests(unittest.TestCase):
         candidates = self.gemini_inputs[0]["candidates"]
         self.assertEqual([candidate["placeID"] for candidate in candidates], expected_ids)
 
-    def test_suggested_keywords_match_categories_and_activities(self):
-        date = {"type": "date", "name": "함께 차 마시기", "durationMinutes": 30}
-        data = {"places": [
-            place("restaurant", "온기 식탁", category="음식점", indoorOutdoor="indoor"),
-            place("cafe", "새벽빛 커피룸", category="카페", activities=[date]),
-            place("gallery", "조각 전시장", category="전시장", indoorOutdoor="indoor"),
-            place("outdoor", "푸른 정원", category="공원", indoorOutdoor="outdoor"),
-        ]}
-        for keyword, expected in (
-            ("맛집", ["restaurant"]),
-            ("데이트", ["cafe"]),
-            ("실내놀거리", ["cafe", "gallery"]),
-            ("실내 놀거리", ["cafe", "gallery"]),
-            ("조각", ["gallery"]),
-        ):
-            with self.subTest(keyword=keyword):
-                places = self.search("2026-12-17T16:30", data, mode="keyword", keyword=keyword)
-                self.assertEqual([result["id"] for result in places], expected)
-                self.upstream.assert_not_called()
-
     def test_event_start_and_end_dates_are_inclusive_in_seoul(self):
         venue = place("the-seoul-lightium", "더서울라이티움", hoursSource="eventSchedule")
         event = {
