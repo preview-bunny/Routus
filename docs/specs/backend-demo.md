@@ -106,10 +106,21 @@ CloudWatch에서 같은 `lambdaRequestID`의 `search_stage` 로그를 찾는다.
 | --- | --- |
 | `s3` | `candidateCountOut`은 S3에서 읽어 검증한 장소 수다. 이 시점의 입력 후보 수는 정해져 있지 않다. |
 | `weather` | 입력과 출력 후보 수는 같다. `unavailable`이면 날씨 확인에 실패해 나머지 조건으로 계속 검색했다는 뜻이다. |
-| `kakao_walking` | 입력은 도보 조회 전 후보 수, 출력은 도보·활동 시간 조건을 통과한 수다. `routeResolvedCount`는 도보 조회 성공, `sameLocationCount`는 출발점과 장소가 같아 도보 시간이 0초인 경우, `routeFailedCount`는 조회에 실패한 수다. `overTimeCount`는 시간 초과, `notEvaluatedCount`는 조회 한도나 시간 예산 등으로 평가를 건너뛴 수다. |
+| `kakao_walking` | 입력은 도보 조회 전 후보 수, 출력은 도보·활동 시간 조건을 통과한 수다. `kakaoRequestCount`는 실제 카카오 호출 수(성공·실패 포함), `routeCacheHitCount`는 저장한 도보 시간을 재사용한 수다. `routeResolvedCount`는 신규 조회와 재사용으로 도보 시간을 확인한 수다. `sameLocationCount`는 출발점과 장소가 같아 도보 시간이 0초인 경우, `routeFailedCount`는 조회에 실패한 수다. `overTimeCount`는 시간 초과, `notEvaluatedCount`는 조회 한도나 시간 예산 등으로 평가를 건너뛴 수다. |
 | `gemini` | 입력은 Gemini에 보낸 후보 수, 출력은 검증을 통과한 추천 수다. 실패 시 상태와 기존 종료 사유 로그를 함께 확인한다. |
 
 추천 입력 변경 전후를 비교할 때는 위 요청을 같은 조건으로 순차 실행한다. `gemini` 단계에서 입력과 출력이 모두 20곳이고 상태가 `ok`인 요청끼리 `elapsedMs`를 비교한다. Gemini 응답 로그의 `attempt`와 Lambda `REPORT`의 `Init Duration`도 확인하면 재시도나 새 실행 환경의 영향을 구분할 수 있다. 추천 이유는 한 문장, 40자 이내를 요청하며 출력 토큰 한도는 4,096을 사용한다.
+
+도보 시간 재사용은 위 요청을 5분 안에 여러 번 순차 실행해서 확인한다. CloudWatch **Logs Insights**에서 Lambda 로그 그룹을 선택한 뒤 아래 쿼리를 실행한다.
+
+```text
+fields @timestamp, @logStream, lambdaRequestID, elapsedMs, candidateCountOut,
+       kakaoRequestCount, routeCacheHitCount, routeFailedCount
+| filter result = "search_stage" and stage = "kakao_walking"
+| sort @timestamp asc
+```
+
+같은 `@logStream`의 요청끼리 `kakaoRequestCount`와 `elapsedMs`가 줄고 `routeCacheHitCount`가 늘어나는지 확인한다. 영업시간과 날씨 조건이 같다면 `candidateCountOut`과 응답의 장소 ID도 비교한다. 도보 시간은 성공한 응답을 받은 시점부터 5분간 같은 Lambda 실행 환경의 메모리에 저장한다. 새 실행 환경이나 만료된 경로는 다시 조회하므로 호출이 발생할 수 있다.
 
 통과한 장소가 0곳이면 `empty_result`의 `httpStatus`와 `emptyReason`, 도보 단계의 후보 수를 확인한다.
 
