@@ -21,6 +21,8 @@ final class WalkingDebugRecorder {
   private(set) var summary = "위치 수신 대기"
   /// 패널을 접은 상태에서도 보이는 한 줄 현황이다. 예: `정상 · 320m`
   private(set) var brief = "GPS"
+  /// 파일 저장 여부와 독립적으로 센서 또는 모의 위치를 받은 시각이다.
+  private(set) var lastReceived: Date?
   /// 이번 기록에서 저장한 측정과 오류의 수다.
   private(set) var count = 0
 
@@ -91,6 +93,7 @@ final class WalkingDebugRecorder {
     self.stop()
     self.summary = "위치 수신 대기"
     self.brief = "GPS"
+    self.lastReceived = nil
   }
 
   /// 지도 탭이나 앱을 떠나 위치 수신이 멈춘 구간을 구분한다.
@@ -112,6 +115,7 @@ final class WalkingDebugRecorder {
       self.brief = "수신 오류"
       self.write(event: error.userMessage, date: Date())
     case let .success(fix):
+      self.lastReceived = Date()
       /// 좌표를 제외한 측정값이며 속도 미측정은 빈칸이다.
       let quality = [Self.number(fix.accuracy), Self.number(fix.speed)]
       /// 화면에는 미측정과 정지를 구별해서 표시한다.

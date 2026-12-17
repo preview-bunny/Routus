@@ -14,6 +14,19 @@ final class WalkingDebugViewController: UIViewController {
   /// 저장한 CSV 파일을 공유한다.
   @IBOutlet private weak var export: UIButton!
 
+  /// 시뮬레이터에서만 펼치는 제어 버튼 묶음이다.
+  @IBOutlet private weak var controls: UIStackView!
+  /// 지나온 거리의 비율을 표시하는 막대다.
+  @IBOutlet private weak var bar: UIProgressView!
+  /// 재생과 일시 정지를 전환한다.
+  @IBOutlet private weak var play: UIButton!
+  /// 이탈과 복귀를 전환한다.
+  @IBOutlet private weak var deviation: UIButton!
+  /// 목적지에서 도착 판정을 시험한다.
+  @IBOutlet private weak var arrival: UIButton!
+  /// 재생을 끝내고 GPS 입력으로 돌아간다.
+  @IBOutlet private weak var reset: UIButton!
+
   /// 지도를 소유한 화면이다.
   private weak var map: MainMapViewController?
   /// 접었을 때 지도 터치 영역을 확보하는 너비 제약이다.
@@ -70,7 +83,8 @@ final class WalkingDebugViewController: UIViewController {
     self.view.isHidden = model.progress == nil && !log.hasLog
     if self.view.isHidden { self.expanded = false }
     self.map?.view.bringSubviewToFront(self.view)
-    self.width?.constant = self.expanded ? 248 : 168
+    self.width?.constant = self.expanded ? 280 : 188
+    self.summary.textColor = .white
     self.actions.isHidden = !self.expanded
     self.summary.isHidden = !self.expanded
 
@@ -80,12 +94,112 @@ final class WalkingDebugViewController: UIViewController {
     self.toggle.titleLabel?.adjustsFontSizeToFitWidth = true
     self.toggle.tintColor = log.isRecording ? .systemYellow : .white
     self.summary.text = log.errorMessage ?? (model.progress == nil ? "마지막 도보 기록" : log.summary)
+    #if targetEnvironment(simulator)
+    self.renderSimulation(model)
+    #endif
     /// 기존 파일은 사용자가 삭제를 확인하기 전까지 보존한다.
     let action = log.isRecording ? "기록 종료" : (log.hasLog ? "기록 삭제" : "기록 시작")
     self.record.setTitle(action, for: .normal)
     self.record.isEnabled = log.hasLog || canRecord
     self.export.isEnabled = log.hasLog && !log.isRecording
   }
+
+  /// 시뮬레이터에서 선택한 동작을 지도에 전달한다.
+  ///
+  /// - Parameter sender: 사용자가 누른 제어 버튼이다.
+  @IBAction private func simulate(_ sender: UIButton) {
+    #if targetEnvironment(simulator)
+    guard let model = self.map?.viewModel else { return }
+    switch sender {
+    case self.play: model.controlSimulation(.play)
+    case self.deviation: model.controlSimulation(.deviation)
+    case self.arrival: model.controlSimulation(.arrival)
+    case self.reset: model.controlSimulation(.reset)
+    default: break
+    }
+    #endif
+  }
+
+  #if targetEnvironment(simulator)
+  /// 새 위치가 없어도 마지막 수신 이후 경과 시간을 갱신하는 작업이다.
+  private var refresh: Task<Void, Never>?
+
+  /// 진행률과 제어 상태를 안내 중에만 표시한다.
+  ///
+  /// - Parameter model: 지도에서 사용 중인 안내 및 모의 보행 상태다.
+  private func renderSimulation(_ model: MainMapViewModel) {
+    /// 접거나 안내가 끝나면 위치 제어 영역을 감춘다.
+    let hidden = !self.expanded || model.progress == nil
+    self.controls.isHidden = hidden
+    self.bar.isHidden = hidden
+    if hidden {
+      self.refresh?.cancel()
+      self.refresh = nil
+    }
+    guard let progress = model.progress else { return }
+    /// 실시간 안내와 구분할 재생 상태다.
+    let simulation = model.simulation
+    /// 파일 기록 여부와 별개로 현재 위치 입력의 출처를 표시한다.
+    let source = simulation == nil ? "GPS" : (simulation?.isPlaying == true ? "모의 이동" : "모의 정지")
+    /// 파일 기록 중에는 저장한 측정 건수를 유지한다.
+    let log = model.walkingDebug
+    /// 도착과 이탈을 정상 진행과 구별하는 색상이다.
+    let color: UIColor = progress.hasArrived ? .systemTeal
+      : (progress.isOffRoute ? .systemOrange : .systemGreen)
+    /// 첫 위치를 받기 전에도 잔여 거리를 표시한다.
+    let status = log.brief == "GPS" ? "대기 · \(progress.remainingMeters)m" : log.brief
+    /// 접혀 있을 때에도 현재 입력과 기록 여부가 보이는 제목이다.
+    let prefix = log.isRecording ? "● \(log.count)건 " : ""
+    self.toggle.setTitle(
+      prefix + source + " · " + status + (self.expanded ? " ⌃" : " ⌄"),
+      for: .normal
+    )
+    guard !hidden else { return }
+    self.bar.progress = Float(progress.completedPercent) / 100
+    self.bar.progressTintColor = log.lastReceived == nil ? .systemYellow : color
+    self.summary.textColor = log.lastReceived == nil || progress.isOffRoute
+      ? .systemYellow : .white
+    self.play.setTitle(simulation?.isPlaying == true ? "일시 정지" : "이동 시작", for: .normal)
+    self.deviation.setTitle(simulation?.deviation == nil ? "이탈" : "복귀", for: .normal)
+    self.play.isEnabled = !progress.hasArrived && simulation?.deviation == nil
+    self.deviation.isEnabled = !progress.hasArrived
+    self.arrival.isEnabled = !progress.hasArrived
+    self.updateSummary(model)
+    if self.refresh == nil {
+      self.refresh = Task { [weak self, weak model] in
+        while !Task.isCancelled {
+          do {
+            try await Task.sleep(for: .seconds(1))
+          } catch {
+            return
+          }
+          guard let self, let model, !Task.isCancelled else { return }
+          self.updateSummary(model)
+        }
+      }
+    }
+  }
+
+  /// 위치 대기와 수신 중단을 구분하고 마지막 값의 시점을 표시한다.
+  ///
+  /// - Parameter model: 현재 경로와 측정값이 있는 지도 상태다.
+  private func updateSummary(_ model: MainMapViewModel) {
+    guard let progress = model.progress else { return }
+    /// 파일 기록과 독립적으로 갱신되는 측정 요약이다.
+    let log = model.walkingDebug
+    /// 대기 상태에서는 가상 이동을 시작하는 방법을 안내한다.
+    var text = log.summary
+    if model.simulation != nil {
+      text = text.replacingOccurrences(of: "GPS 수신", with: "모의 위치")
+    }
+    if log.brief == "GPS" {
+      text = "진행 0% · 잔여 \(progress.remainingMeters)m\n위치 수신 대기 · 이동 시작을 눌러 보세요"
+    } else if let last = log.lastReceived {
+      text += "\n마지막 수신 \(max(0, Int(-last.timeIntervalSinceNow)))초 전"
+    }
+    self.summary.text = [log.errorMessage, text].compactMap { $0 }.joined(separator: "\n")
+  }
+  #endif
 
   /// 기록을 중단하지 않고 패널의 표시 범위만 바꾼다.
   @IBAction private func togglePanel() {

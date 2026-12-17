@@ -114,3 +114,53 @@ extension Checks {
     try check(log.hasLog && !log.isRecording, "안내 종료 후 파일 공유 불가")
   }
 }
+
+/// 시뮬레이터 제어가 실제 안내 판정을 거치는지 확인한다.
+extension Checks {
+  /// 위치 입력 분리, 자동 이동, 정지와 이탈 복귀, 도착과 초기화를 검증한다.
+  ///
+  /// - Throws: 모의 위치가 안내 상태와 다르거나 중단 후에도 갱신되면 실패한다.
+  static func checkSimulationControls() async throws {
+    /// 모의 이동 중 실제 센서 연결이 해제되는지 확인한다.
+    let tracker = Tracker()
+    /// 현재 안내와 동일한 경로를 재생하는 지도 상태다.
+    let model = MainMapViewModel(
+      placeSearchService: Search(),
+      walkingRouteService: Routes(),
+      tracker: tracker
+    )
+    model.setMapActive(true)
+    model.beginWalkingRoute(
+      origin: self.start,
+      destination: PlaceDetailViewModel(place: self.place).destination(at: self.end),
+      preview: self.route
+    )
+    /// 늦게 도착한 실제 측정값을 재현할 수신 함수다.
+    let late = tracker.send
+    model.controlSimulation(.play)
+    late?(.success(WalkingFix(coordinate: self.end, accuracy: 5, date: Date())))
+    try check(tracker.send == nil && model.userCoordinate == self.start, "위치 입력 분리")
+    try await Task.sleep(for: .milliseconds(1300))
+    model.controlSimulation(.play)
+    /// 정지와 복귀 후에도 유지해야 할 도로 위 위치다.
+    let paused = model.userCoordinate
+    try check(paused != self.start && model.simulation?.isPlaying == false, "자동 이동과 정지")
+    model.controlSimulation(.deviation)
+    try check(model.progress?.isOffRoute == true, "이탈 판정")
+    model.controlSimulation(.deviation)
+    try check(model.userCoordinate == paused && model.progress?.isOffRoute == false, "원위치 복귀")
+    model.controlSimulation(.arrival)
+    try check(model.progress?.isConfirmingArrival == true, "즉시 도착 처리 방지")
+    try await Task.sleep(for: .milliseconds(2500))
+    try check(model.progress?.hasArrived == true && model.simulation?.isPlaying == false, "도착")
+    model.controlSimulation(.reset)
+    try check(model.progress?.completedPercent == 0 && tracker.send != nil, "GPS 복구")
+    model.controlSimulation(.play)
+    model.setMapActive(false)
+    model.setMapActive(true)
+    try check(model.simulation?.isPlaying == false && tracker.send == nil, "앱 복귀 시 정지")
+    model.controlSimulation(.arrival)
+    model.endWalkingRoute()
+    try check(model.simulation == nil && model.userCoordinate == self.start, "가상 위치 해제")
+  }
+}
