@@ -19,6 +19,12 @@ struct WalkingRouteProgress {
   private(set) var routeOffset: Double?
   /// 마지막 유효 위치와 실제 장소 사이 직선거리(미터)다.
   private(set) var destinationDistance: Double?
+  /// 가상 보행에서 실제 안내와 같은 구간을 사용하는 좌표 목록이다.
+  var simulationPoints: [Coordinate] { self.route.coordinates }
+  /// 전체 경로 중 지나온 비율(0~100%)이다.
+  var completedPercent: Int {
+    return Int(((1 - self.fraction) * 100).rounded())
+  }
   /// 도착 조건을 처음 만족한 뒤 다음 측정을 기다리는지 나타낸다.
   var isConfirmingArrival: Bool {
     self.nearSince != nil && !self.hasArrived

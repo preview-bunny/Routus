@@ -19,6 +19,10 @@ final class WalkingDebugRecorder {
   private(set) var errorMessage: String?
   /// 현재 센서와 안내 정보를 표시할 패널 문구다.
   private(set) var summary = "위치 수신 대기"
+  /// 패널을 접은 상태에서도 보이는 한 줄 현황이다. 예: `정상 · 320m`
+  private(set) var brief = "GPS"
+  /// 파일 저장 여부와 독립적으로 센서 또는 모의 위치를 받은 시각이다.
+  private(set) var lastReceived: Date?
   /// 이번 기록에서 저장한 측정과 오류의 수다.
   private(set) var count = 0
 
@@ -88,11 +92,14 @@ final class WalkingDebugRecorder {
   func reset() {
     self.stop()
     self.summary = "위치 수신 대기"
+    self.brief = "GPS"
+    self.lastReceived = nil
   }
 
   /// 지도 탭이나 앱을 떠나 위치 수신이 멈춘 구간을 구분한다.
   func pause() {
     self.summary = "위치 수신 일시 정지"
+    self.brief = "일시 정지"
     self.write(event: "일시 정지", date: Date())
   }
 
@@ -105,8 +112,10 @@ final class WalkingDebugRecorder {
     switch result {
     case let .failure(error):
       self.summary = error.userMessage
+      self.brief = "수신 오류"
       self.write(event: error.userMessage, date: Date())
     case let .success(fix):
+      self.lastReceived = Date()
       /// 좌표를 제외한 측정값이며 속도 미측정은 빈칸이다.
       let quality = [Self.number(fix.accuracy), Self.number(fix.speed)]
       /// 화면에는 미측정과 정지를 구별해서 표시한다.
@@ -115,6 +124,7 @@ final class WalkingDebugRecorder {
       let sensor = "오차 \(quality[0])m  ·  속도 \(speed)"
       guard (0...30).contains(fix.accuracy) else {
         self.summary = sensor + "\n위치 부정확 · 진행률 보류"
+        self.brief = "부정확 · \(quality[0])m"
         self.write(event: "위치 부정확", date: fix.date, fields: quality)
         return
       }
@@ -131,7 +141,12 @@ final class WalkingDebugRecorder {
       let next = progress.upcoming.first?.direction.rawValue ?? ""
       /// 경로 위에서 남은 거리(미터)와 시간(초)이다.
       let remaining = [String(progress.remainingMeters), String(progress.remainingSeconds)]
+      /// 접은 패널과 펼친 패널 첫 줄에 보여 줄 현재 상태다.
+      let status = progress.hasArrived ? "도착"
+        : (progress.isConfirmingArrival ? "도착 확인 중" : state)
+      self.brief = "\(status) · \(remaining[0])m"
       self.summary = [
+        "\(status) · 진행 \(progress.completedPercent)%",
         sensor,
         "경로 이격 \(offset)m  ·  직선 \(distance)m",
         "잔여 \(remaining[0])m  ·  \(remaining[1])초" + (progress.isOffRoute ? " (이전)" : ""),

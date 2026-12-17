@@ -49,6 +49,7 @@ struct Runner {
 
     /// 개별적으로 실행할 검사 이름과 동작이다.
     let cases: [(String, () async throws -> Void)] = [
+      ("모의 이동·일시 정지·이탈·복귀·도착·초기화", Checks.checkSimulationControls),
       ("현장 검증 기록과 위치 정보 제외", Checks.checkDebugRecording),
       ("도착·안내 종료 시 기록 마감", Checks.checkDebugStop),
       ("핀과 도로 간격이 있는 경로 진행률", Checks.checkPinnedProgress),

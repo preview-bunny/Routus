@@ -14,7 +14,7 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Features/RecommendationsFavorites/Recommendations/RecommendationResultsPage.swift \
   Features/RecommendationsFavorites/Recommendations/QuickSearchConditionsViewModel.swift \
   Features/MainMap/{MainMapState,MainMapViewModel,WalkingRouteProgress}.swift \
-  Features/MainMap/Debug/WalkingDebugRecorder.swift \
+  Features/MainMap/Debug/{WalkingDebugRecorder,WalkingSimulation}.swift \
   Features/MainMap/{WalkingInstructions,WalkingViewport}.swift \
   "$tests"/Field/Replay.swift "$tests"/Simulation/ReplayRoute.swift \
   "$tests"/*.swift -o "$build/checks"

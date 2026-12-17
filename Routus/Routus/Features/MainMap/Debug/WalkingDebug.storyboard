@@ -30,6 +30,49 @@
                     <fontDescription key="fontDescription" type="system" weight="medium" pointSize="13"/>
                     <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                   </label>
+                  <progressView hidden="YES" progressViewStyle="default" translatesAutoresizingMaskIntoConstraints="NO" id="sim-ui-bar">
+                    <rect key="frame" x="0" y="140" width="264" height="4"/>
+                  </progressView>
+                  <stackView hidden="YES" distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="sim-ui-row">
+                    <rect key="frame" x="0" y="144" width="264" height="44"/>
+                    <subviews>
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-000">
+                        <rect key="frame" x="0" y="0" width="66" height="44"/>
+                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
+                        <state key="normal" title="이동 시작"/>
+                        <connections>
+                          <action selector="simulate:" destination="dbg-vc-map" eventType="touchUpInside" id="sim-ac-000"/>
+                        </connections>
+                      </button>
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-001">
+                        <rect key="frame" x="66" y="0" width="66" height="44"/>
+                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
+                        <state key="normal" title="이탈"/>
+                        <connections>
+                          <action selector="simulate:" destination="dbg-vc-map" eventType="touchUpInside" id="sim-ac-001"/>
+                        </connections>
+                      </button>
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-002">
+                        <rect key="frame" x="132" y="0" width="66" height="44"/>
+                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
+                        <state key="normal" title="도착"/>
+                        <connections>
+                          <action selector="simulate:" destination="dbg-vc-map" eventType="touchUpInside" id="sim-ac-002"/>
+                        </connections>
+                      </button>
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-003">
+                        <rect key="frame" x="198" y="0" width="66" height="44"/>
+                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
+                        <state key="normal" title="초기화"/>
+                        <connections>
+                          <action selector="simulate:" destination="dbg-vc-map" eventType="touchUpInside" id="sim-ac-003"/>
+                        </connections>
+                      </button>
+                    </subviews>
+                    <constraints>
+                      <constraint firstAttribute="height" constant="44" priority="999" id="sim-hg-row"/>
+                    </constraints>
+                  </stackView>
                   <stackView distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-row">
                     <rect key="frame" x="0" y="176" width="232" height="44"/>
                     <subviews>
@@ -49,7 +92,7 @@
                       </button>
                     </subviews>
                     <constraints>
-                      <constraint firstAttribute="height" constant="44" id="dbg-hg-row"/>
+                      <constraint firstAttribute="height" constant="44" priority="999" id="dbg-hg-row"/>
                     </constraints>
                   </stackView>
                 </subviews>
@@ -64,6 +107,12 @@
             </constraints>
           </view>
           <connections>
+            <outlet property="play" destination="sim-bt-000" id="sim-ot-000"/>
+            <outlet property="deviation" destination="sim-bt-001" id="sim-ot-001"/>
+            <outlet property="arrival" destination="sim-bt-002" id="sim-ot-002"/>
+            <outlet property="reset" destination="sim-bt-003" id="sim-ot-003"/>
+            <outlet property="controls" destination="sim-ui-row" id="sim-ot-row"/>
+            <outlet property="bar" destination="sim-ui-bar" id="sim-ot-bar"/>
             <outlet property="toggle" destination="dbg-ui-top" id="dbg-ot-top"/>
             <outlet property="summary" destination="dbg-ui-txt" id="dbg-ot-txt"/>
             <outlet property="actions" destination="dbg-ui-row" id="dbg-ot-row"/>
