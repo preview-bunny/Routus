@@ -85,6 +85,11 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// 위치 갱신 때 좌표를 다시 계산하지 않고 확인할 표시선 목록이다.
   private var routeLines: [MapRoutePath.Line] = []
 
+  /// 지도에 등록한 현재 위치 화살표의 10도 단위 화면 방향이다.
+  private var headingStyles: Set<Int> = []
+  /// 현재 위치 마커에 마지막으로 적용한 스타일이다.
+  private var currentLocationStyleID = Identifier.currentLocationStyle
+
   /// 출발 핀에 적용한 화살표의 회전각(라디안)이다.
   private var departureArrowRotation: Double?
   /// 회전한 화살표가 포함된 출발 핀의 스타일 ID다.
@@ -267,7 +272,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
     guard content != self.appliedContent else { return }
     self.applyMarkers(content.markers, to: map)
-    self.applyCurrentLocation(content.currentLocation, to: map)
+    self.applyCurrentLocation(content, to: map)
     self.applyRoute(content.route, to: map)
     self.appliedContent = content
   }
@@ -326,31 +331,63 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
-  /// 현재 위치 점을 지도에 올리거나 지운다.
+  /// 현재 위치와 방향을 갱신하면서 기존 마커를 재사용한다.
   ///
   /// - Parameters:
-  ///   - coordinate: 현재 위치. 없으면 지운다.
-  ///   - map: 반영할 대상 카카오맵.
-  private func applyCurrentLocation(_ coordinate: Coordinate?, to map: KakaoMap) {
-    guard coordinate != self.appliedContent.currentLocation,
-          let layer = map.getLabelManager().getLabelLayer(
-            layerID: Identifier.currentLocationLayer
-          )
-    else {
+  ///   - content: 표시할 위치와 기기 방향을 담은 상태다.
+  ///   - map: 반영할 대상 카카오맵이다.
+  private func applyCurrentLocation(_ content: MapContent, to map: KakaoMap) {
+    /// 현재 위치 점과 방향 화살표를 표시할 레이블 레이어다.
+    guard let layer = map.getLabelManager().getLabelLayer(
+      layerID: Identifier.currentLocationLayer
+    ) else { return }
+    guard let coordinate = content.currentLocation else {
+      if self.appliedContent.currentLocation != nil { layer.clearAllItems() }
       return
     }
-    layer.clearAllItems()
-    guard let coordinate = coordinate else {
-      return
-    }
-    /// 현재 위치 점 POI 생성 옵션.
-    let options = PoiOptions(
-      styleID: Identifier.currentLocationStyle,
-      poiID: Identifier.currentLocationPoi
-    )
-    /// 현재 위치 점을 올릴 지도 지점.
+
+    /// 현재 지도 회전각까지 반영한 마커 스타일이다.
+    let styleID = self.locationStyle(for: content.heading, on: map)
+    /// 현재 위치 점을 올릴 지도 지점이다.
     let position = MapPoint(longitude: coordinate.longitude, latitude: coordinate.latitude)
-    layer.addPoi(option: options, at: position)?.show()
+    if let poi = layer.getPoi(poiID: Identifier.currentLocationPoi) {
+      if content.currentLocation != self.appliedContent.currentLocation {
+        poi.moveAt(position, duration: 0)
+      }
+      if styleID != self.currentLocationStyleID {
+        poi.changeStyle(styleID: styleID)
+      }
+    } else {
+      /// 새 현재 위치 마커의 표시 옵션이다.
+      let options = PoiOptions(styleID: styleID, poiID: Identifier.currentLocationPoi)
+      layer.addPoi(option: options, at: position)?.show()
+    }
+    self.currentLocationStyleID = styleID
+  }
+
+  /// 기기 방향을 화면 위쪽 기준으로 변환해 등록된 스타일을 선택한다.
+  ///
+  /// - Parameters:
+  ///   - heading: 북쪽 기준 기기 방향(라디안)이다.
+  ///   - map: 현재 회전각을 가진 카카오맵이다.
+  /// - Returns: 위치 마커에 적용할 스타일 ID다.
+  private func locationStyle(for heading: Double?, on map: KakaoMap) -> String {
+    guard let heading else { return Identifier.currentLocationStyle }
+    /// 카카오맵의 회전각을 더하고 10도 단위로 반올림한 방향이다.
+    let sector = Int(((heading + map.rotationAngle) * 18 / .pi).rounded())
+    /// 방향 스타일 재사용을 위해 0에서 35 사이로 정규화한 값이다.
+    let index = (sector % 36 + 36) % 36
+    /// 해당 방향의 화살표 스타일 ID다.
+    let styleID = Identifier.currentLocationStyle + String(index)
+    if self.headingStyles.insert(index).inserted {
+      self.addPoiStyle(
+        styleID,
+        image: MapMarkerImageFactory.currentLocationHeading(degrees: index * 10),
+        anchor: CGPoint(x: 0.5, y: 0.5),
+        to: map.getLabelManager()
+      )
+    }
+    return styleID
   }
 
   /// 경로가 바뀌면 선과 양쪽 핀을 교체하고 위치 이동 중에는 유지한다.
@@ -784,6 +821,7 @@ extension KakaoMapDisplay: MapControllerDelegate {
     self.kakaoMap = map
     self.appliedContent = MapContent()
     self.routeLines = []
+    self.headingStyles.removeAll()
     self.prepareRouteStyles(on: map)
     self.departureArrowRotation = nil
     self.departureArrowStyleID = nil
@@ -874,7 +912,7 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
     }
   }
 
-  /// 카메라가 멈추면 길찾기 핀을 갱신하고 현재 카메라 상태를 화면에 전달한다.
+  /// 카메라가 멈추면 위치와 출발 화살표를 갱신하고 카메라 상태를 화면에 전달한다.
   ///
   /// - Parameters:
   ///   - kakaoMap: 이벤트가 발생한 카카오맵.
@@ -883,6 +921,7 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
     self.lastCameraMoveDate = Date()
     if self.isActive, self.kakaoMap === kakaoMap, let route = self.appliedContent.route {
       self.restoreRouteLines(on: kakaoMap)
+      self.applyCurrentLocation(self.appliedContent, to: kakaoMap)
       self.updateDepartureArrow(for: route, on: kakaoMap)
     }
     self.delegate?.mapDisplay(self, didStopMovingCameraTo: self.currentCamera(of: kakaoMap))

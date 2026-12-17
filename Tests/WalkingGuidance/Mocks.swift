@@ -29,6 +29,8 @@ extension Search: PlaceSearchService {
 final class Tracker {
   /// 추적 중일 때만 존재하는 위치 수신 함수다.
   var send: ((Result<WalkingFix, LocationError>) -> Void)?
+  /// 안내 화면의 방향 수신 함수다.
+  var sendHeading: ((Double?) -> Void)?
 }
 
 /// 위치 추적의 시작과 종료를 재현한다.
@@ -40,9 +42,17 @@ extension Tracker: WalkingLocationTracking {
     self.send = receive
   }
 
-  /// 위치 전달을 중단한다.
+  /// 모의 방향 센서의 수신 함수를 저장한다.
+  ///
+  /// - Parameter receive: 모의 기기 방향을 받을 함수다.
+  func observeHeading(_ receive: @escaping (Double?) -> Void) {
+    self.sendHeading = receive
+  }
+
+  /// 위치 및 방향 전달을 중단한다.
   func stop() {
     self.send = nil
+    self.sendHeading = nil
   }
 }
 

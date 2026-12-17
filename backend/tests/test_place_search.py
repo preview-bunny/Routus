@@ -42,19 +42,21 @@ class PlaceSearchTests(unittest.TestCase):
             patch.object(lambda_function, "urlopen", side_effect=self.open_upstream)
         )
         self.log = patches.enter_context(patch.object(lambda_function, "log_recommendation"))
+        patches.enter_context(patch.dict(lambda_function.walking_route_cache, clear=True))
         self.gemini_inputs = []
         self.gemini_statuses = []
         self.weather_code = 0
         self.weather_error = None
         self.walking_times = {}
+        self.search_center = CENTER
 
     def open_upstream(self, request, *, timeout):
         if isinstance(request, str):
             url = urlsplit(request)
             self.assertEqual((url.hostname, url.path), ("api.open-meteo.com", "/v1/forecast"))
             self.assertEqual(parse_qs(url.query), {
-                "latitude": [str(CENTER["latitude"])],
-                "longitude": [str(CENTER["longitude"])],
+                "latitude": [str(self.search_center["latitude"])],
+                "longitude": [str(self.search_center["longitude"])],
                 "current": ["weather_code"],
             })
             if self.weather_error is not None:
@@ -66,8 +68,8 @@ class PlaceSearchTests(unittest.TestCase):
             self.assertEqual(url.path, "/v2/routing/walk")
             self.assertEqual(request.get_header("Authorization"), "KakaoAK test-route-key")
             query = parse_qs(url.query)
-            self.assertEqual(query["start_y"], [str(CENTER["latitude"])])
-            self.assertEqual(query["start_x"], [str(CENTER["longitude"])])
+            self.assertEqual(query["start_y"], [str(self.search_center["latitude"])])
+            self.assertEqual(query["start_x"], [str(self.search_center["longitude"])])
             self.assertEqual(query["end_x"], [str(CENTER["longitude"])])
             seconds = self.walking_times[float(query["end_y"][0])]
             if isinstance(seconds, Exception):
@@ -106,6 +108,7 @@ class PlaceSearchTests(unittest.TestCase):
         self.s3.get_object.return_value = {"Body": io.StringIO(json.dumps(data))}
 
         request = {"mode": mode, "center": CENTER, **fields}
+        self.search_center = request["center"]
         result = lambda_function.lambda_handler({"body": json.dumps(request)}, context)
 
         self.s3.get_object.assert_called_once_with(Bucket="test-places", Key="demo/seongsu.json")
@@ -254,7 +257,7 @@ class PlaceSearchTests(unittest.TestCase):
         data = {"places": [exact, over, unavailable, no_duration, all_day]}
         for time_choice, expected, calls in (
             ("30_minutes", ["exact"], 5),
-            ("two_hours_or_more", ["exact", "over", "long"], 6),
+            ("two_hours_or_more", ["exact", "over", "long"], 4),
         ):
             with self.subTest(time=time_choice):
                 places = self.search("2026-12-16T15:00", data, recommendationPreferences={
@@ -313,6 +316,70 @@ class PlaceSearchTests(unittest.TestCase):
         self.assertEqual(stages["kakao_walking"]["notEvaluatedCount"], 1)
         self.assertEqual(stages["kakao_walking"]["routeFailedCount"], 0)
 
+    def test_walking_time_is_reused_until_five_minutes_after_lookup(self):
+        activity = {"name": "전시 관람", "type": "culture", "durationMinutes": 20}
+        venue = place("venue", "전시장", latitude_offset=0.001, activities=[activity])
+        self.walking_times[venue["latitude"]] = 300
+        with patch.object(lambda_function, "monotonic") as clock:
+            for now, expected_calls, expected_hits in ((1000, 1, 0), (1299, 0, 1), (1300, 1, 0)):
+                with self.subTest(now=now):
+                    clock.return_value = now
+                    places = self.search("2026-12-16T15:00", {"places": [venue]},
+                                         recommendationPreferences={"availableTime": "30_minutes"})
+                    self.assertEqual([item["id"] for item in places], ["venue"])
+                    walking = self.logged_stages()["kakao_walking"]
+                    self.assertEqual(walking["kakaoRequestCount"], expected_calls)
+                    self.assertEqual(walking["routeCacheHitCount"], expected_hits)
+                    self.assertEqual(walking["routeResolvedCount"], 1)
+                    self.assertEqual(self.upstream.call_count, 2 + expected_calls)
+
+    def test_walking_time_is_looked_up_when_either_endpoint_changes(self):
+        activity = {"name": "전시 관람", "type": "culture", "durationMinutes": 20}
+        for offset, center in (
+            (0.001, CENTER),
+            (0.001, {**CENTER, "latitude": CENTER["latitude"] + 0.0001}),
+            (0.002, CENTER),
+        ):
+            with self.subTest(offset=offset, center=center):
+                venue = place("venue", "전시장", latitude_offset=offset, activities=[activity])
+                self.walking_times[venue["latitude"]] = 300
+                self.search("2026-12-16T15:00", {"places": [venue]}, center=center,
+                            recommendationPreferences={"availableTime": "30_minutes"})
+                walking = self.logged_stages()["kakao_walking"]
+                self.assertEqual(walking["kakaoRequestCount"], 1)
+                self.assertEqual(walking["routeCacheHitCount"], 0)
+                self.assertEqual(self.upstream.call_count, 3)
+
+    def test_failed_walking_time_is_requested_again_and_success_is_reused(self):
+        activity = {"name": "전시 관람", "type": "culture", "durationMinutes": 20}
+        venue = place("venue", "전시장", latitude_offset=0.001, activities=[activity])
+        for route_response, expected_status, expected_calls in ((TimeoutError(), 503, 1), (300, 200, 1),
+                                                               (TimeoutError(), 200, 0)):
+            with self.subTest(status=expected_status, calls=expected_calls):
+                self.walking_times[venue["latitude"]] = route_response
+                result = self.invoke_search("2026-12-16T15:00", {"places": [venue]},
+                                            recommendationPreferences={"availableTime": "30_minutes"})
+                self.assertEqual(result["statusCode"], expected_status)
+                walking = self.logged_stages()["kakao_walking"]
+                self.assertEqual(walking["kakaoRequestCount"], expected_calls)
+                self.assertEqual(walking["routeFailedCount"], int(expected_status == 503))
+                self.assertEqual(self.upstream.call_count, 1 + expected_calls + int(expected_status == 200))
+
+    def test_cached_walking_times_preserve_the_inclusive_thirty_minute_boundary(self):
+        activity = {"name": "전시 관람", "type": "culture", "durationMinutes": 20}
+        exact = place("exact", "전시장", latitude_offset=0.001, activities=[activity])
+        over = place("over", "전시장", latitude_offset=0.002, activities=[activity])
+        self.walking_times = {exact["latitude"]: 600, over["latitude"]: 601}
+        for expected_calls in (2, 0):
+            with self.subTest(calls=expected_calls):
+                places = self.search("2026-12-16T15:00", {"places": [exact, over]},
+                                     recommendationPreferences={"availableTime": "30_minutes"})
+                self.assertEqual([item["id"] for item in places], ["exact"])
+                walking = self.logged_stages()["kakao_walking"]
+                self.assertEqual(walking["overTimeCount"], 1)
+                self.assertEqual(walking["kakaoRequestCount"], expected_calls)
+                self.assertEqual(walking["routeCacheHitCount"], 2 - expected_calls)
+
     def test_compact_gemini_input_keeps_all_twenty_recommendations(self):
         activity = {"name": "전시 관람", "type": "culture", "durationMinutes": 20}
         candidates = [place(
@@ -359,6 +426,7 @@ class PlaceSearchTests(unittest.TestCase):
             ((TimeoutError(),), 1, "walking_lookup_failed", 503, 1, 0, 1),
         ):
             with self.subTest(status=status, failed=failed, skipped=skipped):
+                lambda_function.walking_route_cache.clear()
                 self.walking_times = dict(zip((near["latitude"], far["latitude"]), times))
                 with patch.object(lambda_function, "WALKING_ROUTE_LIMIT", limit):
                     result = self.invoke_search(

@@ -8,8 +8,23 @@ protocol WalkingLocationTracking: AnyObject {
   /// - Parameter receive: 좌표, 수평 오차(미터), 측정 시각 또는 실패를 전달한다.
   func start(_ receive: @escaping (Result<WalkingFix, LocationError>) -> Void)
 
+  /// 기기의 방향(북쪽 기준 시계 방향 라디안)을 받는다.
+  ///
+  /// - Parameter receive: 방향을 전달한다. 신뢰할 수 없으면 nil을 전달한다.
+  func observeHeading(_ receive: @escaping (Double?) -> Void)
+
   /// 진행 중인 측정과 결과 전달을 중단한다.
   func stop()
+}
+
+/// 방향 센서가 없는 추적 구현은 위치만 전달한다.
+extension WalkingLocationTracking {
+  /// 방향을 사용할 수 없다는 상태를 전달한다.
+  ///
+  /// - Parameter receive: 방향값을 받을 함수다.
+  func observeHeading(_ receive: @escaping (Double?) -> Void) {
+    receive(nil)
+  }
 }
 
 /// 안내 중 한 번 측정한 위치와 신뢰도다.
@@ -33,6 +48,8 @@ final class WalkingLocationTracker: NSObject, WalkingLocationTracking {
   private var manager: CLLocationManager?
   /// 현재 안내의 위치 수신 함수다.
   private var receive: ((Result<WalkingFix, LocationError>) -> Void)?
+  /// 방향 센서에서 측정한 값을 받는 함수다.
+  private var receiveHeading: ((Double?) -> Void)?
   /// 중복되거나 순서가 뒤바뀐 위치를 걸러내는 기준 시각이다.
   private var lastDate = Date.distantPast
 
@@ -50,14 +67,31 @@ final class WalkingLocationTracker: NSObject, WalkingLocationTracking {
     manager.desiredAccuracy = kCLLocationAccuracyBest
     manager.delegate = self
     manager.startUpdatingLocation()
+    #if os(iOS)
+    if CLLocationManager.headingAvailable() {
+      manager.headingFilter = 5
+      manager.startUpdatingHeading()
+    }
+    #endif
+  }
+
+  /// 안내 화면에 방향을 전달할 함수를 등록한다.
+  ///
+  /// - Parameter receive: 기기의 나침반 방향을 받을 함수다.
+  func observeHeading(_ receive: @escaping (Double?) -> Void) {
+    self.receiveHeading = receive
   }
 
   /// 위치 수신을 중지하고 이전 안내에 대한 참조를 해제한다.
   func stop() {
+    #if os(iOS)
+    self.manager?.stopUpdatingHeading()
+    #endif
     self.manager?.stopUpdatingLocation()
     self.manager?.delegate = nil
     self.manager = nil
     self.receive = nil
+    self.receiveHeading = nil
   }
 }
 
@@ -95,6 +129,29 @@ extension WalkingLocationTracker: CLLocationManagerDelegate {
       #else
       self.receive?(.success(fix))
       #endif
+    }
+  }
+
+  /// 신뢰할 수 있는 기기 방향을 전달하고 진북을 구하면 우선 사용한다.
+  ///
+  /// - Parameters:
+  ///   - manager: 방향을 측정한 위치 관리자다.
+  ///   - newHeading: 기기 방향과 정확도다.
+  nonisolated func locationManager(
+    _ manager: CLLocationManager,
+    didUpdateHeading newHeading: CLHeading
+  ) {
+    Task { @MainActor in
+      guard manager === self.manager else { return }
+      guard (0...35).contains(newHeading.headingAccuracy),
+        abs(newHeading.timestamp.timeIntervalSinceNow) < 10 else {
+        self.receiveHeading?(nil)
+        return
+      }
+      /// 진북을 구하지 못한 동안은 나침반이 측정한 자북 기준 방향(도)을 사용한다.
+      let degrees = (0..<360).contains(newHeading.trueHeading)
+        ? newHeading.trueHeading : newHeading.magneticHeading
+      self.receiveHeading?((0..<360).contains(degrees) ? degrees * .pi / 180 : nil)
     }
   }
 

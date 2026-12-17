@@ -118,6 +118,12 @@ extension Checks {
       tracker.send?(.success(fix))
     }
 
+    tracker.sendHeading?(.pi / 2)
+    try check(model.guidanceHeading == .pi / 2, "안내 중 기기 방향 누락")
+    tracker.sendHeading?(nil)
+    try check(model.guidanceHeading == nil, "방향 수신 실패 후 화살표 잔존")
+    tracker.sendHeading?(.pi)
+
     send(self.end, at: 0)
     send(self.start, at: 1)
     try check(model.progress?.remainingMeters == 240, "일시적 위치 이동 후 복구")
@@ -128,11 +134,15 @@ extension Checks {
     send(self.end, at: 5)
     try check(model.trackingMessage == nil, "위치 복구 후 오류 유지")
     try check(model.progress?.hasArrived == false, "수신 실패 전후 위치로 도착")
+    tracker.sendHeading?(.pi)
     model.setMapActive(false)
+    try check(model.guidanceHeading == nil, "앱 비활성화 후 방향 잔존")
     model.setMapActive(true)
     send(self.end, at: 8)
     try check(model.progress?.hasArrived == false, "추적 중단 전후 위치로 도착")
+    tracker.sendHeading?(.pi)
     send(self.end, at: 10)
+    try check(model.guidanceHeading == nil, "도착 후 방향 잔존")
     try check(model.progress?.hasArrived == true && tracker.send == nil, "도착 후 수신 종료")
   }
 }
