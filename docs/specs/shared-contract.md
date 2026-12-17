@@ -57,6 +57,8 @@ protocol FavoritesStore {
 
 `POST /places/search`의 공통 키는 `mode`와 `center.latitude/longitude`입니다. `keyword` 모드는 문자열 `keyword`와 적용된 `filters`를 전송합니다. `conditions`에는 `filters`와 입력된 경우만 `keyword`를 보냅니다. `nearby`에는 `mode`와 현재 좌표인 `center`만 보냅니다. 아래 값은 화면과 서버 샘플을 맞추기 위한 예입니다.
 
+AWS의 `keyword` 검색은 전체 검색어가 `맛집`, `데이트`, `실내 놀거리` 또는 `실내놀거리`에 해당하면 장소의 분류와 태그를 확인합니다. 맛집은 음식점·식당 카테고리와 맛집 태그, 데이트는 데이트 태그, 실내 놀거리는 실내 분류와 실내 활동 태그를 적용합니다. 추천 버튼과 직접 입력은 같은 `keyword` 요청을 사용하며 거리·예산 조건도 함께 적용됩니다.
+
 `conditions`에는 선택한 값이 있을 때만 `recommendationPreferences`를 전송합니다. `availableTime`은 `30_minutes`, `one_hour`, `two_hours_or_more` 중 하나이고, `activityTypes`는 `rest`, `date`, `solo`, `culture`, `walk`, `food` 중 선택한 코드의 배열입니다. `center`는 도보 경로의 출발점으로도 사용합니다.
 
 ```json
