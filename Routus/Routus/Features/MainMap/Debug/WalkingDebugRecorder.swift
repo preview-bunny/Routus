@@ -36,7 +36,9 @@ final class WalkingDebugRecorder {
   }
 
   /// 빈 기록을 만들고 표 계산 앱에서 한글을 읽도록 UTF-8 표시와 열 이름을 쓴다.
-  func start() {
+  ///
+  /// - Parameter date: 실제 기록 또는 모의 보행의 시작 시각이다.
+  func start(at date: Date = Date()) {
     guard !self.isRecording, !self.hasLog else { return }
     do {
       /// 첫 줄에만 붙이는 UTF-8 표시와 열 이름이다.
@@ -47,16 +49,18 @@ final class WalkingDebugRecorder {
       try self.file?.seekToEnd()
       self.count = 0
       self.errorMessage = nil
-      self.write(event: "시작", date: Date())
+      self.write(event: "시작", date: date)
     } catch {
       self.fail()
     }
   }
 
   /// 기록을 마치고 공유할 수 있도록 파일을 닫는다.
-  func stop() {
+  ///
+  /// - Parameter date: 실제 기록 또는 모의 보행의 종료 시각이다.
+  func stop(at date: Date = Date()) {
     guard self.isRecording else { return }
-    self.write(event: "종료", date: Date())
+    self.write(event: "종료", date: date)
     do {
       try self.file?.close()
       self.file = nil
@@ -140,7 +144,7 @@ final class WalkingDebugRecorder {
         date: fix.date,
         fields: quality + [offset, distance] + remaining + [state, arrival, next]
       )
-      if progress.hasArrived { self.stop() }
+      if progress.hasArrived { self.stop(at: fix.date) }
     }
   }
 

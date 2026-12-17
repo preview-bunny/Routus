@@ -7,6 +7,13 @@ final class Probe: UIResponder, UIApplicationDelegate {
   private let tracker = WalkingLocationTracker()
   /// GPX의 이탈 구간을 제외한 기준 경로에 대한 진행 상태다.
   private var progress: WalkingRouteProgress?
+  /// 기본 모의 경로에서만 지정된 회전과 이탈 순서를 확인한다.
+  private var checksDetour = false
+  /// 검사 앱의 샌드박스 안에만 저장하는 기록기다.
+  private let log = WalkingDebugRecorder(
+    url: URL.documentsDirectory.appendingPathComponent("WalkingDebug.csv")
+  )
+
   /// 재생 도중 관찰한 순서대로 중복 없이 상태를 기록한다.
   private var events = ["준비"]
 
@@ -22,21 +29,25 @@ final class Probe: UIResponder, UIApplicationDelegate {
   ) -> Bool {
     guard let url = Bundle.main.url(forResource: "route", withExtension: "json"),
       let data = try? Data(contentsOf: url),
-      let points = try? JSONDecoder().decode([Coordinate].self, from: data),
-      let destination = points.last else { return false }
-    /// 거리는 기준 경로의 좌표로 계산한다.
-    let route = WalkingRoute(
-      coordinates: points,
-      distanceMeters: 0,
-      expectedTravelTimeSeconds: 270
+      let source = try? JSONDecoder().decode(ReplayRoute.self, from: data) else { return false }
+    self.checksDetour = source.distance == 0
+    self.progress = WalkingRouteProgress(
+      route: source.route,
+      destination: source.destination,
+      origin: source.origin
     )
-    self.progress = WalkingRouteProgress(route: route, destination: destination)
+    self.log.start()
+    guard self.log.isRecording else { return false }
     self.tracker.start { [weak self] result in
       guard let self else { return }
       switch result {
       case let .success(fix):
         self.receive(fix)
       case let .failure(error):
+        self.progress?.interruptArrivalCheck()
+        if let progress = self.progress {
+          self.log.receive(.failure(error), progress: progress)
+        }
         self.report(error.userMessage)
       }
     }
@@ -50,6 +61,24 @@ final class Probe: UIResponder, UIApplicationDelegate {
   private func receive(_ fix: WalkingFix) {
     self.progress?.update(at: fix.coordinate, accuracy: fix.accuracy, date: fix.date)
     guard let progress = self.progress else { return }
+    self.log.receive(.success(fix), progress: progress)
+    if let error = self.log.errorMessage {
+      self.report(error)
+      return
+    }
+    if self.checksDetour {
+      self.checkSequence(progress)
+    } else if progress.hasArrived && progress.remainingMeters == 0 {
+      self.events.append("도착")
+    }
+    if progress.hasArrived { self.tracker.stop() }
+    self.report("남은 거리 \(progress.remainingMeters)m, 오차 \(fix.accuracy)m")
+  }
+
+  /// 이탈 시나리오의 단계가 순서대로 관측됐는지 확인한다.
+  ///
+  /// - Parameter progress: 최근 위치를 반영한 안내 상태다.
+  private func checkSequence(_ progress: WalkingRouteProgress) {
     /// 다음 회전 또는 도착 안내의 종류다.
     let next = progress.upcoming.first?.direction
     switch self.events.last {
@@ -65,11 +94,9 @@ final class Probe: UIResponder, UIApplicationDelegate {
       self.events.append("마지막 직진")
     case "마지막 직진" where progress.hasArrived && progress.remainingMeters == 0:
       self.events.append("도착")
-      self.tracker.stop()
     default:
       break
     }
-    self.report("남은 거리 \(progress.remainingMeters)m, 오차 \(fix.accuracy)m")
   }
 
   /// 좌표를 제외한 검사 상태를 실행 스크립트에 전달한다.

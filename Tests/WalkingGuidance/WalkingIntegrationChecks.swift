@@ -28,7 +28,7 @@ extension Checks {
   ///
   /// - Throws: 오차에 따른 진행률과 도착 여부가 다르면 실패한다.
   static func checkFixAccuracy() throws {
-    for accuracy in [19.0, 20, 21, 30, 31] {
+    for accuracy in [5.0, 10, 19, 20, 21, 30, 31, 50, 100] {
       /// 각 오차를 독립적으로 검사할 진행 상태다.
       var progress = self.straightPath()
       for seconds in [0.0, 2] {

@@ -63,7 +63,17 @@ extension Checks {
         /// 요청 정보와 경로 원본이다.
         let sample = try JSONDecoder().decode(Sample.self, from: Data(contentsOf: url))
         try check(sample.place == place, "장소 순번 불일치 \(place.name)")
-        points = try KakaoWalkingRouteService.walkingRoute(from: sample.response).coordinates
+        /// 안내에 실제로 전달하는 카카오 도보 경로다.
+        let route = try KakaoWalkingRouteService.walkingRoute(from: sample.response)
+        points = route.coordinates
+        if let output = ProcessInfo.processInfo.environment["ROUTUS_REPLAY_OUTPUT"] {
+          try self.replayWalk(
+            route: route,
+            origin: origin,
+            destination: end,
+            file: URL(fileURLWithPath: output).appendingPathComponent(String(index))
+          )
+        }
       } else {
         points = [-0.1, 1.1].map { fraction in
           Coordinate(

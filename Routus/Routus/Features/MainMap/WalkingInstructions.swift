@@ -64,8 +64,10 @@ struct WalkingInstructions {
 
   /// 구간의 길이와 회전 방향을 계산하고 마지막에 목적지를 추가한다.
   ///
-  /// - Parameter route: 좌표와 단계별 안내가 있는 경로다.
-  init(route: WalkingRoute) {
+  /// - Parameters:
+  ///   - route: 좌표와 단계별 안내가 있는 경로다.
+  ///   - hasApproach: 마지막 구간이 도착 핀 연결용이고 회전 안내 대상에서 제외되는지 나타낸다.
+  init(route: WalkingRoute, hasApproach: Bool = false) {
     /// 경로를 구성하는 좌표다.
     let points = route.coordinates
     /// 각 좌표까지의 누적 거리(미터)다.
@@ -82,7 +84,9 @@ struct WalkingInstructions {
     self.total = route.distanceMeters > 0 ? Double(route.distanceMeters) : measured
     guard measured > 0 else { return }
 
-    for i in points.indices.dropLast() {
+    /// 도착 핀 연결선은 보행로의 회전 방향을 판단할 때 사용하지 않는다.
+    let roadEnd = points.count - (hasApproach ? 2 : 1)
+    for i in 0..<roadEnd {
       /// 카카오가 제공한 현재 지점의 안내다.
       let text = route.guidanceByIndex[i]?.trimmingCharacters(in: .whitespacesAndNewlines)
       /// 짧은 흔들림을 걸러내도록 앞뒤에서 최소 7미터 떨어진 점을 찾는다.
@@ -90,7 +94,7 @@ struct WalkingInstructions {
       while before > 0 && lengths[i] - lengths[before] < 7 { before -= 1 }
       /// 진행 방향을 계산할 다음 좌표 순번이다.
       var after = i
-      while after + 1 < points.count && lengths[after] - lengths[i] < 7 { after += 1 }
+      while after < roadEnd && lengths[after] - lengths[i] < 7 { after += 1 }
 
       /// 진입 방향에서 나가는 방향으로 도는 각도(라디안)다.
       let change = points[i].bearing(to: points[after]) - points[before].bearing(to: points[i])
