@@ -78,8 +78,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// 지도에 실제로 반영한 내용.
   private var appliedContent = MapContent()
 
-  /// 미리보기 지도가 해제될 때 안내 지도의 경로와 겹치지 않는 레이어 ID다.
-  private let routeLayerID = "routeLayer-" + UUID().uuidString
+  /// 새 경로가 이전 안내의 렌더링 상태를 재사용하지 않도록 구분하는 레이어 ID다.
+  private var routeLayerID = "routeLayer-" + UUID().uuidString
   /// 각 지도 엔진에 독립적으로 등록할 경로 스타일 ID다.
   private let routeStyleID = "routeStyleSet-" + UUID().uuidString
   /// 위치 갱신 때 좌표를 다시 계산하지 않고 확인할 표시선 목록이다.
@@ -363,7 +363,9 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   private func applyRoute(_ route: MapRoutePath?, to map: KakaoMap) {
     guard route != self.appliedContent.route else { return }
     if !self.routeLines.isEmpty {
-      map.getRouteManager().getRouteLayer(layerID: self.routeLayerID)?.clearAllRoutes()
+      // 선만 비운 레이어를 다시 쓰면 다음 안내에서 등록된 선이 보이지 않을 수 있다.
+      map.getRouteManager().removeRouteLayer(layerID: self.routeLayerID)
+      self.routeLayerID = "routeLayer-" + UUID().uuidString
     }
     self.routeLines = route?.lines ?? []
 
@@ -409,9 +411,9 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     guard self.isActive, !self.routeLines.isEmpty else { return }
     /// 현재 지도에 속한 경로 관리자다.
     let manager = map.getRouteManager()
-    /// 첫 안내나 레이어 유실 시 스타일과 함께 준비한 경로 레이어다.
+    /// 같은 경로에서만 재사용하는 실선과 점선 전용 레이어다.
     guard let layer = manager.getRouteLayer(layerID: self.routeLayerID)
-      ?? self.prepareRouteLayer(on: map) else { return }
+      ?? manager.addRouteLayer(layerID: self.routeLayerID, zOrder: 10_001) else { return }
     if !layer.visible { layer.visible = true }
 
     for line in self.routeLines {
@@ -602,11 +604,10 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     self.addLabelLayer(Identifier.currentLocationLayer, zOrder: 10_004, to: labelManager)
   }
 
-  /// 안내 화면의 지도 엔진이 활성화된 후 처음 선을 그릴 때 스타일을 등록한다.
+  /// 지도마다 한 번만 실선과 점선 스타일을 등록한다.
   ///
   /// - Parameter map: 도보 경로를 표시할 지도다.
-  /// - Returns: 새 경로 레이어다. 등록에 실패하면 nil이다.
-  private func prepareRouteLayer(on map: KakaoMap) -> RouteLayer? {
+  private func prepareRouteStyles(on map: KakaoMap) {
     /// 경로선 스타일과 레이어를 관리하는 경로 관리자.
     let routeManager = map.getRouteManager()
     /// 미리보기와 실시간 안내에 공통으로 쓰는 파란 경로선과 흰색 방향 표시다.
@@ -656,7 +657,6 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       RoutePattern(pattern: dot, distance: 18, symbol: nil, pinStart: true, pinEnd: true)
     )
     routeManager.addRouteStyleSet(styles)
-    return routeManager.addRouteLayer(layerID: self.routeLayerID, zOrder: 10_001)
   }
 
   /// 카테고리와 선택 상태를 조합해 장소 마커 스타일 ID를 정한다.
@@ -865,6 +865,7 @@ extension KakaoMapDisplay: MapControllerDelegate {
     self.kakaoMap = map
     self.appliedContent = MapContent()
     self.routeLines = []
+    self.prepareRouteStyles(on: map)
     self.departureArrowRotation = nil
     self.departureArrowStyleID = nil
     self.markerPois.removeAll()
