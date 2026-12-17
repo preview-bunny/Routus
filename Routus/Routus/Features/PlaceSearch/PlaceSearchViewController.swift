@@ -25,7 +25,15 @@ final class PlaceSearchViewController: UIViewController {
   /// 최근 검색어를 모두 지우는 버튼.
   @IBOutlet private weak var clearAllButton: UIButton!
 
+  /// 추천 키워드 제목을 담는 영역이다.
+  @IBOutlet private weak var suggestedKeywordsHeader: UIView!
+  /// 추천 키워드 버튼을 담는 영역이다.
+  @IBOutlet private weak var suggestedKeywordsContent: UIView!
+
   // MARK: Dependencies
+
+  /// 위치 확인 안내에서 들어와 지역만 검색하는 모드다.
+  var isRegionSearch = false
 
   /// 최근 검색어 저장소. Coordinator가 전달한다.
   var recentSearchStore: RecentSearchStore!
@@ -55,7 +63,13 @@ final class PlaceSearchViewController: UIViewController {
     self.recentTableView.delegate = self
     self.recentTableView.backgroundColor = .clear
 
-    self.configureSuggestedChips()
+    if self.isRegionSearch {
+      self.searchBar.placeholder = "동네나 역 이름 검색"
+      self.suggestedKeywordsHeader.isHidden = true
+      self.suggestedKeywordsContent.isHidden = true
+    } else {
+      self.configureSuggestedChips()
+    }
     self.reloadRecentKeywords()
     self.observeKeyboard()
   }
