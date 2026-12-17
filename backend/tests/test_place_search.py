@@ -293,10 +293,13 @@ class PlaceSearchTests(unittest.TestCase):
         ]}
         self.walking_times = {p["latitude"]: 300 for p in data["places"] if p["id"] != "3"}
         with patch.object(lambda_function, "WALKING_ROUTE_LIMIT", 2):
-            places = self.search("2026-12-16T15:00", data, recommendationPreferences={
+            result = self.invoke_search("2026-12-16T15:00", data, recommendationPreferences={
                 "availableTime": "one_hour",
             })
-        self.assertEqual([p["id"] for p in places], ["1", "2"])
+        self.assertEqual(result["statusCode"], 200)
+        body = json.loads(result["body"])
+        self.assertEqual([p["id"] for p in body["places"]], ["1", "2"])
+        self.assertNotIn("searchStatus", body)
         self.assertEqual(self.upstream.call_count, 4)
         stages = self.logged_stages()
         self.assertEqual(list(stages), ["s3", "weather", "kakao_walking", "gemini"])
@@ -314,25 +317,39 @@ class PlaceSearchTests(unittest.TestCase):
         activity = {"name": "관람", "type": "culture", "durationMinutes": 20}
         near = place("near", "전시장", latitude_offset=0.001, activities=[activity])
         far = place("far", "다른 전시장", latitude_offset=0.002, activities=[activity])
-        for times, reason, failed, over_time in (
-            ((601, 602), "no_places_within_available_time", 0, 2),
-            ((TimeoutError(), TimeoutError()), "walking_lookup_failed", 2, 0),
-            ((601, TimeoutError()), "walking_lookup_incomplete", 1, 1),
+        for times, limit, reason, status, failed, over_time, skipped in (
+            ((601, 602), 2, "no_places_within_available_time", 200, 0, 2, 0),
+            ((TimeoutError(), TimeoutError()), 2, "walking_lookup_failed", 503, 2, 0, 0),
+            ((601, TimeoutError()), 2, "walking_lookup_incomplete", 503, 1, 1, 0),
+            ((601,), 1, "walking_lookup_incomplete", 200, 0, 1, 1),
+            ((TimeoutError(),), 1, "walking_lookup_failed", 503, 1, 0, 1),
         ):
-            with self.subTest(reason=reason):
+            with self.subTest(status=status, failed=failed, skipped=skipped):
                 self.walking_times = dict(zip((near["latitude"], far["latitude"]), times))
-                places = self.search(
-                    "2026-12-16T15:00", {"places": [near, far]},
-                    recommendationPreferences={"availableTime": "30_minutes"},
-                )
+                with patch.object(lambda_function, "WALKING_ROUTE_LIMIT", limit):
+                    result = self.invoke_search(
+                        "2026-12-16T15:00", {"places": [near, far]},
+                        recommendationPreferences={"availableTime": "30_minutes"},
+                    )
 
-                self.assertEqual(places, [])
+                self.assertEqual(result["statusCode"], status)
+                body = json.loads(result["body"])
+                if failed:
+                    self.assertEqual(body["error"]["code"], "walking_route_unavailable")
+                    self.assertNotIn("places", body)
+                elif skipped:
+                    self.assertEqual(body, {
+                        "places": [], "searchStatus": "walking_evaluation_incomplete",
+                    })
+                else:
+                    self.assertEqual(body, {"places": []})
                 walking = self.logged_stages()["kakao_walking"]
                 self.assertEqual(walking["routeFailedCount"], failed)
                 self.assertEqual(walking["overTimeCount"], over_time)
+                self.assertEqual(walking["notEvaluatedCount"], skipped)
                 self.assertEqual(walking["candidateCountOut"], 0)
                 self.assertNotIn("gemini", self.logged_stages())
-                self.log.assert_any_call(None, "empty_result", httpStatus=200, placeCount=0,
+                self.log.assert_any_call(None, "empty_result", httpStatus=status, placeCount=0,
                                          emptyReason=reason)
 
     def test_gemini_retries_one_503_only_when_time_remains(self):

@@ -31,8 +31,14 @@ nonisolated enum SearchState: Equatable, Sendable {
   case results(mode: PlaceSearchMode, response: PlaceSearchResponse)
   /// 검색이 성공했지만 결과가 없는 상태.
   case empty(mode: PlaceSearchMode)
-  /// 검색이 실패한 상태. 같은 지역의 이전 결과가 있으면 함께 보관한다.
-  case failed(request: PlaceSearchRequest, previousResults: [Place]?)
+  /// 도보 평가를 완료한 후보 중에는 조건을 통과한 장소가 없는 상태다.
+  case walkingEvaluationIncomplete
+  /// 검색이 실패한 이유와 같은 지역의 이전 결과를 보관하는 상태다.
+  case failed(
+    request: PlaceSearchRequest,
+    previousResults: [Place]?,
+    walkingRouteUnavailable: Bool
+  )
 }
 
 // MARK: - 도보 경로 상태
@@ -81,6 +87,10 @@ nonisolated enum StatusBanner: Equatable, Sendable {
   case loading
   /// 검색 결과가 없음을 알리는 안내.
   case empty(mode: PlaceSearchMode)
+  /// 도보 평가를 완료한 후보에서 장소를 찾지 못했음을 알리는 안내다.
+  case walkingEvaluationIncomplete
+  /// 도보 시간을 확인하지 못해 다시 시도할 수 있음을 알리는 안내다.
+  case walkingRouteUnavailable(hasPreviousResults: Bool)
   /// 검색 실패와 이전 결과 표시 여부를 알리는 안내.
   case failed(message: String, hasPreviousResults: Bool)
 }

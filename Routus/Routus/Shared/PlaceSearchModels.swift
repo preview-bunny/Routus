@@ -42,6 +42,8 @@ nonisolated struct PlaceSearchResponse: Equatable, Sendable {
   let places: [Place]
   /// 조건에 맞는 장소는 찾았지만 추천 활동을 생성하지 못한 경우 참이다.
   var recommendationUnavailable = false
+  /// 조회 한도나 제한 시간으로 도보 시간을 평가하지 못한 후보가 남은 경우 참이다.
+  var walkingEvaluationIncomplete = false
 }
 
 nonisolated struct Place: Equatable, Hashable, Sendable {
