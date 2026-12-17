@@ -67,6 +67,14 @@ extension Checks {
         try check(sample.place == place, "장소 순번 불일치 \(place.name)")
         preview = try KakaoWalkingRouteService.walkingRoute(from: sample.response)
         points = preview.coordinates
+        if let output = ProcessInfo.processInfo.environment["ROUTUS_REPLAY_OUTPUT"] {
+          try self.replayWalk(
+            route: preview,
+            origin: origin,
+            destination: end,
+            file: URL(fileURLWithPath: output).appendingPathComponent(String(index))
+          )
+        }
       } else {
         points = [-0.1, 1.1].map { fraction in
           Coordinate(

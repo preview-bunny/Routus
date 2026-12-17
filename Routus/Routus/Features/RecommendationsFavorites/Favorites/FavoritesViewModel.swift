@@ -3,8 +3,8 @@ import Foundation
 /// 즐겨찾기 필터와 편집 선택 상태를 관리한다.
 @MainActor
 struct FavoritesViewModel {
-  /// 저장 장소와 관계없이 제공할 기본 카테고리다.
-  private static let defaultCategories = ["카페", "산책", "전시"]
+  /// 저장된 장소에 해당 분류가 있을 때 먼저 표시할 순서다.
+  private static let preferredCategories = ["카페", "산책", "전시"]
 
   /// 즐겨찾기를 읽고 저장하는 저장소다.
   let store: FavoritesStore
@@ -17,12 +17,16 @@ struct FavoritesViewModel {
   /// 삭제 대상으로 선택한 장소 식별자다.
   private(set) var selectedIDs: Set<String> = []
 
-  /// 전체와 기본 분류 및 추가 분류를 표시 순서대로 제공한다.
+  /// 전체와 실제로 저장된 장소의 분류만 표시한다.
   var categories: [String?] {
-    /// 기본 분류 외에 저장한 장소에서 발견한 분류다.
-    let extra = Set(self.favorites.map { Self.filterName(for: $0.place.category) })
-      .subtracting(Self.defaultCategories)
-    return [nil] + (Self.defaultCategories + extra.sorted()).map(Optional.some)
+    /// 저장한 장소의 분류를 중복과 빈 이름 없이 모은다.
+    let savedCategories = Set(self.favorites.map { Self.filterName(for: $0.place.category) })
+      .subtracting([""])
+    /// 기존 화면의 표시 순서를 적용할 분류다.
+    let preferred = Self.preferredCategories.filter { savedCategories.contains($0) }
+    /// 나머지 분류를 이름순으로 정렬한다.
+    let extra = savedCategories.subtracting(Self.preferredCategories).sorted()
+    return [nil] + (preferred + extra).map(Optional.some)
   }
 
   /// 현재 카테고리에 해당하는 즐겨찾기다.

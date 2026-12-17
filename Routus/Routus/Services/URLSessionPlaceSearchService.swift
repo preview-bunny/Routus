@@ -8,6 +8,8 @@ protocol PlaceSearchService {
 enum PlaceSearchError: Error {
   /// 앱 실행 환경에 추천 서버 주소가 설정되지 않았다.
   case endpointUnavailable
+  /// 서버가 시간 조건에 필요한 도보 시간을 확인하지 못했다.
+  case walkingRouteUnavailable
   case nonHTTPResponse
   case httpStatus(Int)
 }
@@ -34,13 +36,19 @@ extension URLSessionPlaceSearchService: PlaceSearchService {
       throw PlaceSearchError.nonHTTPResponse
     }
     guard (200..<300).contains(httpResponse.statusCode) else {
+      if httpResponse.statusCode == 503,
+         let failure = try? JSONDecoder().decode(SearchErrorPayload.self, from: data),
+         failure.error.code == "walking_route_unavailable" {
+        throw PlaceSearchError.walkingRouteUnavailable
+      }
       throw PlaceSearchError.httpStatus(httpResponse.statusCode)
     }
 
     let decoded = try JSONDecoder().decode(SearchPayload.self, from: data)
     return PlaceSearchResponse(
       places: decoded.places.map(\.place),
-      recommendationUnavailable: decoded.recommendationStatus == "unavailable"
+      recommendationUnavailable: decoded.recommendationStatus == "unavailable",
+      walkingEvaluationIncomplete: decoded.searchStatus == "walking_evaluation_incomplete"
     )
   }
 }
@@ -86,6 +94,20 @@ private struct SearchPayload: Decodable {
   let places: [PlacePayload]
   /// 추천 생성 없이 장소만 반환할 때 서버가 제공하는 상태다.
   let recommendationStatus: String?
+  /// 도보 시간 조건을 평가하지 못한 후보가 남았을 때 서버가 제공하는 상태다.
+  let searchStatus: String?
+}
+
+/// 장소 검색 오류의 서버 코드를 디코딩한다.
+private struct SearchErrorPayload: Decodable {
+  /// 서버에서 보낸 검색 오류다.
+  let error: Detail
+
+  /// 화면에 표시할 검색 오류 유형을 식별한다.
+  struct Detail: Decodable {
+    /// 서버 계약에 정의된 오류 코드다.
+    let code: String
+  }
 }
 
 private struct PlacePayload: Decodable {

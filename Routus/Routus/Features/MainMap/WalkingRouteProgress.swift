@@ -50,10 +50,44 @@ struct WalkingRouteProgress {
   /// - Parameters:
   ///   - route: 조회한 도보 경로다.
   ///   - destination: 실제 목적지 좌표다.
-  init(route: WalkingRoute, destination: Coordinate) {
-    self.route = route
+  ///   - origin: 화면에 표시한 출발 핀이다. 생략하면 원본 경로를 사용한다.
+  init(route: WalkingRoute, destination: Coordinate, origin: Coordinate? = nil) {
     self.destination = destination
-    self.instructions = WalkingInstructions(route: route)
+    /// 화면에서 잘린 도로를 다시 진행률 계산에 포함하지 않는다.
+    let path = MapRoutePath(
+      origin: origin ?? route.coordinates.first ?? destination,
+      destination: destination,
+      points: route.coordinates
+    )
+    /// 원본은 지도와 경로 상세에 유지하고 위치 투영에만 별도 좌표를 쓴다.
+    var points = route.coordinates
+    /// 표시선에 대응하는 원본 안내 문구다.
+    var guidance = route.guidanceByIndex
+    /// 핀까지의 보조선에는 새 회전 지시를 생성하지 않는다.
+    var hasApproach = false
+    if origin != nil, let line = path.displayPoints, line.count >= 2, line != route.coordinates {
+      points = line
+      guidance = [:]
+      /// 남아 있는 도로 지점에만 기존 안내 문구를 순서대로 연결한다.
+      var cursor = 0
+      for (index, point) in line.enumerated() {
+        guard let match = route.coordinates[cursor...].firstIndex(of: point) else { continue }
+        guidance[index] = route.guidanceByIndex[match]
+        cursor = match + 1
+      }
+    }
+    if origin != nil, let last = points.last,
+      path.connections.contains([last, destination]) {
+      points.append(destination)
+      hasApproach = true
+    }
+    self.route = WalkingRoute(
+      coordinates: points,
+      distanceMeters: route.distanceMeters,
+      expectedTravelTimeSeconds: route.expectedTravelTimeSeconds,
+      guidanceByIndex: guidance
+    )
+    self.instructions = WalkingInstructions(route: self.route, hasApproach: hasApproach)
     self.upcoming = self.instructions.remaining(fraction: 1)
   }
 

@@ -615,6 +615,14 @@ final class MainMapViewController: UIViewController {
         self.statusSearchButton.setTitle("장소 검색", for: .normal)
         self.statusLabel.text = "근처에 표시할 장소가 없어요."
       }
+    case .walkingEvaluationIncomplete:
+      self.statusConditionsButton.isHidden = false
+      self.statusLabel.text = "확인한 장소 중에는 조건에 맞는 곳이 없어요."
+    case let .walkingRouteUnavailable(hasPreviousResults):
+      self.statusRetryButton.isHidden = false
+      self.statusLabel.text = hasPreviousResults
+        ? "도보 시간을 확인하지 못했어요. 이전 검색 결과를 보여드려요."
+        : "도보 시간을 확인하지 못했어요."
     case let .failed(message, hasPreviousResults):
       self.statusRetryButton.isHidden = false
       self.statusLabel.text = hasPreviousResults

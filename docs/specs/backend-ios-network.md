@@ -12,7 +12,7 @@
 
 - `POST /places/search`에서 `keyword`, `conditions`, `nearby`를 수신합니다. 키워드·조건을 함께 적용하고 거리 계산은 미터 단위 직선거리, 예산은 원 단위 1인 금액을 사용합니다. `nearby`는 현재 좌표만 받아 500m 이내 장소를 거리순으로 반환합니다. 장소와 행사 데이터는 S3의 `demo/seongsu.json`에서 읽습니다. 예산을 지정하면 가격 정보가 없거나 상한을 넘는 장소를 제외합니다. 거리와 예산을 함께 보내면 두 조건을 모두 적용합니다.
 
-- `conditions`의 최종 후보가 있을 때만 Gemini 3.5 Flash-Lite에 최대 20곳을 보냅니다. 응답은 JSON 형식을 지정하며, 후보마다 `placeID`, `activityName`, `reason`이 한 건씩 있는지 검사해 원본 장소에 결합합니다. 후보가 0개이면 `200`과 빈 배열을 반환합니다.
+- `conditions`의 최종 후보가 있을 때만 Gemini 3.5 Flash-Lite에 최대 20곳을 보냅니다. 응답은 JSON 형식을 지정하며, 후보마다 `placeID`, `activityName`, `reason`이 한 건씩 있는지 검사해 원본 장소에 결합합니다. 후보가 0개이면 도보 평가 결과에 따라 [공통 구현 계약](shared-contract.md#http-요청과-응답)의 빈 목록 또는 오류를 반환합니다.
 
 - Gemini 처리 실패는 `502`, 응답 시간 초과는 `504`로 반환합니다. CloudWatch에서는 Lambda 요청 ID로 서울 시각, 날씨 조회 결과, Gemini 종료 사유와 추천 처리 결과를 확인할 수 있습니다.
 
