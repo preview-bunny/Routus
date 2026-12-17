@@ -45,7 +45,7 @@ final class WalkingRouteDetailsViewController: UIViewController {
     self.dismiss(animated: true)
   }
 
-  /// 자전거와 자동차는 지도로 돌아가고 도보는 시트를 닫은 뒤 현재 위치를 확인한다.
+  /// 도보는 현재 위치를 확인하고 나머지 수단은 지도로 돌아간다.
   @IBAction private func startGuidance() {
     if self.details.mode != .walking {
       self.closeDetails()
@@ -66,6 +66,7 @@ extension WalkingRouteDetailsViewController: UITableViewDataSource {
   ///   - section: 목록의 구역 번호다.
   /// - Returns: 출발지와 도착지를 포함한 전체 행 수다.
   func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    if self.details.mode == .transit { return self.details.transitSteps.count + 2 }
     if self.details.mode == .driving { return self.details.drivingGuides.count + 2 }
     return max(2, self.details.steps.count + 1)
   }
@@ -93,6 +94,12 @@ extension WalkingRouteDetailsViewController: UITableViewDataSource {
       content.text = "출발"
       content.secondaryText = self.details.origin
       content.image = UIImage(systemName: "location.circle.fill")
+    } else if indexPath.row <= self.details.transitSteps.count {
+      /// 버스와 지하철, 환승 도보를 실제 이동 순서로 구분한다.
+      let step = self.details.transitSteps[indexPath.row - 1]
+      content.text = step.title
+      content.secondaryText = step.descriptionText
+      content.image = UIImage(systemName: step.symbol)
     } else if indexPath.row <= self.details.drivingGuides.count {
       /// 운전 안내는 제공자가 알려 준 구간 거리와 안내 문구를 그대로 사용한다.
       let guide = self.details.drivingGuides[indexPath.row - 1]

@@ -36,6 +36,8 @@ final class WalkingDirectionsViewModel {
   private let bicycleService: WalkingRouteService
   /// 자동차 전용 도로와 요금을 조회하는 서비스다.
   private let drivingService: WalkingRouteService
+  /// 대중교통 후보를 한 번에 조회하는 서비스다.
+  private let transitService: RouteOptionsService
   /// 주소와 역 이름을 검색하는 서비스입니다.
   private let regions: RegionSearchService
   /// 장소 이름을 검색하는 서비스입니다.
@@ -64,7 +66,7 @@ final class WalkingDirectionsViewModel {
   }
 
   /// 현재 선택한 이동 수단의 경로만 요청한다.
-  var routeService: WalkingRouteService {
+  var routeService: RouteOptionsService {
     switch self.preview.mode {
     case .walking:
       return self.walkingService
@@ -72,6 +74,8 @@ final class WalkingDirectionsViewModel {
       return self.bicycleService
     case .driving:
       return self.drivingService
+    case .transit:
+      return self.transitService
     }
   }
 
@@ -86,6 +90,7 @@ final class WalkingDirectionsViewModel {
     self.walkingService = dependencies.walkingRouteService
     self.bicycleService = dependencies.bicycleRouteService
     self.drivingService = dependencies.drivingRouteService
+    self.transitService = dependencies.transitRouteService
     self.regions = dependencies.regionSearchService
     self.places = dependencies.placeSearchService
     self.destination = destination
@@ -364,6 +369,8 @@ struct WalkingRouteDetails {
   let steps: [WalkingInstruction]
   /// 보행자용 회전을 추정하지 않고 서버에서 받은 운전 안내만 표시한다.
   let drivingGuides: [DrivingDetails.Guide]
+  /// 탑승과 환승 도보를 포함하는 대중교통 구간이다.
+  let transitSteps: [TransitDetails.Step]
 
   /// 지도에 표시한 경로로 실시간 안내와 동일한 순서의 이동 동작을 계산한다.
   ///
@@ -378,7 +385,13 @@ struct WalkingRouteDetails {
     self.destination = destination
     /// 이동 수단과 시간, 거리를 합친 기본 문구다.
     let base = Self.summary(for: route, mode: mode)
-    if mode == .driving {
+    self.transitSteps = route.transit?.steps ?? []
+    if mode == .transit {
+      self.steps = []
+      self.drivingGuides = []
+      self.summary = base + "\n" + (route.transit?.costSummary ?? "요금 정보 없음")
+        + "\n점선은 정류장과 출발·도착 지점을 잇는 직선입니다."
+    } else if mode == .driving {
       self.steps = []
       self.drivingGuides = route.driving?.guides ?? []
       /// 서버가 제공한 요금만 원 단위로 표시한다.

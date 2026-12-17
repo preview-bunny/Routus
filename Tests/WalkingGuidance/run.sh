@@ -11,6 +11,9 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Shared/Services/ServiceProtocols.swift Services/URLSessionPlaceSearchService.swift \
   Services/Location/WalkingLocationTracker.swift \
   Services/Kakao/{KakaoWalkingRouteService,KakaoDrivingRouteService}.swift \
+  Services/Kakao/KakaoTransitRouteService.swift \
+  Features/MainMap/WalkingRoutePreview.swift Shared/Extensions/PlaceFormatters.swift \
+  Features/WalkingDirections/TransitDetails+Presentation.swift \
   Features/PlaceDetail/{PlacesDetail,PlaceDetailViewModel}.swift \
   Features/RecommendationsFavorites/Recommendations/RecommendationResultsPage.swift \
   Features/RecommendationsFavorites/Recommendations/QuickSearchConditionsViewModel.swift \

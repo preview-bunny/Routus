@@ -2,6 +2,10 @@ import UIKit
 
 /// 카카오맵에서 출발지와 도착지를 편집하고 이동 수단별 경로를 확인합니다.
 final class WalkingDirectionsViewController: UIViewController {
+  /// 지도 전체를 덮는 대중교통 후보 목록이다.
+  @IBOutlet private weak var transitList: TransitRouteListView!
+  /// 선택한 경로에서 다시 목록으로 돌아가는 버튼이다.
+  @IBOutlet private weak var transitPicker: UIButton!
   /// 같은 두 지점 사이에서 이동 수단을 선택한다.
   @IBOutlet private weak var transportControl: UISegmentedControl!
   /// 출발지와 도착지 주소를 담는 카드입니다.
@@ -11,6 +15,10 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 상세 화면에서 선택하거나 직접 입력한 도착지를 표시합니다.
   @IBOutlet private weak var destinationField: UITextField!
 
+  /// 대중교통 후보가 없을 때 지도 대신 보여 주는 도보 전환 안내다.
+  @IBOutlet private weak var transitEmptyView: UIStackView!
+  /// 지도와 함께 표시하거나 숨기는 위치 및 확대 조작 영역이다.
+  @IBOutlet private weak var mapControls: UIStackView!
   /// 카카오맵을 배경에 표시하는 영역입니다.
   @IBOutlet private weak var mapView: UIView!
   /// 경로 상세와 안내 시작 버튼을 담는 하단 영역입니다.
@@ -88,6 +96,13 @@ final class WalkingDirectionsViewController: UIViewController {
       self.configure(dependencies: AppDependencies(), destination: nil)
     }
     self.styleScreen()
+    self.transitList.onSelect = { [weak self] index in
+      self?.selectTransitRoute(at: index)
+    }
+    self.transitEmptyView.tintColor = DirectionsPalette.textGreen
+    self.transitPicker.tintColor = DirectionsPalette.textGreen
+    self.transitPicker.configuration?.titleLineBreakMode = .byWordWrapping
+    self.transitPicker.configuration?.titleAlignment = .center
     self.transportControl.selectedSegmentTintColor = DirectionsPalette.buttonGreen
     self.transportControl.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
     self.startButton.isEnabled = self.canStartGuidance
@@ -534,6 +549,10 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 지도에 표시된 경로를 재사용하고 조회 실패 후에는 경로를 다시 요청한다.
   @IBAction private func showRouteDetails() {
     guard self.presentedViewController == nil else { return }
+    if self.viewModel.preview.mode == .transit, self.viewModel.preview.route == nil {
+      self.openTransitList()
+      return
+    }
     guard let cached = self.viewModel.preview.entry,
       let route = self.viewModel.preview.route else {
       self.loadRoute(showDetails: true)
@@ -564,6 +583,14 @@ final class WalkingDirectionsViewController: UIViewController {
     let from = self.originField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     /// 공백을 제외한 목적지입니다.
     let to = self.destinationField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    self.setTransitEmpty(false)
+    self.transitPicker.isHidden = true
+    self.transitList.isHidden = true
+    self.detailsButton.configuration?.title = "경로 상세"
+    if self.viewModel.preview.mode == .transit {
+      self.detailsButton.configuration?.title = "경로 선택"
+      self.transitList.beginLoading(from: from, to: to)
+    }
     self.detailsButton.configuration?.subtitle = nil
     self.performRequest(indicator: self.detailsButton, showDetails: showDetails) {
       do {
@@ -586,7 +613,7 @@ final class WalkingDirectionsViewController: UIViewController {
           origin: entry.origin,
           destination: entry.destination.coordinate,
           points: nil,
-          isDriving: self.viewModel.preview.mode == .driving
+          mode: self.viewModel.preview.mode
         )
         self.map.apply(self.content)
         if self.viewModel.selectedEndpoints != nil { self.showOverview() }
@@ -597,26 +624,99 @@ final class WalkingDirectionsViewController: UIViewController {
           route = try await self.viewModel.preview.load(using: self.viewModel.routeService)
         } catch {
           try Task.checkCancellation()
+          self.transitList.isHidden = true
+          if self.viewModel.preview.mode == .transit, error as? ServiceError == .noRoute {
+            self.setTransitEmpty(true)
+            return
+          }
           self.showOverview()
           self.showRouteFailure(error, showDetails: showDetails)
           return
         }
         try Task.checkCancellation()
-        if self.viewModel.preview.mode != .walking {
-          self.detailsButton.configuration?.subtitle = WalkingRouteDetails.summary(
-            for: route,
-            mode: self.viewModel.preview.mode
-          )
+        if self.viewModel.preview.mode == .transit {
+          self.showOverview()
+          self.openTransitList()
+          return
         }
-        self.content.route?.points = route.coordinates
-        self.map.apply(self.content)
-        self.showOverview()
+        self.renderPreview(route)
         if showDetails { self.showRouteDetails() }
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
         try Task.checkCancellation()
+        self.transitList.isHidden = true
         self.choose(field: field, candidates: candidates, showDetails: showDetails)
       }
     }
+  }
+
+  /// 주소와 이동 수단 탭을 유지한 채 지도 영역만 결과 없음 안내로 교체한다.
+  ///
+  /// - Parameter isEmpty: 대중교통 조회 결과에 경로가 없으면 참이다.
+  private func setTransitEmpty(_ isEmpty: Bool) {
+    self.transitEmptyView.isHidden = !isEmpty
+    self.mapView.isHidden = isEmpty
+    self.mapControls.isHidden = isEmpty
+    self.routePanel.isHidden = isEmpty
+    if isEmpty {
+      UIAccessibility.post(notification: .screenChanged, argument: self.transitEmptyView)
+    }
+  }
+
+  /// 선택한 경로로 요약, 지도와 목록 버튼을 한 번에 갱신한다.
+  ///
+  /// - Parameter route: 미리보기에 선택된 경로다.
+  private func renderPreview(_ route: WalkingRoute) {
+    /// 현재 화면에 유효한 경로 후보와 이동 수단이다.
+    let preview = self.viewModel.preview
+    if preview.mode != .walking {
+      self.detailsButton.configuration?.subtitle = WalkingRouteDetails.summary(
+        for: route,
+        mode: preview.mode
+      )
+    }
+    if let transit = route.transit {
+      self.transitPicker.isHidden = false
+      self.transitPicker.configuration?.title = "경로 목록 · " + transit.lines
+      self.transitPicker.configuration?.subtitle = transit.costSummary
+      self.detailsButton.configuration?.title = "경로 상세"
+    }
+    self.content.route?.points = route.coordinates
+    self.map.apply(self.content)
+    self.showOverview()
+  }
+
+  /// 기존 후보가 있으면 추가 호출 없이 전체 화면 목록을 다시 연다.
+  @IBAction private func openTransitList() {
+    /// 현재 지점에 대응하는 후보와 선택 상태다.
+    let preview = self.viewModel.preview
+    guard preview.mode == .transit else { return }
+    guard !preview.options.isEmpty else {
+      self.loadRoute(showDetails: false)
+      return
+    }
+    self.transitList.show(preview.options, selectedIndex: preview.selectedIndex)
+  }
+
+  /// 조회 중에는 요청을 취소하고 이미 선택한 경로가 있으면 그대로 유지한다.
+  @IBAction private func closeTransitList() {
+    self.cancelRequest()
+    self.transitList.isHidden = true
+    UIAccessibility.post(notification: .screenChanged, argument: self.transportControl)
+  }
+
+  /// 탭의 행에 해당하는 원본 경로만 지도에 표시한다.
+  ///
+  /// - Parameter index: 서버가 제공한 전체 후보에서의 순번이다.
+  private func selectTransitRoute(at index: Int) {
+    /// 이동 수단이 바뀌기 전의 후보를 적용하지 않도록 확인한다.
+    let preview = self.viewModel.preview
+    guard preview.mode == .transit, preview.options.indices.contains(index) else { return }
+    preview.chooseRoute(at: index)
+    self.transitList.isHidden = true
+    _ = self.viewModel.restoreRouteView()
+    self.renderLocateButton()
+    self.renderPreview(preview.options[index])
+    UIAccessibility.post(notification: .screenChanged, argument: self.transitPicker)
   }
 
   /// 경로 조회만 실패했을 때 동일한 좌표로 다시 조회하거나 상세로 복귀한다.
@@ -671,7 +771,7 @@ final class WalkingDirectionsViewController: UIViewController {
       bottom: self.mapView.bounds.maxY - panel.minY + 24,
       side: WalkingViewport.pinMargin,
       controlsWidth: max(0, self.mapView.bounds.maxX - buttonFrame.minX),
-      isDriving: route.isDriving
+      mode: route.mode
     )
     self.map.fit(viewport)
   }
@@ -760,6 +860,7 @@ final class WalkingDirectionsViewController: UIViewController {
         try await work()
       } catch {
         guard !Task.isCancelled else { return }
+        self.transitList.isHidden = true
         switch error {
         case WalkingDirectionsViewModel.InputError.notFound(let field):
           self.showMessage("\(field.rawValue) 주소나 장소명을 확인해 주세요.")
