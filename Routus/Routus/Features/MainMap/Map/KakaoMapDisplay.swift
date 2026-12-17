@@ -54,13 +54,6 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     /// 마커 탭과 지도 탭이 연달아 들어오면 마커 탭을 우선하기 위해 기다리는 시간.
     static let blankTapDelay: TimeInterval = 0.15
 
-    /// 장소와 길찾기 핀 에셋의 한 변 길이(포인트)다.
-    static let pinAssetSide: CGFloat = 44
-    /// 선택한 장소 핀의 한 변 길이(포인트)다.
-    static let selectedPlacePinSide: CGFloat = 54
-    /// 에셋의 핀 끝 높이를 전체 이미지 높이로 나눈 값이다.
-    static let pinTipRatio: CGFloat = 38.5 / Metric.pinAssetSide
-
     /// 길찾기 핀과 연결선을 담는 이미지의 높이(포인트)다.
     static let routePinHeight: CGFloat = 54
     /// 길찾기 핀이 지도 좌표와 만나는 이미지의 높이(포인트)다.
@@ -561,40 +554,16 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     /// 마커 스타일과 레이어를 관리하는 레이블 관리자.
     let labelManager = map.getLabelManager()
 
-    self.addPoiStyle(
-      Identifier.markerStyle,
-      image: MapMarkerImageFactory.pin(color: Palette.marker, pointSize: 34),
-      anchor: CGPoint(x: 0.5, y: 0.9),
-      to: labelManager
-    )
-    self.addPoiStyle(
-      Identifier.selectedMarkerStyle,
-      image: MapMarkerImageFactory.pin(color: Palette.selectedMarker, pointSize: 46),
-      anchor: CGPoint(x: 0.5, y: 0.9),
-      to: labelManager
-    )
-
-    for pin in MapPlacePin.allCases {
-      /// 카테고리별로 앱에 등록된 마커 핀 이미지다.
-      let asset = UIImage(named: pin.rawValue)
+    /// 기본 핀과 카테고리별 핀을 같은 방식으로 등록한다.
+    let pins: [MapPlacePin?] = [nil] + MapPlacePin.allCases
+    for pin in pins {
       for isSelected in [false, true] {
-        /// 선택 상태에 맞춰 표시할 핀 이미지의 한 변 길이(포인트)다.
-        let side = isSelected ? Metric.selectedPlacePinSide : Metric.pinAssetSide
-        /// 마커에 사용할 이미지 크기(포인트)다.
-        let size = CGSize(width: side, height: side)
-        /// 카카오맵에 전달할 마커 이미지다.
-        let image = asset.map { pinImage in
-          UIGraphicsImageRenderer(size: size).image { _ in
-            pinImage.draw(in: CGRect(origin: .zero, size: size))
-          }
-        } ?? MapMarkerImageFactory.pin(
-          color: isSelected ? Palette.selectedMarker : Palette.marker,
-          pointSize: isSelected ? 46 : 34
-        )
+        /// 선택 상태에 맞춘 장소 이미지와 핀 끝의 상대 위치다.
+        let marker = MapMarkerImageFactory.placeMarker(pin: pin, isSelected: isSelected)
         self.addPoiStyle(
           self.placeStyleID(pin: pin, isSelected: isSelected),
-          image: image,
-          anchor: CGPoint(x: 0.5, y: asset == nil ? 0.9 : Metric.pinTipRatio),
+          image: marker.image,
+          anchor: marker.anchor,
           to: labelManager
         )
       }
@@ -737,13 +706,13 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     let anchor = CGPoint(x: centerX - offset, y: Metric.routePinAnchorY)
 
     /// 핀 에셋의 한 변 길이(포인트)다.
-    let side = Metric.pinAssetSide
+    let side = MapMarkerImageFactory.pinAssetSide
     /// 연결선의 높이를 고려한 핀 끝의 세로 위치(포인트)다.
     let tipY = anchor.y - (offset == 0 ? 0 : Metric.routePinConnectorHeight)
     /// 핀 끝을 지도 좌표 또는 연결선 시작점에 맞춘 이미지 영역이다.
     let imageRect = CGRect(
       x: centerX - side / 2,
-      y: tipY - side * Metric.pinTipRatio,
+      y: tipY - side * MapMarkerImageFactory.pinTipRatio,
       width: side,
       height: side
     )
@@ -850,12 +819,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     DispatchQueue.main.asyncAfter(deadline: .now() + Metric.blankTapDelay, execute: workItem)
   }
 
-  /// 검색 결과 마커에 쓰는 색상을 모아 둔다.
+  /// 길찾기 핀에 쓰는 색상을 모아 둔다.
   private enum Palette {
-    /// 일반 장소 마커 색.
-    static let marker = UIColor(red: 0.29, green: 0.50, blue: 0.22, alpha: 1)
-    /// 선택된 장소의 마커 색이다.
-    static let selectedMarker = UIColor(red: 0.89, green: 0.35, blue: 0.20, alpha: 1)
     /// 출발 핀의 연결선과 대체 이미지에 적용할 색이다.
     static let departurePin = UIColor(red: 0.09, green: 0.55, blue: 0.3, alpha: 1)
   }
