@@ -12,6 +12,8 @@ from backend import lambda_function
 
 
 CENTER = {"latitude": 37.544628, "longitude": 127.055983}
+GANGNAM_CENTER = {"latitude": 37.49795, "longitude": 127.02762}
+DEMO_DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "places.json"
 RECOMMENDATION = {"activityName": "전시 관람", "reason": "테스트 추천 이유입니다."}
 
 
@@ -32,7 +34,6 @@ class PlaceSearchTests(unittest.TestCase):
         self.addCleanup(patches.close)
         patches.enter_context(patch.dict("os.environ", {
             "PLACES_S3_BUCKET": "test-places",
-            "PLACES_S3_KEY": "demo/seongsu.json",
             "GEMINI_API_KEY": "test-key",
             "KAKAO_REST_API_KEY": "test-route-key",
         }, clear=True))
@@ -49,6 +50,7 @@ class PlaceSearchTests(unittest.TestCase):
         self.weather_code = 0
         self.weather_error = None
         self.walking_times = {}
+        self.walking_longitudes = {}
         self.search_center = CENTER
 
     def open_upstream(self, request, *, timeout):
@@ -71,8 +73,10 @@ class PlaceSearchTests(unittest.TestCase):
             query = parse_qs(url.query)
             self.assertEqual(query["start_y"], [str(self.search_center["latitude"])])
             self.assertEqual(query["start_x"], [str(self.search_center["longitude"])])
-            self.assertEqual(query["end_x"], [str(CENTER["longitude"])])
-            seconds = self.walking_times[float(query["end_y"][0])]
+            destination_latitude = float(query["end_y"][0])
+            destination_longitude = self.walking_longitudes.get(destination_latitude, CENTER["longitude"])
+            self.assertEqual(query["end_x"], [str(destination_longitude)])
+            seconds = self.walking_times[destination_latitude]
             if isinstance(seconds, Exception):
                 raise seconds
             return io.StringIO(json.dumps({
@@ -112,7 +116,7 @@ class PlaceSearchTests(unittest.TestCase):
         self.search_center = request["center"]
         result = lambda_function.lambda_handler({"body": json.dumps(request)}, context)
 
-        self.s3.get_object.assert_called_once_with(Bucket="test-places", Key="demo/seongsu.json")
+        self.s3.get_object.assert_called_once_with(Bucket="test-places", Key="demo/places.json")
         return result
 
     def search(self, local_time, data, **fields):
@@ -160,8 +164,7 @@ class PlaceSearchTests(unittest.TestCase):
                 self.upstream.assert_not_called()
 
     def test_demo_suggested_keywords_return_expected_places_at_seongsu_station(self):
-        data_path = Path(__file__).resolve().parents[1] / "data" / "seongsu.json"
-        data = json.loads(data_path.read_text(encoding="utf-8"))
+        data = json.loads(DEMO_DATA_PATH.read_text(encoding="utf-8"))
         filters = {"maxDistanceMeters": 500}
         for label, typed, count, included, excluded in (
             ("맛집", " 맛집 ", 18, "mock-seongsu-restaurant-001", "mock-seongsu-restaurant-002"),
@@ -177,6 +180,43 @@ class PlaceSearchTests(unittest.TestCase):
                 self.assertIn(included, identifiers)
                 self.assertNotIn(excluded, identifiers)
                 self.upstream.assert_not_called()
+
+    def test_demo_searches_stay_within_the_selected_station(self):
+        data = json.loads(DEMO_DATA_PATH.read_text(encoding="utf-8"))
+        places_by_id = {place["id"]: place for place in data["places"]}
+        for center, area_id, nearby_count, cafe_count in (
+            (CENTER, "seongsu", 301, 50),
+            (GANGNAM_CENTER, "gangnam", 30, 5),
+        ):
+            with self.subTest(area=area_id):
+                nearby = self.search("2026-12-18T15:00", data, mode="nearby", center=center)
+                cafes = self.search(
+                    "2026-12-18T15:00", data, mode="keyword", center=center,
+                    keyword="카페", filters={"maxDistanceMeters": 500},
+                )
+                self.assertEqual(len(nearby), nearby_count)
+                self.assertEqual(len(cafes), cafe_count)
+                self.assertTrue(all(places_by_id[result["id"]]["areaId"] == area_id
+                                    for result in nearby + cafes))
+                self.assertTrue(all(result["distanceMeters"] <= 500 for result in nearby + cafes))
+                self.upstream.assert_not_called()
+
+    def test_gangnam_thirty_minutes_uses_gangnam_as_the_walking_origin(self):
+        data = json.loads(DEMO_DATA_PATH.read_text(encoding="utf-8"))
+        cafe = next(place for place in data["places"] if place["id"] == "mock-gangnam-cafe-001")
+        latitude = cafe["latitude"]
+        self.walking_longitudes[latitude] = cafe["longitude"]
+        for seconds, expected_ids in ((900, [cafe["id"]]), (901, [])):
+            with self.subTest(walking_seconds=seconds):
+                self.walking_times[latitude] = seconds
+                lambda_function.walking_route_cache.clear()
+                places = self.search(
+                    "2026-12-18T15:00", data, center=GANGNAM_CENTER, keyword=cafe["name"],
+                    filters={"maxDistanceMeters": 500},
+                    recommendationPreferences={"availableTime": "30_minutes"},
+                )
+                self.assertEqual([place["id"] for place in places], expected_ids)
+                self.assertEqual(bool(self.gemini_inputs), bool(expected_ids))
 
     def test_suggested_keyword_filters_only_apply_to_keyword_search(self):
         data = {"places": [

@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 
 
-DEFAULT_DATA_PATH = Path(__file__).with_name("data") / "seongsu.json"
+DEFAULT_DATA_PATH = Path(__file__).with_name("data") / "places.json"
 WEEKDAYS = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
 SEARCH_TAGS = {"food_pick", "date_spot", "indoor_activity"}
 CLOCK_TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"

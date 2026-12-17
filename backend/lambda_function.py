@@ -23,7 +23,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 LOGGER = logging.getLogger(__name__)
 EARTH_RADIUS_METERS = 6_371_008.8
 DEFAULT_NEARBY_RADIUS_METERS = 500
-DEFAULT_PLACES_S3_KEY = "demo/seongsu.json"
+DEFAULT_PLACES_S3_KEY = "demo/places.json"
 WEATHER_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 WEATHER_TIMEOUT_SECONDS = 2
 RAIN_WEATHER_CODES = frozenset({51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82})
