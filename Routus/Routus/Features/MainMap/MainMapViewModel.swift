@@ -137,7 +137,7 @@ final class MainMapViewModel {
     switch self.searchState {
     case let .results(_, response):
       return response.recommendationUnavailable
-    case .failed(_, .some(_)):
+    case .failed(_, .some(_), _):
       return self.lastSuccess?.response.recommendationUnavailable == true
     default:
       return false
@@ -160,9 +160,9 @@ final class MainMapViewModel {
     switch self.searchState {
     case let .results(_, response):
       return response.places
-    case let .failed(_, previousResults):
+    case let .failed(_, previousResults, _):
       return previousResults ?? []
-    case .idle, .loading, .empty:
+    case .idle, .loading, .empty, .walkingEvaluationIncomplete:
       return []
     }
   }
@@ -172,7 +172,7 @@ final class MainMapViewModel {
     switch self.searchState {
     case let .results(mode, _):
       return mode
-    case .failed(_, .some(_)):
+    case .failed(_, .some(_), _):
       return self.lastSuccess?.request.mode
     default:
       return nil
@@ -186,7 +186,7 @@ final class MainMapViewModel {
 
   /// 실패 후 이전 검색 결과를 보여주는 중인지 여부.
   var isShowingPreviousResults: Bool {
-    if case let .failed(_, previous) = self.searchState {
+    if case let .failed(_, previous, _) = self.searchState {
       return previous != nil
     }
     return false
@@ -227,7 +227,12 @@ final class MainMapViewModel {
       return .loading
     case let .empty(mode):
       return .empty(mode: mode)
-    case let .failed(_, previous):
+    case .walkingEvaluationIncomplete:
+      return .walkingEvaluationIncomplete
+    case let .failed(_, previous, walkingRouteUnavailable):
+      if walkingRouteUnavailable {
+        return .walkingRouteUnavailable(hasPreviousResults: previous != nil)
+      }
       return .failed(
         message: self.lastErrorMessage ?? "검색 결과를 불러오지 못했어요",
         hasPreviousResults: previous != nil
@@ -429,7 +434,7 @@ final class MainMapViewModel {
 
   /// 실패한 검색을 같은 입력으로 다시 보낸다.
   func retrySearch() {
-    guard case let .failed(request, _) = self.searchState else {
+    guard case let .failed(request, _, _) = self.searchState else {
       return
     }
     self.submitSearch(request)
@@ -762,7 +767,9 @@ final class MainMapViewModel {
     self.searchTask = nil
     self.resultsScrollOffset = 0
     if response.places.isEmpty {
-      self.searchState = .empty(mode: request.mode)
+      self.searchState = request.mode == .conditions && response.walkingEvaluationIncomplete
+        ? .walkingEvaluationIncomplete
+        : .empty(mode: request.mode)
       self.lastSuccess = nil
       self.isSheetOpen = false
     } else {
@@ -791,12 +798,23 @@ final class MainMapViewModel {
     } else {
       previous = nil
     }
-    if let searchError = error as? PlaceSearchError, case .endpointUnavailable = searchError {
+    /// 서버 오류가 도보 시간 확인 실패를 뜻하는지 나타낸다.
+    let walkingRouteUnavailable: Bool
+    switch error as? PlaceSearchError {
+    case .walkingRouteUnavailable:
+      walkingRouteUnavailable = true
+    case .endpointUnavailable:
+      walkingRouteUnavailable = false
       self.lastErrorMessage = "추천 서버 주소를 확인해 주세요."
-    } else {
+    default:
+      walkingRouteUnavailable = false
       self.lastErrorMessage = (error as? ServiceError)?.userMessage
     }
-    self.searchState = .failed(request: request, previousResults: previous)
+    self.searchState = .failed(
+      request: request,
+      previousResults: previous,
+      walkingRouteUnavailable: walkingRouteUnavailable
+    )
     self.isSheetOpen = previous != nil
     self.notify()
   }

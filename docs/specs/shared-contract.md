@@ -40,7 +40,7 @@ protocol FavoritesStore {
 | `PlaceSearchMode` | `.keyword`, `.conditions`, `.nearby`. |
 | `SearchFilters` | `maxDistanceMeters: Int?`, `maxBudgetKRWPerPerson: Int?`. 거리와 예산은 각각 미터와 원 단위. |
 | `RecommendationPreferences` | `availableTime: String?`, `activityTypes: [String]?`. 조건 검색에서 선택한 값만 전송. |
-| `PlaceSearchResponse` | `places: [Place]`, `recommendationUnavailable: Bool`. 서버 순서를 유지하며 추천 활동 없이 장소만 표시할지 구분. |
+| `PlaceSearchResponse` | `places: [Place]`, `recommendationUnavailable: Bool`, `walkingEvaluationIncomplete: Bool`. 서버 순서, 추천 생성 여부, 도보 평가를 끝내지 못한 후보가 있는지 전달. |
 | `Place` | `id: String`, `name: String`, `category: String`, `coordinate: Coordinate`, `distanceMeters: Int?`, `details: PlaceDetails?`, `recommendation: Recommendation?`. |
 | `PlaceDetails` | `address: String?`, `summary: String?`, `imageURL: URL?`, `rating: Double?`, `reviewCount: Int?`, `openingHoursText: String?`, `priceKRWPerPerson: Int?`. |
 | `Recommendation` | `activityName: String`, `reason: String`, `estimatedDurationSeconds: Int?`, `estimatedCostKRWPerPerson: Int?`. |
@@ -49,7 +49,7 @@ protocol FavoritesStore {
 
 ## 검색과 경로 상태
 
-- 검색 상태는 `SearchState.idle`, `.loading(request:)`, `.results(mode:places:)`, `.empty(mode:)`, `.failed(request:previousResults:)`를 기준으로 합니다. `request`는 `PlaceSearchRequest`, `mode`는 `PlaceSearchMode`, `places`는 `[Place]`, `previousResults`는 같은 지역의 이전 `[Place]?`입니다. 지도와 시트는 같은 배열을 사용합니다. 위치 확보 실패는 검색 요청 전 안내로 표시합니다. 최신 요청만 반영하며 재시도는 실패한 요청 값을 사용합니다.
+- 검색 상태는 `SearchState.idle`, `.loading(request:)`, `.results(mode:response:)`, `.empty(mode:)`, `.walkingEvaluationIncomplete`, `.failed(request:previousResults:walkingRouteUnavailable:)`를 기준으로 합니다. 지도와 시트는 같은 결과 배열을 사용합니다. 위치 확보 실패는 검색 요청 전 안내로 표시합니다. 최신 요청만 반영하며 재시도는 실패한 요청 값을 사용합니다.
 
 - `WalkingRouteState`는 `.idle`, `.loading(origin:destination:)`, `.loaded(origin:destination:route:)`, `.failed(origin:destination:)`를 사용합니다. `origin`은 `Coordinate`, `destination`은 `Place`, `route`는 `WalkingRoute`입니다. 안내 종료 시 늦게 도착한 응답을 무시하고 `MapBrowsingSnapshot`으로 복귀합니다. 스냅샷에는 적용 지역·검색 입력, 표시 중이던 결과와 순서, 지도 중심·확대, 탐색 요소 표시 여부, 시트 열림 여부와 스크롤 위치를 보관합니다.
 
