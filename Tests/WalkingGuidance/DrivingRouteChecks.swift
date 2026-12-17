@@ -23,9 +23,12 @@ extension Checks {
     let route = try await self.drivingRoute("""
       {"routes":[{"result_code":0,"summary":{"duration":120,"distance":550,
         "fare":{"taxi":4500,"toll":0}},"sections":[
-        {"roads":[{"vertexes":[127,37.0001,127,37.003]},
-                  {"vertexes":[127,37.003,127.003,37.0021]}],
-         "guides":[{"distance":315,"guidance":"우회전"}]}]}]}
+        {
+          "roads":[
+            {"vertexes":[127,37.0001,127,37.003]},
+            {"vertexes":[127,37.003,127.003,37.0021]}
+          ],
+          "guides":[{"distance":315,"guidance":"우회전"}]}]}]}
       """)
     try check(route.distanceMeters == 550 && route.expectedTravelTimeSeconds == 120, "단위")
     try check(route.driving?.toll == 0 && route.driving?.taxi == 4500, "요금")
