@@ -35,6 +35,11 @@
 <constraints>
 <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="PlaceSearchBarHeight"/>
 </constraints>
+<userDefinedRuntimeAttributes>
+<userDefinedRuntimeAttribute type="color" keyPath="searchTextField.backgroundColor">
+<color key="value" systemColor="systemBackgroundColor"/>
+</userDefinedRuntimeAttribute>
+</userDefinedRuntimeAttributes>
 </searchBar>
 <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" keyboardDismissMode="interactive" translatesAutoresizingMaskIntoConstraints="NO" id="q2u-10-H37">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
@@ -358,6 +363,7 @@
 <resources>
 <image name="chevron.left" catalog="system" width="128" height="128"/>
 <systemColor name="labelColor"><color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/></systemColor>
+<systemColor name="systemBackgroundColor"><color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/></systemColor>
 <image name="chevron.right" catalog="system" width="128" height="128"/>
 <image name="clock" catalog="system" width="128" height="128"/>
 <namedColor name="BackgroundCream"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
