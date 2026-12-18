@@ -136,7 +136,7 @@ extension KakaoTransitRouteService: RouteOptionsService {
   ///
   /// - Parameter route: 서버에서 받은 후보 하나다.
   /// - Returns: 지도에 표시할 경로이며 유효하지 않으면 nil이다.
-  private static func convert(_ route: TransitResponse.Route) -> WalkingRoute? {
+  nonisolated private static func convert(_ route: TransitResponse.Route) -> WalkingRoute? {
     /// 경로 전체에 대한 서버 요약이다.
     let summary = route.properties
     guard summary.totalDistance > 0, summary.totalTime > 0,

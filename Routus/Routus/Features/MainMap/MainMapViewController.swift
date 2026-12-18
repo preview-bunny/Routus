@@ -832,7 +832,7 @@ final class MainMapViewController: UIViewController {
     label.numberOfLines = 0
     label.textAlignment = .center
     label.textColor = .secondaryLabel
-    label.font = .preferredFont(forTextStyle: .footnote)
+    label.font = AppFont.preferred(.footnote)
     label.adjustsFontForContentSizeCategory = true
     self.mapContainerView.addSubview(label)
     NSLayoutConstraint.activate(

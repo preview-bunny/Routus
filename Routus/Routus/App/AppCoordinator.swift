@@ -86,7 +86,7 @@ final class AppCoordinator {
     return controllers[tab.rawValue] as? UINavigationController
   }
 
-  /// 탭마다 제목과 아이콘을 설정한다.
+  /// 탭의 아이콘과 탭 및 내비게이션 제목의 글꼴을 설정한다.
   private func configureTabBarItems() {
     /// 탭과 기본·선택 아이콘 이름 묶음이다.
     let items: [(Tab, String, String)] = [
@@ -95,11 +95,30 @@ final class AppCoordinator {
       (.my, "person", "person.fill")
     ]
     for (tab, symbol, selectedSymbol) in items {
-      self.navigationController(for: tab)?.tabBarItem = UITabBarItem(
+      /// 탭의 내비게이션 바와 탭 항목을 관리하는 화면이다.
+      guard let navigation = self.navigationController(for: tab) else { continue }
+      navigation.navigationBar.titleTextAttributes = [
+        .font: AppFont.font(size: 17, weight: .semibold)
+      ]
+      navigation.navigationBar.largeTitleTextAttributes = [
+        .font: AppFont.font(size: 34, weight: .bold)
+      ]
+
+      /// 아이콘과 현지화된 제목을 표시하는 탭 항목이다.
+      let item = UITabBarItem(
         title: nil,
         image: UIImage(systemName: symbol),
         selectedImage: UIImage(systemName: selectedSymbol)
       )
+      item.setTitleTextAttributes(
+        [.font: AppFont.font(size: 10, weight: .regular)],
+        for: .normal
+      )
+      item.setTitleTextAttributes(
+        [.font: AppFont.font(size: 10, weight: .semibold)],
+        for: .selected
+      )
+      navigation.tabBarItem = item
     }
     self.updateTabBarTitles()
   }

@@ -7,7 +7,7 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 선택한 경로에서 다시 목록으로 돌아가는 버튼이다.
   @IBOutlet private weak var transitPicker: UIButton!
   /// 같은 두 지점 사이에서 이동 수단을 선택한다.
-  @IBOutlet private weak var transportControl: UISegmentedControl!
+  @IBOutlet private weak var transportControl: RoutusSegmentedControl!
   /// 출발지와 도착지 주소를 담는 카드입니다.
   @IBOutlet private weak var addressCard: UIView!
   /// 현재 위치나 직접 입력한 출발지를 표시합니다.
@@ -104,7 +104,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.transitPicker.configuration?.titleLineBreakMode = .byWordWrapping
     self.transitPicker.configuration?.titleAlignment = .center
     self.transportControl.selectedSegmentTintColor = DirectionsPalette.buttonGreen
-    self.transportControl.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+    self.transportControl.setTitleColor(.white, for: .selected)
     self.startButton.isEnabled = self.canStartGuidance
     self.originField.text = WalkingDirectionsViewModel.currentLocation
     self.originField.accessibilityLabel = "출발지"
