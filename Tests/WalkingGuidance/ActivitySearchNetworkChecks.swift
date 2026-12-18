@@ -13,6 +13,8 @@ nonisolated final class ActivitySearchStub: URLProtocol, @unchecked Sendable {
     var request: URLRequest?
     /// 스트림에서 읽어 둔 원본 JSON이다.
     var body: Data?
+    /// 취소 검사에서는 전송 시작을 알린 후 응답을 보류한다.
+    var pending: AsyncStream<Void>.Continuation?
   }
 
   /// URLProtocol 콜백과 검사 코드의 동시 접근을 막는다.
@@ -52,7 +54,7 @@ nonisolated final class ActivitySearchStub: URLProtocol, @unchecked Sendable {
     }
   }
 
-  /// 요청을 캡처하고 고정된 HTTP 결과를 돌려준다.
+  /// 요청을 기록하고 취소 검사 외에는 고정된 HTTP 결과를 돌려준다.
   override func startLoading() {
     do {
       /// 요청 스트림은 이 시점에 한 번만 읽을 수 있다.
@@ -62,6 +64,10 @@ nonisolated final class ActivitySearchStub: URLProtocol, @unchecked Sendable {
         state.request = self.request
         state.body = body
         return state
+      }
+      if let pending = fixture.pending {
+        pending.yield()
+        return
       }
       guard let url = self.request.url,
             let response = HTTPURLResponse(
@@ -78,7 +84,7 @@ nonisolated final class ActivitySearchStub: URLProtocol, @unchecked Sendable {
     }
   }
 
-  /// 즉시 응답하므로 중지할 외부 작업은 없다.
+  /// 모의 응답에는 중지할 외부 작업이 없다.
   override func stopLoading() {}
 }
 
@@ -233,6 +239,168 @@ extension Checks {
       } catch PlaceSearchError.invalidRequest {
         try check(ActivitySearchStub.exchange.withLock { $0.request == nil }, "요청 전 차단")
       }
+    }
+  }
+
+  /// 앱에 포함된 공통 사례의 HTTP 상태와 본문을 읽는다.
+  ///
+  /// - Parameter id: 응답 사례 식별자.
+  /// - Returns: 세션에 전달할 모의 응답.
+  /// - Throws: 리소스가 없거나 사례 형식이 잘못되면 실패한다.
+  private static func activityFixture(_ id: String) throws -> ActivitySearchStub.Exchange {
+    guard let url = Bundle.main.url(forResource: "recommendation-cases", withExtension: "json") else {
+      throw Failure(description: "공통 사례 파일 누락")
+    }
+    /// 원본 사례는 앱 번들에서 읽어 서비스에 HTTP 본문으로 전달한다.
+    let data = try Data(contentsOf: url)
+    guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let cases = root["cases"] as? [[String: Any]],
+          let item = cases.first(where: { $0["id"] as? String == id }),
+          let status = item["status"] as? Int,
+          let body = item["body"] as? [String: Any] else {
+      throw Failure(description: "공통 사례 해석 실패 \(id)")
+    }
+    return .init(status: status, data: try JSONSerialization.data(withJSONObject: body))
+  }
+
+  /// 같은 요청으로 정상·대체·도보 일부 미확인·빈 결과를 구분한다.
+  ///
+  /// - Throws: 독립적인 상태나 순위와 활동 값이 유실되면 실패한다.
+  static func checkActivityNetworkResults() async throws {
+    /// 각 사례의 결과 수, 대체 여부, 미평가 후보 존재 여부다.
+    let cases = [
+      ("saved", 1, false, false), ("empty", 0, false, false),
+      ("fallback", 1, true, false), ("partial", 1, false, true),
+      ("incomplete", 0, false, true), ("partialFallback", 1, true, true)
+    ]
+    for (id, count, fallback, incomplete) in cases {
+      /// 목록 대체와 도보 미평가가 동시에 발생할 수 있다.
+      let response = try await self.sendActivitySearch(
+        .init(availableMinutes: 30, deadline: self.searchDeadline),
+        fixture: self.activityFixture(id)
+      )
+      try check(response.places.count == count, id)
+      try check(response.recommendationUnavailable == fallback, id)
+      try check(response.walkingEvaluationIncomplete == incomplete, id)
+      if count == 0 { continue }
+      guard let activity = response.places.first?.recommendation else {
+        throw Failure(description: "활동 누락 \(id)")
+      }
+      try check(activity.activityID == "mock-seongsu-cafe-001:rest:0", id)
+      try check(activity.rank == 1 && (activity.reason == nil) == fallback, id)
+      try check(activity.walkingDurationSeconds == 300, id)
+      try check(activity.estimatedDurationSeconds == 1200, id)
+      try check(activity.totalDurationSeconds == 1500, id)
+      try check(activity.estimatedCostKRWPerPerson == 4500, id)
+      try check(activity.calculatedAt == self.searchDeadline.addingTimeInterval(-1800), id)
+      try check(activity.latestArrivalAt == self.searchDeadline.addingTimeInterval(-1200), id)
+    }
+  }
+
+  /// 첫 세 곳과 더보기 일곱 곳에 필요한 전체 순위를 한 응답에서 보존한다.
+  ///
+  /// - Throws: 순서나 무료 가격이 바뀌거나 다른 추천 요청에서 마감이 바뀌면 실패한다.
+  static func checkActivityNetworkOrder() async throws {
+    /// 공통 10건 사례는 서울 14시에 제출한 한 시간 조건이다.
+    let deadline = self.searchDeadline.addingTimeInterval(1800)
+    /// 서버 순위가 거리순 등으로 재정렬되지 않아야 한다.
+    let result = try await self.sendActivitySearch(
+      .init(availableMinutes: 60, deadline: deadline),
+      fixture: self.activityFixture("ten")
+    )
+    /// 목록 공개와 추가 요청에서 사용하는 원래 장소 순서다.
+    let ids = result.places.map(\.id)
+    /// 서버가 내려준 순위별 기대 ID다.
+    let expected = [
+      "cafe-001", "gallery-003", "park-003", "cafe-002", "bookstore-004",
+      "park-001", "cafe-003", "restaurant-001", "popup-001", "bookstore-005"
+    ].map { "mock-seongsu-\($0)" }
+    try check(ids == expected, "전체 후보 순서")
+    try check(result.places.compactMap { $0.recommendation?.rank } == Array(1...10), "순위")
+    try check(result.places[1].recommendation?.estimatedCostKRWPerPerson == 0, "무료 활동")
+    try await self.verifySearchBody(
+      .init(availableMinutes: 60, deadline: deadline, excludedPlaceIDs: Array(ids.prefix(3))),
+      expected: [
+        "availableMinutes": 60, "deadline": "2026-12-22T06:00:00Z",
+        "excludedPlaceIDs": Array(expected.prefix(3))
+      ]
+    )
+  }
+
+  /// 서버 오류와 해석 실패가 빈 결과로 바뀌지 않는지 확인한다.
+  ///
+  /// - Throws: 오류 종류를 구분하지 못하면 실패한다.
+  static func checkActivityNetworkFailures() async throws {
+    /// 정상 HTTP 상태에도 누락된 활동을 허용하지 않는 분 단위 요청이다.
+    let input = RecommendationPreferences(availableMinutes: 30, deadline: self.searchDeadline)
+    /// 기존 장소 검색에서는 유효하지만 분 단위 추천에서는 유효하지 않은 장소다.
+    let plain = """
+      {"places":[{"id":"a","name":"쉼터","category":"공원","latitude":37,"longitude":127}]}
+      """
+    /// 공통 오류 외에 알려지지 않은 상태와 손상된 본문도 검증한다.
+    let cases: [(String, ActivitySearchStub.Exchange)] = [
+      ("invalid", try self.activityFixture("invalid")),
+      ("walkingError", try self.activityFixture("walkingError")),
+      ("dataError", try self.activityFixture("dataError")),
+      ("other", .init(status: 502, data: Data())),
+      ("broken", .init(data: Data("{".utf8))),
+      ("missing", .init(data: Data(plain.utf8)))
+    ]
+    for (id, fixture) in cases {
+      do {
+        _ = try await self.sendActivitySearch(input, fixture: fixture)
+        throw Failure(description: "오류를 성공으로 처리함 \(id)")
+      } catch is DecodingError where id == "broken" {
+        continue
+      } catch let error as PlaceSearchError {
+        switch (id, error) {
+        case ("invalid", .invalidRequest), ("walkingError", .walkingRouteUnavailable),
+             ("dataError", .placeDataUnavailable), ("other", .httpStatus(502)),
+             ("missing", .invalidRecommendation):
+          break
+        default:
+          throw error
+        }
+      }
+    }
+  }
+
+  /// 응답을 기다리던 검색이 취소되면 성공이나 일반 서버 오류로 표시하지 않는다.
+  ///
+  /// - Throws: 전송이 시작되지 않거나 취소 오류가 전달되지 않으면 실패한다.
+  static func checkActivityNetworkCancellation() async throws {
+    /// 실제 전송이 시작된 뒤에만 취소하도록 동기화한다.
+    let (started, signal) = AsyncStream<Void>.makeStream()
+    /// 검사 실패 시에도 무한 대기하지 않도록 시작 신호의 대기를 제한한다.
+    let timeout = Task {
+      try await Task.sleep(for: .seconds(3))
+      signal.finish()
+    }
+    defer {
+      timeout.cancel()
+      signal.finish()
+    }
+    /// 전송은 시작하지만 응답을 보내지 않는 요청이다.
+    let search = Task {
+      try await self.sendActivitySearch(
+        .init(availableMinutes: 30, deadline: self.searchDeadline),
+        fixture: .init(pending: signal)
+      )
+    }
+    /// 시작 신호가 도착하면 즉시 서비스 호출을 취소한다.
+    var iterator = started.makeAsyncIterator()
+    guard await iterator.next() != nil else {
+      search.cancel()
+      throw Failure(description: "검색 전송 시작 시간 초과")
+    }
+    search.cancel()
+    do {
+      _ = try await search.value
+      throw Failure(description: "취소한 검색이 성공함")
+    } catch is CancellationError {
+      return
+    } catch let error as URLError where error.code == .cancelled {
+      return
     }
   }
 }
