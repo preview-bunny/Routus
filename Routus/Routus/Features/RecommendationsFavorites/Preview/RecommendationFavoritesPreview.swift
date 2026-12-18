@@ -21,6 +21,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
   /// 마지막으로 적용한 추천 조건이다.
   private var criteria = RecommendationCriteria()
 
+  /// 샘플 검색을 제출한 순간에 정한 마감이다.
+  private var previewDeadline: Date?
+
   /// 미리보기 저장소를 열고 탭과 샘플을 준비한다.
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -135,6 +138,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
   ///
   /// - Parameter criteria: 적용할 추천 조건.
   private func runSampleSearch(_ criteria: RecommendationCriteria) {
+    self.previewDeadline = criteria.time?.maximumSeconds.map {
+      Date().addingTimeInterval(Double($0))
+    }
     /// 검색이 끝날 때까지 표시하는 안내 창이다.
     let loading = UIAlertController(
       title: "추천을 불러오는 중이에요",
@@ -181,7 +187,10 @@ final class RecommendationFavoritesPreview: UITabBarController {
     guard let screens = self.screens else { return }
     results.store = screens.store
     results.places = places
-    results.onSelectPlace = { [weak self] place in self?.openRecommendation(place) }
+    results.onSelectPlace = { [weak self] place in
+      guard let self, let sheet = self.resultSheet else { return }
+      self.openRecommendation(place, candidates: places, from: sheet)
+    }
 
     /// 지도 위에서 결과 목록을 표시할 시트다.
     let sheet = UINavigationController(rootViewController: results)
@@ -219,23 +228,66 @@ final class RecommendationFavoritesPreview: UITabBarController {
     self.browse.present(alert, animated: true)
   }
 
-  /// 선택한 장소의 추천 상세를 전체 화면으로 연다.
+  /// 샘플 검색에서 선택한 원래 장소 또는 더 저렴한 대안을 연다.
   ///
-  /// - Parameter place: 화면에 표시하거나 저장할 장소.
-  private func openRecommendation(_ place: Place) {
-    guard let screens = self.screens, let sheet = self.resultSheet else { return }
-    /// 사용자가 선택한 장소의 추천 상세 화면이다.
+  /// - Parameters:
+  ///   - place: 선택한 추천 장소다.
+  ///   - candidates: 동일 검색에서 받은 전체 후보 목록이다.
+  ///   - presenter: 뒤로 갈 때 복원할 목록 또는 추천 상세다.
+  private func openRecommendation(
+    _ place: Place,
+    candidates: [Place],
+    from presenter: UIViewController
+  ) {
+    guard let screens = self.screens, presenter.presentedViewController == nil else { return }
+    /// 실제 서버와 독립적인 추천 상세 미리보기다.
     let controller = screens.recommendation(
       place: place,
       previewRouteOrigin: SamplePlaceSearchService.center
     )
-    controller.onPreviewWalkingRoute = { [weak self] destination in
-      self?.resultSheet?.presentedViewController?.showRoutusMessage(
+    if let deadline = self.previewDeadline {
+      /// 30분 조건에서 25분 활동을 검토할 여유를 둔 미리보기용 편도 시간이다.
+      let walk = 180
+      controller.viewModel?.context = .init(
+        candidates: candidates,
+        budget: self.criteria.budget?.maximum,
+        hoursVerified: false,
+        previewNote: "미리보기 예시 · 편도 도보 \(walk / 60)분 가정"
+      ) { candidate, now in
+        guard let stay = candidate.recommendation?.estimatedDurationSeconds else { return nil }
+        /// 미리보기에서만 고정 도보 시간을 적용한 종료 예정 시각이다.
+        let end = now.addingTimeInterval(Double(walk + stay))
+        guard end <= deadline else { return nil }
+        return ActivityExecution.Schedule(
+          origin: SamplePlaceSearchService.center,
+          isEstimated: true,
+          departureAt: now,
+          walkingSeconds: walk,
+          activitySeconds: stay,
+          earliestArrivalAt: nil,
+          latestArrivalAt: deadline.addingTimeInterval(-Double(stay)),
+          endAt: end,
+          deadline: deadline
+        )
+      }
+    }
+    controller.onOpenAlternative = { [weak self, weak controller] alternative in
+      guard let controller else { return }
+      self?.openRecommendation(alternative, candidates: candidates, from: controller)
+    }
+    controller.onDecideActivity = { [weak controller] selected, _ in
+      controller?.showRoutusMessage(
+        "활동 결정 미리보기",
+        message: "\(selected.name) · 미리보기에서는 활동 저장과 알림 예약을 하지 않아요."
+      )
+    }
+    controller.onPreviewWalkingRoute = { [weak controller] destination in
+      controller?.showRoutusMessage(
         "길찾기",
         message: "\(destination.name)의 도보 안내는 지도 통합 시 제공돼요."
       )
     }
     controller.modalPresentationStyle = .fullScreen
-    sheet.present(controller, animated: true)
+    presenter.present(controller, animated: true)
   }
 }

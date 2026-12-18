@@ -44,6 +44,7 @@ enum FavoritesChecks {
     do {
       /// 일반 저장과 추천 하트 처리를 공유하는 저장소다.
       let store = try CoreDataFavoritesStore(storeURL: url)
+      self.checkRecommendationDetail(store: store)
       try store.save(plain, recommendation: nil)
       /// 일반 장소가 있어도 아직 첫 활동은 저장되지 않았다.
       let alreadySaved = try store.isFavorite(first)
