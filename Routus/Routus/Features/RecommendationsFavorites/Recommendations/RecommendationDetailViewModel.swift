@@ -19,8 +19,8 @@ struct RecommendationDetailViewModel {
 
   /// 추천 활동명으로 표시할 제목이다.
   var title: String { self.displayRecommendation.activityName }
-  /// 추천 이유를 우선해 표시할 상세 설명이다.
-  var reason: String { self.displayRecommendation.reason }
+  /// AI 이유가 없으면 빈 문자열로 이유 카드를 숨긴다.
+  var reason: String { self.displayRecommendation.reason ?? "" }
 
   /// 예상 소요 시간을 분 단위로 표시한 문구다.
   var duration: String? {
