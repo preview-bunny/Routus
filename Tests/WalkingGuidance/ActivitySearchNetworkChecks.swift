@@ -203,4 +203,36 @@ extension Checks {
     expected["excludedPlaceIDs"] = ["a", "b"]
     try await self.verifySearchBody(input, expected: expected, budget: 5000)
   }
+
+  /// 서버가 거부하는 시간 조합과 과도한 기기 선호가 전송되지 않는지 확인한다.
+  ///
+  /// - Throws: 잘못된 조건이 네트워크로 전달되거나 다른 오류로 처리되면 실패한다.
+  static func checkInvalidActivityRequests() async throws {
+    /// 신규 추천 필드가 있으면 분과 마감이 필요하고 구형 코드는 허용되지 않는다.
+    let invalid: [RecommendationPreferences] = [
+      .init(availableTime: "30_minutes", availableMinutes: 30, deadline: self.searchDeadline),
+      .init(availableMinutes: 30),
+      .init(deadline: self.searchDeadline),
+      .init(preferIndoor: true),
+      .init(includedPlaceIDs: []),
+      .init(excludedPlaceIDs: ["a"]),
+      .init(preferredActivityTypes: ["rest"]),
+      .init(availableMinutes: 0, deadline: self.searchDeadline),
+      .init(availableMinutes: 31, deadline: self.searchDeadline),
+      .init(availableMinutes: 185, deadline: self.searchDeadline),
+      .init(
+        availableMinutes: 30,
+        deadline: self.searchDeadline,
+        preferredActivityTypes: ["walk", "culture", "rest"]
+      )
+    ]
+    for input in invalid {
+      do {
+        _ = try await self.sendActivitySearch(input)
+        throw Failure(description: "잘못된 추천 조건이 전송됨 \(input)")
+      } catch PlaceSearchError.invalidRequest {
+        try check(ActivitySearchStub.exchange.withLock { $0.request == nil }, "요청 전 차단")
+      }
+    }
+  }
 }
