@@ -15,7 +15,7 @@
               <stackView axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-col">
                 <rect key="frame" x="8" y="0" width="232" height="220"/>
                 <subviews>
-                  <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-top">
+                  <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-top" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                     <rect key="frame" x="0" y="0" width="232" height="44"/>
                     <constraints>
                       <constraint firstAttribute="height" constant="44" id="dbg-hg-top"/>
@@ -25,7 +25,7 @@
                       <action selector="togglePanel" destination="dbg-vc-map" eventType="touchUpInside" id="dbg-ac-top"/>
                     </connections>
                   </button>
-                  <label numberOfLines="0" text="위치 수신 대기" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-txt">
+                  <label numberOfLines="0" text="위치 수신 대기" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-txt" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                     <rect key="frame" x="0" y="44" width="232" height="132"/>
                     <fontDescription key="fontDescription" type="system" weight="medium" pointSize="13"/>
                     <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -36,7 +36,7 @@
                   <stackView hidden="YES" distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="sim-ui-row">
                     <rect key="frame" x="0" y="144" width="264" height="44"/>
                     <subviews>
-                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-000">
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-000" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                         <rect key="frame" x="0" y="0" width="66" height="44"/>
                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
                         <state key="normal" title="이동 시작"/>
@@ -44,7 +44,7 @@
                           <action selector="simulate:" destination="dbg-vc-map" eventType="touchUpInside" id="sim-ac-000"/>
                         </connections>
                       </button>
-                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-001">
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-001" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                         <rect key="frame" x="66" y="0" width="66" height="44"/>
                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
                         <state key="normal" title="이탈"/>
@@ -52,7 +52,7 @@
                           <action selector="simulate:" destination="dbg-vc-map" eventType="touchUpInside" id="sim-ac-001"/>
                         </connections>
                       </button>
-                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-002">
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-002" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                         <rect key="frame" x="132" y="0" width="66" height="44"/>
                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
                         <state key="normal" title="도착"/>
@@ -60,7 +60,7 @@
                           <action selector="simulate:" destination="dbg-vc-map" eventType="touchUpInside" id="sim-ac-002"/>
                         </connections>
                       </button>
-                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-003">
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="sim-bt-003" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                         <rect key="frame" x="198" y="0" width="66" height="44"/>
                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
                         <state key="normal" title="초기화"/>
@@ -76,14 +76,14 @@
                   <stackView distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-row">
                     <rect key="frame" x="0" y="176" width="232" height="44"/>
                     <subviews>
-                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-rec">
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-rec" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                         <rect key="frame" x="0" y="0" width="116" height="44"/>
                         <state key="normal" title="기록 시작"/>
                         <connections>
                           <action selector="toggleRecording" destination="dbg-vc-map" eventType="touchUpInside" id="dbg-ac-rec"/>
                         </connections>
                       </button>
-                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-csv">
+                      <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="dbg-ui-csv" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                         <rect key="frame" x="116" y="0" width="116" height="44"/>
                         <state key="normal" title="CSV 공유"/>
                         <connections>

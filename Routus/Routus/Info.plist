@@ -6,6 +6,11 @@
 	<string>$(ROUTUS_PLACE_SEARCH_ENDPOINT)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>주변 장소를 찾고 지도에서 현재 위치를 보여주기 위해 위치 정보가 필요해요.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Maplestory Light.ttf</string>
+		<string>Maplestory Bold.ttf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

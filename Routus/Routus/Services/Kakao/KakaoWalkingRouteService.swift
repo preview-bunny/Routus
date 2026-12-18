@@ -119,7 +119,9 @@ extension KakaoWalkingRouteService: WalkingRouteService {
   /// - Parameter response: 서버에서 받은 응답.
   /// - Returns: 선택한 이동 수단의 경로다.
   /// - Throws: 너무 멀면 `routeTooFar`, 경로를 찾지 못하면 `noRoute`.
-  static func walkingRoute(from response: KakaoWalkingRouteResponse) throws -> WalkingRoute {
+  nonisolated static func walkingRoute(
+    from response: KakaoWalkingRouteResponse
+  ) throws -> WalkingRoute {
     switch response.status {
     case nil, "OK":
       break
