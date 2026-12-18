@@ -1,11 +1,25 @@
+import CoreLocation
 import Foundation
 
 /// 위치 권한 응답과 좌표 전달 시점을 직접 지정할 수 있는 서비스다.
 private final class LocationStub {
+  /// 상세가 표시될 때 모의로 지정할 기기 권한이다.
+  var authorizationStatus: CLAuthorizationStatus = .notDetermined
+  /// 권한 상태가 바뀔 때 호출할 동작이다.
+  var onAuthorizationChange: ((CLAuthorizationStatus) -> Void)?
+
   /// 아직 완료하지 않은 위치 요청이다.
   var pending: [CheckedContinuation<Coordinate, Error>] = []
   /// 중복 조회를 검출하기 위한 호출 횟수다.
   var count = 0
+}
+
+/// 상세 진입만으로 시스템 권한 창을 열지 않는지 확인한다.
+extension LocationStub: LocationAuthorizing {
+  /// 버튼을 누르기 전에 권한 요청을 시도하면 검사를 실패시킨다.
+  func requestWhenInUseAuthorizationIfNeeded() {
+    preconditionFailure("상세에서 미리 권한 요청")
+  }
 }
 
 /// 취소 후에도 기기가 응답할 수 있도록 모의 위치 요청을 보관한다.
@@ -35,10 +49,35 @@ private enum Checks {
     }
   }
 
+  /// 권한이 있는 상세에서만 위치를 준비하고 길찾기 버튼은 계속 사용할 수 있어야 한다.
+  static func checkPreparation() async {
+    /// 권한과 응답 시점을 제어할 서비스다.
+    let service = LocationStub()
+    /// 화면이 보이는 동안 위치 확인을 관리하는 요청이다.
+    let request = WalkingOriginRequest()
+    for status in [CLAuthorizationStatus.notDetermined, .denied, .restricted] {
+      service.authorizationStatus = status
+      request.prepare(using: service)
+      await Task.yield()
+      precondition(service.count == 0 && !request.isChecking)
+      request.cancel()
+    }
+
+    service.authorizationStatus = .authorizedAlways
+    request.prepare(using: service)
+    request.prepare(using: service)
+    await self.wait { !service.pending.isEmpty }
+    precondition(service.count == 1 && !request.isChecking)
+    request.cancel()
+    service.pending.removeFirst().resume(throwing: LocationError.unavailable)
+    print("✅ 위치 권한 확인 후 한 번만 준비하고 길찾기 버튼 유지")
+  }
+
   /// 위치 확인 실패와 재시도, 중복 입력, 화면 이탈 후 늦은 응답을 검사한다.
   ///
   /// - Throws: 경로 재시도에서 예상하지 않은 오류가 발생하면 전달한다.
   static func main() async throws {
+    await self.checkPreparation()
     try await checkPreviewRetry()
     try await checkEndpointSelection()
 

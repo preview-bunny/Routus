@@ -192,10 +192,9 @@ extension Checks {
 
     /// 안내 중 마지막으로 확인한 위치다.
     guard let lastLocation = model.userCoordinate else { throw Failure(description: "위치 누락") }
-    model.toggleGuidanceLocation()
-    try check(model.isFollowing && model.isLocationFocused, "내 위치 보기 진입 실패")
+    model.centerOnGuidanceLocation()
+    try check(model.consumePendingCameraTarget()?.center == lastLocation, "내 위치 이동 실패")
     model.endWalkingRoute()
-    try check(!model.isFollowing && !model.isLocationFocused, "종료 후 위치 자동 이동 잔존")
     receive(.success(WalkingFix(coordinate: self.end, accuracy: 5, date: Date())))
     try check(model.userCoordinate == lastLocation, "종료된 안내에서 위치 갱신")
 
@@ -428,7 +427,7 @@ extension Checks {
   private static func checkInitialMap(_ model: MainMapViewModel) throws {
     try check(model.routeState == .idle && model.progress == nil, "안내 재개")
     try check(model.routeFailureMessage == nil && model.routeCamera == nil, "경로 정보 잔존")
-    try check(model.detailEntrySnapshot == nil && !model.isLocationFocused, "이전 화면 잔존")
+    try check(model.detailEntrySnapshot == nil, "이전 화면 잔존")
     try check(model.region == nil && model.lastRequest == nil, "검색 기준 잔존")
     try check(model.recommendationCriteria == RecommendationCriteria(), "추천 조건 잔존")
     try check(model.searchState == .idle && model.resultMode == nil, "검색 상태 잔존")

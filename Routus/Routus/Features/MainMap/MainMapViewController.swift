@@ -59,7 +59,7 @@ final class MainMapViewController: UIViewController {
   @IBOutlet private weak var guidanceControlsBottom: NSLayoutConstraint!
   /// 지도 하단이나 검색 결과 시트 위에 버튼을 배치하는 제약이다.
   @IBOutlet private weak var browseControlsBottom: NSLayoutConstraint!
-  /// 탐색에서 검색 기준을 내 위치로 돌리거나 안내에서 내 위치 보기를 전환하는 버튼이다.
+  /// 탐색과 안내에서 지도 중심을 현재 위치로 이동하는 버튼이다.
   @IBOutlet private weak var locateButton: UIButton!
   /// 지도를 한 단계 확대하는 버튼이다.
   @IBOutlet private weak var zoomInButton: UIButton!
@@ -158,7 +158,7 @@ final class MainMapViewController: UIViewController {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
     self.updateGuidanceTabBar()
-    // 안내 시작 시 미리보기 지도가 내려간 후 메인 지도의 경로를 등록한다.
+    // 안내 중에는 화면 전환이 끝난 뒤 앱 활성 상태에 맞춰 렌더링을 동기화한다.
     if !self.viewModel.isRouteActive {
       self.mapDisplay.setActive(true)
     }
@@ -199,7 +199,7 @@ final class MainMapViewController: UIViewController {
     self.directionsHeight.constant = size.height >= 700 ? 128 : 96
     guard self.viewModel.isRouteActive else { return }
     coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-      guard let self, !self.viewModel.isLocationFocused else { return }
+      guard let self else { return }
       self.fittedRouteKey = nil
       self.fitRouteIfNeeded()
     }
@@ -320,13 +320,12 @@ final class MainMapViewController: UIViewController {
     self.coordinator?.openRecommendationConditions()
   }
 
-  /// 탐색 중에는 내 위치로 복귀하고 안내 중에는 내 위치 보기를 전환한다.
+  /// 현재 위치로 이동하고 탐색 화면에서만 검색 기준도 갱신한다.
   ///
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func locateButtonDidTap(_ sender: UIButton) {
     if self.viewModel.isRouteActive {
-      if self.viewModel.routeCamera == nil { self.fittedRouteKey = nil }
-      self.viewModel.toggleGuidanceLocation()
+      self.viewModel.centerOnGuidanceLocation()
     } else {
       self.coordinator?.returnToUserLocation()
     }
@@ -355,7 +354,7 @@ final class MainMapViewController: UIViewController {
     self.viewModel.retrySearch()
   }
 
-  /// 현재 위치 따라가기를 해제하고 경로 전체를 다시 표시한다.
+  /// 출발지와 도착지를 포함한 경로 전체를 다시 표시한다.
   ///
   /// - Parameter sender: 전체 경로 버튼이다.
   @IBAction private func routeOverviewDidTap(_ sender: UIButton) {
@@ -376,16 +375,6 @@ final class MainMapViewController: UIViewController {
   @IBAction private func routeEndDidTap(_ sender: UIButton) {
     self.viewModel.endWalkingRoute()
     self.onEndGuidance?()
-  }
-
-  /// 현재 안내를 닫고 같은 목적지의 경로 미리보기로 돌아간다.
-  @IBAction private func guidanceBackDidTap() {
-    if let selfCoordinator = self.coordinator {
-      selfCoordinator.returnToWalkingPreview()
-    } else {
-      self.viewModel.endWalkingRoute()
-      self.onEndGuidance?()
-    }
   }
 
   /// 위치 권한 안내에서 계속을 눌러 시스템 권한 요청으로 이동한다.
@@ -522,10 +511,47 @@ final class MainMapViewController: UIViewController {
     return self.viewModel.guidanceHeading
   }
 
+  /// 경로를 재사용할 때 미리보기 지도를 이어받고 최초 자동 확대를 건너뛴다.
+  ///
+  /// - Parameters:
+  ///   - editor: 안내를 시작한 길찾기 화면이다.
+  ///   - currentLocation: 안내 직전에 확인한 기기 위치다.
+  ///   - destination: 안내할 장소다.
+  ///   - route: 미리보기에서 재사용할 수 있는 도보 경로다.
+  func startGuidance(
+    from editor: WalkingDirectionsViewController,
+    currentLocation: Coordinate,
+    destination: Place,
+    route: WalkingRoute?
+  ) {
+    guard let route, let preview = editor.guidanceMap else {
+      self.viewModel.beginWalkingRoute(origin: currentLocation, destination: destination)
+      return
+    }
+
+    self.mapDisplay?.delegate = nil
+    self.mapDisplay?.setActive(false)
+    self.mapDisplay = preview.display
+    self.mapDisplay.delegate = self
+    if self.isViewLoaded {
+      self.mapMessageLabel = nil
+      self.mapContainerView.subviews.forEach { $0.removeFromSuperview() }
+      self.mapDisplay.attach(to: self.mapContainerView)
+    }
+
+    self.fittedRouteKey = "loaded-" + destination.id
+    self.viewModel.beginWalkingRoute(
+      origin: preview.origin,
+      destination: destination,
+      preview: route,
+      currentLocation: currentLocation,
+      previewCamera: preview.camera
+    )
+  }
+
   /// 지도가 화면에 나타나고 경로 응답을 받은 뒤 전체 범위를 한 번만 맞춘다.
   private func fitRouteIfNeeded() {
     guard self.isMapVisible else { return }
-    if self.viewModel.isRouteActive && self.viewModel.isLocationFocused { return }
     switch self.viewModel.routeState {
     case .idle:
       self.fittedRouteKey = nil
@@ -763,16 +789,9 @@ final class MainMapViewController: UIViewController {
       self.view.setNeedsLayout()
     }
 
-    /// 길찾기 미리보기와 동일한 색과 동작을 제공한다.
-    let active = self.viewModel.isLocationFocused
-    self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .label
-    self.locateButton.accessibilityLabel = guiding ? "내 위치 보기" : "내 위치로 이동"
-    self.locateButton.accessibilityValue = guiding ? (active ? "켬" : "끔") : nil
-    if guiding {
-      self.locateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."
-    } else {
-      self.locateButton.accessibilityHint = "지도와 검색 기준을 현재 위치로 바꿉니다."
-    }
+    self.locateButton.accessibilityHint = guiding
+      ? "지도 중심을 현재 위치로 옮깁니다."
+      : "지도와 검색 기준을 현재 위치로 바꿉니다."
     self.renderZoomButtons()
     self.routeRetryButton.isHidden = true
     self.routeSpinner.stopAnimating()
@@ -896,12 +915,10 @@ final class MainMapViewController: UIViewController {
 
 /// 지도에서 발생한 마커 탭, 빈 곳 탭, 카메라 이동 이벤트를 처리한다.
 extension MainMapViewController: MapDisplayingDelegate {
-  /// 손으로 지도를 움직이면 자동 따라가기를 해제한다.
+  /// 직접 이동한 지도 위치는 이동 완료 시 반영한다.
   ///
   /// - Parameter map: 조작을 시작한 지도다.
-  func mapDisplayWillMoveByUser(_ map: MapDisplaying) {
-    self.viewModel.pauseFollowing()
-  }
+  func mapDisplayWillMoveByUser(_ map: MapDisplaying) {}
 
   /// 지도 준비가 끝나면 현재 상태를 다시 반영한다.
   ///

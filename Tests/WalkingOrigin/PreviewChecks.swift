@@ -66,6 +66,21 @@ func checkPreviewRetry() async throws {
   precondition(requests == [points, points] && preview.route == route)
   precondition(preview.entry?.destination == place)
 
+  /// 출발지에서 약 22m 떨어진 기기 위치다.
+  let nearby = Coordinate(latitude: 37.5402, longitude: 127.05)
+  /// 같은 이름이어도 도착 좌표가 달라진 장소다.
+  let changed = Place(
+    id: place.id,
+    name: place.name,
+    category: place.category,
+    coordinate: moved,
+    distanceMeters: nil,
+    details: nil,
+    recommendation: nil
+  )
+  precondition(preview.reusableRoute(from: origin, to: changed) == nil)
+  precondition(preview.reusableRoute(from: nearby, to: place) == route)
+  precondition(preview.reusableRoute(from: moved, to: place) == nil)
   precondition(preview.mode == .walking)
   preview.select(.walking)
   precondition(preview.route == route)

@@ -238,7 +238,7 @@ enum Checks {
     }
   }
 
-  /// 미리보기부터 도착과 안내 종료까지 검증한다.
+  /// 미리보기와 반복 위치 이동부터 도착과 안내 종료까지 검증한다.
   ///
   /// - Throws: 예상한 동작과 다르면 검사 위치와 원인을 전달한다.
   static func checkGuidance() async throws {
@@ -298,7 +298,17 @@ enum Checks {
     model.resultsScrollOffset = 42
     model.updateCamera(camera)
     model.prepareForDetailEntry()
-    model.beginWalkingRoute(origin: start, destination: place, preview: route)
+    /// 출발 핀과 구분해 표시할 최신 기기 위치다.
+    let nearby = Coordinate(latitude: start.latitude + 0.00002, longitude: start.longitude)
+    model.beginWalkingRoute(
+      origin: start,
+      destination: place,
+      preview: route,
+      currentLocation: nearby,
+      previewCamera: camera
+    )
+    try check(model.userCoordinate == nearby && model.routeCamera == camera, "미리보기 지도 유지")
+    try check(model.routeState.mapPath?.origin == start, "출발 핀 유지")
     try check(model.progress?.remainingMeters == 240 && tracker.send == nil, "초기 잔여 거리")
     model.setMapActive(true)
     /// 안내 종료 뒤 도착한 위치를 재현할 함수다.
@@ -326,39 +336,28 @@ enum Checks {
     model.zoomMap(by: -1, within: 15...17)
     try check(model.consumePendingCameraTarget() == nil && model.camera == camera, "최소 축소 제한")
 
-    /// 내 위치만 보기를 끌 때 복원할 마지막 경로 화면이다.
-    let savedCamera = model.routeCamera
-    model.toggleGuidanceLocation()
-    try check(model.isLocationFocused && model.isFollowing, "위치 추적 시작")
-    /// 내 위치 버튼으로 이동한 뒤 지도에서 보고한 카메라다.
-    guard let following = model.consumePendingCameraTarget() else {
-      throw Failure(description: "위치 이동 실패")
+    /// 위치 버튼은 현재 확대 단계와 방향을 유지하고 중심만 바꾼다.
+    let centered = MapCamera(center: nearby, zoomLevel: 15, rotation: 1.3)
+    for _ in 0..<2 {
+      model.centerOnGuidanceLocation()
+      try check(model.consumePendingCameraTarget() == centered, "연속 탭 시 현재 위치 유지")
     }
-    try check(following.center == start, "출발 좌표")
-    model.updateCamera(following)
-    model.zoomMap(by: -1, within: 1...21)
-    try check(model.consumePendingCameraTarget()?.zoomLevel == 17, "추적 배율")
+    model.updateCamera(centered)
     send(mid, 1)
     try check(
       model.progress?.remainingMeters == 120 && model.progress?.remainingSeconds == 90,
       "잔여 거리와 시간"
     )
+    try check(model.consumePendingCameraTarget() == nil, "위치 갱신 시 자동 이동 방지")
+    model.updateCamera(overview)
+    model.centerOnGuidanceLocation()
     try check(
-      model.consumePendingCameraTarget() == MapCamera(center: mid, zoomLevel: 17, rotation: 1.3),
-      "추적 중 지도 방향"
-    )
-    model.pauseFollowing()
-    try check(model.isLocationFocused && !model.isFollowing, "수동 이동 시 추적 중지")
-    model.toggleGuidanceLocation()
-    try check(
-      !model.isLocationFocused && model.consumePendingCameraTarget() == savedCamera,
-      "경로 화면 복원"
+      model.consumePendingCameraTarget() == MapCamera(center: mid, zoomLevel: 16, rotation: 1.3),
+      "지도 조작 후 최신 위치로 이동"
     )
     try check(model.userCoordinate == mid && model.progress?.remainingMeters == 120, "진행 상태 보존")
-    model.toggleGuidanceLocation()
-    try check(model.consumePendingCameraTarget()?.center == mid, "현재 위치 복귀")
     model.showRouteOverview()
-    try check(!model.isLocationFocused && !model.isFollowing, "전체 경로 보기")
+    try check(model.consumePendingCameraTarget() == nil, "전체 경로 보기")
     send(Coordinate(latitude: 37.001, longitude: 127.002), 2)
     try check(
       model.progress?.isOffRoute == true && model.consumePendingCameraTarget() == nil,
@@ -376,10 +375,10 @@ enum Checks {
     try check(model.progress?.hasArrived == false, "부정확한 도착 제외")
     send(end, 8)
     try check(model.progress?.hasArrived == true && tracker.send == nil, "도착 후 추적 중지")
-    model.toggleGuidanceLocation()
+    model.centerOnGuidanceLocation()
+    try check(model.consumePendingCameraTarget()?.center == end, "도착 후 위치 확인")
     model.resultsScrollOffset = 0
     model.endWalkingRoute()
-    try check(!model.isLocationFocused, "종료 후 위치 모드 해제")
     late(.success(WalkingFix(coordinate: start, accuracy: 5, date: Date())))
     try check(model.routeCamera == nil, "지연 위치 무시")
     try check(model.userCoordinate == end && model.resultsScrollOffset == 0, "스크롤 초기화")

@@ -711,16 +711,18 @@ final class MainMapCoordinator: NSObject {
   /// - Parameters:
   ///   - editor: 상세에서 세그웨이로 열린 길찾기 화면이다.
   ///   - detail: 주소와 좌표를 전달할 장소 상세 정보다.
+  ///   - map: 상세에서 미리 준비한 길찾기 지도다.
   static func prepareStandaloneDirections(
     _ editor: WalkingDirectionsViewController,
-    detail: PlaceDetailViewModel
+    detail: PlaceDetailViewModel,
+    map: MapDisplaying?
   ) {
     /// 길찾기와 안내 지도에서 함께 사용할 서비스다.
     let dependencies = AppDependencies()
     /// 정확한 좌표가 없으면 길찾기 화면에서 상세 주소를 조회한다.
     let destination = detail.destinationCoordinate.map { detail.destination(at: $0) }
     editor.destinationAddress = detail.place.details?.address
-    editor.configure(dependencies: dependencies, destination: destination)
+    editor.configure(dependencies: dependencies, destination: destination, map: map)
     editor.onStartGuidance = { [weak editor] origin, resolved, route in
       guard let editor, editor.presentedViewController == nil else { return }
       /// 지도 탭에서 쓰는 화면을 독립적인 안내 화면으로 사용한다.
@@ -732,7 +734,7 @@ final class MainMapCoordinator: NSObject {
         return
       }
 
-      /// 검색으로 선택한 목적지는 원본 장소의 이름과 좌표를 그대로 사용한다.
+      /// 출발·도착 교환으로 바뀐 목적지는 확인한 이름과 좌표를 그대로 사용한다.
       let place = editor.hasSelectedDestination
         ? resolved : detail.destination(at: resolved.coordinate)
       /// 기존 지도 탭이 없는 경우에만 안내용 지도 상태를 만든다.
@@ -740,9 +742,9 @@ final class MainMapCoordinator: NSObject {
         placeSearchService: dependencies.placeSearchService,
         walkingRouteService: dependencies.walkingRouteService
       )
-      model.beginWalkingRoute(origin: origin, destination: place, preview: route)
       map.viewModel = model
-      map.mapDisplay = dependencies.makeMapDisplay()
+      map.startGuidance(from: editor, currentLocation: origin, destination: place, route: route)
+      if map.mapDisplay == nil { map.mapDisplay = dependencies.makeMapDisplay() }
       map.onEndGuidance = { [weak editor] in
         editor?.dismiss(animated: true)
       }
@@ -768,24 +770,38 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
+  /// 상세에서 미리 준비할 지도 객체를 만든다.
+  ///
+  /// - Returns: 현재 지도 탭과 같은 설정의 새 길찾기 지도다.
+  func makeWalkingMap() -> MapDisplaying {
+    return self.dependencies.makeMapDisplay()
+  }
+
   /// 두 상세 화면의 길찾기 전환에 같은 위치와 안내 시작 동작을 연결한다.
   ///
   /// - Parameters:
   ///   - viewController: 스토리보드에서 열린 길찾기 화면이다.
   ///   - entry: 상세에서 확정한 출발지와 목적지다.
+  ///   - map: 상세에서 미리 준비한 길찾기 지도다.
   ///   - source: 상세가 속한 탭의 내비게이션이다.
   func configureWalkingDirections(
     _ viewController: WalkingDirectionsViewController,
     entry: WalkingRouteEntry,
+    map: MapDisplaying?,
     from source: UINavigationController?
   ) {
     /// 길안내를 열었던 탭의 내비게이션이다.
     let navigation = source ?? self.navigationController
     viewController.initialOrigin = entry.origin
-    viewController.configure(dependencies: self.dependencies, destination: entry.destination)
+    viewController.configure(
+      dependencies: self.dependencies,
+      destination: entry.destination,
+      map: map
+    )
     viewController.onStartGuidance = { [weak self, weak navigation, weak viewController]
       origin, destination, route in
       guard let self, let navigation, let viewController,
+        let mainMap = self.mainMapViewController,
         navigation.topViewController === viewController else {
         return
       }
@@ -796,37 +812,17 @@ final class MainMapCoordinator: NSObject {
           self.viewModel.prepareForDetailEntry()
           navigation.popToRootViewController(animated: false)
         }
-        self.viewModel.beginWalkingRoute(origin: origin, destination: destination, preview: route)
+        mainMap.startGuidance(
+          from: viewController,
+          currentLocation: origin,
+          destination: destination,
+          route: route
+        )
         self.navigationController.popToRootViewController(animated: false)
         self.onShowHome?()
         self.navigationController.view.layoutIfNeeded()
       }
     }
-  }
-
-  /// 안내를 닫고 같은 목적지와 확인한 위치로 미리보기를 다시 연다.
-  func returnToWalkingPreview() {
-    guard let path = self.viewModel.routeState.mapPath else { return }
-    /// 안내 상태가 보관한 실제 목적지다.
-    let destination: Place
-    switch self.viewModel.routeState {
-    case .idle:
-      return
-    case let .loading(_, place), let .loaded(_, place, _), let .failed(_, place):
-      destination = place
-    }
-    /// 미리보기에서 다시 조회할 출발지와 도착지다.
-    let entry = WalkingRouteEntry(
-      origin: self.viewModel.userCoordinate ?? path.origin,
-      destination: destination
-    )
-    /// 상세에서 길찾기를 열 때와 동일한 미리보기 화면이다.
-    let editor = UIStoryboard(name: "WalkingDirections", bundle: nil)
-      .instantiateInitialViewController() as? WalkingDirectionsViewController
-    guard let editor else { return }
-    self.configureWalkingDirections(editor, entry: entry, from: self.navigationController)
-    self.navigationController.pushViewController(editor, animated: false)
-    self.viewModel.endWalkingRoute()
   }
 
   // MARK: - 안내

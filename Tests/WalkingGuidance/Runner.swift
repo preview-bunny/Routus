@@ -79,6 +79,8 @@ struct Runner {
       ("자전거 출발 핀 뒤의 중복 구간과 교차로", Checks.checkBicycleDeparture),
       ("대중교통 노선 선택과 환승 요금", Checks.checkTransitOptions),
       ("대중교통 결과 없음과 좌표 누락", Checks.checkTransitFailure),
+      ("자동차 안내별 방향 아이콘", Checks.checkDrivingSymbols),
+      ("자동차 상세 중복 출발지 생략", Checks.checkDrivingDeparture),
       ("자동차 도로 연결과 요금", Checks.checkDrivingResponse),
       ("자동차 탐색 실패와 잘못된 좌표", Checks.checkDrivingFailure),
       ("자전거 요청 경로, 좌표와 단위", Checks.checkBicycleResponse),

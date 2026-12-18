@@ -52,8 +52,6 @@ final class WalkingDirectionsViewModel {
 
   /// 상세 화면에서 선택한 장소입니다.
   let destination: Place?
-  /// 내 위치를 보는 동안 보관하는 이전 지도 범위다.
-  private(set) var savedRouteView: MapCamera?
   /// 직접 선택한 검색 결과를 입력란별로 보관합니다.
   private var selections: [Field: Place] = [:]
 
@@ -96,28 +94,6 @@ final class WalkingDirectionsViewModel {
     self.destination = destination
   }
 
-  /// 기존 경로 화면을 보관하고 현재 위치에 맞춘 카메라를 만든다.
-  ///
-  /// - Parameters:
-  ///   - coordinate: 확인한 기기 위치다.
-  ///   - camera: 전환 전 지도 중심, 확대 단계와 회전각이다.
-  /// - Returns: 기존 확대 단계와 방향을 유지한 내 위치 카메라다.
-  func focusOnLocation(
-    _ coordinate: Coordinate,
-    camera: MapCamera
-  ) -> MapCamera {
-    self.savedRouteView = camera
-    return MapCamera(center: coordinate, zoomLevel: camera.zoomLevel, rotation: camera.rotation)
-  }
-
-  /// 내 위치 보기를 끝내고 이전 경로 화면 정보를 한 번만 반환한다.
-  ///
-  /// - Returns: 복원할 지도 범위다. 내 위치 보기가 아니면 nil이다.
-  func restoreRouteView() -> MapCamera? {
-    defer { self.savedRouteView = nil }
-    return self.savedRouteView
-  }
-
   // MARK: - 길찾기 검색과 지점 교환
 
   /// 상세에서 확보한 두 지점은 미리보기 조회를 기다리지 않고 편집할 수 있다.
@@ -138,12 +114,11 @@ final class WalkingDirectionsViewModel {
     return WalkingEndpoints(origin: origin, destination: WalkingEndpoint(place: entry.destination))
   }
 
-  /// 선택한 두 지점을 확정하고 기존 경로와 내 위치 보기만 초기화한다.
+  /// 선택한 두 지점을 확정하고 기존 경로를 초기화한다.
   ///
   /// - Parameter endpoints: 지도에 새로 표시할 두 지점이다.
   func replaceEndpoints(_ endpoints: WalkingEndpoints) {
     self.selectedEndpoints = endpoints
-    self.savedRouteView = nil
     self.preview.reset()
   }
 
@@ -367,7 +342,7 @@ struct WalkingRouteDetails {
   let destination: String
   /// 경로 시작부터 도착까지의 거리와 방향이다.
   let steps: [WalkingInstruction]
-  /// 보행자용 회전을 추정하지 않고 서버에서 받은 운전 안내만 표시한다.
+  /// 출발 행과 중복되는 첫 출발지 안내를 제외한 운전 안내다.
   let drivingGuides: [DrivingDetails.Guide]
   /// 탑승과 환승 도보를 포함하는 대중교통 구간이다.
   let transitSteps: [TransitDetails.Step]
@@ -393,7 +368,7 @@ struct WalkingRouteDetails {
         + "\n점선은 정류장과 출발·도착 지점을 잇는 직선입니다."
     } else if mode == .driving {
       self.steps = []
-      self.drivingGuides = route.driving?.guides ?? []
+      self.drivingGuides = route.driving?.displayGuides ?? []
       /// 서버가 제공한 요금만 원 단위로 표시한다.
       var fares: [String] = []
       if let toll = route.driving?.toll, toll >= 0 {

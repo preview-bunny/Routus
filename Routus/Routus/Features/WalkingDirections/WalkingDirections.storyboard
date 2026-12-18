@@ -15,23 +15,72 @@
                         <rect key="frame" x="0" y="0" width="393" height="852" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                         <subviews>
-                            <segmentedControl id="transport-mode" translatesAutoresizingMaskIntoConstraints="NO" selectedSegmentIndex="0" customClass="RoutusSegmentedControl" customModule="Routus" customModuleProvider="target">
-                                <rect key="frame" x="14" y="166" width="365" height="32"/>
-                                <segments>
-                                    <segment title="도보"/>
-                                    <segment title="자전거"/>
-                                    <segment title="자동차"/>
-                                    <segment title="대중교통"/>
-                                </segments>
-                                <connections>
-                                    <action selector="changeTransportMode" destination="directions-vc" eventType="valueChanged" id="transport-change"/>
-                                </connections>
-                            </segmentedControl>
+                            <stackView id="transport-mode" translatesAutoresizingMaskIntoConstraints="NO" distribution="fillEqually" layoutMarginsRelativeArrangement="YES">
+                                <rect key="frame" x="14" y="166" width="365" height="36"/>
+                                <subviews>
+                                    <button id="mode-walk" tag="0" buttonType="custom" translatesAutoresizingMaskIntoConstraints="NO" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="2" y="2" width="90" height="32"/>
+                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="13"/>
+                                        <state key="normal" title="도보">
+                                            <color key="titleColor" systemColor="labelColor"/>
+                                        </state>
+                                        <state key="selected" title="도보">
+                                            <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="changeTransportMode:" destination="directions-vc" eventType="touchUpInside" id="mode-walk-tap"/>
+                                        </connections>
+                                    </button>
+                                    <button id="mode-bike" tag="1" buttonType="custom" translatesAutoresizingMaskIntoConstraints="NO" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="92" y="2" width="90" height="32"/>
+                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="13"/>
+                                        <state key="normal" title="자전거">
+                                            <color key="titleColor" systemColor="labelColor"/>
+                                        </state>
+                                        <state key="selected" title="자전거">
+                                            <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="changeTransportMode:" destination="directions-vc" eventType="touchUpInside" id="mode-bike-tap"/>
+                                        </connections>
+                                    </button>
+                                    <button id="mode-drive" tag="2" buttonType="custom" translatesAutoresizingMaskIntoConstraints="NO" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="182" y="2" width="90" height="32"/>
+                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="13"/>
+                                        <state key="normal" title="자동차">
+                                            <color key="titleColor" systemColor="labelColor"/>
+                                        </state>
+                                        <state key="selected" title="자동차">
+                                            <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="changeTransportMode:" destination="directions-vc" eventType="touchUpInside" id="mode-drive-tap"/>
+                                        </connections>
+                                    </button>
+                                    <button id="mode-transit" tag="3" buttonType="custom" translatesAutoresizingMaskIntoConstraints="NO" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="272" y="2" width="90" height="32"/>
+                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="13"/>
+                                        <state key="normal" title="대중교통">
+                                            <color key="titleColor" systemColor="labelColor"/>
+                                        </state>
+                                        <state key="selected" title="대중교통">
+                                            <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="changeTransportMode:" destination="directions-vc" eventType="touchUpInside" id="mode-transit-tap"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="36" id="mode-height"/>
+                                </constraints>
+                                <edgeInsets key="layoutMargins" top="2" left="2" bottom="2" right="2"/>
+                            </stackView>
                             <view id="walking-map" translatesAutoresizingMaskIntoConstraints="NO" userLabel="카카오맵">
                                 <rect key="frame" x="0" y="0" width="393" height="852" />
                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                             </view>
-                            <view id="walking-back-circle" translatesAutoresizingMaskIntoConstraints="NO" userLabel="뒤로 버튼 영역" clipsSubviews="YES">
+                            <view id="walking-back-circle" translatesAutoresizingMaskIntoConstraints="NO" userLabel="뒤로 버튼 영역">
                                 <rect key="frame" x="14" y="67" width="44" height="44" />
                                 <subviews>
                                     <button id="walking-back" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
@@ -54,88 +103,78 @@
                                     <constraint id="back-width" constant="44" firstAttribute="width" />
                                 </constraints>
                             </view>
+                            <label opaque="NO" id="directions-title" text="길찾기" textAlignment="center" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                <rect key="frame" x="145" y="70" width="103" height="22"/>
+                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <color key="textColor" systemColor="labelColor"/>
+                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                            </label>
                             <view id="walking-address-card" translatesAutoresizingMaskIntoConstraints="NO" userLabel="출발·도착 주소">
-                                <rect key="frame" x="14" y="119" width="365" height="115" />
+                                <rect key="frame" x="14" y="119" width="365" height="73" />
                                 <color key="backgroundColor" red="1" green="0.99" blue="0.96" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                 <subviews>
-                                    <stackView id="address-stack" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" axis="vertical">
-                                        <rect key="frame" x="13" y="13" width="291" height="89" />
+                                    <stackView id="address-stack" translatesAutoresizingMaskIntoConstraints="NO" spacing="2" axis="vertical">
+                                        <rect key="frame" x="13" y="4" width="291" height="65" />
                                         <subviews>
                                             <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="0" width="291" height="36" />
+                                                <rect key="frame" x="0" y="0" width="291" height="30" />
                                                 <subviews>
-                                                    <button id="origin-heading" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" contentHorizontalAlignment="left" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
-                                                        <rect key="frame" x="0" y="0" width="36" height="44" />
+                                                    <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="출발" adjustsFontForContentSizeCategory="YES" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <rect key="frame" x="0" y="0" width="36" height="30" />
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                        <color key="textColor" systemColor="labelColor" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <state key="normal" title="출발">
-                                                            <color key="titleColor" systemColor="labelColor" />
-                                                        </state>
-                                                        <accessibility key="accessibilityConfiguration" label="출발지 검색" />
                                                         <constraints>
-                                                            <constraint id="origin-heading-width" constant="36" firstAttribute="width" />
-                                                            <constraint id="origin-heading-height" constant="44" firstAttribute="height" />
+                                                            <constraint id="origin-heading-width" firstAttribute="width" relation="greaterThanOrEqual" constant="36" />
                                                         </constraints>
-                                                        <connections>
-                                                            <action selector="searchOrigin" destination="directions-vc" eventType="touchUpInside" id="origin-heading-action" />
-                                                        </connections>
-                                                    </button>
-                                                    <textField id="origin-title" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="none" placeholder="출발지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES" customClass="RoutusTextField" customModule="Routus" customModuleProvider="target">
-                                                        <rect key="frame" x="52" y="0" width="239" height="36" />
+                                                    </label>
+                                                    <label id="origin-title" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="749" lineBreakMode="middleTruncation" adjustsFontForContentSizeCategory="YES" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <rect key="frame" x="43" y="0" width="248" height="30" />
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                        <color key="textColor" systemColor="labelColor" />
                                                         <constraints>
-                                                            <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="44" />
+                                                            <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="30" />
                                                         </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="next" />
-                                                        <connections>
-                                                            <outlet property="delegate" destination="directions-vc" id="delegate-origin-title" />
-                                                        </connections>
-                                                    </textField>
+                                                    </label>
                                                 </subviews>
                                             </stackView>
                                             <view id="address-divider" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="44" width="291" height="1" />
+                                                <rect key="frame" x="0" y="32" width="291" height="1" />
                                                 <color key="backgroundColor" systemColor="separatorColor" />
                                                 <constraints>
                                                     <constraint id="divider-height" constant="1" firstAttribute="height" />
                                                 </constraints>
                                             </view>
                                             <stackView id="arrival-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="53" width="291" height="36" />
+                                                <rect key="frame" x="0" y="35" width="291" height="30" />
                                                 <subviews>
-                                                    <button id="arrival-heading" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" contentHorizontalAlignment="left" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
-                                                        <rect key="frame" x="0" y="0" width="36" height="44" />
+                                                    <label id="arrival-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="도착" adjustsFontForContentSizeCategory="YES" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <rect key="frame" x="0" y="0" width="36" height="30" />
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                        <color key="textColor" systemColor="labelColor" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <state key="normal" title="도착">
-                                                            <color key="titleColor" systemColor="labelColor" />
-                                                        </state>
-                                                        <accessibility key="accessibilityConfiguration" label="도착지 검색" />
                                                         <constraints>
-                                                            <constraint id="arrival-heading-width" constant="36" firstAttribute="width" />
-                                                            <constraint id="arrival-heading-height" constant="44" firstAttribute="height" />
+                                                            <constraint id="arrival-heading-width" firstAttribute="width" relation="greaterThanOrEqual" constant="36" />
                                                         </constraints>
-                                                        <connections>
-                                                            <action selector="searchDestination" destination="directions-vc" eventType="touchUpInside" id="arrival-heading-action" />
-                                                        </connections>
-                                                    </button>
-                                                    <textField id="destination-address" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="none" placeholder="도착지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES" customClass="RoutusTextField" customModule="Routus" customModuleProvider="target">
-                                                        <rect key="frame" x="52" y="0" width="239" height="36" />
+                                                    </label>
+                                                    <label id="destination-address" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="749" lineBreakMode="middleTruncation" adjustsFontForContentSizeCategory="YES" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <rect key="frame" x="43" y="0" width="248" height="30" />
+                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                                                        <color key="textColor" systemColor="labelColor" />
                                                         <constraints>
-                                                            <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="44" />
+                                                            <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="30" />
                                                         </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="done" />
-                                                        <connections>
-                                                            <outlet property="delegate" destination="directions-vc" id="delegate-destination-address" />
-                                                        </connections>
-                                                    </textField>
+                                                    </label>
                                                 </subviews>
                                             </stackView>
                                         </subviews>
                                     </stackView>
                                     <button id="swap-endpoints" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" userLabel="출발지와 도착지 전환" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
-                                        <rect key="frame" x="310" y="35.5" width="44" height="44" />
+                                        <rect key="frame" x="310" y="14.5" width="44" height="44" />
                                         <buttonConfiguration key="configuration" style="plain" image="arrow.up.arrow.down" catalog="system">
-                                            <color key="baseForegroundColor" red="0.13" green="0.31" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                            <color key="baseForegroundColor" systemColor="labelColor" />
                                         </buttonConfiguration>
                                         <accessibility key="accessibilityConfiguration" label="출발지와 도착지 전환" />
                                         <connections>
@@ -148,9 +187,9 @@
                                     </button>
                                 </subviews>
                                 <constraints>
-                                    <constraint id="address-inset-top" constant="9" firstItem="address-stack" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" />
+                                    <constraint id="address-inset-top" constant="4" firstItem="address-stack" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" />
                                     <constraint id="address-inset-leading" constant="13" firstItem="address-stack" firstAttribute="leading" secondItem="walking-address-card" secondAttribute="leading" />
-                                    <constraint id="address-inset-bottom" constant="-9" firstItem="address-stack" firstAttribute="bottom" secondItem="walking-address-card" secondAttribute="bottom" />
+                                    <constraint id="address-inset-bottom" constant="-4" firstItem="address-stack" firstAttribute="bottom" secondItem="walking-address-card" secondAttribute="bottom" />
                                     <constraint id="address-swap-gap" constant="6" firstItem="swap-endpoints" firstAttribute="leading" secondItem="address-stack" secondAttribute="trailing" />
                                     <constraint id="address-swap-center" firstItem="swap-endpoints" firstAttribute="centerY" secondItem="walking-address-card" secondAttribute="centerY" />
                                     <constraint id="address-inset-trailing" constant="-11" firstItem="swap-endpoints" firstAttribute="trailing" secondItem="walking-address-card" secondAttribute="trailing" />
@@ -166,10 +205,11 @@
                                 <subviews>
                                     <button id="walking-locate" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="0" width="44" height="44" />
-                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" image="scope" catalog="system">
-                                            <color key="baseForegroundColor" systemColor="labelColor"/>
-                                            </buttonConfiguration>
-                                        <accessibility key="accessibilityConfiguration" label="내 위치 확인" />
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule" image="scope" catalog="system">
+                                            <color key="baseForegroundColor" systemColor="labelColor" />
+                                            <color key="baseBackgroundColor" systemColor="systemBackgroundColor" />
+                                        </buttonConfiguration>
+                                        <accessibility key="accessibilityConfiguration" label="내 위치로 이동" />
                                         <connections>
                                             <action selector="locate" destination="directions-vc" eventType="touchUpInside" id="walking-locate-action" />
                                         </connections>
@@ -179,9 +219,10 @@
                                     </button>
                                     <button id="walking-zoom-in" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="52" width="44" height="44" />
-                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="medium" image="plus" catalog="system">
-                                            <color key="baseForegroundColor" systemColor="labelColor"/>
-                                            </buttonConfiguration>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="plus" catalog="system">
+                                            <color key="baseForegroundColor" systemColor="labelColor" />
+                                            <color key="baseBackgroundColor" systemColor="systemBackgroundColor" />
+                                        </buttonConfiguration>
                                         <accessibility key="accessibilityConfiguration" label="지도 확대" />
                                         <connections>
                                             <action selector="zoomIn" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-in-action" />
@@ -192,9 +233,10 @@
                                     </button>
                                     <button id="walking-zoom-out" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" enabled="NO" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="104" width="44" height="44" />
-                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="medium" image="minus" catalog="system">
-                                            <color key="baseForegroundColor" systemColor="labelColor"/>
-                                            </buttonConfiguration>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="minus" catalog="system">
+                                            <color key="baseForegroundColor" systemColor="labelColor" />
+                                            <color key="baseBackgroundColor" systemColor="systemBackgroundColor" />
+                                        </buttonConfiguration>
                                         <accessibility key="accessibilityConfiguration" label="지도 축소" />
                                         <connections>
                                             <action selector="zoomOut" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-out-action" />
@@ -276,6 +318,10 @@
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
                             </view>
+                            <activityIndicatorView opaque="NO" hidden="YES" hidesWhenStopped="YES" style="large" translatesAutoresizingMaskIntoConstraints="NO" id="transit-loading">
+                                <rect key="frame" x="178" y="480" width="37" height="37"/>
+                                <accessibility key="accessibilityConfiguration" label="지도를 준비하고 있어요."/>
+                            </activityIndicatorView>
                             <stackView id="transit-empty" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" axis="vertical" alignment="center" spacing="10" userLabel="대중교통 결과 없음">
                                 <rect key="frame" x="20" y="463" width="353" height="111"/>
                                 <subviews>
@@ -344,8 +390,8 @@
                                 </subviews>
                                 <viewLayoutGuide key="safeArea" id="tl-safe"/>
                                 <constraints>
-                                    <constraint firstItem="tl-back" firstAttribute="top" secondItem="tl-safe" secondAttribute="top" constant="0" id="tl-c0"/>
-                                    <constraint firstItem="tl-back" firstAttribute="leading" secondItem="tl-safe" secondAttribute="leading" constant="6" id="tl-c1"/>
+                                    <constraint firstItem="tl-back" firstAttribute="top" secondItem="tl-safe" secondAttribute="top" constant="8" id="tl-c0"/>
+                                    <constraint firstItem="tl-back" firstAttribute="leading" secondItem="tl-safe" secondAttribute="leading" constant="8" id="tl-c1"/>
                                     <constraint firstItem="tl-back" firstAttribute="height" constant="44" id="tl-c2"/>
                                     <constraint firstItem="tl-back" firstAttribute="width" constant="44" id="tl-c3"/>
                                     <constraint firstItem="tl-title" firstAttribute="centerX" secondItem="tl-safe" secondAttribute="centerX" constant="0" id="tl-c4"/>
@@ -380,6 +426,8 @@
                             <constraint id="transport-top" constant="8" firstItem="transport-mode" firstAttribute="top" secondItem="walking-address-card" secondAttribute="bottom" />
                             <constraint id="transport-left" constant="14" firstItem="transport-mode" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
                             <constraint id="transport-right" constant="-14" firstItem="transport-mode" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
+                            <constraint id="loading-map-center-x" firstItem="transit-loading" firstAttribute="centerX" secondItem="walking-map" secondAttribute="centerX"/>
+                            <constraint id="loading-map-center-y" firstItem="transit-loading" firstAttribute="centerY" secondItem="walking-map" secondAttribute="centerY"/>
                             <constraint id="empty-map-center" firstItem="transit-empty" firstAttribute="centerY" secondItem="walking-map" secondAttribute="centerY"/>
                             <constraint id="empty-map-left" firstItem="transit-empty" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" constant="20"/>
                             <constraint id="empty-map-right" firstItem="transit-empty" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" constant="-20"/>
@@ -387,10 +435,13 @@
                             <constraint id="runtime-map-leading" constant="0" firstItem="walking-map" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" />
                             <constraint id="runtime-map-bottom" constant="0" firstItem="walking-map" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" />
                             <constraint id="runtime-map-trailing" constant="0" firstItem="walking-map" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" />
-                            <constraint id="back-center" firstItem="walking-back-circle" firstAttribute="centerY" secondItem="walking-address-card" secondAttribute="centerY" />
-                            <constraint id="back-left" constant="4" firstItem="walking-back-circle" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
-                            <constraint id="address-top" constant="8" firstItem="walking-address-card" firstAttribute="top" secondItem="walking-safe" secondAttribute="top" />
-                            <constraint id="address-left" constant="2" firstItem="walking-address-card" firstAttribute="leading" secondItem="walking-back-circle" secondAttribute="trailing" />
+                            <constraint id="back-top" constant="8" firstItem="walking-back-circle" firstAttribute="top" secondItem="walking-safe" secondAttribute="top" />
+                            <constraint id="back-left" constant="8" firstItem="walking-back-circle" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
+                            <constraint id="directions-title-center" firstItem="directions-title" firstAttribute="centerX" secondItem="walking-safe" secondAttribute="centerX"/>
+                            <constraint id="directions-title-middle" firstItem="directions-title" firstAttribute="centerY" secondItem="walking-back-circle" secondAttribute="centerY"/>
+                            <constraint id="directions-title-leading" firstItem="directions-title" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="walking-back-circle" secondAttribute="trailing" constant="8"/>
+                            <constraint id="address-top" constant="6" firstItem="walking-address-card" firstAttribute="top" secondItem="walking-back-circle" secondAttribute="bottom" />
+                            <constraint id="address-left" constant="14" firstItem="walking-address-card" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
                             <constraint id="address-right" constant="-14" firstItem="walking-address-card" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
                             <constraint id="map-controls-bottom" constant="-12" firstItem="walking-controls" firstAttribute="bottom" secondItem="walking-panel" secondAttribute="top" />
                             <constraint id="map-controls-right" constant="-15" firstItem="walking-controls" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
@@ -401,13 +452,17 @@
                         <viewLayoutGuide key="safeArea" id="walking-safe" />
                     </view>
                     <connections>
+                        <outlet property="directionsTitle" destination="directions-title" id="out-directions-title"/>
+                        <outlet property="previewBackButton" destination="walking-back" id="out-preview-back"/>
+                        <outlet property="transitBackButton" destination="tl-back" id="out-transit-back"/>
                         <outlet property="transitList" destination="transit-list" id="out-transit-list"/>
                         <outlet property="transitPicker" destination="transit-picker" id="out-transit-picker"/>
                         <outlet property="transportControl" destination="transport-mode" id="out-transport"/>
                         <outlet property="addressCard" destination="walking-address-card" id="out-walking-address-card" />
-                        <segue destination="ShowEndpointSearchRef" kind="presentation" identifier="ShowEndpointSearch" modalPresentationStyle="overFullScreen" id="ShowEndpointSearchSegue"/>
-                        <outlet property="originField" destination="origin-title" id="out-origin-field" />
-                        <outlet property="destinationField" destination="destination-address" id="out-destination-address" />
+                        <outlet property="swapButton" destination="swap-endpoints" id="out-swap-endpoints"/>
+                        <outlet property="originLabel" destination="origin-title" id="out-origin-field" />
+                        <outlet property="destinationLabel" destination="destination-address" id="out-destination-address" />
+                        <outlet property="loadingSpinner" destination="transit-loading" id="out-transit-loading"/>
                         <outlet property="transitEmptyView" destination="transit-empty" id="out-transit-empty"/>
                         <outlet property="mapControls" destination="walking-controls" id="out-map-controls"/>
                         <outlet property="mapView" destination="walking-map" id="out-walking-map" />
@@ -512,12 +567,6 @@
             </objects>
             <point key="canvasLocation" x="920" y="0"/>
         </scene>
-        <scene sceneID="ShowEndpointSearchScene">
-            <objects>
-                <viewControllerPlaceholder storyboardName="PlaceSearch" referencedIdentifier="PlaceSearchViewController" id="ShowEndpointSearchRef" sceneMemberID="viewController"/>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="ShowEndpointSearchResponder" sceneMemberID="firstResponder"/>
-            </objects>
-        </scene>
     </scenes>
     <resources>
         <image name="figure.walk" catalog="system" width="90" height="128"/>
@@ -537,6 +586,9 @@
         <systemColor name="separatorColor">
             <color red="0.86" green="0.85" blue="0.81" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </systemColor>
-    <namedColor name="RoutusAccent"><color red="0.28" green="0.44" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
-</resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <namedColor name="RoutusAccent"><color red="0.28" green="0.44" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+    </resources>
 </document>

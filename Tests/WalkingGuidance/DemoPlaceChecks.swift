@@ -219,7 +219,7 @@ extension Checks {
       try check(additions == 1 && shows == 1, "경로 중복 표시 \(place.name)")
     }
 
-    model.toggleGuidanceLocation()
+    model.centerOnGuidanceLocation()
     try check(model.routeState.mapPath?.lines == lines, "내 위치 경로 누락 \(place.name)")
     model.setMapActive(false)
     model.setMapActive(true)

@@ -8,6 +8,8 @@ final class PlaceDetailViewController: UIViewController {
   weak var walkingCoordinator: MainMapCoordinator?
   /// 지도와 공유하는 위치 서비스다.
   var originService: LocationService?
+  /// 길찾기 진입 전까지 상세에서 보관하는 지도다.
+  var preparedWalkingMap: MapDisplaying?
 
   /// 상세 내용을 세로로 스크롤하는 뷰입니다.
   @IBOutlet private weak var scrollView: UIScrollView!
@@ -99,11 +101,12 @@ final class PlaceDetailViewController: UIViewController {
     self.render()
   }
 
-  /// 내비게이션 바를 숨기고 뒤로 가기 가능 여부를 반영합니다.
+  /// 내비게이션 바와 뒤로 가기를 설정하고 허용된 기기에서 출발지를 준비한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 나타냅니다.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+    self.prepareWalkingOrigin()
     /// 현재 화면의 내비게이션 바를 관리하는 컨트롤러입니다.
     if let navigationController = self.navigationController {
       self.wasNavigationBarHidden = navigationController.isNavigationBarHidden
@@ -114,6 +117,14 @@ final class PlaceDetailViewController: UIViewController {
     self.backButton.alpha = self.canGoBack ? 1 : 0.65
   }
 
+  /// 상세 전환이 끝나면 다음 길찾기 화면의 지도 엔진을 준비한다.
+  ///
+  /// - Parameter animated: 화면 전환에 애니메이션을 적용했는지 나타낸다.
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    self.prepareWalkingMap()
+  }
+
   /// 출발지 확인을 취소하고 상세 진입 전 내비게이션 바 상태를 복원합니다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 나타냅니다.
@@ -121,7 +132,8 @@ final class PlaceDetailViewController: UIViewController {
     super.viewWillDisappear(animated)
     self.cancelWalkingOrigin()
     /// 진입 시 저장한 내비게이션 바의 숨김 상태입니다.
-    if let wasNavigationBarHidden = self.wasNavigationBarHidden {
+    if !(self.navigationController?.topViewController is WalkingDirectionsViewController),
+      let wasNavigationBarHidden = self.wasNavigationBarHidden {
       self.navigationController?.setNavigationBarHidden(wasNavigationBarHidden, animated: animated)
     }
   }
@@ -271,7 +283,7 @@ final class PlaceDetailViewController: UIViewController {
 
   /// 이전 지도 요청을 취소하고 좌표 또는 주소로 미니 지도를 표시합니다.
   ///
-  /// - Parameter viewModel: 지도 중심과 핀 종류을 결정하는 장소 정보입니다.
+  /// - Parameter viewModel: 지도 중심과 핀 종류를 결정하는 장소 정보입니다.
   private func renderMap(for viewModel: PlaceDetailViewModel) {
     self.mapTask?.cancel()
     self.mapPin.isHidden = true
@@ -291,10 +303,10 @@ final class PlaceDetailViewController: UIViewController {
     self.mapMessageLabel.text = "카카오맵 불러오는 중…"
     /// 지도 이미지를 요청할 서비스입니다.
     let mapService = self.mapService
-    /// 메인 지도와 동일한 일반 장소 핀이다.
+    /// 길찾기 도착 핀과 같은 크기로 표시할 카테고리별 장소 핀이다.
     let marker = MapMarkerImageFactory.placeMarker(
       pin: MapPlacePin(category: viewModel.place.category),
-      isSelected: false
+      style: .detail
     )
     self.mapPin.image = marker.image
     self.mapPinBottom.constant = marker.image.size.height * (1 - marker.anchor.y)
@@ -345,11 +357,16 @@ final class PlaceDetailViewController: UIViewController {
       self.walkingCoordinator?.configureWalkingDirections(
         editor,
         entry: entry,
+        map: self.takeWalkingMap(),
         from: self.navigationController
       )
     } else if let origin = sender as? Coordinate, let detail = self.viewModel {
       editor.initialOrigin = origin
-      MainMapCoordinator.prepareStandaloneDirections(editor, detail: detail)
+      MainMapCoordinator.prepareStandaloneDirections(
+        editor,
+        detail: detail,
+        map: self.takeWalkingMap()
+      )
     }
   }
 
