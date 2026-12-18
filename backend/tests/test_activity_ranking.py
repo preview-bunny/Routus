@@ -1,6 +1,7 @@
 import io
 import json
 import unittest
+from datetime import timedelta
 from unittest.mock import patch
 
 from backend import lambda_function as api
@@ -80,3 +81,66 @@ class RankingTests(unittest.TestCase):
         self.assertNotIn("isRaining", data)
         self.assertNotIn("preferredActivityTypes", data)
         self.assertTrue(data["preferIndoor"])
+
+
+class FinalSelectionTests(unittest.TestCase):
+    def test_preserves_only_surviving_choices_and_reassigns_ranks(self):
+        search, matches = evaluated([venue("a", durations=(30,)), venue("b"), venue("c"), venue("d")])
+        choices = api.valid_activity_choices([selection("a"), selection("d"), selection("b")], matches)
+        result = api.ranked_activity_result(search, matches, choices, False, NOW + timedelta(seconds=1))
+        self.assertEqual([p["id"] for p in result["places"]], ["d", "b"])
+        self.assertNotIn("recommendationStatus", result)
+        for rank, place in enumerate(result["places"], 1):
+            self.assertEqual(place["recommendation"]["rank"], rank)
+            self.assertEqual(place["recommendation"]["calculatedAt"], "2026-12-22T14:00:01+09:00")
+            self.assertNotIn("activities", place)
+            self.assertNotIn("isMock", place)
+
+    def test_expired_selection_uses_another_activity_without_reusing_reason(self):
+        search, matches = evaluated([venue(durations=(30, 15))])
+        choices = api.valid_activity_choices([selection("a")], matches)
+        result = api.ranked_activity_result(search, matches, choices, False, NOW + timedelta(seconds=1))
+        self.assertEqual(result["recommendationStatus"], "unavailable")
+        activity = result["places"][0]["recommendation"]
+        self.assertEqual(activity["activityID"], "a:rest:1")
+        self.assertEqual(activity["totalDurationSeconds"], 900)
+        self.assertEqual(activity["estimatedCostKRWPerPerson"], 5000)
+        self.assertNotIn("reason", activity)
+        expired = api.ranked_activity_result(search, matches, choices, False, NOW + timedelta(minutes=16))
+        self.assertEqual(expired, {"places": []})
+
+    def test_closing_time_is_rechecked_when_deadline_has_time_left(self):
+        place = venue(details={"openingHoursByWeekday": {"tue": ["10:00~14:20"]}})
+        search, matches = evaluated([place])
+        self.assertEqual(len(matches), 1)
+        result = api.ranked_activity_result(search, matches, {}, False, NOW + timedelta(seconds=1))
+        self.assertEqual(result, {"places": []})
+
+    def test_fallback_priorities_and_deterministic_ties(self):
+        places = [
+            venue("selected", indoorOutdoor="outdoor"), venue("preferred", indoorOutdoor="indoor"),
+            venue("outside", 0, indoorOutdoor="outdoor"), venue("unknown", None),
+            venue("free", 0), venue("costly", 2000), venue("short", 2000, (15, 10)),
+            venue("walk", 0), venue("tie", 2000),
+        ]
+        places[0]["activities"][0]["type"] = "food"
+        places[1]["activities"][0]["type"] = "culture"
+        search, matches = evaluated(places, activityTypes=["food"], preferredActivityTypes=["culture"])
+        for candidate in matches:
+            if candidate.place["id"] == "walk":
+                candidate.activities[0]["walkingDurationSeconds"] = 90
+        result = api.ranked_activity_result(search, matches, {}, True, NOW)
+        self.assertEqual([p["id"] for p in result["places"]], [
+            "selected", "preferred", "free", "short", "costly", "tie", "unknown", "walk", "outside",
+        ])
+        self.assertEqual(result["places"][3]["recommendation"]["activityID"], "short:rest:1")
+        self.assertNotIn("estimatedCostKRWPerPerson", result["places"][6]["recommendation"])
+
+    def test_indoor_preference_survives_weather_failure_and_limits_to_ten(self):
+        search, matches = evaluated(
+            [venue("a", 0, indoorOutdoor="outdoor")] + [venue(str(n)) for n in range(15)],
+            preferIndoor=True,
+        )
+        result = api.ranked_activity_result(search, matches, {}, None, NOW)
+        self.assertEqual(len(result["places"]), 10)
+        self.assertNotIn("a", [p["id"] for p in result["places"]])

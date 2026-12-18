@@ -620,12 +620,15 @@ def eligible_activities(candidate, walking_seconds, departure, deadline):
             if arrival > latest:
                 continue
             option = {
-                **activity,
+                **{key: activity[key] for key in (
+                    "activityID", "activityType", "activityName", "estimatedDurationSeconds",
+                    "estimatedCostKRWPerPerson",
+                ) if key in activity},
                 "walkingDurationSeconds": walking_seconds,
                 "totalDurationSeconds": walking_seconds + activity["estimatedDurationSeconds"],
                 "hoursVerified": window.start is not None,
                 "latestArrivalAt": latest.isoformat(),
-                "calculatedAt": departure.isoformat(),
+                "calculatedAt": departure.isoformat(timespec="seconds"),
             }
             if window.start is not None:
                 option["earliestArrivalAt"] = window.start.isoformat()
@@ -1061,6 +1064,75 @@ def valid_activity_choices(entries, candidates):
         if len(choices) == MAX_RANKED_ACTIVITIES:
             break
     return choices
+
+
+def recheck_activities(candidates, departure, deadline):
+    """도보 조회 결과를 재사용하되 현재 시각으로 영업 구간과 마감을 다시 검사합니다."""
+    valid = []
+    for candidate in candidates:
+        walking = candidate.activities[0]["walkingDurationSeconds"]
+        options = eligible_activities(candidate, walking, departure, deadline)
+        if options:
+            valid.append(replace(candidate, activities=options))
+    return valid
+
+
+def fallback_choices(search, candidates, is_raining):
+    """선택·실내·취향·도보·비용 순으로 장소당 한 활동을 고릅니다."""
+    prefer_indoor = is_raining or search.prefer_indoor
+
+    def priority(pair):
+        candidate, activity = pair
+        return (
+            activity["activityType"] not in search.activity_types,
+            bool(prefer_indoor) and not is_indoor(candidate.place),
+            activity["activityType"] not in search.preferred_types,
+            activity["walkingDurationSeconds"],
+            activity.get("estimatedCostKRWPerPerson", float("inf")),
+            activity["estimatedDurationSeconds"],
+            candidate.place["id"],
+            activity["activityID"],
+        )
+
+    best = [
+        min(((candidate, option) for option in candidate.activities), key=priority)
+        for candidate in candidates
+    ]
+    return sorted(best, key=priority)[:MAX_RANKED_ACTIVITIES]
+
+
+def ranked_activity_result(search, candidates, choices, is_raining, calculated_at):
+    """최종 검증을 통과한 선택이 없을 때만 남은 활동을 조건 기준으로 다시 정렬합니다."""
+    valid = recheck_activities(candidates, calculated_at, search.deadline)
+    if not valid:
+        return {"places": []}
+    options = {
+        (candidate.place["id"], activity["activityID"]): (candidate, activity)
+        for candidate in valid for activity in candidate.activities
+    }
+    ranked = [
+        options[(place_id, activity_id)]
+        for place_id, (activity_id, _) in choices.items()
+        if (place_id, activity_id) in options
+    ]
+    result = {"places": []}
+    if not ranked:
+        ranked = fallback_choices(search, valid, is_raining)
+        result["recommendationStatus"] = "unavailable"
+
+    for rank, (candidate, activity) in enumerate(ranked, 1):
+        place = candidate.place
+        public = {key: place[key] for key in (
+            "id", "name", "category", "latitude", "longitude", "details"
+        ) if key in place}
+        recommendation = dict(activity, rank=rank)
+        recommendation.pop("eventTitle", None)
+        if "recommendationStatus" not in result:
+            recommendation["reason"] = choices[place["id"]][1]
+        result["places"].append({
+            **public, "distanceMeters": round(candidate.distance), "recommendation": recommendation,
+        })
+    return result
 
 
 def lambda_handler(event, context):
