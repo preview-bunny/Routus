@@ -24,6 +24,10 @@ final class QuickSearchConditionsViewController: UIViewController {
       control.setTitleColor(.routusText, for: .normal)
       control.setTitleColor(.white, for: .selected)
     }
+    for button in self.activityButtons {
+      button.titleLabel?.adjustsFontSizeToFitWidth = true
+      button.titleLabel?.minimumScaleFactor = 0.75
+    }
     /// 추천 제출 버튼의 글래스 스타일 설정이다.
     var submit = UIButton.Configuration.prominentGlass()
     submit.title = "이 조건으로 추천받기"
@@ -81,13 +85,11 @@ final class QuickSearchConditionsViewController: UIViewController {
     self.submitButton.isEnabled = !self.viewModel.didSubmit && self.onSubmit != nil
 
     for button in self.activityButtons {
-      guard let activity = RecommendationCriteria.Activity(rawValue: button.tag),
-            let title = button.configuration?.title ?? button.title(for: .normal) else { continue }
+      guard let activity = RecommendationCriteria.Activity(rawValue: button.tag) else { continue }
       /// 해당 활동을 현재 조건에서 선택했는지 나타낸다.
       let isSelected = self.viewModel.criteria.activities.contains(activity)
-      button.configuration = .selectionChip(title: title, isSelected: isSelected)
-      button.titleLabel?.adjustsFontSizeToFitWidth = true
-      button.titleLabel?.minimumScaleFactor = 0.75
+      button.backgroundColor = isSelected ? .routusAccent : .routusPill
+      button.setTitleColor(isSelected ? .white : .routusText, for: .normal)
       if isSelected {
         button.accessibilityTraits.insert(.selected)
       } else {

@@ -37,7 +37,7 @@ final class ProminentGlassButton: GlassButton {
   }
 }
 
-/// 카테고리 필터와 활동 선택에 사용하는 버튼 스타일이다.
+/// 즐겨찾기 카테고리 필터에 사용하는 버튼 스타일이다.
 extension UIButton.Configuration {
   /// 선택한 항목은 강조하고 제목을 가운데에 표시한다.
   ///
