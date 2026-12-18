@@ -52,25 +52,30 @@
                                             <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
                                                 <rect key="frame" x="0" y="0" width="291" height="36" />
                                                 <subviews>
-                                                    <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="출발" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="0" y="9" width="45" height="18" />
+                                                    <button id="origin-heading" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" contentHorizontalAlignment="left">
+                                                        <rect key="frame" x="0" y="0" width="36" height="44" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                        <color key="textColor" systemColor="labelColor" />
+                                                        <state key="normal" title="출발">
+                                                            <color key="titleColor" systemColor="labelColor" />
+                                                        </state>
+                                                        <accessibility key="accessibilityConfiguration" label="출발지 검색" />
                                                         <constraints>
                                                             <constraint id="origin-heading-width" constant="36" firstAttribute="width" />
+                                                            <constraint id="origin-heading-height" constant="44" firstAttribute="height" />
                                                         </constraints>
-                                                    </label>
+                                                        <connections>
+                                                            <action selector="searchOrigin" destination="directions-vc" eventType="touchUpInside" id="origin-heading-action" />
+                                                        </connections>
+                                                    </button>
                                                     <textField id="origin-title" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="none" placeholder="출발지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES">
                                                         <rect key="frame" x="52" y="0" width="239" height="36" />
                                                         <constraints>
-                                                            <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="36" />
+                                                            <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="44" />
                                                         </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                         <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="next" />
                                                         <connections>
                                                             <outlet property="delegate" destination="directions-vc" id="delegate-origin-title" />
-                                                            <action selector="finishEditing:" destination="directions-vc" eventType="editingDidEndOnExit" id="done-origin-title" />
                                                         </connections>
                                                     </textField>
                                                 </subviews>
@@ -85,25 +90,30 @@
                                             <stackView id="arrival-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
                                                 <rect key="frame" x="0" y="53" width="291" height="36" />
                                                 <subviews>
-                                                    <label id="arrival-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="도착" userInteractionEnabled="NO" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="0" y="9" width="45" height="18" />
+                                                    <button id="arrival-heading" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" contentHorizontalAlignment="left">
+                                                        <rect key="frame" x="0" y="0" width="36" height="44" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
-                                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-                                                        <color key="textColor" systemColor="labelColor" />
+                                                        <state key="normal" title="도착">
+                                                            <color key="titleColor" systemColor="labelColor" />
+                                                        </state>
+                                                        <accessibility key="accessibilityConfiguration" label="도착지 검색" />
                                                         <constraints>
                                                             <constraint id="arrival-heading-width" constant="36" firstAttribute="width" />
+                                                            <constraint id="arrival-heading-height" constant="44" firstAttribute="height" />
                                                         </constraints>
-                                                    </label>
+                                                        <connections>
+                                                            <action selector="searchDestination" destination="directions-vc" eventType="touchUpInside" id="arrival-heading-action" />
+                                                        </connections>
+                                                    </button>
                                                     <textField id="destination-address" translatesAutoresizingMaskIntoConstraints="NO" borderStyle="none" placeholder="도착지 주소 또는 장소명" clearButtonMode="whileEditing" adjustsFontForContentSizeCategory="YES">
                                                         <rect key="frame" x="52" y="0" width="239" height="36" />
                                                         <constraints>
-                                                            <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="36" />
+                                                            <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="44" />
                                                         </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                         <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="done" />
                                                         <connections>
                                                             <outlet property="delegate" destination="directions-vc" id="delegate-destination-address" />
-                                                            <action selector="finishEditing:" destination="directions-vc" eventType="editingDidEndOnExit" id="done-destination-address" />
                                                         </connections>
                                                     </textField>
                                                 </subviews>
@@ -268,6 +278,7 @@
                     </view>
                     <connections>
                         <outlet property="addressCard" destination="walking-address-card" id="out-walking-address-card" />
+                        <segue destination="ShowEndpointSearchRef" kind="presentation" identifier="ShowEndpointSearch" modalPresentationStyle="overFullScreen" id="ShowEndpointSearchSegue"/>
                         <outlet property="originField" destination="origin-title" id="out-origin-field" />
                         <outlet property="destinationField" destination="destination-address" id="out-destination-address" />
                         <outlet property="mapView" destination="walking-map" id="out-walking-map" />
@@ -368,6 +379,12 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="details-first" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="920" y="0"/>
+        </scene>
+        <scene sceneID="ShowEndpointSearchScene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="PlaceSearch" referencedIdentifier="PlaceSearchViewController" id="ShowEndpointSearchRef" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="ShowEndpointSearchResponder" sceneMemberID="firstResponder"/>
+            </objects>
         </scene>
     </scenes>
     <resources>

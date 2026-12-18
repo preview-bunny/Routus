@@ -735,8 +735,9 @@ final class MainMapCoordinator: NSObject {
         return
       }
 
-      /// 주소로 확인한 좌표에도 상세 화면의 장소 이름을 표시한다.
-      let place = detail.destination(at: resolved.coordinate)
+      /// 검색으로 선택한 목적지는 원본 장소의 이름과 좌표를 그대로 사용한다.
+      let place = editor.hasSelectedDestination
+        ? resolved : detail.destination(at: resolved.coordinate)
       /// 기존 지도 탭이 없는 경우에만 안내용 지도 상태를 만든다.
       let model = MainMapViewModel(
         placeSearchService: dependencies.placeSearchService,

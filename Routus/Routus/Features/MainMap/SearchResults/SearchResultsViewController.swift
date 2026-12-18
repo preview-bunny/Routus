@@ -19,6 +19,17 @@ final class SearchResultsViewController: UIViewController {
   /// AI 추천 결과에서 적용한 조건을 다시 편집하는 버튼이다.
   @IBOutlet private weak var sheetConditionsButton: UIButton!
 
+  /// 길찾기에서 전달한 검색어다.
+  var endpointQuery: String?
+  /// 메인 지도 검색과 독립된 장소 조회 동작이다.
+  var loadEndpoints: (() async throws -> [Place])?
+  /// 장소 상세 대신 선택한 경로 지점을 전달한다.
+  var onEndpoint: ((Place) -> Void)?
+  /// 검색어 입력으로 복귀할 때 사용할 동작이다.
+  var closeEndpoints: (() -> Void)?
+  /// 목록을 닫을 때 취소할 조회 작업이다.
+  private var endpointTask: Task<Void, Never>?
+
   /// 지도와 공유하는 검색 상태다.
   var viewModel: MainMapViewModel!
   /// 시트 전환과 장소 선택을 처리한다.
@@ -53,6 +64,13 @@ final class SearchResultsViewController: UIViewController {
     configuration.baseForegroundColor = .white
     self.moreRecommendationsButton.configuration = configuration
     self.configureTableView()
+    if let query = self.endpointQuery {
+      self.sheetTitleLabel.text = query
+      self.sheetCloseButton.accessibilityHint = "검색어 입력으로 돌아갑니다"
+      self.resultsTableView.tableFooterView = nil
+      self.loadEndpointRows()
+      return
+    }
     self.refreshFavoriteRows()
     self.renderResults()
   }
@@ -62,6 +80,7 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter animated: 나타날 때 애니메이션을 사용할지 여부.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
+    guard self.endpointQuery == nil else { return }
     self.restoreScrollOffset()
     self.recordsScrollOffset = true
   }
@@ -71,6 +90,7 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter animated: 화면을 닫을 때 애니메이션을 사용할지 여부.
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
+    self.endpointTask?.cancel()
     self.recordsScrollOffset = false
   }
 
@@ -78,6 +98,10 @@ final class SearchResultsViewController: UIViewController {
   ///
   /// - Parameter sender: 닫기 버튼.
   @IBAction private func closeDidTap(_ sender: UIButton) {
+    if let close = self.closeEndpoints {
+      close()
+      return
+    }
     self.coordinator?.closeSearchResults()
   }
 
@@ -85,6 +109,10 @@ final class SearchResultsViewController: UIViewController {
   ///
   /// - Parameter sender: 조건 수정 버튼.
   @IBAction private func conditionsDidTap(_ sender: UIButton) {
+    if self.endpointQuery != nil {
+      self.loadEndpointRows()
+      return
+    }
     self.coordinator?.openRecommendationConditions()
   }
 
@@ -94,6 +122,38 @@ final class SearchResultsViewController: UIViewController {
   @IBAction private func moreRecommendationsDidTap(_ sender: UIButton) {
     self.viewModel.showMoreRecommendations()
   }
+
+  // MARK: - 길찾기 지점 선택
+
+  /// 추천 버튼 자리에 진행 상태와 재시도를 표시하고 선택 가능한 장소를 불러온다.
+  private func loadEndpointRows() {
+    guard let load = self.loadEndpoints else { return }
+    self.recommendationNoticeLabel.isHidden = true
+    self.sheetConditionsButton.isEnabled = false
+    self.sheetConditionsButton.setTitle("검색 중…", for: .normal)
+    self.endpointTask?.cancel()
+    self.endpointTask = Task { [weak self] in
+      do {
+        /// 서버에서 받은 순서 그대로 표시할 장소다.
+        let places = try await load()
+        guard let self, !Task.isCancelled else { return }
+        self.renderedPlaces = places
+        self.resultsTableView.reloadData()
+        /// 검색 결과 유무와 선택 방법을 알리는 문구다.
+        let title = places.isEmpty ? "검색 결과가 없어요" : "장소 선택 · \(places.count)곳"
+        self.sheetConditionsButton.setTitle(title, for: .normal)
+      } catch {
+        guard let self, !Task.isCancelled else { return }
+        self.sheetConditionsButton.isEnabled = true
+        self.sheetConditionsButton.setTitle("다시 시도", for: .normal)
+        self.recommendationNoticeLabel.isHidden = false
+        self.recommendationNoticeLabel.text = (error as? ServiceError)?.userMessage
+          ?? "장소를 검색하지 못했어요."
+      }
+    }
+  }
+
+  // MARK: - 검색 결과 목록
 
   /// 검색 결과 목록의 데이터 소스와 모양을 설정한다.
   private func configureTableView() {
@@ -263,6 +323,18 @@ extension SearchResultsViewController: UITableViewDataSource {
     }
     /// 행에 표시할 장소.
     let place = self.renderedPlaces[indexPath.row]
+    if self.endpointQuery != nil {
+      cell.configure(
+        with: place,
+        mode: .keyword,
+        isSelected: false,
+        isSaved: false,
+        onFavorite: nil
+      )
+      cell.accessoryType = .disclosureIndicator
+      cell.accessibilityHint = "길찾기 지점으로 선택합니다"
+      return cell
+    }
     cell.configure(
       with: place,
       mode: self.viewModel.resultMode ?? .keyword,
@@ -285,6 +357,10 @@ extension SearchResultsViewController: UITableViewDelegate {
   ///   - indexPath: 대상 행의 위치.
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
+    if let select = self.onEndpoint {
+      select(self.renderedPlaces[indexPath.row])
+      return
+    }
     self.coordinator?.openPlace(
       self.renderedPlaces[indexPath.row],
       mode: self.viewModel.resultMode ?? .keyword
