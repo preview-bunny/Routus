@@ -14,6 +14,8 @@ final class QuickSearchConditionsViewController: UIViewController {
   @IBOutlet private weak var budgetActions: UIStackView!
   /// 예산 상한을 해제하는 버튼이다.
   @IBOutlet private weak var unlimitedButton: UIButton!
+  /// 실내 선호를 지원하지 않을 때 제목과 스위치를 함께 숨긴다.
+  @IBOutlet private weak var indoorRow: UIStackView!
   /// 실내 활동을 우선할지 설정한다.
   @IBOutlet private weak var indoorSwitch: UISwitch!
   /// 활동을 여러 개 선택할 수 있는 버튼들이다.
@@ -44,12 +46,15 @@ final class QuickSearchConditionsViewController: UIViewController {
     submit.baseBackgroundColor = .routusAccent
     self.submitButton.configuration = submit
     if !self.viewModel.supportsMinutePreferences {
-      // 기존 서버가 처리할 수 있는 항목만 선택할 수 있도록 한다.
-      self.timeControl.setTitle("2시간+", forSegmentAt: 4)
-      self.timeControl.setEnabled(false, forSegmentAt: 0)
-      self.timeControl.setEnabled(false, forSegmentAt: 2)
+      // 뒤에서부터 제거해 스토리보드의 원래 항목 번호를 유지한다.
+      for (index, minutes) in QuickSearchConditionsViewModel.minutes.enumerated().reversed() {
+        if !self.viewModel.visibleMinutes.contains(minutes) {
+          self.timeControl.removeSegment(at: index, animated: false)
+        }
+      }
+      self.timeControl.setTitle("2시간+", forSegmentAt: self.timeControl.numberOfSegments - 1)
       self.timeEdit.isHidden = true
-      self.indoorSwitch.isEnabled = false
+      self.indoorRow.isHidden = true
     }
     self.updateSelections()
   }
@@ -67,7 +72,7 @@ final class QuickSearchConditionsViewController: UIViewController {
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func timeDidChange(_ sender: UISegmentedControl) {
     /// 선택한 항목의 남은 시간이다.
-    let minutes = QuickSearchConditionsViewModel.minutes[sender.selectedSegmentIndex]
+    let minutes = self.viewModel.visibleMinutes[sender.selectedSegmentIndex]
     self.viewModel.apply(String(minutes), isTime: true)
     self.updateSelections()
   }
@@ -171,18 +176,25 @@ final class QuickSearchConditionsViewController: UIViewController {
     /// 제한이 없으면 별도 버튼을 선택하고 금액 선택을 해제한다.
     let cost = self.viewModel.criteria.budget?.maximum
     /// 표시할 시간 항목의 위치다.
-    let timeIndex = QuickSearchConditionsViewModel.minutes.firstIndex(of: minutes)
+    let timeIndex = self.viewModel.visibleMinutes.firstIndex(of: minutes)
     /// 표시할 금액 항목의 위치다.
     let costIndex = cost.flatMap { QuickSearchConditionsViewModel.budgets.firstIndex(of: $0) }
     self.timeControl.selectedSegmentIndex = timeIndex ?? UISegmentedControl.noSegment
     self.budgetControl.selectedSegmentIndex = costIndex ?? UISegmentedControl.noSegment
     self.timeEdit.setTitle(timeIndex == nil ? "\(minutes)분 수정" : "직접 입력", for: .normal)
-    self.budgetEdit.setTitle(
-      costIndex == nil && cost != nil ? "\(cost ?? 0)원 수정" : "직접 입력",
-      for: .normal
-    )
+    if let cost, costIndex == nil {
+      self.budgetEdit.configuration?.title = "\(cost.formatted())원 수정"
+    } else {
+      self.budgetEdit.configuration?.title = "직접 입력"
+    }
     self.budgetControl.isEnabled = !self.viewModel.isBudgetLocked
-    self.unlimitedButton.isSelected = cost == nil
+    self.unlimitedButton.backgroundColor = cost == nil ? .routusAccent : .routusPill
+    self.unlimitedButton.setTitleColor(cost == nil ? .white : .routusText, for: .normal)
+    if cost == nil {
+      self.unlimitedButton.accessibilityTraits.insert(.selected)
+    } else {
+      self.unlimitedButton.accessibilityTraits.remove(.selected)
+    }
     self.budgetActions.isHidden = self.viewModel.isBudgetLocked
     self.indoorSwitch.isOn = self.viewModel.criteria.preferIndoor
     self.submitButton.isEnabled = !self.viewModel.didSubmit && self.onSubmit != nil

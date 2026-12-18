@@ -134,22 +134,36 @@
                                                     <stackView distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="budget-actions">
                                                         <subviews>
                                                             <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="budget-clear" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="budget-clear-height" />
                                                                 </constraints>
-                                                                <color key="tintColor" name="RoutusAccent" />
-                                                                <state key="normal" title="제한 없음" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                                <state key="normal" title="제한 없음">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="clearBudget:" destination="screen-vc" eventType="touchUpInside" id="budget-clear-action" />
                                                                 </connections>
                                                             </button>
                                                             <button opaque="NO" buttonType="system" horizontalHuggingPriority="751" translatesAutoresizingMaskIntoConstraints="NO" id="budget-edit" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="budget-edit-height" />
                                                                 </constraints>
-                                                                <state key="normal" title="직접 입력">
-                                                                    <color key="titleColor" name="RoutusAccent" />
-                                                                </state>
+                                                                <buttonConfiguration key="configuration" style="plain" title="직접 입력" image="pencil" catalog="system" imagePadding="6">
+                                                                    <color key="baseForegroundColor" name="RoutusAccent" />
+                                                                </buttonConfiguration>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="editValue:" destination="screen-vc" eventType="touchUpInside" id="budget-edit-action" />
                                                                 </connections>
@@ -356,6 +370,7 @@
                         <outlet property="budgetEdit" destination="budget-edit" id="budget-edit-outlet" />
                         <outlet property="unlimitedButton" destination="budget-clear" id="budget-clear-outlet" />
                         <outlet property="budgetActions" destination="budget-actions" id="budget-actions-outlet" />
+                        <outlet property="indoorRow" destination="indoor-row" id="indoor-row-outlet" />
                         <outlet property="indoorSwitch" destination="indoor-switch" id="indoor-outlet" />
                         <outlet property="timeControl" destination="time-control" id="rts-054-id" />
                         <outlet property="budgetControl" destination="budget-control" id="rts-055-id" />
@@ -373,6 +388,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="pencil" catalog="system" width="128" height="128" />
         <image name="alarm" catalog="system" width="128" height="128" />
         <image name="wallet.bifold" catalog="system" width="128" height="128" />
         <image name="tag" catalog="system" width="128" height="128" />

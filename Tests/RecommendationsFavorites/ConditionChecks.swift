@@ -10,6 +10,7 @@ extension FavoritesChecks {
     typealias Model = QuickSearchConditionsViewModel
     /// 현재 서버로 요청하는 화면이다.
     var legacy = Model()
+    precondition(legacy.visibleMinutes == [30, 60, 120])
     precondition(legacy.criteria.filters.maxDistanceMeters == 500)
     precondition(legacy.criteria.budget == nil && !legacy.criteria.preferIndoor)
     precondition(legacy.criteria.recommendationPreferences?.availableTime == "30_minutes")
@@ -29,6 +30,7 @@ extension FavoritesChecks {
     }
     /// 새 명세를 사용하는 샘플 화면이다.
     var model = Model(supportsMinutePreferences: true, pendingActivity: .walk)
+    precondition(model.visibleMinutes == [15, 30, 45, 60, 120])
     model.apply("0", isTime: false)
     precondition(model.criteria.filters.maxBudgetKRWPerPerson == 0)
     model.apply("", isTime: false)

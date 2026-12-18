@@ -101,6 +101,11 @@ struct QuickSearchConditionsViewModel {
   let supportsMinutePreferences: Bool
   /// 스토리보드 시간 선택 항목 순서이며 단위는 분이다.
   static let minutes = [15, 30, 45, 60, 120]
+  /// 현재 검색에서 선택할 수 있는 시간을 화면 순서대로 제공한다.
+  var visibleMinutes: [Int] {
+    self.supportsMinutePreferences ? Self.minutes : [30, 60, 120]
+  }
+
   /// 스토리보드 예산 상한 순서이며 단위는 원이다.
   static let budgets = [0, 3000, 5000, 10000, 30000]
   /// 현재 입력 화면에서 조건을 이미 제출했는지 나타낸다.
