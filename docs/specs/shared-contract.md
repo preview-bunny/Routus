@@ -1,6 +1,6 @@
 # Routus 공통 구현 계약
 
-아래 형식은 5개 담당자 스펙이 공유하는 구현안입니다. 백엔드와 ①이 공통 자료형·서비스 선언과 샘플을 먼저 검토용 PR로 전달합니다. 공개 선언을 바꿀 때는 호출하는 담당자와 합의하고 이 문서·샘플·관련 호출부를 함께 갱신합니다.
+2026.12.18 발표 버전의 목표 계약입니다. 서버와 앱에서 기존 형식을 유지하면서 적용합니다. [5인 통합 순서](integration.md)와 [예제 데이터](recommendation-cases.json)를 함께 확인합니다. 백엔드와 ①이 공통 자료형·서비스 선언과 샘플을 먼저 검토용 PR로 전달합니다. 공개 선언을 바꿀 때는 호출하는 담당자와 합의하고 이 문서·샘플·관련 호출부를 함께 갱신합니다.
 
 ## Swift 이름과 함수
 
@@ -39,19 +39,84 @@ protocol FavoritesStore {
 | `PlaceSearchRequest` | `.keyword(center: Coordinate, keyword: String, filters: SearchFilters)`, `.conditions(center: Coordinate, keyword: String?, filters: SearchFilters, preferences: RecommendationPreferences?)`, `.nearby(center: Coordinate)`. |
 | `PlaceSearchMode` | `.keyword`, `.conditions`, `.nearby`. |
 | `SearchFilters` | `maxDistanceMeters: Int?`, `maxBudgetKRWPerPerson: Int?`. 거리와 예산은 각각 미터와 원 단위. |
-| `RecommendationPreferences` | `availableTime: String?`, `activityTypes: [String]?`. 조건 검색에서 선택한 값만 전송. |
+| `RecommendationPreferences` | 기존 `availableTime: String?`은 이전 요청에만 사용. 신규 필드는 아래 표를 따른다. |
 | `PlaceSearchResponse` | `places: [Place]`, `recommendationUnavailable: Bool`, `walkingEvaluationIncomplete: Bool`. 서버 순서, 추천 생성 여부, 도보 평가를 끝내지 못한 후보가 있는지 전달. |
 | `Place` | `id: String`, `name: String`, `category: String`, `coordinate: Coordinate`, `distanceMeters: Int?`, `details: PlaceDetails?`, `recommendation: Recommendation?`. |
 | `PlaceDetails` | `address: String?`, `summary: String?`, `imageURL: URL?`, `rating: Double?`, `reviewCount: Int?`, `openingHoursText: String?`, `priceKRWPerPerson: Int?`. |
-| `Recommendation` | `activityName: String`, `reason: String`, `estimatedDurationSeconds: Int?`, `estimatedCostKRWPerPerson: Int?`. |
+| `Recommendation` | `activityName: String`, `reason: String?`, `estimatedDurationSeconds: Int?`, `estimatedCostKRWPerPerson: Int?`와 아래 확장값. |
 | `FavoritePlace` | `place: Place`, `recommendation: Recommendation?`. 저장할 활동은 별도 필드의 값을 사용. |
 | `WalkingRoute` | `coordinates: [Coordinate]`, `distanceMeters: Int`, `expectedTravelTimeSeconds: Int`, `guidanceByIndex: [Int: String]`. 구간 시작 좌표의 순번별 안내 문구이며 기본값은 빈 사전이다. |
 
+### 검색 모델 확장
+
+새 필드는 기존 호출부와 저장 데이터에서 빠질 수 있도록 Swift에서는 기본값을 두고 선택값으로 읽는다. 아래 필수 여부는 **신규 조건 검색의 전송 기준**이다. 선택값이 없는 키는 생략한다. 모든 시각은 시간대가 포함된 ISO 8601 문자열로 주고받고 앱 안에서는 `Date`로 비교한다. 서울 기준으로 표시한다.
+
+| 위치 | Swift 속성 및 단위 | 규칙 |
+| --- | --- | --- |
+| 요청 preferences | `availableMinutes: Int?`, `deadline: Date?` | 5~180분, 5분 단위와 절대 마감 필수. 재시도 때 최초 값을 복사한다. |
+| 요청 preferences | `activityTypes: [String]?`, `preferIndoor: Bool?` | 이번 선택. 기본 빈 목록과 false. |
+| 요청 preferences | `preferredActivityTypes: [String]?` | 동의한 기기의 양수 상위 최대 2개. 미동의 시 키 생략. |
+| 요청 preferences | `includedPlaceIDs: [String]?`, `excludedPlaceIDs: [String]?` | 포함 생략은 전체, 빈 포함은 대상 없음. 제외 기본 빈 배열, 충돌 시 제외 우선. |
+| 추천 | `activityID: String?`, `activityType: String?`, `rank: Int?` | 신규 결과 필수. 장소당 하나, 1부터 연속. ID 문자열을 파싱해 유형을 복원하지 않는다. |
+| 추천 | `walkingDurationSeconds: Int?`, `estimatedDurationSeconds: Int?`, `totalDurationSeconds: Int?` | 신규 결과 필수. 순서대로 편도 도보, 현장 활동, 둘의 합. 정수 초. |
+| 추천 | `estimatedCostKRWPerPerson: Int?`, `reason: String?` | 가격은 1인 필수 원화. 미확인은 누락. 이유는 AI 정상 시 필수, 규칙 추천 시 생략. |
+| 추천 | `calculatedAt: Date?`, `hoursVerified: Bool?`, `earliestArrivalAt: Date?`, `latestArrivalAt: Date?` | 최종 검증 시각·일정 확인 여부·영업 구간 시작·허용 도착 상한. 일정 미확인 시 시작만 생략한다. |
+
+`Place`와 `Recommendation`의 저장용 인코딩과 복원을 함께 갱신한다. 새 필드 없는 기존 즐겨찾기도 읽고 없는 값은 추정하지 않는다. 신규 응답의 필수값 누락·총합 불일치는 응답 해석 실패로 처리한다. 예전 저장 항목은 재추천 전 확정할 수 없다.
+
 ## 검색과 경로 상태
 
-- 검색 상태는 `SearchState.idle`, `.loading(request:)`, `.results(mode:response:)`, `.empty(mode:)`, `.walkingEvaluationIncomplete`, `.failed(request:previousResults:walkingRouteUnavailable:)`를 기준으로 합니다. 지도와 시트는 같은 결과 배열을 사용합니다. 위치 확보 실패는 검색 요청 전 안내로 표시합니다. 최신 요청만 반영하며 재시도는 실패한 요청 값을 사용합니다.
+- ① `RecommendationSession`은 `sessionID: UUID`, `generation: Int`, `submittedAt: Date`, `deadline: Date`, 요청과 기준 지역, `seenPlaceIDs`·`hiddenPlaceIDs`(각 `Set<String>`), 펼침 상태와 직전 성공 결과를 보관한다. 제출마다 새 탐색, 요청마다 새 번호다. 취소·지역 변경·종료 시 이전 번호를 무효화한다.
+- `SearchState`의 `idle`, `loading(request:)`, `results(mode:response:)`, `empty(mode:)`, `walkingEvaluationIncomplete`, `failed(request:previousResults:walkingRouteUnavailable:)`를 유지한다. 결과가 있으면 두 미확인 표시를 결과와 함께 전달한다. 사용자가 취소하면 직전 `MapBrowsingSnapshot`으로 돌아가고 이전 응답이 새 결과를 덮지 않도록 번호를 검사한다.
+- ② `RecommendationResultsPage`는 서버 원본 순서에서 만료·숨김 항목만 제거한다. `visiblePlaces: [Place]`, `canExpand: Bool`, `expand()`를 제공한다. 최초 최대 3개, 확장 후 최대 10개다. 공개한 장소와 직접 연 대안을 ①에 전달한다. ①은 재추천 시 두 집합의 합집합을 중복 제거해 전송한다.
+- 지역 변경은 마감 유지·제외 초기화, 저장 범위를 전체로 바꾸면 포함 키도 생략한다. 이전 장소 다시 보기는 제외만 지운다. 결과 초기화·다른 검색 시작·앱 재시작은 탐색을 끝낸다. 탭 이동·시트 닫기·뒤로 가기는 종료가 아니다.
+- `WalkingRouteState`는 `idle`, `loading(origin:destination:)`, `loaded(origin:destination:route:)`, `failed(origin:destination:)`를 유지한다. 안내 시작 전 취소는 지도 중심·확대, 검색·결과, 시트·스크롤과 선택을 복원한다. 안내 종료는 요청을 무효화하고 초기 지도에 진행 카드만 복원한다. 활동 저장소는 변경하지 않는다.
 
-- `WalkingRouteState`는 `.idle`, `.loading(origin:destination:)`, `.loaded(origin:destination:route:)`, `.failed(origin:destination:)`를 사용합니다. `origin`은 `Coordinate`, `destination`은 `Place`, `route`는 `WalkingRoute`입니다. 안내 종료 시 늦게 도착한 응답을 무시하고 초기 메인 지도를 표시합니다. `MapBrowsingSnapshot`은 안내를 시작하지 않고 상세에서 뒤로 갈 때만 복원합니다. 스냅샷에는 적용 지역·검색 입력, 표시 중이던 결과와 순서, 지도 중심·확대, 탐색 요소 표시 여부, 시트 열림 여부와 스크롤 위치를 보관합니다.
+### 화면 연결 순서
+
+| 보내는 곳 → 받는 곳 | 주고받는 값 | 화면에서의 처리 |
+| --- | --- | --- |
+| ③ → ① | 추천 조건, 저장 범위, 선택 지역 | ①이 제출 시각으로 마감과 요청 번호를 결정한다. |
+| 백엔드 → ① → ② | 응답 배열, 두 상태 표시, 남은 마감 | ②가 ④의 시간 판정을 사용한 뒤 공개할 장소와 순서를 반환한다. |
+| ② → ① → ③ | 선택한 장소와 현재 묶음, 공개 ID와 복귀 정보 | 절약 대안 비교에는 아직 펼치지 않은 유효 결과도 포함한다. 대안을 열면 해당 장소도 공개로 처리한다. |
+| ④ → ③ → ① | 실행별 시간 판정, 저장 결과와 알림 상태 | 카드에는 저장된 종료와 예약 시각을 각각 표시한다. 저장 전 임시 값은 반영하지 않는다. |
+| ③ → ② | 월간 집계와 표시할 월 | 기록 수정·삭제 뒤 같은 월을 다시 조회해 요약을 갱신한다. |
+
+## 시간과 활동 실행
+
+활동 종류를 식별하는 `activityID`와 사용자가 한 번 결정한 활동을 식별하는 `executionID`를 구분한다. 다음 이름은 담당별 신규 연결 기준이다. ④가 시간을 계산하고 ③이 기록하며 ①은 이를 화면에 반영한다.
+
+| 소유 | 자료형 | 값과 의미 |
+| --- | --- | --- |
+| ④ | `ActivityTiming` | `departureAt: Date`, `walkingSeconds: Int`, `activitySeconds: Int`, `earliestArrivalAt: Date?`, `latestArrivalAt: Date`, `deadline: Date` 입력. `arrivalAt`, `endAt`, `remainingSeconds`, `violation`(없음·개장 전·입장 초과·마감 초과)을 제공한다. |
+| ③ | `ActivityExecution` | `executionID: UUID`, `placeID`·`activityID`·장소명·활동명·유형, 목적지 좌표, 예상 1인 원화, `decidedAt: Date`, 출발 기준과 `ActivityTiming`, 진행 상태, 알림 선택·시각·예약 ID·예약 결과를 보관한다. |
+| ④ | `ActivityReminder` | `mode`는 `end`, `tenBefore`, `fiveBefore`, `deadlineFiveBefore`, `custom`, `off`. `fireAt: Date?`, `identifier: String`은 `routus.activity.` 뒤에 실행 UUID를 붙인다. 알림 데이터에 `executionID`를 담는다. |
+| ④ | `ReminderStatus` | `off`·`denied`·`scheduled`·`failed`·`elapsed`는 각각 끔·거부·예약 성공·실패·시각 경과. 시각 경과가 전달이나 완료를 보장하지 않는다. |
+| ③ | `ActivityCompletion` | 실행 ID, `completedAt: Date`, `actualMinutes: Int`(1~180), `actualCostKRW: Int?`(0 이상), `rating`(`good` 또는 `normal`). 완료는 실행 ID당 한 번이다. |
+| ③ → ② | `MonthlySummary` | 서울 기준 월, 완료 횟수·합산 분·반올림 평균 분, 지출 입력 수·원화 합계·무료 횟수, 첫 방문 수, 유형별 횟수. 입력 수 0을 지출 0원과 구분한다. |
+
+```swift
+// 신규 연결 이름과 매개변수를 공유하는 선언 예시
+@MainActor
+protocol ActivityStore {
+  func activeExecution() throws -> ActivityExecution?
+  func replace(_ execution: ActivityExecution, replacing previousID: UUID?) throws
+  func update(_ execution: ActivityExecution) throws
+  func complete(_ completion: ActivityCompletion) throws
+  func cancel(executionID: UUID) throws
+  func monthlySummary(containing date: Date) throws -> MonthlySummary
+}
+
+protocol ActivityNotificationService {
+  func schedule(_ reminder: ActivityReminder, executionID: UUID) async -> ReminderStatus
+  func cancel(executionID: UUID) async
+  func pendingIdentifiers() async -> Set<String>
+}
+```
+
+- 입력 시간은 분, 계산은 초다. 도착 = 출발 + 편도 도보, 종료 = 도착 + 현장 활동, 여유 = 마감 − 종료다. 도착 하한·상한과 종료 마감은 경계를 포함한다. 종료·마감 기준 알림은 해당 시각에서 분을 빼며 직접 입력은 절대 시각이다. `현재 < 알림 ≤ 마감`을 만족해야 한다.
+- 결정 버튼 시각을 고정하고 저장 직전에 현재 출발 가능 여부와 알림 시각을 재검사한다. 활동 교체는 이전 ID 일치 확인 후 하나의 저장 작업으로 처리한다. 저장 성공 → 이전 예약 취소 → 새 예약 → 결과 반영 순이다. 실패·거부 시 활동은 유지하고 실패만 재시도를 제공한다. 완료·취소 저장 후 해당 예약을 취소한다.
+- `update`와 비동기 예약 결과는 현재 실행 ID와 최신 변경 요청이 맞을 때만 반영한다. 앱 시작 시 오래된 예약을 제거하고 미래 예약 누락은 재시도를 제안한다. 활동 기록 원본과 위치 이력은 서버와 Gemini에 전달하지 않는다. 현재 검색 기준 좌표는 검색·날씨·경로 조회에만 사용한다. Gemini에는 정확한 좌표를 보내지 않는다.
 
 ## HTTP 요청과 응답
 
@@ -59,14 +124,38 @@ protocol FavoritesStore {
 
 AWS의 `keyword` 검색은 전체 검색어가 `맛집`, `데이트`, `실내 놀거리` 또는 `실내놀거리`에 해당하면 장소의 분류와 태그를 확인합니다. 맛집은 음식점·식당 카테고리와 맛집 태그, 데이트는 데이트 태그, 실내 놀거리는 실내 분류와 실내 활동 태그를 적용합니다. 추천 버튼과 직접 입력은 같은 `keyword` 요청을 사용하며 거리·예산 조건도 함께 적용됩니다.
 
-`conditions`에는 선택한 값이 있을 때만 `recommendationPreferences`를 전송합니다. `availableTime`은 `30_minutes`, `one_hour`, `two_hours_or_more` 중 하나이고, `activityTypes`는 `rest`, `date`, `solo`, `culture`, `walk`, `food` 중 선택한 코드의 배열입니다. `center`는 도보 경로의 출발점으로도 사용합니다.
+### 신규 조건 검색
+
+기존 `conditions`의 `recommendationPreferences`에 새 전용 키가 하나라도 있으면 신규 요청이다. `availableMinutes`와 `deadline`을 함께 요구한다. `availableTime` 혼용, 잘못된 자료형·범위·활동 코드·알 수 없는 키는 400이다. `activityTypes`와 기기 선호의 코드는 `rest`, `solo`, `culture`, `date`, `food`, `walk`다. ID 배열은 중복 제거 후 적용하고 미등록 ID는 무시한다. 예산 제한 없음은 상한 생략, 무료는 숫자 0이다.
+
+다음은 서울 2026-12-22 14:00에 동의한 사용자가 저장한 한 곳을 검사하는 고정 시각 예시다. 실제 요청은 제출 시각으로 마감을 만든다.
 
 ```json
 {
   "mode": "conditions",
-  "center": {"latitude": 37.544, "longitude": 127.055},
-  "filters": {"maxDistanceMeters": 500, "maxBudgetKRWPerPerson": 20000},
-  "recommendationPreferences": {"availableTime": "30_minutes", "activityTypes": ["culture", "walk"]}
+  "center": {
+    "latitude": 37.544628,
+    "longitude": 127.055983
+  },
+  "filters": {
+    "maxDistanceMeters": 500,
+    "maxBudgetKRWPerPerson": 5000
+  },
+  "recommendationPreferences": {
+    "availableMinutes": 30,
+    "deadline": "2026-12-22T14:30:00+09:00",
+    "activityTypes": [
+      "rest"
+    ],
+    "preferIndoor": true,
+    "preferredActivityTypes": [
+      "culture"
+    ],
+    "excludedPlaceIDs": [],
+    "includedPlaceIDs": [
+      "mock-seongsu-cafe-001"
+    ]
+  }
 }
 ```
 
@@ -74,29 +163,52 @@ AWS의 `keyword` 검색은 전체 검색어가 `맛집`, `데이트`, `실내 �
 {
   "places": [
     {
-      "id": "sample-cafe-01", "name": "리프 카페", "category": "카페",
-      "latitude": 37.545, "longitude": 127.056, "distanceMeters": 142,
-      "recommendation": {"activityName": "커피 마시며 쉬기", "reason": "이동 거리가 짧아요."}
+      "id": "mock-seongsu-cafe-001",
+      "name": "온기 커피룸",
+      "category": "카페",
+      "latitude": 37.544601,
+      "longitude": 127.055387,
+      "details": {
+        "priceKRWPerPerson": 4500,
+        "openingHoursText": "매일 08:00~20:00"
+      },
+      "recommendation": {
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "activityType": "rest",
+        "activityName": "음료 마시며 쉬기",
+        "rank": 1,
+        "reason": "실내에서 음료와 함께 쉴 수 있어요.",
+        "walkingDurationSeconds": 300,
+        "estimatedDurationSeconds": 1200,
+        "totalDurationSeconds": 1500,
+        "estimatedCostKRWPerPerson": 4500,
+        "calculatedAt": "2026-12-22T14:00:00+09:00",
+        "hoursVerified": true,
+        "earliestArrivalAt": "2026-12-22T08:00:00+09:00",
+        "latestArrivalAt": "2026-12-22T14:10:00+09:00"
+      }
     }
   ]
 }
 ```
 
-- 응답은 장소 객체에 위도·경도 키를 두고 Swift 변환 시 `coordinate`에 모읍니다. 선택 정보는 JSON 키가 없거나 `null`일 수 있습니다. `details`와 `recommendation`의 키는 Swift 필드 이름을 따르며 URL 키는 `imageUrl`을 사용합니다.
+장소의 `latitude`·`longitude`는 Swift `coordinate`로 묶고 `details.imageUrl`은 `imageURL`로 읽는다. 성공 배열은 서버 순서다. 상태 키가 없으면 해당 표시는 false다.
 
-- `recommendation.estimatedDurationSeconds`는 서버에서 확인한 현장 활동 시간(초)입니다. 도보 시간은 남은 시간 조건을 서버에서 판정할 때 사용합니다.
-- 조건 검색에서 Gemini 첫 호출과 재시도가 모두 `503`이면 `200`으로 조건을 통과한 `places`와 `"recommendationStatus":"unavailable"`을 반환합니다. 각 장소의 `recommendation`은 생략합니다. 앱은 안내와 전체 장소 목록을 표시하고, 추천 활동이 없는 장소를 일반 상세로 엽니다.
-- 조건을 평가한 결과가 0건이면 `200`과 `{"places":[]}`를 반환합니다. 남은 시간 조건에서 도보 조회에 실패한 후보가 있고 통과한 장소가 없으면 `503`과 `walking_route_unavailable`을 반환합니다.
-- 도보 조회에 실패한 후보 없이 조회 한도나 시간 제한으로 미평가 후보가 남았고 통과한 장소가 없으면 `200`과 `{"places":[],"searchStatus":"walking_evaluation_incomplete"}`를 반환합니다. 통과한 장소가 있으면 기존 응답을 반환합니다.
-- 오류 본문은 `{"error":{"code":"recommendation_unavailable","message":"추천 결과를 불러오지 못했어요."}}` 형태를 사용합니다. 앱은 통신 실패·응답 해석 실패·HTTP 오류를 검색 실패 상태로 연결합니다.
+| HTTP · 본문 | 앱 처리 |
+| --- | --- |
+| 200 · `places` | 정상 목록 또는 정상 0건. 이미 마감이 끝났으면 시간 재설정이 우선이다. |
+| 200 · `searchStatus = walking_evaluation_incomplete` | `walkingEvaluationIncomplete = true`. 검증 결과를 함께 보여주거나 0건이면 같은 마감에 재시도한다. |
+| 200 · `recommendationStatus = unavailable` | `recommendationUnavailable = true`. 활동과 수치 유지, 이유만 생략. 두 상태가 동시에 올 수 있다. |
+| 400 · `invalid_request` | 입력을 고친다. 같은 요청을 자동 반복하지 않는다. |
+| 503 · `walking_route_unavailable` | 통과 0건이며 경로 조회 실패가 한 건 이상이다. 미평가도 있으면 실패가 우선이다. |
+| 503 · `place_data_unavailable` | 장소 자료 오류. 경로 오류와 구분해 재시도한다. |
+| 통신·해석 실패 | 같은 지역의 이전 결과에만 이전 표시를 붙이고 재시도한다. 취소·오래된 응답은 버린다. |
 
-| HTTP 상태 | 오류 코드 | 발생 조건 |
-| --- | --- | --- |
-| `400` | `invalid_request` | 요청 모드, 좌표, 검색어, 필터 또는 추천 조건이 올바르지 않음 |
-| `503` | `place_data_unavailable` | S3에서 장소 데이터를 읽거나 검증할 수 없음 |
-| `503` | `walking_route_unavailable` | 도보 조회 실패가 있고 시간 조건을 통과한 장소가 없거나, 후보 조회에 필요한 카카오 REST API 키가 설정되지 않음 |
-| `502` | `recommendation_unavailable` | 시간 부족으로 재시도하지 못한 503, 그 외 Gemini 호출 또는 응답 검증 실패 |
-| `504` | `recommendation_unavailable` | Gemini 요청 시간 초과 |
+오류 본문은 `error.code`와 `error.message`다. [응답 10종](recommendation-cases.json)의 `cases[].status`는 HTTP 코드, `body`만 앱이 읽을 응답이다. `clock`은 고정 검증 시각이다.
+
+### 이전 요청 호환
+
+신규 전용 키 없이 기존 `availableTime`(`30_minutes`, `one_hour`, `two_hours_or_more`) 또는 `activityTypes`만 보내거나 추천 조건을 생략한 경우 기존 처리·응답을 유지한다. 이전 방식에서 두 번의 AI 503 이후 추천 객체가 생략된 장소만 일반 상세로 연다. 기존 502·504 `recommendation_unavailable` 처리를 신규 AI 실패와 섞지 않는다. [서버 검증 순서](backend-ios-network.md)를 먼저 통과한 뒤 앱 요청을 전환한다.
 
 ## 담당자별 스펙
 
@@ -105,3 +217,4 @@ AWS의 `keyword` 검색은 전체 검색어가 `맛집`, `데이트`, `실내 �
 - [② 검색·지역 선택·공통 결과 시트 작업 스펙](search-region-results.md)
 - [③ 추천·즐겨찾기 작업 스펙](recommendations-favorites.md)
 - [④ 장소 상세·도보 길찾기 작업 스펙](place-detail-walking-route.md)
+- [병렬 작업과 검증](integration.md)

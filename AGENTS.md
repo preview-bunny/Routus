@@ -5,6 +5,8 @@
 - 작업에 필요한 구현 명세, 디자인 시안, 기획 자료는 [문서 목차](docs/README.md)에서 찾는다.
 - 화면 구성, 전환 동작, 구현 범위는 [docs/specs/screens.md](docs/specs/screens.md)를 기준으로 한다. [HTML 시안](docs/design/app-preview.html)은 화면 구성과 시각 스타일을 참고할 때 사용한다. 내용이 다르면 `docs/specs/screens.md`의 구현 범위를 적용한다.
 - 로그인, 회원가입, 계정 연동은 후속 범위다. 이번 구현에서는 시안에 로그인 화면이 있어도 앱 실행과 AI 추천 진입을 로그인 없이 진행한다. [로그인 범위](docs/specs/screens.md#후속-항목--로그인)
+- [12월 22일 발표용 통합 기획](docs/planning/routus-integrated-plan.html)은 기존 프로젝트에 적용할 변경 목표다. 검색은 편도 도보와 현장 활동, 1인 예산을 적용한다. 활동 타이머는 두지 않고 선택한 종료 알림을 기기에 한 번 예약한다. 일반 길찾기 종료와 활동 완료를 구분한다.
+- [5인 통합 기준](docs/specs/integration.md)에 공통 파일 담당자와 순서를 명시한다. ①이 메인 지도와 앱 연결을 반영하고, ②·③·④는 담당 기능 파일과 공통 계약을 통해 연결한다. [공통 응답 10종](docs/specs/recommendation-cases.json)은 개발 예시다.
 
 ### 공통 계약과 담당자별 작업 스펙
 
@@ -85,7 +87,7 @@ Routus 프로젝트의 Swift 코드를 작성하거나 수정할 때 StyleShare 
 ## UIKit과 스토리보드
 
 - iOS 화면은 UIKit으로 구현하고 레이아웃과 화면 구성은 Xcode의 스토리보드에서 관리한다. 모달, 화면 이동, 복귀 상태는 [화면 구현 문서](docs/specs/screens.md)를 따른다.
-- 독립적으로 작업하는 화면은 기능 단위로 `.storyboard` 파일을 나누는 것을 기본으로 한다. 메인 지도와 빠른 검색 조건, 지역 선택, 장소 상세는 각각 `MainMap.storyboard`, `QuickSearchConditions.storyboard`, `RegionSelection.storyboard`, `PlaceDetail.storyboard`처럼 구분할 수 있다. 검색 결과, 지도만 보기, 길찾기 모드는 메인 지도 안의 상태로 구현한다.
+- 독립적으로 작업하는 화면은 기능 단위로 `.storyboard` 파일을 나누는 것을 기본으로 한다. 메인 지도와 빠른 검색 조건, 지역 선택, 장소 상세는 각각 `MainMap.storyboard`, `QuickSearchConditions.storyboard`, `RegionSelection.storyboard`, `PlaceDetail.storyboard`처럼 구분할 수 있다. 검색 결과, 추천 대기, 활동 진행 카드, 지도만 보기, 길찾기 모드는 메인 지도 안의 상태로 구현한다.
 - 스토리보드 사이에서 대상이 정해진 화면은 **Storyboard Reference**와 세그웨이(화면 전환)로 연결한다. 대상 화면에 `Storyboard ID`를 지정하고 참조에 대상 스토리보드와 해당 ID를 설정한다. 버튼이 전환을 시작하는 경우 버튼에서 참조로 세그웨이를 직접 연결한다. [Apple Developer — 스토리보드 분리와 연결](https://developer.apple.com/documentation/technotes/tn3123-refactoring-your-storyboard)
 - 선택한 장소 전달이나 하단 시트 높이 설정은 세그웨이의 전환 준비 단계에서 처리한다. [MVVM-C 화면 전환 규칙](#화면-전환)
 
