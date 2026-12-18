@@ -2,50 +2,104 @@ import Foundation
 
 /// 도보 안내의 상태 전환을 기기와 네트워크 없이 검증한다.
 enum Checks {
-  /// 탐색 중 내 위치 보기와 안내 중 위치 추적의 복원 상태를 구분한다.
+  /// 초기 위치, 선택 지역, 지도 이동, 내 위치 복귀에 따라 세 검색의 좌표를 확인한다.
   ///
-  /// - Throws: 위치 전환이 이전 지도를 잃거나 다른 모드의 상태를 바꾸면 실패한다.
-  static func checkBrowsingLocation() throws {
-    /// 위치 전환을 확인하는 지도 상태다.
+  /// - Throws: 검색 모드 사이에서 기준이 다르거나 복귀 시 이전 결과가 남으면 실패한다.
+  static func checkBrowsingLocation() async throws {
+    /// 실제 검색 서비스 대신 들어온 요청을 보관하는 서비스다.
+    let search = Search()
+    /// 공통 검색 기준을 사용하는 메인 지도 상태다.
     let model = MainMapViewModel(
-      placeSearchService: Search(),
+      placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
-    /// 내 위치를 보기 전의 탐색 화면이다.
-    let original = MapCamera(center: self.end, zoomLevel: 15, rotation: 0.5)
-    model.updateCamera(original)
-    model.focusBrowsingLocation(at: self.start)
-    /// 내 위치로 중심만 바꾼 화면이다.
-    let focused = MapCamera(center: self.start, zoomLevel: 15, rotation: 0.5)
-    try check(model.isLocationFocused && model.userCoordinate == self.start, "내 위치 켜기")
-    try check(model.consumePendingCameraTarget() == focused, "확대 단계와 방향 유지")
+    /// 실제 위치와 다른 곳을 탐색하는 시나리오의 선택 지역이다.
+    let region = SearchRegion(id: "gangnam", name: "강남역", center: self.end)
+    model.updateUserCoordinate(self.start)
 
-    model.zoomMap(by: 1, within: 1...21)
-    model.prepareForDetailEntry()
-    model.beginWalkingRoute(
-      origin: self.start,
-      destination: PlaceDetailViewModel(place: self.place).destination(at: self.end),
-      preview: self.route
+    try await self.checkSearchCenters(model, using: search, expected: self.start)
+    model.selectRegion(region)
+    /// 사용자가 지역 선택 이후 지도만 옮겼을 때의 카메라 상태다.
+    let movedCamera = MapCamera(center: self.responseEnd, zoomLevel: 15, rotation: 0.5)
+    model.updateCamera(movedCamera)
+    try check(model.camera == movedCamera && model.searchCenter == region.center, "지도 이동과 기준 분리")
+    try await self.checkSearchCenters(model, using: search, expected: region.center)
+
+    model.updateCamera(movedCamera)
+    model.returnToUserLocation(at: self.start)
+    try check(model.region == nil && model.lastRequest == nil, "선택 지역과 이전 결과 초기화")
+    /// 내 위치로 복귀할 때 기존 확대 단계와 방향을 유지한 카메라다.
+    let returnedCamera = MapCamera(center: self.start, zoomLevel: 15, rotation: 0.5)
+    try check(model.consumePendingCameraTarget() == returnedCamera, "내 위치로 지도 복귀")
+    try await self.checkSearchCenters(model, using: search, expected: self.start)
+  }
+
+  /// 위치가 없을 때 검색을 보류하고 직접 선택한 지역에서 검색을 재개하는지 확인한다.
+  ///
+  /// - Throws: 기본 지도 좌표로 요청하거나 위치 확인 실패로 선택 지역을 잃으면 실패한다.
+  static func checkSearchWithoutLocation() async throws {
+    /// 위치를 받지 못한 동안 요청이 만들어지는지 기록한다.
+    let search = Search()
+    /// 현재 위치를 받지 못한 최초 앱 상태다.
+    let model = MainMapViewModel(
+      placeSearchService: search,
+      walkingRouteService: Routes(),
+      tracker: Tracker()
     )
-    try check(!model.isLocationFocused, "안내에 탐색 토글이 반영됨")
-    model.toggleGuidanceLocation()
-    model.endWalkingRoute()
-    try check(!model.isLocationFocused, "종료 후 탐색 토글 잔존")
-    try check(model.consumePendingCameraTarget()?.center == self.start, "현재 위치 초기화")
-    model.restoreBrowsingCamera()
-    try check(model.consumePendingCameraTarget() == nil, "종료 후 이전 탐색 카메라 잔존")
+    for makeRequest in self.searchRequests {
+      model.submitSearchAtCenter(makeRequest)
+    }
+    try check(model.camera == .default, "기본 지도 유지")
+    try check(model.searchCenter == nil && model.lastRequest == nil, "위치 없이 검색 전송")
+    try check(search.requests.isEmpty, "기본 지도 좌표가 서버에 전달됨")
 
-    model.updateCamera(original)
-    model.focusBrowsingLocation(at: self.start)
-    model.restoreBrowsingCamera()
-    try check(model.consumePendingCameraTarget() == original, "이전 지도 복원")
-    model.restoreBrowsingCamera()
-    try check(model.consumePendingCameraTarget() == nil, "중복 복원")
+    /// 위치가 없어도 사용자가 직접 탐색할 수 있는 지역이다.
+    let region = SearchRegion(id: "gangnam", name: "강남역", center: self.end)
+    model.selectRegion(region)
+    try await self.checkSearchCenters(model, using: search, expected: region.center)
 
-    model.focusBrowsingLocation(at: self.start)
-    model.moveCamera(to: MapCamera.defaultCenter)
-    try check(!model.isLocationFocused, "새 지역 이동 후 이전 토글 유지")
+    /// 위치 재조회 실패 직전의 지도 상태다.
+    let camera = model.camera
+    /// 위치 재조회 실패 직전의 마지막 검색 요청이다.
+    let lastRequest = model.lastRequest
+    model.returnToUserLocation(at: nil)
+    try check(model.region == region && model.camera == camera, "실패 후 선택한 지역과 지도 유지")
+    try check(model.lastRequest == lastRequest, "실패 후 기존 검색 유지")
+    try await self.checkSearchCenters(model, using: search, expected: region.center)
+
+    model.returnToUserLocation(at: self.start)
+    try await self.checkSearchCenters(model, using: search, expected: self.start)
+  }
+
+  /// 세 검색 모드의 요청을 기준 좌표로 만든다.
+  private static var searchRequests: [(Coordinate) -> PlaceSearchRequest] {
+    [
+      { .keyword(center: $0, keyword: "카페", filters: .init(maxDistanceMeters: 500)) },
+      { .conditions(center: $0, keyword: nil, filters: .init(maxDistanceMeters: 500)) },
+      { .nearby(center: $0) },
+    ]
+  }
+
+  /// 세 검색 모드가 공통 기준 좌표를 사용해 서비스까지 전달되는지 확인한다.
+  ///
+  /// - Parameters:
+  ///   - model: 검색 기준을 결정하는 지도 상태다.
+  ///   - search: 실제 전달된 요청을 기록하는 검색 서비스다.
+  ///   - expected: 세 검색 요청에 공통으로 들어갈 기준점이다.
+  /// - Throws: 요청이 누락되거나 다른 기준점이 전달되면 실패한다.
+  private static func checkSearchCenters(
+    _ model: MainMapViewModel,
+    using search: Search,
+    expected: Coordinate
+  ) async throws {
+    for makeRequest in self.searchRequests {
+      /// 서비스를 호출하기 전까지 전달된 요청 수다.
+      let requestCount = search.requests.count
+      model.submitSearchAtCenter(makeRequest)
+      try await self.wait("검색 요청 전달 지연") { search.requests.count == requestCount + 1 }
+      try check(search.requests.last == makeRequest(expected), "검색 기준 좌표 불일치")
+    }
   }
 
   /// 탐색 지도의 확대 범위와 검색 결과 보존을 확인한다.

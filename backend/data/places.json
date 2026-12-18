@@ -46,7 +46,8 @@
       ],
       "searchTags": {
         "date_spot": "서울숲 야외 산책로를 따라 함께 걸을 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "lect-commons-seongsu",
@@ -63,7 +64,8 @@
       "hoursSource": "eventSchedule",
       "sourceURLs": [
         "https://ko.myfavy.co.kr/popups/6afa63a92f1cf3d90a8f30f5/info"
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "the-seoul-lightium",
@@ -81,7 +83,8 @@
       "sourceURLs": [
         "https://www.seouliteum.com/CONTACT",
         "https://booking.kakao.com/detail/ticketStore/313751"
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-001",
@@ -132,7 +135,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-002",
@@ -186,7 +190,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 산미가 다른 원두 두 종류를 작은 잔으로 함께 비교해 볼 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-003",
@@ -235,7 +240,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-004",
@@ -295,7 +301,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 카페에서 제공하는 2인 타일 보드게임을 매장 테이블에서 즐길 수 있어요.",
         "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-005",
@@ -346,7 +353,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-006",
@@ -395,7 +403,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-007",
@@ -446,7 +455,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-008",
@@ -500,7 +510,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 차 두 가지를 골라 둘이 나눠 시음할 수 있는 세트가 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-009",
@@ -549,7 +560,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-010",
@@ -603,7 +615,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 계절 디저트 세 종류를 나눠 먹는 2인 플레이트가 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-011",
@@ -654,7 +667,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-012",
@@ -703,7 +717,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-013",
@@ -754,7 +769,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-014",
@@ -814,7 +830,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 매장에 협력형 추리 보드게임과 플레이 테이블이 있어요.",
         "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-015",
@@ -863,7 +880,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-016",
@@ -914,7 +932,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-017",
@@ -965,7 +984,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-018",
@@ -1014,7 +1034,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-019",
@@ -1074,7 +1095,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 매장에서 짧은 카드 게임과 규칙 안내서를 제공해요.",
         "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-020",
@@ -1128,7 +1150,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 디저트바에서 작은 타르트를 골라 둘이 나눠 먹을 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-021",
@@ -1177,7 +1200,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-022",
@@ -1228,7 +1252,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-023",
@@ -1279,7 +1304,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-024",
@@ -1328,7 +1354,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-025",
@@ -1382,7 +1409,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 작은 디저트 두 가지와 음료를 함께 고르는 세트가 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-026",
@@ -1433,7 +1461,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-027",
@@ -1482,7 +1511,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-028",
@@ -1533,7 +1563,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-029",
@@ -1593,7 +1624,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 카페의 보드게임 선반에서 체스나 바둑을 골라 즐길 수 있어요.",
         "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-030",
@@ -1642,7 +1674,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-031",
@@ -1693,7 +1726,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-032",
@@ -1744,7 +1778,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-033",
@@ -1793,7 +1828,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-034",
@@ -1853,7 +1889,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 매장에 퍼즐과 2인 카드 게임을 즐길 수 있는 테이블이 있어요.",
         "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-035",
@@ -1907,7 +1944,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 제철 과일을 사용한 디저트를 나눠 먹는 2인 세트가 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-036",
@@ -1956,7 +1994,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-037",
@@ -2007,7 +2046,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-038",
@@ -2061,7 +2101,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 창가 2인석에서 차를 우려 마시며 오후 햇살을 즐길 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-039",
@@ -2110,7 +2151,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-040",
@@ -2161,7 +2203,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-041",
@@ -2212,7 +2255,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-042",
@@ -2261,7 +2305,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-043",
@@ -2312,7 +2357,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-044",
@@ -2372,7 +2418,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 실내 테이블에서 매장이 제공하는 단어 맞히기 보드게임을 즐길 수 있어요.",
         "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-045",
@@ -2421,7 +2468,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-046",
@@ -2472,7 +2520,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-047",
@@ -2526,7 +2575,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 매장이 준비한 원두 시음 세트를 둘이 비교해 볼 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-048",
@@ -2575,7 +2625,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-049",
@@ -2626,7 +2677,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-cafe-050",
@@ -2677,7 +2729,8 @@
           "name": "음료를 곁들여 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-001",
@@ -2729,7 +2782,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 된장찌개와 제철 나물로 구성한 한식 한상입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-002",
@@ -2776,7 +2830,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-003",
@@ -2830,7 +2885,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 들깨 솥밥과 수제 장아찌를 곁들인 정식입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-004",
@@ -2883,7 +2939,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 매장에서 반죽한 생면 파스타입니다.",
         "date_spot": "시연 설정. 생면 파스타와 작은 접시 메뉴를 둘이 나눠 먹을 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-005",
@@ -2930,7 +2987,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-006",
@@ -2981,7 +3039,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-007",
@@ -3033,7 +3092,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 직접 빚은 만두를 넣은 만둣국입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-008",
@@ -3080,7 +3140,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-009",
@@ -3131,7 +3192,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-010",
@@ -3183,7 +3245,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 매일 우린 육수로 만든 잔치국수입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-011",
@@ -3230,7 +3293,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-012",
@@ -3284,7 +3348,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 제철 버섯을 넣어 주문마다 짓는 솥밥입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-013",
@@ -3333,7 +3398,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-014",
@@ -3384,7 +3450,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 화덕에 구운 마르게리타 피자입니다.",
         "date_spot": "시연 설정. 화덕 피자 한 판을 같이 먹고 구운 채소를 곁들일 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-015",
@@ -3435,7 +3502,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-016",
@@ -3487,7 +3555,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 오래 끓인 사골 육수의 곰탕입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-017",
@@ -3534,7 +3603,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-018",
@@ -3589,7 +3659,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 숯불에 구운 떡갈비와 곁들임 채소입니다.",
         "date_spot": "시연 설정. 떡갈비와 제철 반찬을 한 상에 받아 둘이 나눠 먹을 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-019",
@@ -3638,7 +3709,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-020",
@@ -3685,7 +3757,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-021",
@@ -3739,7 +3812,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 된장 소스를 곁들인 제철 생선구이 정식입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-022",
@@ -3788,7 +3862,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-023",
@@ -3835,7 +3910,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-024",
@@ -3890,7 +3966,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 레몬과 허브를 넣은 수제 뇨키입니다.",
         "date_spot": "시연 설정. 뇨키와 구운 채소를 함께 먹는 2인 메뉴가 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-025",
@@ -3939,7 +4016,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-026",
@@ -3986,7 +4064,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-027",
@@ -4040,7 +4119,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 매일 손질한 채소를 넣은 비빔밥입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-028",
@@ -4089,7 +4169,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-029",
@@ -4136,7 +4217,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-030",
@@ -4190,7 +4272,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 통깨를 갈아 만든 소스를 곁들인 들기름 막국수입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-031",
@@ -4239,7 +4322,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-032",
@@ -4286,7 +4370,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-033",
@@ -4337,7 +4422,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-034",
@@ -4390,7 +4476,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 직접 숙성한 반죽으로 만든 포카치아 샌드위치입니다.",
         "date_spot": "시연 설정. 포카치아를 나눠 먹을 수 있는 2인 테이블이 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-035",
@@ -4437,7 +4524,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-036",
@@ -4488,7 +4576,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-037",
@@ -4540,7 +4629,8 @@
       ],
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 제철 단호박과 버섯으로 만든 채소 카레입니다."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-038",
@@ -4587,7 +4677,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-039",
@@ -4642,7 +4733,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 소량씩 굽는 매콤한 닭구이와 구운 채소입니다.",
         "date_spot": "시연 설정. 마주 앉는 창가 2인석에서 닭구이와 채소를 나눠 먹을 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-040",
@@ -4691,7 +4783,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-041",
@@ -4738,7 +4831,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-042",
@@ -4789,7 +4883,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-043",
@@ -4842,7 +4937,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 직접 담근 김치를 곁들인 수육 한상입니다.",
         "date_spot": "시연 설정. 둘이 먹기 좋은 작은 수육 한상 메뉴가 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-044",
@@ -4889,7 +4985,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-045",
@@ -4940,7 +5037,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-046",
@@ -4989,7 +5087,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-047",
@@ -5036,7 +5135,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-048",
@@ -5091,7 +5191,8 @@
       "searchTags": {
         "food_pick": "시연 설정. 대표 메뉴는 제철 해산물로 만든 솥밥과 맑은 국물입니다.",
         "date_spot": "시연 설정. 두 사람이 다른 솥밥을 골라 함께 맛볼 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-049",
@@ -5140,7 +5241,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-restaurant-050",
@@ -5187,7 +5289,8 @@
           "name": "함께 메뉴를 골라 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-001",
@@ -5238,7 +5341,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-002",
@@ -5298,7 +5402,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 나만의 작은 책을 접어 만드는 실내 체험을 진행해요.",
         "date_spot": "시연 설정. 나만의 작은 책을 접어 만드는 실내 체험을 진행해요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-003",
@@ -5345,7 +5450,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-004",
@@ -5396,7 +5502,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-005",
@@ -5447,7 +5554,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-006",
@@ -5494,7 +5602,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-007",
@@ -5545,7 +5654,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-008",
@@ -5605,7 +5715,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 책갈피를 함께 꾸밀 수 있는 재료와 실내 체험 테이블이 있어요.",
         "date_spot": "시연 설정. 책갈피를 함께 꾸밀 수 있는 재료와 실내 체험 테이블이 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-009",
@@ -5652,7 +5763,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-010",
@@ -5703,7 +5815,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-011",
@@ -5754,7 +5867,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-012",
@@ -5801,7 +5915,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-013",
@@ -5861,7 +5976,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 짧은 문장을 골라 엽서를 꾸미는 실내 체험이 있어요.",
         "date_spot": "시연 설정. 짧은 문장을 골라 엽서를 꾸미는 실내 체험이 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-014",
@@ -5912,7 +6028,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-015",
@@ -5959,7 +6076,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-016",
@@ -6010,7 +6128,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-017",
@@ -6061,7 +6180,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-018",
@@ -6108,7 +6228,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-019",
@@ -6159,7 +6280,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-020",
@@ -6210,7 +6332,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-021",
@@ -6257,7 +6380,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-022",
@@ -6317,7 +6441,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 서점에서 제공하는 책 표지 그림 퍼즐을 실내에서 맞출 수 있어요.",
         "date_spot": "시연 설정. 서점에서 제공하는 책 표지 그림 퍼즐을 실내에서 맞출 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-023",
@@ -6368,7 +6493,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-024",
@@ -6415,7 +6541,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-025",
@@ -6466,7 +6593,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-026",
@@ -6517,7 +6645,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-027",
@@ -6564,7 +6693,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-028",
@@ -6615,7 +6745,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-029",
@@ -6666,7 +6797,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-030",
@@ -6713,7 +6845,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-031",
@@ -6764,7 +6897,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-032",
@@ -6815,7 +6949,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-033",
@@ -6862,7 +6997,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-034",
@@ -6913,7 +7049,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-035",
@@ -6964,7 +7101,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-036",
@@ -7011,7 +7149,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-037",
@@ -7062,7 +7201,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-038",
@@ -7122,7 +7262,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 마음에 드는 구절로 작은 문장 카드를 만드는 실내 체험이 있어요.",
         "date_spot": "시연 설정. 마음에 드는 구절로 작은 문장 카드를 만드는 실내 체험이 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-039",
@@ -7169,7 +7310,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-040",
@@ -7220,7 +7362,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-041",
@@ -7271,7 +7414,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-042",
@@ -7318,7 +7462,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-043",
@@ -7369,7 +7514,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-044",
@@ -7420,7 +7566,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-045",
@@ -7467,7 +7614,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-046",
@@ -7518,7 +7666,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-047",
@@ -7578,7 +7727,8 @@
       "searchTags": {
         "indoor_activity": "시연 설정. 실내 체험 테이블에서 책갈피에 직접 도장을 찍어 꾸밀 수 있어요.",
         "date_spot": "시연 설정. 실내 체험 테이블에서 책갈피에 직접 도장을 찍어 꾸밀 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-048",
@@ -7625,7 +7775,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-049",
@@ -7676,7 +7827,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-bookstore-050",
@@ -7727,7 +7879,8 @@
           "name": "관심 분야의 책 골라 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-001",
@@ -7778,7 +7931,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-002",
@@ -7832,7 +7986,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-003",
@@ -7883,7 +8038,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-004",
@@ -7934,7 +8090,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-005",
@@ -7985,7 +8142,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-006",
@@ -8036,7 +8194,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-007",
@@ -8090,7 +8249,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-008",
@@ -8141,7 +8301,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-009",
@@ -8192,7 +8353,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-010",
@@ -8243,7 +8405,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-011",
@@ -8294,7 +8457,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-012",
@@ -8348,7 +8512,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-013",
@@ -8399,7 +8564,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-014",
@@ -8450,7 +8616,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-015",
@@ -8501,7 +8668,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-016",
@@ -8552,7 +8720,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-017",
@@ -8606,7 +8775,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-018",
@@ -8657,7 +8827,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-019",
@@ -8708,7 +8879,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-020",
@@ -8759,7 +8931,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-021",
@@ -8810,7 +8983,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-022",
@@ -8864,7 +9038,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-023",
@@ -8915,7 +9090,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-024",
@@ -8966,7 +9142,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-025",
@@ -9017,7 +9194,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-026",
@@ -9068,7 +9246,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-027",
@@ -9122,7 +9301,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-028",
@@ -9173,7 +9353,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-029",
@@ -9224,7 +9405,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-030",
@@ -9275,7 +9457,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-031",
@@ -9326,7 +9509,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-032",
@@ -9380,7 +9564,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-033",
@@ -9431,7 +9616,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-034",
@@ -9482,7 +9668,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-035",
@@ -9533,7 +9720,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-036",
@@ -9584,7 +9772,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-037",
@@ -9638,7 +9827,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-038",
@@ -9689,7 +9879,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-039",
@@ -9740,7 +9931,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-040",
@@ -9791,7 +9983,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-041",
@@ -9842,7 +10035,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-042",
@@ -9896,7 +10090,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-043",
@@ -9947,7 +10142,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-044",
@@ -9998,7 +10194,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-045",
@@ -10049,7 +10246,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-046",
@@ -10100,7 +10298,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-047",
@@ -10154,7 +10353,8 @@
       ],
       "searchTags": {
         "date_spot": "정원길을 따라 함께 산책할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-048",
@@ -10205,7 +10405,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-049",
@@ -10256,7 +10457,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-park-050",
@@ -10307,7 +10509,8 @@
           "name": "야외 쉼터에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-001",
@@ -10362,7 +10565,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-002",
@@ -10412,7 +10616,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-003",
@@ -10465,7 +10670,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-004",
@@ -10520,7 +10726,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-005",
@@ -10570,7 +10777,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-006",
@@ -10623,7 +10831,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-007",
@@ -10678,7 +10887,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-008",
@@ -10728,7 +10938,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-009",
@@ -10781,7 +10992,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-010",
@@ -10836,7 +11048,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-011",
@@ -10886,7 +11099,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-012",
@@ -10939,7 +11153,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-013",
@@ -10994,7 +11209,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-014",
@@ -11044,7 +11260,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-015",
@@ -11097,7 +11314,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-016",
@@ -11152,7 +11370,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-017",
@@ -11202,7 +11421,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-018",
@@ -11255,7 +11475,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-019",
@@ -11310,7 +11531,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-020",
@@ -11360,7 +11582,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-021",
@@ -11413,7 +11636,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-022",
@@ -11468,7 +11692,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-023",
@@ -11518,7 +11743,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-024",
@@ -11571,7 +11797,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-025",
@@ -11626,7 +11853,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-026",
@@ -11676,7 +11904,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-027",
@@ -11729,7 +11958,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-028",
@@ -11784,7 +12014,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-029",
@@ -11834,7 +12065,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-030",
@@ -11887,7 +12119,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-031",
@@ -11942,7 +12175,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-032",
@@ -11992,7 +12226,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-033",
@@ -12045,7 +12280,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-034",
@@ -12100,7 +12336,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-035",
@@ -12150,7 +12387,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-036",
@@ -12203,7 +12441,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-037",
@@ -12258,7 +12497,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-038",
@@ -12308,7 +12548,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-039",
@@ -12361,7 +12602,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-040",
@@ -12416,7 +12658,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-041",
@@ -12466,7 +12709,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-042",
@@ -12519,7 +12763,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-043",
@@ -12574,7 +12819,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-044",
@@ -12624,7 +12870,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-045",
@@ -12677,7 +12924,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-046",
@@ -12732,7 +12980,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-047",
@@ -12782,7 +13031,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-048",
@@ -12835,7 +13085,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-049",
@@ -12890,7 +13141,8 @@
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
         "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-gallery-050",
@@ -12940,7 +13192,8 @@
       ],
       "searchTags": {
         "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-001",
@@ -12991,7 +13244,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-002",
@@ -13042,7 +13296,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-003",
@@ -13085,7 +13340,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-004",
@@ -13139,7 +13395,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 야외 테이블에서 배지를 만들어 볼 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-005",
@@ -13190,7 +13447,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-006",
@@ -13233,7 +13491,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-007",
@@ -13284,7 +13543,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-008",
@@ -13335,7 +13595,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-009",
@@ -13381,7 +13642,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 둘이 고른 색으로 키링을 꾸밀 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-010",
@@ -13432,7 +13694,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-011",
@@ -13483,7 +13746,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-012",
@@ -13526,7 +13790,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-013",
@@ -13577,7 +13842,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-014",
@@ -13632,7 +13898,8 @@
       "searchTags": {
         "date_spot": "시연 설정. 실내 체험 테이블에서 스탬프 엽서를 만들 수 있어요.",
         "indoor_activity": "시연 설정. 실내 체험 테이블에서 스탬프 엽서를 만들 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-015",
@@ -13675,7 +13942,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-016",
@@ -13726,7 +13994,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-017",
@@ -13777,7 +14046,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-018",
@@ -13820,7 +14090,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-019",
@@ -13874,7 +14145,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 야외 체험대에서 작은 장식품을 색칠할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-020",
@@ -13925,7 +14197,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-021",
@@ -13968,7 +14241,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-022",
@@ -14019,7 +14293,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-023",
@@ -14070,7 +14345,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-024",
@@ -14116,7 +14392,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 종이 모형을 조립하는 체험을 제공해요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-025",
@@ -14167,7 +14444,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-026",
@@ -14218,7 +14496,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-027",
@@ -14261,7 +14540,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-028",
@@ -14312,7 +14592,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-029",
@@ -14367,7 +14648,8 @@
       "searchTags": {
         "date_spot": "시연 설정. 실내 체험대에서 둘이 작은 키링을 만들 수 있어요.",
         "indoor_activity": "시연 설정. 실내 체험대에서 둘이 작은 키링을 만들 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-030",
@@ -14410,7 +14692,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-031",
@@ -14461,7 +14744,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-032",
@@ -14512,7 +14796,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-033",
@@ -14555,7 +14840,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-034",
@@ -14609,7 +14895,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 야외에서 그림 스티커로 엽서를 꾸미는 체험이 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-035",
@@ -14660,7 +14947,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-036",
@@ -14703,7 +14991,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-037",
@@ -14754,7 +15043,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-038",
@@ -14805,7 +15095,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-039",
@@ -14851,7 +15142,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 작은 종이 조명을 함께 조립하는 체험을 제공해요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-040",
@@ -14902,7 +15194,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-041",
@@ -14953,7 +15246,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-042",
@@ -14996,7 +15290,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-043",
@@ -15047,7 +15342,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-044",
@@ -15102,7 +15398,8 @@
       "searchTags": {
         "date_spot": "시연 설정. 실내에서 원하는 도장으로 천 가방을 꾸밀 수 있어요.",
         "indoor_activity": "시연 설정. 실내에서 원하는 도장으로 천 가방을 꾸밀 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-045",
@@ -15145,7 +15442,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-046",
@@ -15196,7 +15494,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-047",
@@ -15247,7 +15546,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-048",
@@ -15290,7 +15590,8 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-049",
@@ -15344,7 +15645,8 @@
       ],
       "searchTags": {
         "date_spot": "시연 설정. 야외 테이블에서 두 사람이 그림 엽서를 만들어 교환할 수 있어요."
-      }
+      },
+      "areaId": "seongsu"
     },
     {
       "id": "mock-seongsu-popup-050",
@@ -15395,7 +15697,1421 @@
           "name": "함께 마음에 드는 소품 고르기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "areaId": "seongsu"
+    },
+    {
+      "id": "mock-gangnam-cafe-001",
+      "name": "한켠 커피바",
+      "category": "카페",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.498445,
+      "longitude": 127.02762,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "고소한 블렌드 커피와 바나나 브레드를 내는 작은 커피바예요.",
+        "openingHoursText": "매일 09:00~21:00",
+        "priceKRWPerPerson": 5500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "09:00~21:00"
+          ],
+          "tue": [
+            "09:00~21:00"
+          ],
+          "wed": [
+            "09:00~21:00"
+          ],
+          "thu": [
+            "09:00~21:00"
+          ],
+          "fri": [
+            "09:00~21:00"
+          ],
+          "sat": [
+            "09:00~21:00"
+          ],
+          "sun": [
+            "09:00~21:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "rest",
+          "name": "커피 마시며 쉬기",
+          "durationMinutes": 15
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-cafe-002",
+      "name": "잔잔 티룸",
+      "category": "카페",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.499075,
+      "longitude": 127.02787,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "허브차를 마시면서 작은 다과를 곁들일 수 있어요.",
+        "openingHoursText": "매일 09:00~21:00",
+        "priceKRWPerPerson": 7500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "09:00~21:00"
+          ],
+          "tue": [
+            "09:00~21:00"
+          ],
+          "wed": [
+            "09:00~21:00"
+          ],
+          "thu": [
+            "09:00~21:00"
+          ],
+          "fri": [
+            "09:00~21:00"
+          ],
+          "sat": [
+            "09:00~21:00"
+          ],
+          "sun": [
+            "09:00~21:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "rest",
+          "name": "허브차 한 잔 마시기",
+          "durationMinutes": 20
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-cafe-003",
+      "name": "모아 보드게임 카페",
+      "category": "카페",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.499632,
+      "longitude": 127.028392,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "테이블마다 두 사람이 즐길 수 있는 카드 게임이 준비돼 있어요.",
+        "openingHoursText": "매일 09:00~21:00",
+        "priceKRWPerPerson": 8500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "09:00~21:00"
+          ],
+          "tue": [
+            "09:00~21:00"
+          ],
+          "wed": [
+            "09:00~21:00"
+          ],
+          "thu": [
+            "09:00~21:00"
+          ],
+          "fri": [
+            "09:00~21:00"
+          ],
+          "sat": [
+            "09:00~21:00"
+          ],
+          "sun": [
+            "09:00~21:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "rest",
+          "name": "카드 게임 한 판 하기",
+          "durationMinutes": 30
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "date_spot": "테이블마다 두 사람이 즐길 수 있는 카드 게임이 준비돼 있어요.",
+        "indoor_activity": "테이블마다 두 사람이 즐길 수 있는 카드 게임이 준비돼 있어요."
+      }
+    },
+    {
+      "id": "mock-gangnam-cafe-004",
+      "name": "오후 크림 커피",
+      "category": "카페",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.500061,
+      "longitude": 127.029156,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "바닐라 크림 라테와 구운 쿠키를 맛볼 수 있어요.",
+        "openingHoursText": "매일 09:00~21:00",
+        "priceKRWPerPerson": 6500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "09:00~21:00"
+          ],
+          "tue": [
+            "09:00~21:00"
+          ],
+          "wed": [
+            "09:00~21:00"
+          ],
+          "thu": [
+            "09:00~21:00"
+          ],
+          "fri": [
+            "09:00~21:00"
+          ],
+          "sat": [
+            "09:00~21:00"
+          ],
+          "sun": [
+            "09:00~21:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "rest",
+          "name": "크림 라테 맛보기",
+          "durationMinutes": 20
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-cafe-005",
+      "name": "사이 커피 라운지",
+      "category": "카페",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.500313,
+      "longitude": 127.030119,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "둘이 앉아 서로 다른 드립 커피를 비교해 볼 수 있어요.",
+        "openingHoursText": "매일 09:00~21:00",
+        "priceKRWPerPerson": 9500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "09:00~21:00"
+          ],
+          "tue": [
+            "09:00~21:00"
+          ],
+          "wed": [
+            "09:00~21:00"
+          ],
+          "thu": [
+            "09:00~21:00"
+          ],
+          "fri": [
+            "09:00~21:00"
+          ],
+          "sat": [
+            "09:00~21:00"
+          ],
+          "sun": [
+            "09:00~21:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "rest",
+          "name": "드립 커피 두 종류 비교하기",
+          "durationMinutes": 25
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "date_spot": "둘이 앉아 서로 다른 드립 커피를 비교해 볼 수 있어요."
+      }
+    },
+    {
+      "id": "mock-gangnam-restaurant-001",
+      "name": "한켠 덮밥",
+      "category": "음식점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.49822,
+      "longitude": 127.028209,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "간장 닭고기 덮밥과 따뜻한 국을 함께 내는 식당이에요.",
+        "openingHoursText": "매일 11:00~22:00",
+        "priceKRWPerPerson": 10500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~22:00"
+          ],
+          "tue": [
+            "11:00~22:00"
+          ],
+          "wed": [
+            "11:00~22:00"
+          ],
+          "thu": [
+            "11:00~22:00"
+          ],
+          "fri": [
+            "11:00~22:00"
+          ],
+          "sat": [
+            "11:00~22:00"
+          ],
+          "sun": [
+            "11:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "food",
+          "name": "닭고기 덮밥으로 식사하기",
+          "durationMinutes": 30
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "food_pick": "간장 닭고기 덮밥과 따뜻한 국을 함께 내는 식당이에요."
+      }
+    },
+    {
+      "id": "mock-gangnam-restaurant-002",
+      "name": "잔잔 국수집",
+      "category": "음식점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.498356,
+      "longitude": 127.029026,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "멸치 육수 잔치국수를 한 그릇씩 주문할 수 있어요.",
+        "openingHoursText": "매일 11:00~22:00",
+        "priceKRWPerPerson": 7500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~22:00"
+          ],
+          "tue": [
+            "11:00~22:00"
+          ],
+          "wed": [
+            "11:00~22:00"
+          ],
+          "thu": [
+            "11:00~22:00"
+          ],
+          "fri": [
+            "11:00~22:00"
+          ],
+          "sat": [
+            "11:00~22:00"
+          ],
+          "sun": [
+            "11:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "food",
+          "name": "잔치국수 한 그릇 먹기",
+          "durationMinutes": 20
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-restaurant-003",
+      "name": "모아 소반",
+      "category": "음식점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.498269,
+      "longitude": 127.029897,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "구운 채소와 제철 반찬을 곁들인 한 상을 차려요.",
+        "openingHoursText": "매일 11:00~22:00",
+        "priceKRWPerPerson": 14500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~22:00"
+          ],
+          "tue": [
+            "11:00~22:00"
+          ],
+          "wed": [
+            "11:00~22:00"
+          ],
+          "thu": [
+            "11:00~22:00"
+          ],
+          "fri": [
+            "11:00~22:00"
+          ],
+          "sat": [
+            "11:00~22:00"
+          ],
+          "sun": [
+            "11:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "food",
+          "name": "제철 반찬과 한 상 먹기",
+          "durationMinutes": 40
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "food_pick": "구운 채소와 제철 반찬을 곁들인 한 상을 차려요."
+      }
+    },
+    {
+      "id": "mock-gangnam-restaurant-004",
+      "name": "오후 수프 식탁",
+      "category": "음식점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.49795,
+      "longitude": 127.030749,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "토마토 수프에 구운 빵을 곁들이는 가벼운 식당이에요.",
+        "openingHoursText": "매일 11:00~22:00",
+        "priceKRWPerPerson": 9000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~22:00"
+          ],
+          "tue": [
+            "11:00~22:00"
+          ],
+          "wed": [
+            "11:00~22:00"
+          ],
+          "thu": [
+            "11:00~22:00"
+          ],
+          "fri": [
+            "11:00~22:00"
+          ],
+          "sat": [
+            "11:00~22:00"
+          ],
+          "sun": [
+            "11:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "food",
+          "name": "수프와 구운 빵 맛보기",
+          "durationMinutes": 25
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-restaurant-005",
+      "name": "사이 파스타",
+      "category": "음식점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.497407,
+      "longitude": 127.031505,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "버섯 크림 파스타를 작은 접시 메뉴와 함께 나눠 먹을 수 있어요.",
+        "openingHoursText": "매일 11:00~22:00",
+        "priceKRWPerPerson": 18500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~22:00"
+          ],
+          "tue": [
+            "11:00~22:00"
+          ],
+          "wed": [
+            "11:00~22:00"
+          ],
+          "thu": [
+            "11:00~22:00"
+          ],
+          "fri": [
+            "11:00~22:00"
+          ],
+          "sat": [
+            "11:00~22:00"
+          ],
+          "sun": [
+            "11:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "food",
+          "name": "파스타와 작은 접시 메뉴 나눠 먹기",
+          "durationMinutes": 45
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "food_pick": "버섯 크림 파스타를 작은 접시 메뉴와 함께 나눠 먹을 수 있어요.",
+        "date_spot": "버섯 크림 파스타를 작은 접시 메뉴와 함께 나눠 먹을 수 있어요."
+      }
+    },
+    {
+      "id": "mock-gangnam-bookstore-001",
+      "name": "한켠 책방",
+      "category": "서점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.497658,
+      "longitude": 127.028258,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "짧은 여행 에세이와 동네 산책 기록을 모은 서가가 있어요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "solo",
+          "name": "여행 에세이 골라 읽기",
+          "durationMinutes": 15
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-bookstore-002",
+      "name": "잔잔 문장서가",
+      "category": "서점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.497158,
+      "longitude": 127.02881,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "시집과 엽서를 천천히 둘러볼 수 있는 책방이에요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "solo",
+          "name": "시집에서 한 편 읽기",
+          "durationMinutes": 20
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-bookstore-003",
+      "name": "모아 독립서점",
+      "category": "서점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.49651,
+      "longitude": 127.029143,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "독립 출판 그림책과 소책자를 찾아볼 수 있어요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "solo",
+          "name": "독립 출판 그림책 살펴보기",
+          "durationMinutes": 25
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-bookstore-004",
+      "name": "오후 만화서재",
+      "category": "서점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.495761,
+      "longitude": 127.029213,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "짧은 만화책을 골라 앉아서 읽는 공간이에요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 7000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "solo",
+          "name": "단편 만화 한 편 읽기",
+          "durationMinutes": 35
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-bookstore-005",
+      "name": "사이 책공방",
+      "category": "서점",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.494967,
+      "longitude": 127.028989,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "짧은 글을 적고 종이를 골라 작은 책갈피를 만드는 공간이에요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 12000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "solo",
+          "name": "종이 책갈피 만들기",
+          "durationMinutes": 35
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "indoor_activity": "짧은 글을 적고 종이를 골라 작은 책갈피를 만드는 공간이에요."
+      }
+    },
+    {
+      "id": "mock-gangnam-gallery-001",
+      "name": "한켠 사진관",
+      "category": "전시장",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.49732,
+      "longitude": 127.02762,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "오가는 사람과 거리 풍경을 담은 흑백사진을 전시해요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 5000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "흑백 거리 사진 관람하기",
+          "durationMinutes": 20
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-gallery-002",
+      "name": "잔잔 일러스트룸",
+      "category": "전시장",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.496692,
+      "longitude": 127.02734,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "일상의 물건을 그린 소형 일러스트를 둘러볼 수 있어요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "일러스트 소품 관람하기",
+          "durationMinutes": 15
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-gallery-003",
+      "name": "모아 판화 전시장",
+      "category": "전시장",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.496142,
+      "longitude": 127.02679,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "서로 다른 종이에 찍은 판화의 질감을 비교해 볼 수 있어요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 6500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "판화 작품의 질감 비교하기",
+          "durationMinutes": 30
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-gallery-004",
+      "name": "오후 빛 전시장",
+      "category": "전시장",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.495723,
+      "longitude": 127.025999,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "빛의 방향에 따라 색이 달라지는 작은 설치 작품을 전시해요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 9500,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "빛 설치 작품 둘러보기",
+          "durationMinutes": 35
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "indoor_activity": "빛의 방향에 따라 색이 달라지는 작은 설치 작품을 전시해요."
+      }
+    },
+    {
+      "id": "mock-gangnam-gallery-005",
+      "name": "사이 도자기 갤러리",
+      "category": "전시장",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.495484,
+      "longitude": 127.025012,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "컵과 접시의 형태를 비교하며 볼 수 있는 전시 공간이에요.",
+        "openingHoursText": "매일 11:00~20:00",
+        "priceKRWPerPerson": 8000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "11:00~20:00"
+          ],
+          "tue": [
+            "11:00~20:00"
+          ],
+          "wed": [
+            "11:00~20:00"
+          ],
+          "thu": [
+            "11:00~20:00"
+          ],
+          "fri": [
+            "11:00~20:00"
+          ],
+          "sat": [
+            "11:00~20:00"
+          ],
+          "sun": [
+            "11:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "도자 작품 감상하기",
+          "durationMinutes": 25
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "date_spot": "컵과 접시의 형태를 비교하며 볼 수 있는 전시 공간이에요."
+      }
+    },
+    {
+      "id": "mock-gangnam-popup-001",
+      "name": "한켠 종이상점",
+      "category": "팝업 공간",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.497613,
+      "longitude": 127.026884,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "종이와 스티커를 골라 작은 노트를 꾸미는 공간이에요.",
+        "openingHoursText": "매일 12:00~20:00",
+        "priceKRWPerPerson": 7000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "12:00~20:00"
+          ],
+          "tue": [
+            "12:00~20:00"
+          ],
+          "wed": [
+            "12:00~20:00"
+          ],
+          "thu": [
+            "12:00~20:00"
+          ],
+          "fri": [
+            "12:00~20:00"
+          ],
+          "sat": [
+            "12:00~20:00"
+          ],
+          "sun": [
+            "12:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "소형 노트 꾸미기",
+          "durationMinutes": 25
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "indoor_activity": "종이와 스티커를 골라 작은 노트를 꾸미는 공간이에요."
+      }
+    },
+    {
+      "id": "mock-gangnam-popup-002",
+      "name": "잔잔 엽서 부스",
+      "category": "팝업 공간",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.497498,
+      "longitude": 127.026054,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "거리 풍경이 담긴 엽서를 고르고 짧은 메시지를 적을 수 있어요.",
+        "openingHoursText": "매일 12:00~20:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "12:00~20:00"
+          ],
+          "tue": [
+            "12:00~20:00"
+          ],
+          "wed": [
+            "12:00~20:00"
+          ],
+          "thu": [
+            "12:00~20:00"
+          ],
+          "fri": [
+            "12:00~20:00"
+          ],
+          "sat": [
+            "12:00~20:00"
+          ],
+          "sun": [
+            "12:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "그림 엽서 고르기",
+          "durationMinutes": 15
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-popup-003",
+      "name": "모아 소품 팝업",
+      "category": "팝업 공간",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.497608,
+      "longitude": 127.025175,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "책상에 놓는 작은 소품과 펜을 둘러볼 수 있어요.",
+        "openingHoursText": "매일 12:00~20:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "12:00~20:00"
+          ],
+          "tue": [
+            "12:00~20:00"
+          ],
+          "wed": [
+            "12:00~20:00"
+          ],
+          "thu": [
+            "12:00~20:00"
+          ],
+          "fri": [
+            "12:00~20:00"
+          ],
+          "sat": [
+            "12:00~20:00"
+          ],
+          "sun": [
+            "12:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "책상 소품 둘러보기",
+          "durationMinutes": 20
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-popup-004",
+      "name": "오후 배지 작업실",
+      "category": "팝업 공간",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.49795,
+      "longitude": 127.024321,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "색과 도안을 골라 금속 배지를 두 개 만드는 체험 공간이에요.",
+        "openingHoursText": "매일 12:00~20:00",
+        "priceKRWPerPerson": 16000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "12:00~20:00"
+          ],
+          "tue": [
+            "12:00~20:00"
+          ],
+          "wed": [
+            "12:00~20:00"
+          ],
+          "thu": [
+            "12:00~20:00"
+          ],
+          "fri": [
+            "12:00~20:00"
+          ],
+          "sat": [
+            "12:00~20:00"
+          ],
+          "sun": [
+            "12:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "금속 배지 만들기",
+          "durationMinutes": 40
+        }
+      ],
+      "areaId": "gangnam",
+      "searchTags": {
+        "date_spot": "색과 도안을 골라 금속 배지를 두 개 만드는 체험 공간이에요.",
+        "indoor_activity": "색과 도안을 골라 금속 배지를 두 개 만드는 체험 공간이에요."
+      }
+    },
+    {
+      "id": "mock-gangnam-popup-005",
+      "name": "사이 포장공방",
+      "category": "팝업 공간",
+      "isMock": true,
+      "indoorOutdoor": "indoor",
+      "latitude": 37.498517,
+      "longitude": 127.023568,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "종이와 끈을 고르고 작은 상자를 포장하는 체험을 운영해요.",
+        "openingHoursText": "매일 12:00~20:00",
+        "priceKRWPerPerson": 10000,
+        "openingHoursByWeekday": {
+          "mon": [
+            "12:00~20:00"
+          ],
+          "tue": [
+            "12:00~20:00"
+          ],
+          "wed": [
+            "12:00~20:00"
+          ],
+          "thu": [
+            "12:00~20:00"
+          ],
+          "fri": [
+            "12:00~20:00"
+          ],
+          "sat": [
+            "12:00~20:00"
+          ],
+          "sun": [
+            "12:00~20:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "culture",
+          "name": "선물 상자 포장하기",
+          "durationMinutes": 35
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-park-001",
+      "name": "한켠 산책마당",
+      "category": "공원",
+      "isMock": true,
+      "indoorOutdoor": "outdoor",
+      "latitude": 37.49831,
+      "longitude": 127.026835,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "낮은 화단을 따라 한 바퀴 걷고 벤치에서 쉬어갈 수 있어요.",
+        "openingHoursText": "매일 07:00~22:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "07:00~22:00"
+          ],
+          "tue": [
+            "07:00~22:00"
+          ],
+          "wed": [
+            "07:00~22:00"
+          ],
+          "thu": [
+            "07:00~22:00"
+          ],
+          "fri": [
+            "07:00~22:00"
+          ],
+          "sat": [
+            "07:00~22:00"
+          ],
+          "sun": [
+            "07:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "walk",
+          "name": "화단을 따라 한 바퀴 걷기",
+          "durationMinutes": 15
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-park-002",
+      "name": "잔잔 나무쉼터",
+      "category": "공원",
+      "isMock": true,
+      "indoorOutdoor": "outdoor",
+      "latitude": 37.498829,
+      "longitude": 127.0263,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "키 큰 나무 아래 이어진 짧은 산책로와 벤치가 있어요.",
+        "openingHoursText": "매일 07:00~22:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "07:00~22:00"
+          ],
+          "tue": [
+            "07:00~22:00"
+          ],
+          "wed": [
+            "07:00~22:00"
+          ],
+          "thu": [
+            "07:00~22:00"
+          ],
+          "fri": [
+            "07:00~22:00"
+          ],
+          "sat": [
+            "07:00~22:00"
+          ],
+          "sun": [
+            "07:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "walk",
+          "name": "나무 그늘에서 잠시 쉬기",
+          "durationMinutes": 10
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-park-003",
+      "name": "모아 작은정원",
+      "category": "공원",
+      "isMock": true,
+      "indoorOutdoor": "outdoor",
+      "latitude": 37.499493,
+      "longitude": 127.025988,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "허브 화분과 작은 풀이 이어진 산책길이 있어요.",
+        "openingHoursText": "매일 07:00~22:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "07:00~22:00"
+          ],
+          "tue": [
+            "07:00~22:00"
+          ],
+          "wed": [
+            "07:00~22:00"
+          ],
+          "thu": [
+            "07:00~22:00"
+          ],
+          "fri": [
+            "07:00~22:00"
+          ],
+          "sat": [
+            "07:00~22:00"
+          ],
+          "sun": [
+            "07:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "walk",
+          "name": "허브 화분 둘러보기",
+          "durationMinutes": 20
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-park-004",
+      "name": "오후 계단광장",
+      "category": "공원",
+      "isMock": true,
+      "indoorOutdoor": "outdoor",
+      "latitude": 37.500255,
+      "longitude": 127.025942,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "낮은 계단을 따라 걸으며 광장 가장자리에서 쉴 수 있어요.",
+        "openingHoursText": "매일 07:00~22:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "07:00~22:00"
+          ],
+          "tue": [
+            "07:00~22:00"
+          ],
+          "wed": [
+            "07:00~22:00"
+          ],
+          "thu": [
+            "07:00~22:00"
+          ],
+          "fri": [
+            "07:00~22:00"
+          ],
+          "sat": [
+            "07:00~22:00"
+          ],
+          "sun": [
+            "07:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "walk",
+          "name": "광장 가장자리 걷기",
+          "durationMinutes": 15
+        }
+      ],
+      "areaId": "gangnam"
+    },
+    {
+      "id": "mock-gangnam-park-005",
+      "name": "사이 벽화산책길",
+      "category": "공원",
+      "isMock": true,
+      "indoorOutdoor": "outdoor",
+      "latitude": 37.50106,
+      "longitude": 127.026193,
+      "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
+      "details": {
+        "summary": "짧은 골목을 따라 여러 색의 벽화를 둘러볼 수 있어요.",
+        "openingHoursText": "매일 07:00~22:00",
+        "priceKRWPerPerson": 0,
+        "openingHoursByWeekday": {
+          "mon": [
+            "07:00~22:00"
+          ],
+          "tue": [
+            "07:00~22:00"
+          ],
+          "wed": [
+            "07:00~22:00"
+          ],
+          "thu": [
+            "07:00~22:00"
+          ],
+          "fri": [
+            "07:00~22:00"
+          ],
+          "sat": [
+            "07:00~22:00"
+          ],
+          "sun": [
+            "07:00~22:00"
+          ]
+        }
+      },
+      "activities": [
+        {
+          "type": "walk",
+          "name": "벽화 길을 따라 산책하기",
+          "durationMinutes": 25
+        }
+      ],
+      "areaId": "gangnam"
     }
   ],
   "events": [
@@ -15540,6 +17256,89 @@
       },
       "admissionKRWPerPerson": 18000,
       "entryNote": "야외 테이블에서 책상 소품을 장식할 배지를 만들어요. 1인 참가비에 재료가 포함돼요.",
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-gangnam-event-street-photo",
+      "placeID": "mock-gangnam-gallery-001",
+      "title": "흑백 골목 사진전",
+      "category": "전시",
+      "setting": "indoor",
+      "startsOn": "2026-12-18",
+      "endsOn": "2027-02-14",
+      "dailyHours": {
+        "opensAt": "12:00",
+        "closesAt": "19:00",
+        "lastEntryAt": "18:30"
+      },
+      "admissionKRWPerPerson": 5000,
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-gangnam-event-postcard",
+      "placeID": "mock-gangnam-popup-002",
+      "title": "강남 엽서 수집장",
+      "category": "팝업",
+      "setting": "indoor",
+      "startsOn": "2026-12-18",
+      "endsOn": "2027-02-07",
+      "dailyHours": {
+        "opensAt": "13:00",
+        "closesAt": "19:00"
+      },
+      "admissionKRWPerPerson": 0,
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-gangnam-event-bookmark",
+      "placeID": "mock-gangnam-bookstore-005",
+      "title": "종이 책갈피 만들기",
+      "category": "공예",
+      "setting": "indoor",
+      "startsOn": "2026-12-18",
+      "endsOn": "2027-02-21",
+      "dailyHours": {
+        "opensAt": "12:00",
+        "closesAt": "19:00",
+        "lastEntryAt": "18:00"
+      },
+      "admissionKRWPerPerson": 12000,
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-gangnam-event-card-game",
+      "placeID": "mock-gangnam-cafe-003",
+      "title": "카드 게임 테이블",
+      "category": "체험",
+      "setting": "indoor",
+      "startsOn": "2026-12-19",
+      "endsOn": "2027-02-28",
+      "dailyHours": {
+        "opensAt": "13:00",
+        "closesAt": "20:00",
+        "lastEntryAt": "19:00"
+      },
+      "admissionKRWPerPerson": 8500,
+      "isMock": true,
+      "sourceURLs": []
+    },
+    {
+      "id": "mock-gangnam-event-garden",
+      "placeID": "mock-gangnam-park-003",
+      "title": "작은정원 허브 산책",
+      "category": "산책",
+      "setting": "outdoor",
+      "startsOn": "2026-12-20",
+      "endsOn": "2027-02-21",
+      "dailyHours": {
+        "opensAt": "10:00",
+        "closesAt": "16:00"
+      },
+      "admissionKRWPerPerson": 0,
       "isMock": true,
       "sourceURLs": []
     }

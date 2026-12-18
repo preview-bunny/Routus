@@ -6,6 +6,9 @@ nonisolated struct Coordinate: Codable, Equatable, Hashable, Sendable {
 }
 
 nonisolated struct SearchFilters: Encodable, Equatable, Hashable, Sendable {
+  /// 앱에서 주변 장소를 검색할 때 쓰는 기본 반경으로, 단위는 미터다.
+  static let defaultRadiusMeters = 500
+
   var maxDistanceMeters: Int? = nil
   var maxBudgetKRWPerPerson: Int? = nil
 }

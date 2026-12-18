@@ -3,7 +3,9 @@ import Foundation
 /// 검색 횟수를 기록하고 정해진 순서로 장소를 반환한다.
 final class Search {
   /// 검색을 실행한 횟수다.
-  private(set) var count = 0
+  var count: Int { self.requests.count }
+  /// 서비스에 전달된 요청을 순서대로 기록한다.
+  private(set) var requests: [PlaceSearchRequest] = []
   /// 준비한 검색 결과다.
   var places: [Place] = []
   /// 장소만 내려주는 응답을 재현할지 나타낸다.
@@ -17,7 +19,7 @@ extension Search: PlaceSearchService {
   /// - Parameter request: 지도에서 전달한 검색 조건이다.
   /// - Returns: 미리 지정한 장소 목록이다.
   func search(_ request: PlaceSearchRequest) async -> PlaceSearchResponse {
-    self.count += 1
+    self.requests.append(request)
     return PlaceSearchResponse(
       places: self.places,
       recommendationUnavailable: self.recommendationUnavailable

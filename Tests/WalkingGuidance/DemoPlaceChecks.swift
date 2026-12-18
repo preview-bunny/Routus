@@ -35,7 +35,7 @@ extension Checks {
     /// 실제 응답이 있으면 같은 요청을 반복하지 않고 해당 자료로 검증한다.
     let directory = ProcessInfo.processInfo.environment["ROUTUS_ROUTE_SAMPLES"]
     /// 검사 목록은 실서버 응답 또는 저장소의 백엔드 시연 데이터다.
-    let file = directory.map { $0 + "/places.json" } ?? "../../backend/data/seongsu.json"
+    let file = directory.map { $0 + "/places.json" } ?? "../../backend/data/places.json"
     /// 검사에 사용할 장소 목록이다.
     let catalog = try JSONDecoder().decode(
       Catalog.self,
@@ -51,7 +51,7 @@ extension Checks {
     /// 중복 응답을 걸러내기 위한 장소 식별자다.
     var ids = Set<String>()
 
-    for (index, place) in catalog.places.enumerated() where place.name.hasPrefix("[가상]") {
+    for (index, place) in catalog.places.enumerated() where place.id.hasPrefix("mock-seongsu-") {
       try check(ids.insert(place.id).inserted, "중복 장소 \(place.name)")
       /// 실제 서버에서 사용하는 목적지 좌표다.
       let end = Coordinate(latitude: place.latitude, longitude: place.longitude)
