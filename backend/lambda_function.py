@@ -1135,6 +1135,117 @@ def ranked_activity_result(search, candidates, choices, is_raining, calculated_a
     return result
 
 
+def rank_activity_candidates(search, candidates, is_raining, context):
+    """추천 생성에 실패해도 검증한 활동과 시간·비용은 전달합니다."""
+    started = monotonic()
+    log_recommendation(
+        context, "recommendation_context", localTime=search.requested_at.isoformat(timespec="minutes"),
+        weekday=KOREAN_WEEKDAYS[search.requested_at.weekday()], isRaining=is_raining,
+    )
+    try:
+        choices = request_activity_ranking(search, candidates, is_raining, context)
+        status = "ok" if choices else "no_valid_choices"
+    except (RecommendationError, TimeoutError) as error:
+        choices = {}
+        status = "timeout" if isinstance(error, TimeoutError) else "failed"
+        reason = "gemini_timeout" if status == "timeout" else str(error)
+        if isinstance(error, GeminiUnavailableAfterRetry):
+            reason = "gemini_unavailable_after_retry"
+        log_recommendation(context, "ranking_failed", reason=reason or status)
+    log_recommendation_stage(
+        context, "gemini", started, status, len(candidates), len(choices),
+    )
+    return ranked_activity_result(
+        search, candidates, choices, is_raining, datetime.now(SEOUL_TIME_ZONE),
+    )
+
+
+def activity_search_response(search, places, events, context):
+    matches = activity_candidates(search, places, events)
+    if not matches:
+        log_recommendation(context, "empty_result", httpStatus=200, placeCount=0)
+        return response(200, {"places": []})
+
+    walking_key = os.getenv("KAKAO_REST_API_KEY", "").strip()
+    if not walking_key:
+        log_recommendation(context, "walking_route_key_missing", httpStatus=503)
+        return walking_route_unavailable_response()
+
+    started = monotonic()
+    is_raining = get_rain_status(*search.origin)
+    log_recommendation_stage(
+        context, "weather", started, "unavailable" if is_raining is None else "ok",
+        len(matches), len(matches),
+    )
+    if is_raining is None:
+        log_recommendation(context, "weather_unavailable")
+
+    started = monotonic()
+    evaluation = evaluate_activity_candidates(search, matches, walking_key)
+    status = "ok"
+    if evaluation.walking_unavailable:
+        status = "failed"
+    elif evaluation.incomplete:
+        status = "partial"
+    log_recommendation_stage(
+        context, "kakao_walking", started, status, len(matches), len(evaluation.candidates),
+        **evaluation.counts,
+    )
+    if evaluation.walking_unavailable:
+        return walking_route_unavailable_response()
+
+    candidates = recheck_activities(
+        evaluation.candidates, datetime.now(SEOUL_TIME_ZONE), search.deadline,
+    )
+    result = {"places": []}
+    if candidates:
+        result = rank_activity_candidates(search, candidates, is_raining, context)
+    if evaluation.incomplete:
+        result["searchStatus"] = "walking_evaluation_incomplete"
+    log_recommendation(
+        context, "completed" if result["places"] else "empty_result", httpStatus=200,
+        placeCount=len(result["places"]), fallback="recommendationStatus" in result,
+    )
+    return response(200, result)
+
+
+def legacy_search_parameters(request, mode):
+    available_time, activity_types = recommendation_preferences(request, mode)
+
+    center = request["center"]
+    lat, lon = center["latitude"], center["longitude"]
+    if not is_valid_coordinate(lat, lon):
+        raise ValueError("기준 좌표를 확인해 주세요.")
+
+    keyword = None
+    max_budget = None
+    if mode == "nearby":
+        if request.keys() - {"mode", "center"}:
+            raise ValueError("가까운 곳 검색에는 기준 좌표만 보내 주세요.")
+        max_distance = DEFAULT_NEARBY_RADIUS_METERS
+    else:
+        raw_keyword = request.get("keyword")
+        if raw_keyword is not None:
+            if not isinstance(raw_keyword, str):
+                raise ValueError("검색어는 문자열이어야 합니다.")
+            keyword = raw_keyword.strip().casefold() or None
+        if mode == "keyword" and keyword is None:
+            raise ValueError("검색어를 입력해 주세요.")
+        filters = request.get("filters", {})
+        if not isinstance(filters, dict) or filters.keys() - {
+            "maxDistanceMeters", "maxBudgetKRWPerPerson"
+        }:
+            raise ValueError("지원하는 검색 필터를 확인해 주세요.")
+        max_distance = filters.get("maxDistanceMeters")
+        max_budget = filters.get("maxBudgetKRWPerPerson")
+        if any(
+            limit is not None and (type(limit) is not int or limit < 0)
+            for limit in (max_distance, max_budget)
+        ):
+            raise ValueError("최대 이동 거리와 1인 예산은 0 이상의 정수여야 합니다.")
+    return available_time, activity_types, lat, lon, keyword, max_budget, max_distance
+
+
 def lambda_handler(event, context):
     requested_at = datetime.now(SEOUL_TIME_ZONE)
     try:
@@ -1142,39 +1253,13 @@ def lambda_handler(event, context):
         mode = request["mode"]
         if mode not in ("keyword", "conditions", "nearby"):
             raise ValueError("검색 모드를 확인해 주세요.")
-        available_time, activity_types = recommendation_preferences(request, mode)
-
-        center = request["center"]
-        lat, lon = center["latitude"], center["longitude"]
-        if not is_valid_coordinate(lat, lon):
-            raise ValueError("기준 좌표를 확인해 주세요.")
-
-        keyword = None
-        max_budget = None
-        if mode == "nearby":
-            if request.keys() - {"mode", "center"}:
-                raise ValueError("가까운 곳 검색에는 기준 좌표만 보내 주세요.")
-            max_distance = DEFAULT_NEARBY_RADIUS_METERS
-        else:
-            raw_keyword = request.get("keyword")
-            if raw_keyword is not None:
-                if not isinstance(raw_keyword, str):
-                    raise ValueError("검색어는 문자열이어야 합니다.")
-                keyword = raw_keyword.strip().casefold() or None
-            if mode == "keyword" and keyword is None:
-                raise ValueError("검색어를 입력해 주세요.")
-            filters = request.get("filters", {})
-            if not isinstance(filters, dict) or filters.keys() - {
-                "maxDistanceMeters", "maxBudgetKRWPerPerson"
-            }:
-                raise ValueError("지원하는 검색 필터를 확인해 주세요.")
-            max_distance = filters.get("maxDistanceMeters")
-            max_budget = filters.get("maxBudgetKRWPerPerson")
-            if any(
-                limit is not None and (type(limit) is not int or limit < 0)
-                for limit in (max_distance, max_budget)
-            ):
-                raise ValueError("최대 이동 거리와 1인 예산은 0 이상의 정수여야 합니다.")
+        search = parse_activity_search(request, requested_at)
+        if search is None:
+            available_time, activity_types, lat, lon, keyword, max_budget, max_distance = (
+                legacy_search_parameters(request, mode)
+            )
+        elif search.deadline <= requested_at:
+            return response(200, {"places": []})
     except (KeyError, TypeError, ValueError, AttributeError):
         return response(400, {"error": {
             "code": "invalid_request",
@@ -1194,6 +1279,9 @@ def lambda_handler(event, context):
         }})
     if mode == "conditions":
         log_recommendation_stage(context, "s3", s3_started_at, "ok", None, len(source_places))
+
+    if search is not None:
+        return activity_search_response(search, source_places, events, context)
 
     scheduled_place_ids, active_event_titles = set(), {}
     if mode == "conditions":

@@ -1,7 +1,10 @@
 import io
 import json
 import unittest
-from datetime import timedelta
+from contextlib import ExitStack
+from datetime import datetime, timedelta
+from pathlib import Path
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from backend import lambda_function as api
@@ -144,3 +147,138 @@ class FinalSelectionTests(unittest.TestCase):
         result = api.ranked_activity_result(search, matches, {}, None, NOW)
         self.assertEqual(len(result["places"]), 10)
         self.assertNotIn("a", [p["id"] for p in result["places"]])
+
+
+class ActivityHandlerTests(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(patch.dict("os.environ", {
+            "PLACES_S3_BUCKET": "test", "KAKAO_REST_API_KEY": "test", "GEMINI_API_KEY": "test",
+        }, clear=True))
+        stack.enter_context(patch.dict(api.walking_route_cache, clear=True))
+        self.clock = stack.enter_context(patch.object(api, "datetime", wraps=datetime))
+        self.clock.now.return_value = NOW
+        self.s3 = stack.enter_context(patch.object(api, "s3_client")).return_value
+        self.weather = stack.enter_context(patch.object(api, "get_rain_status", return_value=False))
+        self.send = stack.enter_context(patch.object(api, "urlopen"))
+        self.log = stack.enter_context(patch.object(api, "log_recommendation"))
+        self.sleep = stack.enter_context(patch.object(api, "sleep"))
+
+    def invoke(self, places, body=None, expected_status=200):
+        self.s3.get_object.return_value = {"Body": io.StringIO(json.dumps({"places": places}))}
+        event = {"body": json.dumps(request() if body is None else body)}
+        result = api.lambda_handler(event, None)
+        self.assertEqual(result["statusCode"], expected_status, result)
+        return json.loads(result["body"])
+
+    @staticmethod
+    def upstream(data):
+        stream = io.StringIO(json.dumps(data))
+        stream.status = 200
+        return stream
+
+    def test_saved_contract_through_handler(self):
+        root = Path(__file__).resolve().parents[2]
+        fixture = json.loads((root / "docs/specs/recommendation-cases.json").read_text())
+        example = next(case for case in fixture["cases"] if case["id"] == "saved")
+        expected = example["body"]["places"][0]
+        data = json.loads((root / "backend/data/places.json").read_text())
+        entry = selection(expected["id"], reason=expected["recommendation"]["reason"])
+        self.send.side_effect = [
+            self.upstream({"status": "OK", "route": {"properties": {"totalTime": 300}}}),
+            self.upstream(payload([entry])),
+        ]
+        result = self.invoke(data["places"], fixture["savedRequest"])
+        self.assertEqual(len(result["places"]), 1)
+        self.assertEqual(result["places"][0]["recommendation"], expected["recommendation"])
+        self.weather.assert_called_once()
+        stages = [call.kwargs["stage"] for call in self.log.call_args_list if call.args[1] == "search_stage"]
+        self.assertEqual(stages, ["s3", "weather", "kakao_walking", "gemini"])
+
+    def test_bad_request_and_expiry_before_external_calls(self):
+        for fields in ({"availableTime": "one_hour"}, {"deadline": None}, {"unknown": True}):
+            result = self.invoke([], request(**fields), 400)
+            self.assertEqual(result["error"]["code"], "invalid_request")
+        self.assertEqual(self.invoke([], request(deadline=NOW.isoformat())), {"places": []})
+        self.s3.get_object.assert_not_called()
+        self.assertEqual(self.invoke([venue()], request(includedPlaceIDs=[])), {"places": []})
+        self.weather.assert_not_called()
+        self.send.assert_not_called()
+
+    def test_partial_selection_keeps_original_numbers(self):
+        self.send.return_value = self.upstream(payload([
+            selection("bad"), dict(selection("b"), estimatedCostKRWPerPerson=0, activityName="오류"),
+            selection("b"), selection("a", reason=" "),
+        ]))
+        result = self.invoke([venue("a"), venue("b")])
+        self.assertEqual([p["id"] for p in result["places"]], ["b"])
+        self.assertNotIn("recommendationStatus", result)
+        activity = result["places"][0]["recommendation"]
+        self.assertEqual(activity["estimatedCostKRWPerPerson"], 5000)
+        self.assertEqual(activity["activityName"], "휴식")
+        self.assertEqual(activity["rank"], 1)
+
+    def test_timeout_invalid_output_or_empty_selection_returns_fallback(self):
+        for upstream in (TimeoutError(), self.upstream({}), self.upstream(payload([selection("wrong")])),
+                         self.upstream(payload([])), self.upstream({"candidates": [{"finishReason": "MAX_TOKENS"}]})):
+            with self.subTest(upstream=upstream):
+                self.send.side_effect = [upstream]
+                result = self.invoke([venue()])
+                self.assertEqual(result["recommendationStatus"], "unavailable")
+                activity = result["places"][0]["recommendation"]
+                self.assertEqual(activity["totalDurationSeconds"], 1200)
+                self.assertNotIn("reason", activity)
+
+    def test_two_503s_and_partial_walking_preserve_both_statuses(self):
+        self.send.side_effect = [HTTPError("test", 503, "busy", {}, io.BytesIO()) for _ in range(2)]
+        with patch.object(api, "WALKING_ROUTE_LIMIT", 1):
+            result = self.invoke([venue("a"), venue("b")])
+        self.assertEqual(self.send.call_count, 2)
+        self.sleep.assert_called_once_with(0.5)
+        self.assertEqual(result["searchStatus"], "walking_evaluation_incomplete")
+        self.assertEqual(result["recommendationStatus"], "unavailable")
+        self.assertEqual(result["places"][0]["recommendation"]["activityID"], "a:rest:0")
+
+    def test_walk_failure_incomplete_and_data_failure(self):
+        with patch.object(api, "walking_time_seconds", return_value=(None, "failed")):
+            failed = self.invoke([venue()], expected_status=503)
+            self.assertEqual(failed["error"]["code"], "walking_route_unavailable")
+        with patch.object(api, "WALKING_ROUTE_LIMIT", 0):
+            result = self.invoke([venue()])
+            self.assertEqual(result, {"places": [], "searchStatus": "walking_evaluation_incomplete"})
+        with patch.object(api.LOGGER, "exception"):
+            failed = self.invoke(None, expected_status=503)
+            self.assertEqual(failed["error"]["code"], "place_data_unavailable")
+        self.send.assert_not_called()
+
+    def test_expiry_while_waiting_uses_remaining_candidates_once(self):
+        self.clock.now.side_effect = [NOW, NOW, NOW + timedelta(seconds=5)]
+        self.send.return_value = self.upstream(payload([selection("a")]))
+        result = self.invoke([venue("a", durations=(30,)), venue("b")])
+        self.assertEqual([p["id"] for p in result["places"]], ["b"])
+        self.assertEqual(result["recommendationStatus"], "unavailable")
+        self.send.assert_called_once()
+
+    def test_expiry_before_or_after_generation_is_empty(self):
+        later = NOW + timedelta(seconds=5)
+        self.clock.now.side_effect = [NOW, later]
+        self.assertEqual(self.invoke([venue(durations=(30,))]), {"places": []})
+        self.send.assert_not_called()
+        self.clock.now.side_effect = [NOW, NOW, later]
+        self.send.return_value = self.upstream(payload([selection("a")]))
+        self.assertEqual(self.invoke([venue(durations=(30,))]), {"places": []})
+        self.send.assert_called_once()
+
+    def test_twenty_places_return_ten_ranked_in_model_order(self):
+        ids = [f"place-{i:02}" for i in range(20)]
+        self.send.return_value = self.upstream(payload([selection(key) for key in reversed(ids)]))
+        result = self.invoke([venue(key) for key in ids])
+        self.send.assert_called_once()
+        body = json.loads(self.send.call_args.args[0].data)
+        data = json.loads(body["contents"][0]["parts"][0]["text"])
+        self.assertEqual(len(data["candidates"]), 20)
+        self.assertEqual([p["id"] for p in result["places"]], ids[::-1][:10])
+        self.assertEqual([p["recommendation"]["rank"] for p in result["places"]], list(range(1, 11)))
+        self.assertNotIn("searchStatus", result)
+        self.assertNotIn("recommendationStatus", result)
