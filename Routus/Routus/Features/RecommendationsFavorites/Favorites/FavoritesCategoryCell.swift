@@ -29,10 +29,7 @@ final class FavoritesCategoryCell: UICollectionViewCell {
       [weak self] incoming in
       /// 필터 제목에 적용할 Dynamic Type 글꼴 속성이다.
       var attributes = incoming
-      attributes.font = UIFont.preferredFont(
-        forTextStyle: .footnote,
-        compatibleWith: self?.traitCollection
-      )
+      attributes.font = AppFont.preferred(.footnote, compatibleWith: self?.traitCollection)
       return attributes
     }
     if animated && !UIAccessibility.isReduceMotionEnabled {

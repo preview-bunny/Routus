@@ -1,7 +1,7 @@
 import UIKit
 
 /// 스토리보드의 제목·아이콘과 색을 사용해 Liquid Glass를 구성한다.
-class GlassButton: UIButton {
+class GlassButton: RoutusButton {
   /// 이 버튼에 사용할 기본 글래스 설정이다.
   var glassStyle: UIButton.Configuration { .glass() }
 
@@ -59,7 +59,7 @@ extension UIButton.Configuration {
 }
 
 /// 스토리보드 카드 위에 터치 중에만 Liquid Glass를 표시하는 버튼이다.
-final class GlassPressButton: UIButton {
+final class GlassPressButton: RoutusButton {
   /// 버튼 영역에 표시하는 일시적인 시스템 글래스 뷰다.
   private let pressEffectView = UIVisualEffectView()
 

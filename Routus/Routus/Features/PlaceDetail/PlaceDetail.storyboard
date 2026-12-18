@@ -54,7 +54,7 @@
                                                             <stackView contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heading">
                                                                 <rect key="frame" x="0.0000" y="0.0000" width="349.0000" height="60.0000"/>
                                                                 <subviews>
-                                                                    <label opaque="NO" userInteractionEnabled="NO" tag="6101" contentMode="left" text="유리온실 카페" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-name">
+                                                                    <label opaque="NO" userInteractionEnabled="NO" tag="6101" contentMode="left" text="유리온실 카페" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-name" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                         <rect key="frame" x="0.0000" y="0.0000" width="349.0000" height="36.0000"/>
                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1"/>
                                                                         <nil key="highlightedColor"/>
@@ -70,12 +70,12 @@
                                                                                     <constraint firstAttribute="width" constant="17" id="rating-star-width"/>
                                                                                 </constraints>
                                                                             </imageView>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="253" text="4.7 (리뷰 132개)" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-rating">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="253" text="4.7 (리뷰 132개)" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-rating" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="23.0000" y="0.0000" width="103.6667" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                                 <nil key="highlightedColor"/>
                                                                             </label>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" text="·  카페" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-category">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" text="·  카페" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-category" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="132.6667" y="0.0000" width="38.3333" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                                 <color key="textColor" systemColor="secondaryLabelColor"/>
@@ -92,7 +92,7 @@
                                                                     </stackView>
                                                                 </subviews>
                                                             </stackView>
-                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-summary">
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-summary" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                 <rect key="frame" x="0.0000" y="75.0000" width="349.0000" height="20.3333"/>
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                 <nil key="highlightedColor"/>
@@ -118,7 +118,7 @@
                                                                                     <constraint firstAttribute="width" constant="18" id="address-icon-width"/>
                                                                                 </constraints>
                                                                             </imageView>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" tag="6102" contentMode="left" text="서울 성동구 성수동1가" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-address">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" tag="6102" contentMode="left" text="서울 성동구 성수동1가" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-address" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="28.0000" y="0.0000" width="321.0000" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                                 <nil key="highlightedColor"/>
@@ -136,7 +136,7 @@
                                                                                     <constraint firstAttribute="width" constant="18" id="hours-icon-width"/>
                                                                                 </constraints>
                                                                             </imageView>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="매일 10:00–21:00" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-hours">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="매일 10:00–21:00" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-hours" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="28.0000" y="0.0000" width="321.0000" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                                 <nil key="highlightedColor"/>
@@ -154,7 +154,7 @@
                                                                                     <constraint firstAttribute="width" constant="18" id="price-icon-width"/>
                                                                                 </constraints>
                                                                             </imageView>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="1인 8,500원" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-price">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="1인 8,500원" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-price" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="28.0000" y="0.0000" width="321.0000" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                                 <nil key="highlightedColor"/>
@@ -172,7 +172,7 @@
                                                                                     <constraint firstAttribute="width" constant="18" id="distance-icon-width"/>
                                                                                 </constraints>
                                                                             </imageView>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="직선거리" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-distance">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="직선거리" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-distance" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="28.0000" y="0.0000" width="321.0000" height="0.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                                 <nil key="highlightedColor"/>
@@ -203,7 +203,7 @@
                                                                                     <constraint firstAttribute="width" constant="21" id="map-icon-width"/>
                                                                                 </constraints>
                                                                             </imageView>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="위치 정보 없음" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="map-message-label">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="위치 정보 없음" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="map-message-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="28.0000" y="1.0000" width="136.6667" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                                 <color key="textColor" systemColor="secondaryLabelColor"/>

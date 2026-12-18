@@ -3,9 +3,9 @@ import UIKit
 /// 추천 조건 입력과 제출을 처리한다.
 final class QuickSearchConditionsViewController: UIViewController {
   /// 남은 시간을 선택하는 컨트롤이다.
-  @IBOutlet private weak var timeControl: UISegmentedControl!
+  @IBOutlet private weak var timeControl: RoutusSegmentedControl!
   /// 예산 범위를 선택하는 컨트롤이다.
-  @IBOutlet private weak var budgetControl: UISegmentedControl!
+  @IBOutlet private weak var budgetControl: RoutusSegmentedControl!
   /// 활동을 여러 개 선택할 수 있는 버튼들이다.
   @IBOutlet private var activityButtons: [UIButton]!
   /// 현재 조건으로 추천을 요청하는 버튼이다.
@@ -21,8 +21,8 @@ final class QuickSearchConditionsViewController: UIViewController {
     super.viewDidLoad()
     /// 선택 상태에 따라 글자색을 지정할 시간과 예산 컨트롤이다.
     for control in [self.timeControl, self.budgetControl].compactMap({ $0 }) {
-      control.setTitleTextAttributes([.foregroundColor: UIColor.routusText], for: .normal)
-      control.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+      control.setTitleColor(.routusText, for: .normal)
+      control.setTitleColor(.white, for: .selected)
     }
     /// 추천 제출 버튼의 글래스 스타일 설정이다.
     var submit = UIButton.Configuration.prominentGlass()

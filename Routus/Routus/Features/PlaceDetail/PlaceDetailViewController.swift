@@ -197,7 +197,7 @@ final class PlaceDetailViewController: UIViewController {
     self.backButton.accessibilityLabel = "뒤로"
     self.placeNameLabel.accessibilityTraits.insert(.header)
     self.placeNameLabel.font = UIFontMetrics(forTextStyle: .title1).scaledFont(
-      for: .systemFont(ofSize: 30, weight: .bold)
+      for: AppFont.font(size: 30, weight: .bold)
     )
   }
 
