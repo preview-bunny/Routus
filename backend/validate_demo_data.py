@@ -10,6 +10,7 @@ from pathlib import Path
 
 DEFAULT_DATA_PATH = Path(__file__).with_name("data") / "seongsu.json"
 WEEKDAYS = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
+SEARCH_TAGS = {"food_pick", "date_spot", "indoor_activity"}
 CLOCK_TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 CLOSING_TIME = rf"(?:{CLOCK_TIME}|24:00)"
 # Lambda가 요일별 운영시간에서 지원하는 구분자와 자정 표기를 적용합니다.
@@ -47,6 +48,18 @@ def validate_activities(activities, field, errors):
         duration = activity.get("durationMinutes")
         if type(duration) is not int or duration <= 0:
             errors.append(f"{activity_field}.durationMinutes — 분 단위의 양의 정수를 입력해 주세요.")
+
+
+def validate_search_tags(tags, field, errors):
+    if not isinstance(tags, dict):
+        errors.append(f"{field} — 태그와 선정 근거를 객체로 입력해 주세요.")
+        return
+
+    for tag, reason in tags.items():
+        if tag not in SEARCH_TAGS:
+            errors.append(f"{field}.{tag} — 지원하는 검색 태그를 사용해 주세요.")
+        if not isinstance(reason, str) or not reason.strip():
+            errors.append(f"{field}.{tag} — 구체적인 선정 근거를 입력해 주세요.")
 
 
 def validate_places(places, errors):
@@ -92,6 +105,8 @@ def validate_places(places, errors):
             errors.append(f"{field}.details — 상세 정보는 객체로 입력해 주세요.")
         if "activities" in place:
             validate_activities(place["activities"], f"{field}.activities", errors)
+        if "searchTags" in place:
+            validate_search_tags(place["searchTags"], f"{field}.searchTags", errors)
 
     return first_index_by_id
 

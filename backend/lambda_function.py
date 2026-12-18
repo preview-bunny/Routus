@@ -29,6 +29,13 @@ WEATHER_TIMEOUT_SECONDS = 2
 RAIN_WEATHER_CODES = frozenset({51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82})
 OTHER_WEATHER_CODES = frozenset({0, 1, 2, 3, 45, 48, 71, 73, 75, 77, 85, 86, 95, 96, 99})
 INDOOR_CATEGORIES = frozenset({"카페", "서점", "영화관", "박물관", "미술관"})
+RESTAURANT_CATEGORIES = frozenset({"음식점", "식당"})
+SUGGESTED_SEARCH_TAGS = {
+    "맛집": "food_pick",
+    "데이트": "date_spot",
+    "실내 놀거리": "indoor_activity",
+    "실내놀거리": "indoor_activity",
+}
 MAX_RECOMMENDATION_CANDIDATES = 20
 WALKING_ROUTE_URL = "https://dapi.kakao.com/v2/routing/walk"
 WALKING_ROUTE_LIMIT = 24
@@ -132,7 +139,7 @@ def load_place_data():
             field: place[field]
             for field in (
                 "id", "name", "category", "latitude", "longitude", "details", "indoorOutdoor",
-                "hoursSource", "activities",
+                "hoursSource", "activities", "searchTags",
             )
             if field in place
         })
@@ -309,6 +316,19 @@ def is_indoor(place):
     if isinstance(setting, str) and setting.strip():
         return setting.strip().casefold() in ("indoor", "실내")
     return place["category"].strip() in INDOOR_CATEGORIES
+
+
+def matches_search_tag(place, tag):
+    """추천 키워드의 태그와 장소 분류가 일치하는지 확인합니다."""
+    tags = place.get("searchTags")
+    reason = tags.get(tag) if isinstance(tags, dict) else None
+    if not isinstance(reason, str) or not reason.strip():
+        return False
+    if tag == "food_pick":
+        return place["category"].strip() in RESTAURANT_CATEGORIES
+    if tag == "indoor_activity":
+        return is_indoor(place)
+    return True
 
 
 def recommendation_preferences(request, mode):
@@ -704,6 +724,7 @@ def lambda_handler(event, context):
     if mode == "conditions":
         scheduled_place_ids, active_event_titles = event_titles_for_time(events, requested_at)
 
+    search_tag = SUGGESTED_SEARCH_TAGS.get(" ".join(keyword.split())) if mode == "keyword" else None
     matches = []
     matched_event_titles = {}
     for place in source_places:
@@ -714,7 +735,10 @@ def lambda_handler(event, context):
             and place_id in scheduled_place_ids and not titles
         ):
             continue
-        if keyword is not None and (
+        if search_tag is not None:
+            if not matches_search_tag(place, search_tag):
+                continue
+        elif keyword is not None and (
             keyword not in place["name"].casefold() and keyword not in place["category"].casefold()
         ):
             titles = [title for title in titles if keyword in title.casefold()]
@@ -869,4 +893,5 @@ def lambda_handler(event, context):
         place.pop("indoorOutdoor", None)
         place.pop("hoursSource", None)
         place.pop("activities", None)
+        place.pop("searchTags", None)
     return response(200, result)

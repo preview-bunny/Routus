@@ -43,7 +43,10 @@
         "https://parks.seoul.go.kr/park/detailView.do?pIdx=5",
         "https://map.sd.go.kr/trip_new/tMap.jsp",
         "https://yeyak.seoul.go.kr/web/reservation/selectReservView.do?rsv_svc_id=S230918105534625011"
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "서울숲 야외 산책로를 따라 함께 걸을 수 있어요."
+      }
     },
     {
       "id": "lect-commons-seongsu",
@@ -180,7 +183,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 산미가 다른 원두 두 종류를 작은 잔으로 함께 비교해 볼 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-003",
@@ -280,7 +286,11 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 카페에서 제공하는 2인 타일 보드게임을 매장 테이블에서 즐길 수 있어요.",
+        "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-005",
@@ -481,7 +491,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 차 두 가지를 골라 둘이 나눠 시음할 수 있는 세트가 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-009",
@@ -581,7 +594,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 계절 디저트 세 종류를 나눠 먹는 2인 플레이트가 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-011",
@@ -782,7 +798,11 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 매장에 협력형 추리 보드게임과 플레이 테이블이 있어요.",
+        "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-015",
@@ -1033,7 +1053,11 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 매장에서 짧은 카드 게임과 규칙 안내서를 제공해요.",
+        "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-020",
@@ -1084,7 +1108,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 디저트바에서 작은 타르트를 골라 둘이 나눠 먹을 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-021",
@@ -1334,7 +1361,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 작은 디저트 두 가지와 음료를 함께 고르는 세트가 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-026",
@@ -1535,7 +1565,11 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 카페의 보드게임 선반에서 체스나 바둑을 골라 즐길 수 있어요.",
+        "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-030",
@@ -1786,7 +1820,11 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 매장에 퍼즐과 2인 카드 게임을 즐길 수 있는 테이블이 있어요.",
+        "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-035",
@@ -1836,7 +1874,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 제철 과일을 사용한 디저트를 나눠 먹는 2인 세트가 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-036",
@@ -1987,7 +2028,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 창가 2인석에서 차를 우려 마시며 오후 햇살을 즐길 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-039",
@@ -2288,7 +2332,11 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 실내 테이블에서 매장이 제공하는 단어 맞히기 보드게임을 즐길 수 있어요.",
+        "date_spot": "시연 설정. 매장에 있는 보드게임을 함께 즐길 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-045",
@@ -2439,7 +2487,10 @@
           "name": "차 마시며 대화하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 매장이 준비한 원두 시음 세트를 둘이 비교해 볼 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-cafe-048",
@@ -2638,7 +2689,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 된장찌개와 제철 나물로 구성한 한식 한상입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-002",
@@ -2736,7 +2790,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 들깨 솥밥과 수제 장아찌를 곁들인 정식입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-004",
@@ -2785,7 +2842,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 매장에서 반죽한 생면 파스타입니다.",
+        "date_spot": "시연 설정. 생면 파스타와 작은 접시 메뉴를 둘이 나눠 먹을 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-005",
@@ -2931,7 +2992,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 직접 빚은 만두를 넣은 만둣국입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-008",
@@ -3078,7 +3142,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 매일 우린 육수로 만든 잔치국수입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-011",
@@ -3176,7 +3243,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 제철 버섯을 넣어 주문마다 짓는 솥밥입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-013",
@@ -3271,7 +3341,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 55
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 화덕에 구운 마르게리타 피자입니다.",
+        "date_spot": "시연 설정. 화덕 피자 한 판을 같이 먹고 구운 채소를 곁들일 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-015",
@@ -3371,7 +3445,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 오래 끓인 사골 육수의 곰탕입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-017",
@@ -3469,7 +3546,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 숯불에 구운 떡갈비와 곁들임 채소입니다.",
+        "date_spot": "시연 설정. 떡갈비와 제철 반찬을 한 상에 받아 둘이 나눠 먹을 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-019",
@@ -3615,7 +3696,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 된장 소스를 곁들인 제철 생선구이 정식입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-022",
@@ -3762,7 +3846,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 레몬과 허브를 넣은 수제 뇨키입니다.",
+        "date_spot": "시연 설정. 뇨키와 구운 채소를 함께 먹는 2인 메뉴가 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-025",
@@ -3908,7 +3996,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 매일 손질한 채소를 넣은 비빔밥입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-028",
@@ -4055,7 +4146,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 통깨를 갈아 만든 소스를 곁들인 들기름 막국수입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-031",
@@ -4250,7 +4344,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 직접 숙성한 반죽으로 만든 포카치아 샌드위치입니다.",
+        "date_spot": "시연 설정. 포카치아를 나눠 먹을 수 있는 2인 테이블이 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-035",
@@ -4397,7 +4495,10 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 제철 단호박과 버섯으로 만든 채소 카레입니다."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-038",
@@ -4495,7 +4596,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 소량씩 굽는 매콤한 닭구이와 구운 채소입니다.",
+        "date_spot": "시연 설정. 마주 앉는 창가 2인석에서 닭구이와 채소를 나눠 먹을 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-040",
@@ -4690,7 +4795,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 직접 담근 김치를 곁들인 수육 한상입니다.",
+        "date_spot": "시연 설정. 둘이 먹기 좋은 작은 수육 한상 메뉴가 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-044",
@@ -4934,7 +5043,11 @@
           "name": "함께 식사하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "food_pick": "시연 설정. 대표 메뉴는 제철 해산물로 만든 솥밥과 맑은 국물입니다.",
+        "date_spot": "시연 설정. 두 사람이 다른 솥밥을 골라 함께 맛볼 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-restaurant-049",
@@ -5132,7 +5245,11 @@
           "name": "관심 분야 책 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 나만의 작은 책을 접어 만드는 실내 체험을 진행해요.",
+        "date_spot": "시연 설정. 나만의 작은 책을 접어 만드는 실내 체험을 진행해요."
+      }
     },
     {
       "id": "mock-seongsu-bookstore-003",
@@ -5429,7 +5546,11 @@
           "name": "관심 분야 책 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 책갈피를 함께 꾸밀 수 있는 재료와 실내 체험 테이블이 있어요.",
+        "date_spot": "시연 설정. 책갈피를 함께 꾸밀 수 있는 재료와 실내 체험 테이블이 있어요."
+      }
     },
     {
       "id": "mock-seongsu-bookstore-009",
@@ -5675,7 +5796,11 @@
           "name": "관심 분야 책 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 짧은 문장을 골라 엽서를 꾸미는 실내 체험이 있어요.",
+        "date_spot": "시연 설정. 짧은 문장을 골라 엽서를 꾸미는 실내 체험이 있어요."
+      }
     },
     {
       "id": "mock-seongsu-bookstore-014",
@@ -6121,7 +6246,11 @@
           "name": "관심 분야 책 읽기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 서점에서 제공하는 책 표지 그림 퍼즐을 실내에서 맞출 수 있어요.",
+        "date_spot": "시연 설정. 서점에서 제공하는 책 표지 그림 퍼즐을 실내에서 맞출 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-bookstore-023",
@@ -6915,7 +7044,11 @@
           "name": "관심 분야 책 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 마음에 드는 구절로 작은 문장 카드를 만드는 실내 체험이 있어요.",
+        "date_spot": "시연 설정. 마음에 드는 구절로 작은 문장 카드를 만드는 실내 체험이 있어요."
+      }
     },
     {
       "id": "mock-seongsu-bookstore-039",
@@ -7360,7 +7493,11 @@
           "name": "관심 분야 책 읽기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "indoor_activity": "시연 설정. 실내 체험 테이블에서 책갈피에 직접 도장을 찍어 꾸밀 수 있어요.",
+        "date_spot": "시연 설정. 실내 체험 테이블에서 책갈피에 직접 도장을 찍어 꾸밀 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-bookstore-048",
@@ -7611,7 +7748,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-003",
@@ -7865,7 +8005,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-008",
@@ -8119,7 +8262,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-013",
@@ -8374,7 +8520,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-018",
@@ -8628,7 +8777,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-023",
@@ -8882,7 +9034,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-028",
@@ -9136,7 +9291,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-033",
@@ -9391,7 +9549,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 30
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-038",
@@ -9645,7 +9806,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 25
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-043",
@@ -9899,7 +10063,10 @@
           "name": "야외에서 쉬기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "정원길을 따라 함께 산책할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-park-048",
@@ -10103,7 +10270,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-002",
@@ -10150,7 +10321,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-003",
@@ -10198,7 +10372,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-004",
@@ -10249,7 +10427,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-005",
@@ -10296,7 +10478,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-006",
@@ -10345,7 +10530,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-007",
@@ -10396,7 +10585,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-008",
@@ -10443,7 +10636,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-009",
@@ -10492,7 +10688,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-010",
@@ -10542,7 +10742,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-011",
@@ -10589,7 +10793,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-012",
@@ -10638,7 +10845,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-013",
@@ -10689,7 +10900,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-014",
@@ -10736,7 +10951,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-015",
@@ -10785,7 +11003,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-016",
@@ -10836,7 +11058,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-017",
@@ -10882,7 +11108,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-018",
@@ -10931,7 +11160,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-019",
@@ -10982,7 +11215,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-020",
@@ -11029,7 +11266,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-021",
@@ -11078,7 +11318,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-022",
@@ -11129,7 +11373,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-023",
@@ -11176,7 +11424,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-024",
@@ -11224,7 +11475,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-025",
@@ -11275,7 +11530,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-026",
@@ -11322,7 +11581,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-027",
@@ -11371,7 +11633,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-028",
@@ -11422,7 +11688,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-029",
@@ -11469,7 +11739,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-030",
@@ -11518,7 +11791,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-031",
@@ -11568,7 +11845,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-032",
@@ -11615,7 +11896,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-033",
@@ -11664,7 +11948,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-034",
@@ -11715,7 +12003,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-035",
@@ -11762,7 +12054,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-036",
@@ -11811,7 +12106,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-037",
@@ -11862,7 +12161,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-038",
@@ -11908,7 +12211,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-039",
@@ -11957,7 +12263,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-040",
@@ -12008,7 +12318,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-041",
@@ -12055,7 +12369,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-042",
@@ -12104,7 +12421,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-043",
@@ -12155,7 +12476,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-044",
@@ -12202,7 +12527,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-045",
@@ -12250,7 +12578,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-046",
@@ -12301,7 +12633,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-047",
@@ -12348,7 +12684,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-048",
@@ -12397,7 +12736,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-049",
@@ -12448,7 +12791,11 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요.",
+        "indoor_activity": "실내 전시 공간에서 작품을 감상할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-gallery-050",
@@ -12495,7 +12842,10 @@
           "name": "작품 천천히 감상하기",
           "durationMinutes": 50
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "둘이 전시 작품을 감상하고 각자 마음에 든 작품을 이야기할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-001",
@@ -12690,7 +13040,10 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 야외 테이블에서 배지를 만들어 볼 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-005",
@@ -12928,7 +13281,10 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 둘이 고른 색으로 키링을 꾸밀 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-010",
@@ -13175,7 +13531,11 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 실내 체험 테이블에서 스탬프 엽서를 만들 수 있어요.",
+        "indoor_activity": "시연 설정. 실내 체험 테이블에서 스탬프 엽서를 만들 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-015",
@@ -13413,7 +13773,10 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 야외 체험대에서 작은 장식품을 색칠할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-020",
@@ -13651,7 +14014,10 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 종이 모형을 조립하는 체험을 제공해요."
+      }
     },
     {
       "id": "mock-seongsu-popup-025",
@@ -13898,7 +14264,11 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 실내 체험대에서 둘이 작은 키링을 만들 수 있어요.",
+        "indoor_activity": "시연 설정. 실내 체험대에서 둘이 작은 키링을 만들 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-030",
@@ -14136,7 +14506,10 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 야외에서 그림 스티커로 엽서를 꾸미는 체험이 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-035",
@@ -14374,7 +14747,10 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 35
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 작은 종이 조명을 함께 조립하는 체험을 제공해요."
+      }
     },
     {
       "id": "mock-seongsu-popup-040",
@@ -14620,7 +14996,11 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 45
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 실내에서 원하는 도장으로 천 가방을 꾸밀 수 있어요.",
+        "indoor_activity": "시연 설정. 실내에서 원하는 도장으로 천 가방을 꾸밀 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-045",
@@ -14859,7 +15239,10 @@
           "name": "함께 팝업 체험하기",
           "durationMinutes": 40
         }
-      ]
+      ],
+      "searchTags": {
+        "date_spot": "시연 설정. 야외 테이블에서 두 사람이 그림 엽서를 만들어 교환할 수 있어요."
+      }
     },
     {
       "id": "mock-seongsu-popup-050",

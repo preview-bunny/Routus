@@ -3,6 +3,7 @@ import json
 import unittest
 from contextlib import ExitStack
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import Mock, patch
@@ -133,6 +134,60 @@ class PlaceSearchTests(unittest.TestCase):
         self.assertEqual(len(self.gemini_inputs), 1)
         candidates = self.gemini_inputs[0]["candidates"]
         self.assertEqual([candidate["placeID"] for candidate in candidates], expected_ids)
+
+    def test_suggested_keywords_use_tags_and_categories_instead_of_place_names(self):
+        data = {"places": [
+            place("featured", "온기 식탁", category="음식점", searchTags={"food_pick": "대표 솥밥"}),
+            place("untagged", "동네 맛집", category="음식점"),
+            place("wrong-category", "간식 카페", category="카페", searchTags={"food_pick": "대표 간식"}),
+            place("games", "보드게임 카페", category="카페", indoorOutdoor="indoor",
+                  searchTags={"indoor_activity": "보드게임", "date_spot": "협력 게임"}),
+            place("plain-cafe", "실내놀거리 카페", category="카페", indoorOutdoor="indoor"),
+            place("outdoor", "야외 체험", indoorOutdoor="outdoor", searchTags={"indoor_activity": "퍼즐"}),
+            place("dinner", "저녁 식탁", category="음식점", searchTags={"date_spot": "2인 코스"}),
+            place("text", "성수 데이트 안내"),
+        ]}
+        for keyword, expected_ids in (
+            ("맛집", ["featured"]), ("  맛집  ", ["featured"]),
+            ("데이트", ["games", "dinner"]), ("실내놀거리", ["games"]),
+            ("실내   놀거리", ["games"]), ("성수 데이트", ["text"]),
+            ("카페", ["wrong-category", "games", "plain-cafe"]),
+        ):
+            with self.subTest(keyword=keyword):
+                results = self.search("2026-12-16T15:00", data, mode="keyword", keyword=keyword)
+                self.assertEqual([result["id"] for result in results], expected_ids)
+                self.assertTrue(all("searchTags" not in result for result in results))
+                self.upstream.assert_not_called()
+
+    def test_demo_suggested_keywords_return_expected_places_at_seongsu_station(self):
+        data_path = Path(__file__).resolve().parents[1] / "data" / "seongsu.json"
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+        filters = {"maxDistanceMeters": 500}
+        for label, typed, count, included, excluded in (
+            ("맛집", " 맛집 ", 18, "mock-seongsu-restaurant-001", "mock-seongsu-restaurant-002"),
+            ("데이트", " 데이트 ", 98, "mock-seongsu-gallery-001", "mock-seongsu-cafe-001"),
+            ("실내놀거리", "실내 놀거리", 48, "mock-seongsu-cafe-004", "mock-seongsu-cafe-001"),
+        ):
+            with self.subTest(label=label):
+                selected = self.search("2026-12-16T15:00", data, mode="keyword", keyword=label, filters=filters)
+                entered = self.search("2026-12-16T15:00", data, mode="keyword", keyword=typed, filters=filters)
+                identifiers = [result["id"] for result in selected]
+                self.assertEqual(entered, selected)
+                self.assertEqual(len(identifiers), count)
+                self.assertIn(included, identifiers)
+                self.assertNotIn(excluded, identifiers)
+                self.upstream.assert_not_called()
+
+    def test_suggested_keyword_filters_only_apply_to_keyword_search(self):
+        data = {"places": [
+            place("literal", "데이트 전시장"),
+            place("tagged", "온기 전시장", searchTags={"date_spot": "함께 전시 관람"}),
+        ]}
+        places = self.search("2026-12-16T15:00", data, keyword="데이트")
+        self.assert_recommendations(places, ["literal"])
+        nearby = self.search("2026-12-16T15:00", data, mode="nearby")
+        self.assertEqual([result["id"] for result in nearby], ["literal", "tagged"])
+        self.upstream.assert_not_called()
 
     def test_event_start_and_end_dates_are_inclusive_in_seoul(self):
         venue = place("the-seoul-lightium", "더서울라이티움", hoursSource="eventSchedule")
