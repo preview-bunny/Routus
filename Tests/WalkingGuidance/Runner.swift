@@ -90,6 +90,8 @@ struct Runner {
       ("상세 뒤로 가기 시 추천 페이지와 목록 상태 복원", Checks.checkResults),
       ("추천 실패 시 장소 표시, 정상 추천과 빈 결과", Checks.checkRecommendationFallback),
       ("실제 0건과 도보 조회 실패·미확인 안내", Checks.checkWalkingSearchOutcomes),
+      ("분 단위 검색과 구형 시간 코드 전송", Checks.checkSearchMinuteRequests),
+      ("예산과 취향, 포함·제외 ID 전송", Checks.checkSearchPreferenceRequests),
       ("공통 추천 응답 10종과 고정 시각", Checks.checkRecommendationCases),
       ("신규 추천 필수값과 시간 합계", Checks.checkRecommendationValidation),
       ("이전 즐겨찾기와 조건 기준 추천 복원", Checks.checkRecommendationStorage),
