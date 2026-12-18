@@ -201,7 +201,7 @@ final class PlaceDetailViewController: UIViewController {
     self.backButton.accessibilityLabel = "뒤로"
     self.placeNameLabel.accessibilityTraits.insert(.header)
     self.placeNameLabel.font = UIFontMetrics(forTextStyle: .title1).scaledFont(
-      for: .systemFont(ofSize: 30, weight: .bold)
+      for: AppFont.font(size: 30, weight: .bold)
     )
 
     /// 아이콘과 제목을 함께 표시할 길찾기 버튼 설정입니다.

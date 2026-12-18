@@ -3,7 +3,7 @@ import UIKit
 /// 대중교통 경로를 탭별로 비교하고 원본 순번을 전달하는 전체 화면 목록이다.
 final class TransitRouteListView: UIView {
   /// 버스, 지하철, 혼합 노선을 구분하는 선택기다.
-  @IBOutlet private weak var tabs: UISegmentedControl!
+  @IBOutlet private weak var tabs: RoutusSegmentedControl!
   /// 현재 탭에 해당하는 추천 경로 목록이다.
   @IBOutlet private weak var table: UITableView!
   /// 조회 중이거나 해당 수단에 결과가 없을 때 표시한다.
@@ -27,7 +27,7 @@ final class TransitRouteListView: UIView {
     self.tintColor = DirectionsPalette.textGreen
     self.accessibilityViewIsModal = true
     self.tabs.selectedSegmentTintColor = DirectionsPalette.buttonGreen
-    self.tabs.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+    self.tabs.setTitleColor(.white, for: .selected)
     self.table.backgroundColor = .clear
     self.table.dataSource = self
     self.table.delegate = self
@@ -132,12 +132,12 @@ extension TransitRouteListView: UITableViewDataSource {
     /// 시스템 글자 크기에 따라 줄바꿈되는 셀 내용이다.
     var content = cell.defaultContentConfiguration()
     content.text = duration + "  ·  " + transit.costSummary
-    content.textProperties.font = .preferredFont(forTextStyle: .headline)
+    content.textProperties.font = AppFont.preferred(.headline)
     content.textProperties.color = DirectionsPalette.textGreen
     content.textProperties.numberOfLines = 0
     content.secondaryText = lines.joined(separator: "\n")
     content.secondaryTextProperties.color = .label
-    content.secondaryTextProperties.font = .preferredFont(forTextStyle: .subheadline)
+    content.secondaryTextProperties.font = AppFont.preferred(.subheadline)
     content.secondaryTextProperties.numberOfLines = 0
     content.textToSecondaryTextVerticalPadding = 8
     content.directionalLayoutMargins = .init(top: 18, leading: 20, bottom: 18, trailing: 12)
