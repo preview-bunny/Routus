@@ -12,6 +12,49 @@ struct SamplePlaceSearchService: PlaceSearchService {
   /// 샘플 추천에 적용할 시간과 예산 및 활동 조건이다.
   var criteria = RecommendationCriteria()
 
+  /// 지정한 공통 사례를 재생할 때만 사용하는 고정 서울 시각이다.
+  var clock: Date? { self.example?.clock }
+
+  /// 조건 검색에서 그대로 재생할 HTTP 응답이다.
+  private var example: Example?
+
+  /// 기존 화면 미리보기용 장소와 조건을 사용한다.
+  ///
+  /// - Parameter criteria: 샘플 장소에 적용할 조건.
+  init(criteria: RecommendationCriteria = RecommendationCriteria()) {
+    self.criteria = criteria
+  }
+
+  /// 공통 응답에서 지정한 사례만 골라 고정 시각과 함께 준비한다.
+  ///
+  /// - Parameters:
+  ///   - caseID: 공통 사례의 식별자. 예를 들어 saved, ten, partialFallback.
+  ///   - fileURL: 별도 검증 파일 경로. 생략하면 앱에 포함된 사례를 읽는다.
+  /// - Throws: 파일이 없거나 시각·사례·응답을 읽을 수 없으면 발생한다.
+  init(caseID: String, fileURL: URL? = nil) throws {
+    /// 앱과 명령행 검사에서 같은 원본 JSON을 사용한다.
+    guard let url = fileURL ?? Bundle.main.url(
+      forResource: "recommendation-cases",
+      withExtension: "json"
+    ) else { throw CocoaError(.fileNoSuchFile) }
+    /// 사례의 body만 실제 검색 응답으로 전달한다.
+    let document = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+    guard let root = document as? [String: Any],
+          let timestamp = root["clock"] as? String,
+          let clock = ISO8601DateFormatter().date(from: timestamp),
+          let cases = root["cases"] as? [[String: Any]],
+          let selected = cases.first(where: { $0["id"] as? String == caseID }),
+          let status = selected["status"] as? Int,
+          let body = selected["body"] as? [String: Any] else {
+      throw CocoaError(.fileReadCorruptFile)
+    }
+    self.example = Example(
+      clock: clock,
+      status: status,
+      data: try JSONSerialization.data(withJSONObject: body)
+    )
+  }
+
   /// 카테고리별 샘플에서 추천 화면에 표시할 예시를 가져온다.
   ///
   /// - Parameter category: 현재 추천 후보의 장소 카테고리다.
@@ -35,13 +78,20 @@ struct SamplePlaceSearchService: PlaceSearchService {
     )
   }
 
-  /// 요청에 맞는 장소를 기준점에서 가까운 순으로 조회한다.
+  /// 지정한 조건 검색 사례를 재생하거나 기존 샘플을 거리순으로 조회한다.
   ///
   /// - Parameter request: 검색 방식과 기준점 및 필터를 담은 요청.
   /// - Returns: 조건을 통과한 장소가 담긴 응답.
-  /// - Throws: 검색을 시작하기 전에 작업이 취소됐으면 발생한다.
+  /// - Throws: 요청 취소, 사례의 HTTP 오류 또는 본문 검증 실패 시 발생한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
     try Task.checkCancellation()
+    if case .conditions = request, let example = self.example {
+      return try PlaceSearchResponse.decode(
+        status: example.status,
+        data: example.data,
+        requiresActivity: true
+      )
+    }
 
     /// 거리를 계산할 검색 기준 좌표다.
     let origin: Coordinate
@@ -152,6 +202,16 @@ struct SamplePlaceSearchService: PlaceSearchService {
 
 /// 샘플 장소와 분류별 추천 정보를 정의한다.
 private extension SamplePlaceSearchService {
+  /// 공통 사례 한 건의 기준 시각과 서버 응답이다.
+  struct Example {
+    /// 응답을 재현할 기준 시각이다.
+    let clock: Date
+    /// HTTP 상태 코드다.
+    let status: Int
+    /// 성공 또는 오류 본문의 JSON 데이터다.
+    let data: Data
+  }
+
   /// 샘플 장소 한 곳의 검색 데이터를 나타낸다.
   struct Venue {
     /// 분류 안에서 장소를 구분하는 번호다.
