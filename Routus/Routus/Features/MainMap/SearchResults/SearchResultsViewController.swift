@@ -13,8 +13,6 @@ final class SearchResultsViewController: UIViewController {
   @IBOutlet private weak var recommendationNoticeLabel: UILabel!
   /// 일반 검색 결과에서 분리되더라도 보관할 추천 목록 하단 뷰다.
   @IBOutlet private var moreRecommendationsFooter: UIView!
-  /// 다음 추천 후보 묶음을 여는 버튼이다.
-  @IBOutlet private weak var moreRecommendationsButton: UIButton!
 
   /// AI 추천 결과에서 적용한 조건을 다시 편집하는 버튼이다.
   @IBOutlet private weak var sheetConditionsButton: UIButton!
@@ -185,13 +183,12 @@ final class SearchResultsViewController: UIViewController {
     self.sheetConditionsButton.isHidden = mode != .conditions
   }
 
-  /// 추천 결과에서만 다른 묶음으로 이동하는 버튼을 붙인다.
+  /// 다음 추천 묶음이 있을 때만 목록 끝에 버튼을 붙인다.
   private func renderMoreRecommendations() {
-    guard self.viewModel.showsRecommendationPages else {
+    guard self.viewModel.canShowMoreRecommendations else {
       self.resultsTableView.tableFooterView = nil
       return
     }
-    self.moreRecommendationsButton.isEnabled = self.viewModel.canShowMoreRecommendations
     guard self.resultsTableView.tableFooterView !== self.moreRecommendationsFooter else { return }
     self.moreRecommendationsFooter.frame.size.width = self.resultsTableView.bounds.width
     self.resultsTableView.tableFooterView = self.moreRecommendationsFooter

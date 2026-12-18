@@ -11,7 +11,9 @@ final class MyPageViewController: UIViewController {
   @IBOutlet private weak var profileNote: UILabel!
   /// 기존 활동 기록 메뉴의 제목이다.
   @IBOutlet private weak var activityTitle: UILabel!
-  /// 기존 활동 기록 메뉴의 버튼이다.
+  /// 이번 달 완료 횟수와 시간을 안내한다.
+  @IBOutlet private weak var activityOverview: UILabel!
+  /// 내 활동 기록 화면으로 이동한다.
   @IBOutlet private weak var activityButton: UIButton!
   /// 기존 AI 추천 설정 메뉴의 제목이다.
   @IBOutlet private weak var recommendationTitle: UILabel!
@@ -52,6 +54,13 @@ final class MyPageViewController: UIViewController {
   @IBOutlet private weak var locationSettingsHint: UILabel!
   /// iOS의 Routus 설정을 여는 버튼이다.
   @IBOutlet private weak var locationButton: UIButton!
+  /// 통합 화면 또는 독립 미리보기에서 공유할 활동 저장소다.
+  var activityStore: FileActivityStore?
+  /// 별도 월간 화면이 연결되면 집계와 표시할 월을 전달한다.
+  var onShowMonth: ((MonthlySummary, Date) -> Void)?
+  /// 활동 기록 화면에 동일한 저장소를 전달한다.
+  private let historyCoordinator = ActivityHistoryCoordinator()
+
   /// 지도에서도 사용하는 위치 권한 조회 서비스다.
   var locationAuthorization: LocationAuthorizing?
   /// 선택 언어에 맞춰 공용 탭 이름을 갱신하는 동작이다.
@@ -76,6 +85,43 @@ final class MyPageViewController: UIViewController {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
     self.refreshLocationStatus()
+    self.refreshActivity()
+  }
+
+  /// 진행 카드에서 사용한 저장소를 우선하여 이번 달 요약을 갱신한다.
+  private func refreshActivity() {
+    if self.activityStore == nil { self.activityStore = try? FileActivityStore.shared.get() }
+    self.activityOverview.isAccessibilityElement = false
+    self.activityOverview.text = self.activityStore.map {
+      ActivityHistoryViewModel(store: $0, date: Date()).overview
+    } ?? "활동 기록을 읽지 못했어요"
+    self.activityButton.accessibilityValue = self.activityOverview.text
+  }
+
+  /// 읽기 실패를 완료 기록이 없는 상태와 구분한다.
+  ///
+  /// - Parameters:
+  ///   - identifier: 스토리보드의 전환 이름이다.
+  ///   - sender: 전환을 요청한 버튼이다.
+  /// - Returns: 기록 전환은 저장소가 있을 때만 허용한다.
+  override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
+    if identifier == "showHistory", self.activityStore == nil {
+      self.showRoutusMessage("활동 기록을 열지 못했어요.")
+      return false
+    }
+    return super.shouldPerformSegue(withIdentifier: identifier, sender: sender)
+  }
+
+  /// 활동 기록 목록과 월간 요약 연결을 준비한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 기록 목록으로 연결한 전환이다.
+  ///   - sender: 내 활동 기록 버튼이다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard let history = segue.destination as? ActivityHistoryViewController,
+      let store = self.activityStore else { return }
+    self.historyCoordinator.prepare(history, store: store, onShowMonth: self.onShowMonth)
   }
 
   /// 기존 메뉴를 누르면 준비 중 안내를 보여준다.

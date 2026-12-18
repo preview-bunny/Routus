@@ -11,6 +11,49 @@ final class RecommendationPreviewMapViewController: UIViewController {
   /// 지도 빈 곳을 눌렀을 때 결과 시트 전환을 요청한다.
   var onMapTap: (() -> Void)?
 
+  /// 샘플 활동의 실행 확인과 완료 전환을 담당한다.
+  var reviewCoordinator: ActivityReviewCoordinator?
+  /// 진행 버튼에 연결한 실행 번호다.
+  var activeID: UUID? {
+    didSet {
+      self.navigationItem.rightBarButtonItem?.isEnabled = self.activeID != nil
+    }
+  }
+
+  /// 추천 목록이 열려 있을 때 먼저 목록을 닫는 동작이다.
+  var onReviewRequested: ((UUID) -> Void)?
+
+  /// 현재 활동을 기준으로 완료 화면 전환을 요청한다.
+  @IBAction private func requestReview() {
+    guard let id = self.activeID else { return }
+    self.onReviewRequested?(id)
+  }
+
+  /// 목록을 닫는 동안 교체되거나 종료된 활동은 열지 않는다.
+  ///
+  /// - Parameter id: 사용자가 완료를 누른 시점의 실행 번호다.
+  func showReview(for id: UUID) {
+    guard self.activeID == id, self.presentedViewController == nil else { return }
+    do {
+      guard let model = try self.reviewCoordinator?.model(for: id) else { return }
+      self.performSegue(withIdentifier: "reviewActivity", sender: model)
+    } catch {
+      self.showRoutusMessage("진행 중인 활동을 읽지 못했어요.")
+    }
+  }
+
+  /// 완료 입력 화면의 준비를 전환 담당자에게 요청한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 지도와 완료 화면을 잇는 전환이다.
+  ///   - sender: 전환을 요청한 버튼이다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard let screen = segue.destination as? ActivityReviewViewController,
+      let model = sender as? ActivityReviewViewModel else { return }
+    self.reviewCoordinator?.prepare(screen, with: model)
+  }
+
   /// 초기 지도 범위와 탭 제스처를 설정한다.
   override func viewDidLoad() {
     super.viewDidLoad()

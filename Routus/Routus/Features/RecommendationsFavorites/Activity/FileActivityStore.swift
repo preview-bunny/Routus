@@ -5,6 +5,9 @@ import Foundation
 /// 앱에서 한 인스턴스를 공유한다. 저장에 실패하면 메모리와 기존 파일을 유지한다.
 @MainActor
 final class FileActivityStore {
+  /// 앱 통합 시 진행 카드와 마이페이지가 함께 사용하는 기본 저장소다.
+  static let shared = Result { try FileActivityStore() }
+
   /// 다른 실행이나 오래된 예약 결과가 최신 상태를 덮지 않도록 한다.
   enum StoreError: Error {
     /// 진행 중인 실행과 일치하지 않거나 이미 처리한 실행이다.
@@ -59,6 +62,23 @@ final class FileActivityStore {
   /// - Returns: 완료 시각 내림차순의 기록이다.
   func records() -> [ActivityRecord] {
     self.state.history.sorted { $0.completion.completedAt > $1.completion.completedAt }
+  }
+
+  /// 완료 시각과 금액을 유지하고 선택한 실행의 평가만 교체한다.
+  ///
+  /// - Parameters:
+  ///   - rating: 사용자가 다시 선택한 평가다.
+  ///   - executionID: 목록에서 선택한 완료 기록의 실행 번호다.
+  /// - Throws: 기록이 삭제되었거나 변경 사항을 저장할 수 없으면 발생한다.
+  func updateRating(_ rating: ActivityCompletion.Rating, executionID: UUID) throws {
+    guard let index = self.state.history.firstIndex(where: {
+      $0.completion.executionID == executionID
+    }) else { throw StoreError.staleExecution }
+    guard self.state.history[index].completion.rating != rating else { return }
+    /// 저장에 실패해도 원래 평가를 유지할 복사본이다.
+    var next = self.state
+    next.history[index].completion.rating = rating
+    try self.persist(next)
   }
 
   /// 마지막으로 요청한 예약의 결과만 현재 실행에 반영한다.

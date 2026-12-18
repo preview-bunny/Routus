@@ -4,8 +4,6 @@ import UIKit
 final class RecommendationResultsPreviewViewController: UIViewController {
   /// 현재 페이지의 추천 장소를 표시한다.
   @IBOutlet private weak var tableView: UITableView!
-  /// 다음 추천 묶음으로 이동한다.
-  @IBOutlet private weak var moreButton: UIButton!
 
   /// 현재 검색에서 받은 전체 추천 결과다.
   var places: [Place] = []
@@ -26,10 +24,12 @@ final class RecommendationResultsPreviewViewController: UIViewController {
     self.page.places(in: self.places)
   }
 
-  /// 목록과 닫기 및 다른 추천 보기 버튼을 구성한다.
+  /// 다음 묶음이 없으면 버튼과 하단 여백을 함께 제거한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.moreButton.isEnabled = self.page.canAdvance(count: self.places.count)
+    if !self.page.canAdvance(count: self.places.count) {
+      self.tableView.tableFooterView = nil
+    }
   }
 
   /// 즐겨찾기 저장 상태를 다시 읽어 목록의 하트를 갱신한다.

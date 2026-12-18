@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="history">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="history-scene">
+            <objects>
+                <tableViewController storyboardIdentifier="ActivityHistory" id="history" customClass="ActivityHistoryViewController" customModule="Routus" sceneMemberID="viewController">
+                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" rowHeight="-1" estimatedRowHeight="114" id="records">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" name="RoutusCanvas"/>
+                        <prototypes>
+                            <tableViewCell contentMode="scaleToFill" reuseIdentifier="Record" id="row" customClass="ActivityHistoryCell" customModule="Routus">
+                                <tableViewCellContentView key="contentView" opaque="NO" tableViewCell="row" id="copy">
+                                    <subviews>
+                                        <stackView axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="stack">
+                                            <subviews>
+                                                <label opaque="NO" text="활동" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="name" customClass="RoutusLabel" customModule="Routus">
+                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                    <color key="textColor" name="RoutusText"/>
+                                                </label>
+                                                <label opaque="NO" text="장소와 완료 시각" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="place" customClass="RoutusLabel" customModule="Routus">
+                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                    <color key="textColor" name="RoutusSecondaryText"/>
+                                                </label>
+                                                <label opaque="NO" text="시간과 지출" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="details" customClass="RoutusLabel" customModule="Routus">
+                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                    <color key="textColor" name="RoutusText"/>
+                                                </label>
+                                                <label opaque="NO" text="평가" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rating" customClass="RoutusLabel" customModule="Routus">
+                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                    <color key="textColor" name="RoutusTint"/>
+                                                </label>
+                                            </subviews>
+                                        </stackView>
+                                    </subviews>
+                                    <constraints>
+                                        <constraint firstItem="stack" firstAttribute="top" secondItem="copy" secondAttribute="top" constant="16" id="top"/>
+                                        <constraint firstItem="stack" firstAttribute="leading" secondItem="copy" secondAttribute="leading" constant="16" id="left"/>
+                                        <constraint firstAttribute="trailing" secondItem="stack" secondAttribute="trailing" constant="16" id="right"/>
+                                        <constraint firstAttribute="bottom" secondItem="stack" secondAttribute="bottom" constant="16" priority="999" id="bottom"/>
+                                    </constraints>
+                                </tableViewCellContentView>
+                                <color key="backgroundColor" name="RoutusCard"/>
+                                <connections>
+                                    <outlet property="titleLabel" destination="name" id="name-out"/>
+                                    <outlet property="subtitleLabel" destination="place" id="place-out"/>
+                                    <outlet property="detailLabel" destination="details" id="detail-out"/>
+                                    <outlet property="ratingLabel" destination="rating" id="rating-out"/>
+                                </connections>
+                            </tableViewCell>
+                        </prototypes>
+                        <connections>
+                            <outlet property="dataSource" destination="history" id="source"/>
+                            <outlet property="delegate" destination="history" id="delegate"/>
+                        </connections>
+                    </tableView>
+                    <navigationItem key="navigationItem" title="내 활동 기록" id="navigation"/>
+                </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <namedColor name="RoutusCard">
+            <color red="1" green="0.99215686274509807" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusCanvas">
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.14901960784313725" green="0.16078431372549021" blue="0.11372549019607843" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.37254901960784315" green="0.38039215686274508" blue="0.31764705882352939" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusTint">
+            <color red="0.22745098039215686" green="0.396078431372549" blue="0.094117647058823528" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="CardLightGreen">
+            <color red="0.9098039" green="0.9372549" blue="0.7960784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>

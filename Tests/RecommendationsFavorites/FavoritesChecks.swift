@@ -75,6 +75,8 @@ enum FavoritesChecks {
     self.checkMonthlySummary()
     try await self.checkConditions()
     try self.checkActivityStore(in: url.deletingLastPathComponent())
+    try await self.checkReview(in: url.deletingLastPathComponent())
+    try self.checkHistory(in: url.deletingLastPathComponent())
     try await self.checkDecision(in: url.deletingLastPathComponent())
   }
 }
