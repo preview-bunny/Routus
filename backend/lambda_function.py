@@ -5,12 +5,14 @@ import re
 from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from datetime import date, datetime
+from dataclasses import dataclass, replace
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
 from threading import Lock
 from time import monotonic, sleep
+from typing import Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -139,7 +141,7 @@ def load_place_data():
             field: place[field]
             for field in (
                 "id", "name", "category", "latitude", "longitude", "details", "indoorOutdoor",
-                "hoursSource", "activities", "searchTags",
+                "hoursSource", "activities", "searchTags", "isMock",
             )
             if field in place
         })
@@ -350,17 +352,286 @@ def recommendation_preferences(request, mode):
     return available_time, set(activity_types)
 
 
-def place_activities(place):
+@dataclass(frozen=True)
+class ActivitySearch:
+    """신규 추천의 최초 요청 시각과 이후 단계에서 공유할 검색 조건입니다."""
+    origin: tuple
+    requested_at: datetime
+    deadline: datetime
+    keyword: str
+    max_distance: Optional[int]
+    max_budget: Optional[int]
+    included_ids: Optional[frozenset]
+    excluded_ids: frozenset
+    activity_types: tuple
+    preferred_types: tuple
+    prefer_indoor: bool
+
+
+def preference_list(preferences, key):
+    values = preferences.get(key, [])
+    if not isinstance(values, list) or any(
+        not isinstance(value, str) or not value.strip() for value in values
+    ):
+        raise ValueError(key)
+    return tuple(dict.fromkeys(values))
+
+
+def parse_activity_search(request, requested_at):
+    """기존 요청은 None, 신규 요청은 정규화한 조건을 반환합니다. 잘못된 입력은 ValueError입니다."""
+    preferences = request.get("recommendationPreferences", {})
+    if not isinstance(preferences, dict):
+        raise ValueError("recommendationPreferences")
+    if not preferences.keys() - {"availableTime", "activityTypes"}:
+        return None
+    if request.get("mode") != "conditions" or request.keys() - {
+        "mode", "center", "keyword", "filters", "recommendationPreferences"
+    } or preferences.keys() - {
+        "availableMinutes", "deadline", "activityTypes", "preferIndoor",
+        "preferredActivityTypes", "includedPlaceIDs", "excludedPlaceIDs",
+    }:
+        raise ValueError("지원하지 않는 검색 조건입니다.")
+
+    center = request.get("center")
+    if not isinstance(center, dict) or set(center) != {"latitude", "longitude"}:
+        raise ValueError("center")
+    origin = center["latitude"], center["longitude"]
+    if not is_valid_coordinate(*origin):
+        raise ValueError("center")
+    keyword = request.get("keyword", "")
+    if not isinstance(keyword, str):
+        raise ValueError("keyword")
+    filters = request.get("filters", {})
+    if not isinstance(filters, dict) or filters.keys() - {"maxDistanceMeters", "maxBudgetKRWPerPerson"}:
+        raise ValueError("filters")
+    if any(type(value) is not int or value < 0 for value in filters.values()):
+        raise ValueError("filters")
+
+    minutes = preferences.get("availableMinutes")
+    if type(minutes) is not int or not 5 <= minutes <= 180 or minutes % 5:
+        raise ValueError("availableMinutes")
+    timestamp = preferences.get("deadline")
+    if not isinstance(timestamp, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+        timestamp,
+    ):
+        raise ValueError("deadline")
+    try:
+        deadline = datetime.fromisoformat(timestamp.replace("Z", "+00:00")).astimezone(SEOUL_TIME_ZONE)
+    except OverflowError as error:
+        raise ValueError("deadline") from error
+    requested_at = requested_at.astimezone(SEOUL_TIME_ZONE)
+    selected = preference_list(preferences, "activityTypes")
+    preferred = preference_list(preferences, "preferredActivityTypes")
+    if len(preferences.get("preferredActivityTypes", [])) > 2 or not ACTIVITY_TYPES.issuperset(selected + preferred):
+        raise ValueError("활동 유형을 확인해 주세요.")
+    indoor = preferences.get("preferIndoor", False)
+    if type(indoor) is not bool:
+        raise ValueError("preferIndoor")
+    included = preference_list(preferences, "includedPlaceIDs")
+    return ActivitySearch(
+        origin=origin, requested_at=requested_at,
+        deadline=min(deadline, requested_at + timedelta(minutes=minutes)),
+        keyword=keyword.strip().casefold(),
+        max_distance=filters.get("maxDistanceMeters"), max_budget=filters.get("maxBudgetKRWPerPerson"),
+        included_ids=frozenset(included) if "includedPlaceIDs" in preferences else None,
+        excluded_ids=frozenset(preference_list(preferences, "excludedPlaceIDs")),
+        activity_types=selected, preferred_types=preferred, prefer_indoor=indoor,
+    )
+
+
+def indexed_activities(place):
+    """유효하지 않은 활동을 건너뛰어도 원본 위치를 유지합니다."""
     activities = place.get("activities")
     if not isinstance(activities, list):
+        return
+    for index, activity in enumerate(activities):
+        if (
+            isinstance(activity, dict)
+            and isinstance(activity.get("name"), str) and activity["name"].strip()
+            and isinstance(activity.get("type"), str) and activity["type"] in ACTIVITY_TYPES
+            and type(activity.get("durationMinutes")) is int and activity["durationMinutes"] > 0
+        ):
+            yield index, activity
+
+
+def place_activities(place):
+    return [activity for _, activity in indexed_activities(place)]
+
+
+@dataclass
+class ActivityCandidate:
+    place: dict
+    distance: float
+    activities: list
+    events: list
+    requires_event: bool
+
+
+def activity_candidates(search, places, events):
+    """도보 조회 전에 장소 범위와 최소 활동 시간으로 후보를 줄입니다."""
+    seconds = (search.deadline - search.requested_at).total_seconds()
+    if seconds <= 0:
         return []
-    return [
-        activity for activity in activities
-        if isinstance(activity, dict)
-        and isinstance(activity.get("name"), str) and activity["name"].strip()
-        and isinstance(activity.get("type"), str) and activity["type"] in ACTIVITY_TYPES
-        and type(activity.get("durationMinutes")) is int and activity["durationMinutes"] > 0
-    ]
+    events_by_place = {}
+    for event in events or []:
+        if isinstance(event, dict) and isinstance(event.get("placeID"), str) and isinstance(event.get("title"), str):
+            events_by_place.setdefault(event["placeID"], []).append(event)
+
+    candidates = []
+    for place in places:
+        place_id = place["id"]
+        if place.get("isMock") is not True or place_id in search.excluded_ids:
+            continue
+        if search.included_ids is not None and place_id not in search.included_ids:
+            continue
+        linked = events_by_place.get(place_id, [])
+        title_only = search.keyword not in place["name"].casefold() and search.keyword not in place["category"].casefold()
+        if title_only:
+            linked = [event for event in linked if search.keyword in event["title"].casefold()]
+            if not linked:
+                continue
+        distance = distance_meters(*search.origin, place["latitude"], place["longitude"])
+        if search.max_distance is not None and distance > search.max_distance:
+            continue
+        price = (place.get("details") or {}).get("priceKRWPerPerson")
+        if search.max_budget is not None and (type(price) is not int or not 0 <= price <= search.max_budget):
+            continue
+        options = []
+        for index, activity in indexed_activities(place):
+            duration = activity["durationMinutes"] * 60
+            if duration > seconds:
+                continue
+            option = {
+                "activityID": f"{place_id}:{activity['type']}:{index}",
+                "activityType": activity["type"],
+                "activityName": activity["name"],
+                "estimatedDurationSeconds": duration,
+            }
+            if type(price) is int and price >= 0:
+                option["estimatedCostKRWPerPerson"] = price
+            options.append(option)
+        if options:
+            candidates.append(ActivityCandidate(
+                place, distance, options, linked,
+                title_only or place.get("hoursSource") == "eventSchedule",
+            ))
+    return sorted(candidates, key=lambda item: (item.distance, item.place["id"]))
+
+
+@dataclass(frozen=True)
+class AdmissionWindow:
+    start: Optional[datetime] = None
+    end: Optional[datetime] = None
+    last_entry: Optional[datetime] = None
+    title: Optional[str] = None
+
+
+def venue_windows(place, arrival):
+    """도착일과 전날의 자정 경과 구간을 확인합니다. 빈 배열은 확인된 휴무입니다."""
+    details = place.get("details") or {}
+    schedule = details.get("openingHoursByWeekday")
+    midnight = arrival.replace(hour=0, minute=0, second=0, microsecond=0)
+    windows = []
+    for day in (midnight, midnight - timedelta(days=1)):
+        if isinstance(schedule, dict):
+            periods = opening_periods(schedule.get(WEEKDAY_KEYS[day.weekday()]))
+        else:
+            text = details.get("openingHoursText")
+            if not isinstance(text, str) or not text.strip().startswith("매일 "):
+                return [AdmissionWindow()]
+            periods = opening_periods([text.strip().removeprefix("매일 ")])
+        if periods is None:
+            if day == midnight:
+                windows.append(AdmissionWindow())
+            continue
+        for start, end in periods:
+            opens = day + timedelta(minutes=start)
+            closes = day + timedelta(minutes=end)
+            if opens <= arrival < closes:
+                windows.append(AdmissionWindow(opens, closes))
+    return windows
+
+
+def event_windows(events, arrival):
+    """행사 시작일과 종료일, 마지막 입장 시각을 포함해 도착 가능한 일정을 찾습니다."""
+    midnight = arrival.replace(hour=0, minute=0, second=0, microsecond=0)
+    for event in events:
+        try:
+            first = date.fromisoformat(event["startsOn"])
+            last = date.fromisoformat(event["endsOn"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        hours = event.get("dailyHours")
+        if not isinstance(hours, dict):
+            hours = {}
+        start = event_time_in_minutes(hours.get("opensAt"))
+        end = event_time_in_minutes(hours.get("closesAt"))
+        entry = event_time_in_minutes(hours.get("lastEntryAt"))
+        if start is None or end is None or start == end:
+            if first <= arrival.date() <= last:
+                cutoff = midnight + timedelta(minutes=entry) if entry is not None else None
+                if cutoff is None or arrival <= cutoff:
+                    yield AdmissionWindow(last_entry=cutoff, title=event["title"])
+            continue
+        if end < start:
+            end += MINUTES_PER_DAY
+            if entry is not None and entry < start:
+                entry += MINUTES_PER_DAY
+        for day in (midnight, midnight - timedelta(days=1)):
+            if not first <= day.date() <= last:
+                continue
+            opens = day + timedelta(minutes=start)
+            closes = day + timedelta(minutes=end)
+            cutoff = day + timedelta(minutes=entry) if entry is not None else None
+            if opens <= arrival < closes and (cutoff is None or arrival <= cutoff):
+                yield AdmissionWindow(opens, closes, cutoff, event["title"])
+
+
+def admission_windows(candidate, arrival):
+    """행사에 의존하는 검색은 장소와 행사 양쪽에서 허용한 시간만 사용합니다."""
+    venues = venue_windows(candidate.place, arrival)
+    if not candidate.requires_event or not candidate.events:
+        return venues
+    windows = []
+    for event in event_windows(candidate.events, arrival):
+        for venue in venues:
+            start = max((v for v in (venue.start, event.start) if v is not None), default=None)
+            end = min((v for v in (venue.end, event.end) if v is not None), default=None)
+            windows.append(AdmissionWindow(start, end, event.last_entry, event.title))
+    return windows
+
+
+def eligible_activities(candidate, walking_seconds, departure, deadline):
+    """편도 이동 후 같은 영업 구간 안에서 끝낼 수 있는 모든 활동을 반환합니다."""
+    if walking_seconds >= (deadline - departure).total_seconds():
+        return []
+    arrival = departure + timedelta(seconds=walking_seconds)
+    windows = admission_windows(candidate, arrival)
+    eligible = []
+    for activity in candidate.activities:
+        duration = timedelta(seconds=activity["estimatedDurationSeconds"])
+        for window in windows:
+            latest = min(deadline, window.end or deadline) - duration
+            if window.last_entry is not None:
+                latest = min(latest, window.last_entry)
+            if arrival > latest:
+                continue
+            option = {
+                **activity,
+                "walkingDurationSeconds": walking_seconds,
+                "totalDurationSeconds": walking_seconds + activity["estimatedDurationSeconds"],
+                "hoursVerified": window.start is not None,
+                "latestArrivalAt": latest.isoformat(),
+                "calculatedAt": departure.isoformat(),
+            }
+            if window.start is not None:
+                option["earliestArrivalAt"] = window.start.isoformat()
+            if window.title:
+                option["eventTitle"] = window.title
+            eligible.append(option)
+            break
+    return eligible
 
 
 def walking_time_seconds(origin, place, api_key, deadline):
@@ -417,47 +688,100 @@ def prioritize_matches(matches, options_by_place, activity_types, is_raining):
     ))
 
 
-def match_available_time(matches, options_by_place, origin, limit_seconds, activity_types, api_key):
-    candidate_count = len(matches)
-    matches = matches[:WALKING_ROUTE_LIMIT]
+def walking_batches(places, origin, api_key):
+    """요청당 한도와 전체 시간 예산을 공유하고, 원래 순서대로 도보 결과를 돌려줍니다."""
     deadline = monotonic() + WALKING_ROUTE_BUDGET_SECONDS
-    accepted = []
-    planned = {}
-    outcomes = Counter()
     with ThreadPoolExecutor(max_workers=WALKING_ROUTE_WORKERS) as executor:
-        for start in range(0, len(matches), WALKING_ROUTE_WORKERS):
-            if monotonic() >= deadline or len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+        for start in range(0, len(places), WALKING_ROUTE_WORKERS):
+            if monotonic() >= deadline:
                 break
-            batch = matches[start:start + WALKING_ROUTE_WORKERS]
+            batch = places[start:start + WALKING_ROUTE_WORKERS]
             times = executor.map(
-                lambda match: walking_time_seconds(origin, match[1], api_key, deadline), batch
+                lambda place: walking_time_seconds(origin, place, api_key, deadline), batch
             )
-            for match, (travel_seconds, outcome) in zip(batch, times):
-                outcomes[outcome] += 1
-                if travel_seconds is None:
-                    continue
-                place_id = match[1]["id"]
-                eligible = [
-                    activity for activity in options_by_place[place_id]
-                    if limit_seconds is None
-                    or travel_seconds + activity["durationMinutes"] * 60 <= limit_seconds
-                ]
-                if not eligible:
-                    continue
-                activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
-                planned[place_id] = {**activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60}
-                accepted.append(match)
+            yield start, list(times)
+
+
+def walking_counts(outcomes, candidate_count, eligible_count):
     resolved_count = outcomes["resolved"] + outcomes["cached"]
     evaluated_count = resolved_count + outcomes["same_location"] + outcomes["failed"]
-    return accepted, planned, {
+    return {
         "routeFailedCount": outcomes["failed"],
         "routeResolvedCount": resolved_count,
         "routeCacheHitCount": outcomes["cached"],
         "kakaoRequestCount": outcomes["resolved"] + outcomes["failed"],
         "sameLocationCount": outcomes["same_location"],
         "notEvaluatedCount": candidate_count - evaluated_count,
-        "overTimeCount": resolved_count + outcomes["same_location"] - len(accepted),
+        "overTimeCount": resolved_count + outcomes["same_location"] - eligible_count,
     }
+
+
+def match_available_time(matches, options_by_place, origin, limit_seconds, activity_types, api_key):
+    accepted = []
+    planned = {}
+    outcomes = Counter()
+    places = [place for _, place in matches[:WALKING_ROUTE_LIMIT]]
+    for start, times in walking_batches(places, origin, api_key):
+        for index, (travel_seconds, outcome) in enumerate(times, start):
+            match = matches[index]
+            outcomes[outcome] += 1
+            if travel_seconds is None:
+                continue
+            place_id = match[1]["id"]
+            eligible = [
+                activity for activity in options_by_place[place_id]
+                if limit_seconds is None
+                or travel_seconds + activity["durationMinutes"] * 60 <= limit_seconds
+            ]
+            if not eligible:
+                continue
+            activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
+            planned[place_id] = {
+                **activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60,
+            }
+            accepted.append(match)
+        if len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+            break
+    return accepted, planned, walking_counts(outcomes, len(matches), len(accepted))
+
+
+@dataclass
+class ActivityEvaluation:
+    """추천 순위 선정 전의 검증 결과와 도보 단계 집계입니다."""
+    candidates: list
+    counts: dict
+
+    @property
+    def walking_unavailable(self):
+        return not self.candidates and self.counts["routeFailedCount"] > 0
+
+    @property
+    def incomplete(self):
+        if self.walking_unavailable or len(self.candidates) == MAX_RECOMMENDATION_CANDIDATES:
+            return False
+        return bool(self.counts["routeFailedCount"] or self.counts["notEvaluatedCount"])
+
+
+def evaluate_activity_candidates(search, candidates, api_key):
+    """거리순 후보 중 도보와 영업 조건을 통과한 장소별 활동을 모두 남깁니다."""
+    accepted = []
+    outcomes = Counter()
+    places = [candidate.place for candidate in candidates[:WALKING_ROUTE_LIMIT]]
+    for start, times in walking_batches(places, search.origin, api_key):
+        for index, (seconds, outcome) in enumerate(times, start):
+            outcomes[outcome] += 1
+            if seconds is None:
+                continue
+            candidate = candidates[index]
+            options = eligible_activities(candidate, seconds, search.requested_at, search.deadline)
+            if options:
+                accepted.append(replace(candidate, activities=options))
+        if len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+            break
+
+    # 마지막 병렬 묶음에서 20곳을 넘어도 실제 통과한 곳을 시간 초과로 집계하지 않습니다.
+    counts = walking_counts(outcomes, len(candidates), len(accepted))
+    return ActivityEvaluation(accepted[:MAX_RECOMMENDATION_CANDIDATES], counts)
 
 
 class RecommendationError(Exception):
@@ -894,4 +1218,5 @@ def lambda_handler(event, context):
         place.pop("hoursSource", None)
         place.pop("activities", None)
         place.pop("searchTags", None)
+        place.pop("isMock", None)
     return response(200, result)
