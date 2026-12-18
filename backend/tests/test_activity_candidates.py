@@ -1,8 +1,10 @@
 import io
+import io
 import json
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 from unittest.mock import patch
 
 from backend import lambda_function as api
@@ -69,3 +71,55 @@ class ActivitySearchTests(unittest.TestCase):
         self.assertEqual(search.max_budget, 5000)
         self.assertIsNone(api.parse_activity_search(request(), NOW).included_ids)
         self.assertEqual(api.parse_activity_search(request(includedPlaceIDs=[]), NOW).included_ids, set())
+
+
+def venue(key="a", price=5000, durations=(20,), **fields):
+    return {
+        "id": key, "name": "카페 " + key, "category": "카페", "isMock": True,
+        **CENTER, "details": {"priceKRWPerPerson": price},
+        "activities": [
+            {"name": "휴식", "type": "rest", "durationMinutes": minutes}
+            for minutes in durations
+        ],
+        **fields,
+    }
+
+
+def candidates(places, events=None, *, filters=None, keyword="", **preferences):
+    body = dict(request(**preferences), filters=filters or {}, keyword=keyword)
+    return api.activity_candidates(api.parse_activity_search(body, NOW), places, events)
+
+
+class CandidateTests(unittest.TestCase):
+    def test_s3_preserves_mock_flag_and_all_demo_activities(self):
+        path = Path(__file__).resolve().parents[1] / "data/places.json"
+        with patch.dict("os.environ", {"PLACES_S3_BUCKET": "demo"}), patch.object(api, "s3_client") as client:
+            client.return_value.get_object.return_value = {"Body": io.BytesIO(path.read_bytes())}
+            places, events = api.load_place_data()
+        self.assertEqual(len(places), 333)
+        matches = candidates(places, events, availableMinutes=180, deadline="2026-12-22T17:00:00+09:00")
+        self.assertEqual(len(matches), 330)
+        ids = {option["activityID"] for item in matches for option in item.activities}
+        self.assertEqual(len(ids), 642)
+        self.assertIn("mock-seongsu-cafe-001:rest:0", ids)
+
+    def test_inclusion_before_limit_and_exclusion_wins(self):
+        places = [venue(str(i)) for i in range(40)] + [venue("real", isMock=False)]
+        self.assertFalse(candidates(places, includedPlaceIDs=[]))
+        result = candidates(places, includedPlaceIDs=["39", "39", "missing", "real", "1"],
+                            excludedPlaceIDs=["1"])
+        self.assertEqual([item.place["id"] for item in result], ["39"])
+
+    def test_budget_distance_keyword_and_original_activity_index(self):
+        places = [venue("free", 0), venue("unknown", None), venue("over", 5001),
+                  venue("paid", 5000, (40, 20, 10)), venue("far", 0, latitude=37.6)]
+        def keys(budget):
+            return [item.place["id"] for item in candidates(
+                places, filters={"maxBudgetKRWPerPerson": budget, "maxDistanceMeters": 500})]
+        self.assertEqual(keys(0), ["free"])
+        self.assertEqual(keys(5000), ["free", "paid"])
+        self.assertNotIn("estimatedCostKRWPerPerson", candidates(places, keyword="unknown")[0].activities[0])
+        result = candidates(places, keyword="PAID", activityTypes=["food"])
+        self.assertEqual([a["activityID"] for a in result[0].activities], ["paid:rest:1", "paid:rest:2"])
+        self.assertEqual(result[0].activities[0]["estimatedCostKRWPerPerson"], 5000)
+        self.assertEqual(len(places[3]["activities"]), 3)

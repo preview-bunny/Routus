@@ -141,7 +141,7 @@ def load_place_data():
             field: place[field]
             for field in (
                 "id", "name", "category", "latitude", "longitude", "details", "indoorOutdoor",
-                "hoursSource", "activities", "searchTags",
+                "hoursSource", "activities", "searchTags", "isMock",
             )
             if field in place
         })
@@ -440,17 +440,83 @@ def parse_activity_search(request, requested_at):
     )
 
 
-def place_activities(place):
+def indexed_activities(place):
+    """유효하지 않은 활동을 건너뛰어도 원본 위치를 유지합니다."""
     activities = place.get("activities")
     if not isinstance(activities, list):
+        return
+    for index, activity in enumerate(activities):
+        if (
+            isinstance(activity, dict)
+            and isinstance(activity.get("name"), str) and activity["name"].strip()
+            and isinstance(activity.get("type"), str) and activity["type"] in ACTIVITY_TYPES
+            and type(activity.get("durationMinutes")) is int and activity["durationMinutes"] > 0
+        ):
+            yield index, activity
+
+
+def place_activities(place):
+    return [activity for _, activity in indexed_activities(place)]
+
+
+@dataclass
+class ActivityCandidate:
+    place: dict
+    distance: float
+    activities: list
+    events: list
+    requires_event: bool
+
+
+def activity_candidates(search, places, events):
+    """도보 조회 전에 장소 범위와 최소 활동 시간으로 후보를 줄입니다."""
+    seconds = (search.deadline - search.requested_at).total_seconds()
+    if seconds <= 0:
         return []
-    return [
-        activity for activity in activities
-        if isinstance(activity, dict)
-        and isinstance(activity.get("name"), str) and activity["name"].strip()
-        and isinstance(activity.get("type"), str) and activity["type"] in ACTIVITY_TYPES
-        and type(activity.get("durationMinutes")) is int and activity["durationMinutes"] > 0
-    ]
+    events_by_place = {}
+    for event in events or []:
+        if isinstance(event, dict) and isinstance(event.get("placeID"), str) and isinstance(event.get("title"), str):
+            events_by_place.setdefault(event["placeID"], []).append(event)
+
+    candidates = []
+    for place in places:
+        place_id = place["id"]
+        if place.get("isMock") is not True or place_id in search.excluded_ids:
+            continue
+        if search.included_ids is not None and place_id not in search.included_ids:
+            continue
+        linked = events_by_place.get(place_id, [])
+        title_only = search.keyword not in place["name"].casefold() and search.keyword not in place["category"].casefold()
+        if title_only:
+            linked = [event for event in linked if search.keyword in event["title"].casefold()]
+            if not linked:
+                continue
+        distance = distance_meters(*search.origin, place["latitude"], place["longitude"])
+        if search.max_distance is not None and distance > search.max_distance:
+            continue
+        price = (place.get("details") or {}).get("priceKRWPerPerson")
+        if search.max_budget is not None and (type(price) is not int or not 0 <= price <= search.max_budget):
+            continue
+        options = []
+        for index, activity in indexed_activities(place):
+            duration = activity["durationMinutes"] * 60
+            if duration > seconds:
+                continue
+            option = {
+                "activityID": f"{place_id}:{activity['type']}:{index}",
+                "activityType": activity["type"],
+                "activityName": activity["name"],
+                "estimatedDurationSeconds": duration,
+            }
+            if type(price) is int and price >= 0:
+                option["estimatedCostKRWPerPerson"] = price
+            options.append(option)
+        if options:
+            candidates.append(ActivityCandidate(
+                place, distance, options, linked,
+                title_only or place.get("hoursSource") == "eventSchedule",
+            ))
+    return sorted(candidates, key=lambda item: (item.distance, item.place["id"]))
 
 
 def walking_time_seconds(origin, place, api_key, deadline):
@@ -984,4 +1050,5 @@ def lambda_handler(event, context):
         place.pop("hoursSource", None)
         place.pop("activities", None)
         place.pop("searchTags", None)
+        place.pop("isMock", None)
     return response(200, result)
