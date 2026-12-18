@@ -16,10 +16,13 @@
 <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
 <subviews>
-<button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="PlaceSearchBackButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="PlaceSearchBackButton" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="12" y="62" width="44" height="44"/>
 <color key="tintColor" systemColor="labelColor"/>
 <state key="normal" image="chevron.left" catalog="system"/>
+<buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" image="chevron.left" catalog="system">
+    <color key="baseForegroundColor" systemColor="labelColor"/>
+</buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="뒤로가기"/>
 <constraints>
 <constraint firstAttribute="height" constant="44" id="PlaceSearchBackHeight"/>

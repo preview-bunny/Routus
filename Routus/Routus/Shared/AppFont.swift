@@ -100,7 +100,7 @@ final class RoutusLabel: UILabel {
 }
 
 /// 일반 제목과 버튼 설정에 정의된 제목에 앱 글꼴을 적용한다.
-final class RoutusButton: UIButton {
+class RoutusButton: UIButton {
   /// 스토리보드에서 지정한 주요 동작의 제목에 굵은 글꼴을 적용할지 나타낸다.
   @IBInspectable var emphasizesTitle = false
 

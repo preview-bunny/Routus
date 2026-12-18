@@ -104,7 +104,9 @@
                                 <constraints>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="rts-more-h"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="plain" image="arrow.clockwise" catalog="system" title="다른 추천 보기" imagePadding="7" cornerStyle="large"/>
+                                <buttonConfiguration key="configuration" style="plain" image="arrow.clockwise" catalog="system" title="다른 추천 보기" imagePadding="7" cornerStyle="large">
+                                    <color key="baseForegroundColor" name="BrandGreen"/>
+                                </buttonConfiguration>
                                 <connections>
                                     <action selector="moreButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-more-act"/>
                                 </connections>
@@ -153,5 +155,6 @@
         <systemColor name="secondarySystemBackgroundColor">
             <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
+        <namedColor name="BrandGreen"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
     </resources>
 </document>

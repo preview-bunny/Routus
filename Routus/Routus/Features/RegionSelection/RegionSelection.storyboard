@@ -43,7 +43,7 @@
 <color key="textColor" systemColor="labelColor"/>
 <nil key="highlightedColor"/>
 </label>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="tW9-Ki-Bvt" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="tW9-Ki-Bvt" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
 <state key="normal" title="닫기">
@@ -53,6 +53,9 @@
 <constraint firstItem="tW9-Ki-Bvt" firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="UWv-2q-g3o"/>
 <constraint firstItem="tW9-Ki-Bvt" firstAttribute="width" relation="greaterThanOrEqual" constant="44" id="jrG-gg-SRK"/>
 </constraints>
+<buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" title="닫기">
+    <color key="baseForegroundColor" name="BrandGreen"/>
+</buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="지역 선택 닫기"/>
 <connections>
 <action selector="closeButtonDidTap:" destination="XKz-8a-Ivf" eventType="touchUpInside" id="70Z-XJ-3OQ"/>

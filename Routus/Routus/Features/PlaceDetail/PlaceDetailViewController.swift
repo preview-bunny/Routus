@@ -194,46 +194,11 @@ final class PlaceDetailViewController: UIViewController {
     self.heroFade.locations = [0, 0.49]
     self.heroFadeView.layer.addSublayer(self.heroFade)
 
-    self.backButton.configuration = self.photoButtonConfiguration(
-      symbol: "chevron.left",
-      tint: .label
-    )
     self.backButton.accessibilityLabel = "뒤로"
     self.placeNameLabel.accessibilityTraits.insert(.header)
     self.placeNameLabel.font = UIFontMetrics(forTextStyle: .title1).scaledFont(
       for: AppFont.font(size: 30, weight: .bold)
     )
-
-    /// 아이콘과 제목을 함께 표시할 길찾기 버튼 설정입니다.
-    var route = UIButton.Configuration.filled()
-    route.title = "길찾기"
-    route.image = UIImage(systemName: "arrow.turn.up.right")
-    route.imagePadding = 8
-    route.cornerStyle = .capsule
-    route.baseBackgroundColor = UIColor(red: 0.32, green: 0.45, blue: 0.17, alpha: 1)
-    route.baseForegroundColor = .white
-    route.contentInsets = NSDirectionalEdgeInsets(top: 13, leading: 18, bottom: 13, trailing: 18)
-    self.routeButton.configuration = route
-  }
-
-  /// 사진 위에 표시할 원형 버튼의 모양을 구성합니다.
-  ///
-  /// - Parameters:
-  ///   - symbol: 버튼에 사용할 시스템 이미지 이름입니다.
-  ///   - tint: 아이콘에 적용할 색상입니다.
-  /// - Returns: 아이콘과 배경색을 적용한 버튼 설정입니다.
-  private func photoButtonConfiguration(symbol: String, tint: UIColor) -> UIButton.Configuration {
-    /// 사진 위에서 아이콘을 구분할 수 있도록 배경을 채운 버튼 설정입니다.
-    var configuration = UIButton.Configuration.filled()
-    configuration.image = UIImage(systemName: symbol)
-    configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
-      pointSize: 17,
-      weight: .semibold
-    )
-    configuration.baseBackgroundColor = .systemBackground
-    configuration.baseForegroundColor = tint
-    configuration.cornerStyle = .capsule
-    return configuration
   }
 
   /// 장소 정보와 접근성 문구를 갱신하고 사진과 지도 조회를 시작합니다.

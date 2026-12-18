@@ -22,7 +22,7 @@
 <color key="textColor" systemColor="labelColor"/>
 <nil key="highlightedColor"/>
 </label>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="PP7-kf-zun" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="PP7-kf-zun" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <state key="normal">
 <color key="titleColor" systemColor="labelColor"/>
@@ -31,6 +31,10 @@
 <constraint firstItem="PP7-kf-zun" firstAttribute="width" constant="44" id="bLf-5j-erZ"/>
 <constraint firstItem="PP7-kf-zun" firstAttribute="height" constant="44" id="Nhh-lb-Ee5"/>
 </constraints>
+<buttonConfiguration key="configuration" style="plain" cornerStyle="capsule">
+    <color key="baseForegroundColor" systemColor="labelColor"/>
+    <directionalEdgeInsets key="contentInsets" top="0" leading="0" bottom="0" trailing="0"/>
+</buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="결과 목록 닫기" hint="목록만 접고 지도의 마커는 유지합니다"/>
 <connections>
 <action selector="closeDidTap:" destination="ResultsController" eventType="touchUpInside" id="33S-dd-N2X"/>
@@ -64,9 +68,8 @@
 <subviews>
 <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="MoreRecommendationsButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="16" y="0.0" width="361" height="48"/>
-<buttonConfiguration key="configuration" style="filled" image="arrow.clockwise" catalog="system" title="다른 추천 보기" imagePadding="7" cornerStyle="capsule">
-<color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-<color key="baseBackgroundColor" name="RoutusAccent"/>
+<buttonConfiguration key="configuration" style="plain" image="arrow.clockwise" catalog="system" title="다른 추천 보기" imagePadding="7" cornerStyle="capsule">
+<color key="baseForegroundColor" name="BrandGreen"/>
 </buttonConfiguration>
 <connections>
 <action selector="moreRecommendationsDidTap:" destination="ResultsController" eventType="touchUpInside" id="MoreRecommendationsAction"/>
