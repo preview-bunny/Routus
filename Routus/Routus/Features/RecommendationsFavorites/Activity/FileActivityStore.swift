@@ -20,6 +20,8 @@ final class FileActivityStore {
   private struct State: Codable {
     /// 진행 중인 실행은 최대 한 건이다.
     var active: ActivityExecution?
+    /// 이전 저장 파일에서는 누락되는 개인화 설정이다.
+    var preferences: ActivityPreferences?
     /// 완료 기록에는 출발지 좌표와 알림 정보를 남기지 않는다.
     var history: [ActivityRecord] = []
   }
@@ -28,6 +30,71 @@ final class FileActivityStore {
   private let fileURL: URL
   /// 마지막으로 저장에 성공한 상태다.
   private var state: State
+
+  /// 추천 요청 직전에 확인할 기기 내 동의 상태다.
+  var usesPreferences: Bool { self.state.preferences?.enabled == true }
+
+  /// 대기 중 선택한 활동으로 앱을 종료하면 사라진다.
+  var pendingActivity: RecommendationCriteria.Activity?
+
+  /// 동의 변경을 저장하고 철회 시 임시 답변을 비운다.
+  ///
+  /// - Parameter enabled: 취향 반영 동의 여부다.
+  /// - Throws: 기기에 변경을 저장하지 못하면 발생한다.
+  func setPreferencesEnabled(_ enabled: Bool) throws {
+    /// 기존 신호와 삭제 기준은 유지한다.
+    var preferences = self.state.preferences ?? ActivityPreferences()
+    preferences.enabled = enabled
+    /// 쓰기에 성공해야 화면에 반영할 상태다.
+    var next = self.state
+    next.preferences = preferences
+    try self.persist(next)
+    if !enabled { self.pendingActivity = nil }
+  }
+
+  /// 진행 활동과 예약을 보존한 채 기록과 취향을 함께 초기화한다.
+  ///
+  /// - Parameter date: 이전 즐겨찾기 가점을 차단할 삭제 시각이다.
+  /// - Throws: 기록 파일을 교체하지 못하면 발생한다.
+  func clearHistory(at date: Date = Date()) throws {
+    /// 진행 중인 실행은 예약 정보와 함께 유지한다.
+    var next = State()
+    next.active = self.state.active
+    next.preferences = ActivityPreferences(clearedAt: date)
+    try self.persist(next)
+    self.pendingActivity = nil
+  }
+
+  /// 동의한 사용자에게만 관심 없음 신호를 기록한다.
+  ///
+  /// - Parameters:
+  ///   - place: 이번 탐색에서 숨긴 장소다.
+  ///   - date: 사용자가 선택한 시각이다.
+  /// - Throws: 신호를 저장하지 못하면 발생한다.
+  func dismissRecommendation(_ place: Place, at date: Date = Date()) throws {
+    guard var preferences = self.state.preferences, preferences.enabled,
+      preferences.dismiss(place, at: date) else { return }
+    /// 저장에 성공한 경우만 적용할 최신 신호다.
+    var next = self.state
+    next.preferences = preferences
+    try self.persist(next)
+  }
+
+  /// 동의한 경우에만 최신 저장 활동과 완료 기록에서 선호 유형을 계산한다.
+  ///
+  /// - Parameters:
+  ///   - favorites: 활동별 저장 시각을 읽을 즐겨찾기 저장소다.
+  ///   - date: 최근 90일을 계산하는 기준 시각이다.
+  /// - Returns: 양수인 상위 두 유형 또는 요청에서 생략할 nil이다.
+  /// - Throws: 저장 활동을 읽을 수 없을 때 발생한다.
+  func preferredTypes(from favorites: CoreDataFavoritesStore, at date: Date) throws -> [String]? {
+    guard let preferences = self.state.preferences, preferences.enabled else { return nil }
+    return try preferences.rankedTypes(
+      history: self.state.history,
+      saved: favorites.savedActivityTypes(),
+      at: date
+    )
+  }
 
   /// 기존 기록을 읽고 파일이 없는 경우만 빈 상태로 시작한다.
   ///

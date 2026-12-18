@@ -21,6 +21,8 @@ final class FavoritesViewController: UIViewController {
   var viewModel: FavoritesViewModel?
   /// 선택한 장소를 공통 상세 화면에 연결하는 코디네이터다.
   weak var coordinator: MainMapCoordinator?
+  /// 독립 미리보기에서 공용 장소 상세에 샘플 저장소를 연결한다.
+  var preparePreviewDetail: ((PlaceDetailViewController, Place) -> Void)?
 
   /// 현재 필터를 적용해 표시할 즐겨찾기다.
   private var favorites: [FavoritePlace] { self.viewModel?.visibleFavorites ?? [] }
@@ -44,7 +46,28 @@ final class FavoritesViewController: UIViewController {
     guard segue.identifier == "ShowFavoritePlaceDetail",
           let detail = segue.destination as? PlaceDetailViewController,
           let place = sender as? Place else { return }
-    self.coordinator?.configurePlaceDetail(detail, place: place)
+    if let coordinator = self.coordinator {
+      coordinator.configurePlaceDetail(detail, place: place)
+    } else {
+      self.preparePreviewDetail?(detail, place)
+    }
+  }
+
+  /// 저장 장소 범위로 조건 화면을 여는 버튼이다.
+  @IBOutlet private weak var savedButton: UIButton!
+  /// 신규 요청을 지원하는 지도 또는 미리보기에서만 연결한다.
+  var onRequestSavedPlaces: (([String]) -> Void)?
+
+  /// 현재 탭의 필터와 관계없이 모든 저장 장소를 대상으로 전달한다.
+  @IBAction private func requestSavedPlaces() {
+    do {
+      try self.viewModel?.reload()
+      self.refreshViews()
+      guard let ids = self.viewModel?.savedPlaceIDs, !ids.isEmpty else { return }
+      self.onRequestSavedPlaces?(ids)
+    } catch {
+      self.refreshViews(error: "즐겨찾기를 불러오지 못했어요")
+    }
   }
 
   /// 필터와 목록 및 편집 버튼을 초기화한다.
@@ -132,9 +155,10 @@ final class FavoritesViewController: UIViewController {
   ///   - reloadsCategories: 카테고리 셀을 다시 불러올지 여부.
   private func refreshViews(error: String? = nil, reloadsCategories: Bool = true) {
     self.refreshEditingControls()
+    if error != nil { self.savedButton.isHidden = true }
     self.statusLabel.isHidden = error == nil && !self.favorites.isEmpty
     self.statusLabel.text = error ?? (self.viewModel?.category == nil
-      ? "아직 저장한 장소가 없어요"
+      ? "아직 저장한 장소가 없어요\n장소의 하트를 눌러 저장해 보세요."
       : "이 카테고리에 저장한 장소가 없어요")
     if reloadsCategories { self.categoryView.reloadData() }
     self.tableView.reloadData()
@@ -151,6 +175,8 @@ final class FavoritesViewController: UIViewController {
     self.editButton.setTitle(title, for: .normal)
     self.editButton.configuration?.title = title
     self.editButton.isEnabled = isEditing || (self.viewModel?.canEdit ?? false)
+    self.savedButton.isHidden = isEditing || self.onRequestSavedPlaces == nil
+      || self.viewModel?.favorites.isEmpty != false
     self.editingBar.isHidden = !isEditing
     self.selectionLabel.text = "선택 \(count)개"
     self.deleteButton.isEnabled = count > 0
@@ -211,7 +237,11 @@ extension FavoritesViewController: UITableViewDelegate {
     /// 사용자가 누른 행의 장소다.
     let place = self.favorites[indexPath.row].place
     guard self.viewModel?.isEditing == true else {
-      self.coordinator?.openPlace(place, mode: .keyword)
+      if let coordinator = self.coordinator {
+        coordinator.openPlace(place, mode: .keyword)
+      } else if self.preparePreviewDetail != nil {
+        self.showPlaceDetail(for: place)
+      }
       return
     }
     self.viewModel?.toggleSelection(place.id)

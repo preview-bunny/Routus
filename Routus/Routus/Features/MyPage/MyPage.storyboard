@@ -216,7 +216,7 @@
 </stackView>
 <button buttonType="system" tag="1" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-button" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0000" y="0.0000" width="357.0000" height="51.3333"/>
-<connections><action selector="menuRowDidTap:" destination="YL0-QX-S75" eventType="touchUpInside" id="recommendation-action"/></connections>
+
 </button>
 </subviews>
 <constraints>
