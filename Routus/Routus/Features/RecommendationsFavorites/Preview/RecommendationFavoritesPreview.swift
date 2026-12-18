@@ -14,6 +14,8 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
   /// 공유 저장소로 기능 화면을 생성한다.
   private var screens: RecommendationFavoritesScreens?
+  /// 실제 활동을 교체하지 않는 미리보기 전용 저장소다.
+  private var previewStore: FileActivityStore?
   /// 지도에서 닫았다가 다시 열 수 있는 결과 시트다.
   private var resultSheet: UINavigationController?
   /// 화면 가장자리에 붙는 추천 미리보기 결과 시트 전환이다.
@@ -36,6 +38,9 @@ final class RecommendationFavoritesPreview: UITabBarController {
       let store = try CoreDataFavoritesStore(storeURL: url)
       /// 같은 저장소를 사용하도록 구성한 화면 생성기다.
       let screens = RecommendationFavoritesScreens(store: store)
+      self.previewStore = try FileActivityStore(
+        fileURL: url.deletingLastPathComponent().appendingPathComponent("PreviewActivities.json")
+      )
       self.screens = screens
       self.configureTabs(screens)
       self.prepareSampleFavorites(in: store)
@@ -275,11 +280,40 @@ final class RecommendationFavoritesPreview: UITabBarController {
       guard let controller else { return }
       self?.openRecommendation(alternative, candidates: candidates, from: controller)
     }
-    controller.onDecideActivity = { [weak controller] selected, _ in
-      controller?.showRoutusMessage(
-        "활동 결정 미리보기",
-        message: "\(selected.name) · 미리보기에서는 활동 저장과 알림 예약을 하지 않아요."
-      )
+    if let store = self.previewStore, let context = controller.viewModel?.context {
+      controller.decisionCoordinator = ActivityDecisionCoordinator { selected, now, plan in
+        /// 미리보기에서만 사용할 활동이며 서버 활동 ID를 대신한다.
+        let draft = ActivityExecution(
+          executionID: UUID(),
+          placeID: selected.id,
+          activityID: "preview-" + selected.id,
+          placeName: selected.name,
+          activityName: selected.recommendation?.activityName ?? selected.name,
+          activityType: "preview",
+          destination: selected.coordinate,
+          estimatedCostKRWPerPerson: selected.recommendation?.estimatedCostKRWPerPerson,
+          decidedAt: now,
+          needsReconfirmation: false,
+          schedule: plan,
+          reminder: .init(
+            requestID: UUID(),
+            identifier: "",
+            mode: "end",
+            fireAt: plan.endAt
+          )
+        )
+        return try ActivityDecisionViewModel(
+          draft: draft,
+          services: .init(
+            store: store,
+            cancel: { _ in },
+            schedule: { _ in "scheduled" },
+            didChange: { _ in }
+          ),
+          isPreview: true,
+          canStart: { context.schedule(selected, $0) != nil }
+        )
+      }
     }
     controller.onPreviewWalkingRoute = { [weak controller] destination in
       controller?.showRoutusMessage(

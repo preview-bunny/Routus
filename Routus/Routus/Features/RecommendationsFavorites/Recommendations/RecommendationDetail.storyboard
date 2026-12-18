@@ -71,7 +71,7 @@
                                                                         <color key="tintColor" systemColor="systemOrangeColor"/>
                                                                         <constraints>
                                                                             <constraint firstAttribute="height" constant="17" id="recommendation-rating-star-height"/>
-                                                                            <constraint firstAttribute="width" constant="17" id="recommendation-rating-star-width"/>
+                                                                            <constraint firstAttribute="width" constant="17" priority="999" id="recommendation-rating-star-width"/>
                                                                         </constraints>
                                                                     </imageView>
                                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" horizontalCompressionResistancePriority="751" text="4.7 (리뷰 132개)" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-rating" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
@@ -136,7 +136,7 @@
                                                                         <rect key="frame" x="0.0000" y="-1.6667" width="18.0000" height="20.0000"/>
                                                                         <color key="tintColor" systemColor="secondaryLabelColor"/>
                                                                         <constraints>
-                                                                            <constraint firstAttribute="height" constant="18" id="recommendation-address-icon-height"/>
+                                                                            <constraint firstAttribute="height" constant="18" priority="999" id="recommendation-address-icon-height"/>
                                                                             <constraint firstAttribute="width" constant="18" id="recommendation-address-icon-width"/>
                                                                         </constraints>
                                                                     </imageView>
@@ -154,7 +154,7 @@
                                                                         <rect key="frame" x="0.0000" y="0.3333" width="18.0000" height="17.3333"/>
                                                                         <color key="tintColor" systemColor="secondaryLabelColor"/>
                                                                         <constraints>
-                                                                            <constraint firstAttribute="height" constant="18" id="recommendation-hours-icon-height"/>
+                                                                            <constraint firstAttribute="height" constant="18" priority="999" id="recommendation-hours-icon-height"/>
                                                                             <constraint firstAttribute="width" constant="18" id="recommendation-hours-icon-width"/>
                                                                         </constraints>
                                                                     </imageView>
@@ -252,32 +252,21 @@
                                                                     <constraint firstAttribute="width" constant="19" id="rts-080-id"/>
                                                                 </constraints>
                                                             </imageView>
-                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="소요 시간" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="duration-caption" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="예상 소요 시간" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="duration-caption" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                 <rect key="frame" x="26.0000" y="0.0000" width="56.0000" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
-                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="252" text="약 1시간" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="duration-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="249" text="약 1시간" textAlignment="right" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="duration-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                 <rect key="frame" x="89.0000" y="0.0000" width="49.6667" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
-                                                            <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="duration-spacer">
-                                                                <rect key="frame" x="145.6667" y="8.6667" width="213.3333" height="1.0000"/>
-                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" priority="999" constant="1" id="recommendation-duration-spacer-height"/>
-                                                                </constraints>
-                                                            </view>
                                                         </subviews>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                     </stackView>
-                                                    <label opaque="NO" text="예상 출발 · 도착 · 종료" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="visit-times" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-                                                        <color key="textColor" name="RoutusSecondaryText"/>
-                                                    </label>
                                                     <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="cost-row">
                                                         <rect key="frame" x="0.0000" y="339.0000" width="359.0000" height="18.0000"/>
                                                         <subviews>
@@ -289,30 +278,82 @@
                                                                     <constraint firstAttribute="width" constant="19" id="rts-082-id"/>
                                                                 </constraints>
                                                             </imageView>
-                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="필수 비용" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cost-caption" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="1인 예상 비용" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cost-caption" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                 <rect key="frame" x="26.0000" y="0.0000" width="56.0000" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
-                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="252" text="1인 0원" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cost-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                            <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="249" text="4,500원" textAlignment="right" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cost-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                 <rect key="frame" x="89.0000" y="0.0000" width="46.0000" height="18.0000"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
                                                                 <color key="textColor" name="RoutusText"/>
                                                             </label>
-                                                            <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cost-spacer">
-                                                                <rect key="frame" x="142.0000" y="8.6667" width="217.0000" height="1.0000"/>
-                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" priority="999" constant="1" id="recommendation-cost-spacer-height"/>
-                                                                </constraints>
-                                                            </view>
                                                         </subviews>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                     </stackView>
-                                                    <label opaque="NO" text="영업시간 확인이 필요해요" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="visit-note" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                    <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="visit-toggle" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="44" id="visit-toggle-height"/>
+                                                        </constraints>
+                                                        <buttonConfiguration key="configuration" style="plain" title="예상 일정" imagePlacement="trailing" imagePadding="8">
+                                                            <color key="baseForegroundColor" name="RoutusTint"/>
+                                                        </buttonConfiguration>
+                                                        <connections>
+                                                            <action selector="toggleSchedule" destination="screen-vc" eventType="touchUpInside" id="visit-toggle-action"/>
+                                                        </connections>
+                                                    </button>
+                                                    <label opaque="NO" text="도보 5분 · 활동 20분" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="walk-stay" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                    </label>
+                                                    <stackView distribution="fillEqually" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="visit-row">
+                                                        <subviews>
+                                                            <stackView axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="column-start">
+                                                                <subviews>
+                                                                    <label opaque="NO" text="출발" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="caption-start" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                                    </label>
+                                                                    <label opaque="NO" text="21:05" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="visit-start" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                        <color key="textColor" name="RoutusText"/>
+                                                                    </label>
+                                                                </subviews>
+                                                            </stackView>
+                                                            <stackView axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="column-arrive">
+                                                                <subviews>
+                                                                    <label opaque="NO" text="도착" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="caption-arrive" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                                    </label>
+                                                                    <label opaque="NO" text="21:10" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="visit-arrive" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                        <color key="textColor" name="RoutusText"/>
+                                                                    </label>
+                                                                </subviews>
+                                                            </stackView>
+                                                            <stackView axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="column-end">
+                                                                <subviews>
+                                                                    <label opaque="NO" text="활동 종료" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="caption-end" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                                    </label>
+                                                                    <label opaque="NO" text="21:30" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="visit-end" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                        <color key="textColor" name="RoutusText"/>
+                                                                    </label>
+                                                                </subviews>
+                                                            </stackView>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <label opaque="NO" text="남은 예산 500원" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="visit-balance" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                    </label>
+                                                    <label opaque="NO" text="영업시간 확인이 필요해요" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="visit-note" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
                                                         <color key="textColor" name="RoutusSecondaryText"/>
                                                     </label>
                                                     <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="visit-other" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
@@ -362,7 +403,7 @@
                                                             <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                         </buttonConfiguration>
                                                         <connections>
-                                                            <action selector="decideActivity" destination="screen-vc" eventType="touchUpInside" id="visit-decide-action"/>
+                                                            <segue destination="decision-reference" kind="presentation" identifier="SetActivityReminder" modalPresentationStyle="pageSheet" id="visit-decide-segue"/>
                                                         </connections>
                                                     </button>
                                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-button" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
@@ -464,7 +505,16 @@
                         <outlet property="priceLabel" destination="recommendation-detail-price" id="recommendation-outlet-detail-price"/>
                         <outlet property="distanceLabel" destination="recommendation-detail-distance" id="recommendation-outlet-detail-distance"/>
                         <outlet property="distanceRow" destination="recommendation-row-distance" id="recommendation-outlet-row-distance"/>
-                        <outlet property="timelineLabel" destination="visit-times" id="visit-times-out"/>
+                        <outlet property="breakdownLabel" destination="walk-stay" id="walk-stay-out"/>
+                        <outlet property="timelineRow" destination="visit-row" id="visit-row-out"/>
+                        <outlet property="departureLabel" destination="visit-start" id="visit-start-out"/>
+                        <outlet property="arrivalLabel" destination="visit-arrive" id="visit-arrive-out"/>
+                        <outlet property="endLabel" destination="visit-end" id="visit-end-out"/>
+                        <outlet property="balanceLabel" destination="visit-balance" id="visit-balance-out"/>
+                        <outlet property="scheduleButton" destination="visit-toggle" id="visit-toggle-out"/>
+                        <outlet property="ratingStar" destination="recommendation-rating-star" id="recommendation-rating-star-out"/>
+                        <outlet property="addressRow" destination="recommendation-row-address" id="recommendation-row-address-out"/>
+                        <outlet property="hoursRow" destination="recommendation-row-hours" id="recommendation-row-hours-out"/>
                         <outlet property="noticeLabel" destination="visit-note" id="visit-note-out"/>
                         <outlet property="alternativeButton" destination="visit-other" id="visit-other-out"/>
                         <outlet property="decisionButton" destination="visit-decide" id="visit-decide-out"/>
@@ -501,6 +551,13 @@
             </objects>
             <point key="canvasLocation" x="843" y="125"/>
         </scene>
+        <scene sceneID="decision-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="ActivityDecision" referencedIdentifier="ActivityDecision" id="decision-reference" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="decision-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1100" y="950"/>
+        </scene>
     </scenes>
     <resources>
         <image name="ruler" catalog="system" width="128" height="61"/>
@@ -519,6 +576,9 @@
         <image name="clock" catalog="system" width="128" height="128"/>
         <image name="creditcard" catalog="system" width="128" height="91"/>
         <image name="heart" catalog="system" width="128" height="111"/>
+        <namedColor name="RoutusTint">
+            <color red="0.22745098039215686" green="0.396078431372549" blue="0.094117647058823528" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
         <namedColor name="RoutusAccent">
             <color red="0.29019610000000001" green="0.46274510000000002" blue="0.1176471" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

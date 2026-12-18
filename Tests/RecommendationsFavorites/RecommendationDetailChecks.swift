@@ -66,10 +66,13 @@ extension FavoritesChecks {
     precondition(model.duration(for: nil) == "현장 약 21분")
     precondition(model.alternative(at: now) == nil)
     model.context = context
-    precondition(model.cost.contains("남은 예산 500원"))
-    precondition(model.duration(for: schedule)?.contains("총 약 26분") == true)
-    precondition(model.timeline(for: schedule).contains("도착 09:05 → 종료 09:25"))
-    precondition(model.timeline(for: schedule).contains("여유 0분"))
+    precondition(model.cost == "4,500원" && model.balance == "남은 예산 500원")
+    precondition(model.duration(for: schedule) == "약 26분")
+    /// 합계와 구간별 올림, 마감 전 여유의 내림을 구분한다.
+    let timeline = model.timeline(for: schedule)
+    precondition(timeline.breakdown == "도보 5분 · 활동 21분")
+    precondition(timeline.departure == "09:00" && timeline.arrival == "09:05")
+    precondition(timeline.end == "09:25" && timeline.margin == "여유 1분 미만")
     precondition(model.alternative(at: now)?.place.id == "first")
     precondition(model.alternative(at: now)?.savings == 2500)
     precondition(model.alternative(at: now.addingTimeInterval(60)) == nil)

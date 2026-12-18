@@ -13,8 +13,26 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 일반 가격과 추천 비용의 중복 표시를 방지한다.
   @IBOutlet private weak var priceRow: UIStackView!
-  /// 예상 이동 일정과 여유 시간을 표시한다.
-  @IBOutlet private weak var timelineLabel: UILabel!
+  /// 도보와 현장 시간을 구분한다.
+  @IBOutlet private weak var breakdownLabel: UILabel!
+  /// 세 시각을 같은 너비로 표시한다.
+  @IBOutlet private weak var timelineRow: UIStackView!
+  /// 출발 예정 시각을 표시한다.
+  @IBOutlet private weak var departureLabel: UILabel!
+  /// 도착 예정 시각을 표시한다.
+  @IBOutlet private weak var arrivalLabel: UILabel!
+  /// 활동 종료 시각을 표시한다.
+  @IBOutlet private weak var endLabel: UILabel!
+  /// 남은 예산이나 초과액을 표시한다.
+  @IBOutlet private weak var balanceLabel: UILabel!
+  /// 예상 종료 시각과 여유를 표시하고 세부 일정을 여닫는다.
+  @IBOutlet private weak var scheduleButton: UIButton!
+  /// 평점과 함께 표시하는 별이다.
+  @IBOutlet private weak var ratingStar: UIImageView!
+  /// 주소가 있는 경우에만 표시하는 행이다.
+  @IBOutlet private weak var addressRow: UIStackView!
+  /// 영업시간이 있는 경우에만 표시하는 행이다.
+  @IBOutlet private weak var hoursRow: UIStackView!
   /// 영업 확인과 추정 기준을 표시한다.
   @IBOutlet private weak var noticeLabel: UILabel!
   /// 유효한 절약 대안을 연다.
@@ -24,8 +42,8 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 대안을 직접 연 경우 선택한 장소를 지도 흐름에 전달한다.
   var onOpenAlternative: ((Place) -> Void)?
-  /// 결정 시각과 장소를 전달해 실제 출발지와 일정을 확인한다.
-  var onDecideActivity: ((Place, Date) -> Void)?
+  /// 시간 검증을 마친 장소와 결정 시각으로 설정 화면을 준비한다.
+  var decisionCoordinator: ActivityDecisionCoordinator?
   /// 화면에 표시한 대안과 탭 시점의 대안이 일치하는지 확인한다.
   private var displayedAlternativeID: String?
 
@@ -111,9 +129,10 @@ final class RecommendationDetailViewController: UIViewController {
     self.reasonLabel.text = viewModel.reason
     self.priceRow.isHidden = viewModel.place.recommendation != nil
     self.costLabel.text = viewModel.cost
+    self.balanceLabel.text = viewModel.balance
     self.costRow.isHidden = viewModel.place.recommendation == nil
     self.alternativeButton.configuration?.titleLineBreakMode = .byWordWrapping
-    self.decisionButton.isHidden = self.onDecideActivity == nil || viewModel.context == nil
+    self.decisionButton.isHidden = self.decisionCoordinator == nil || viewModel.context == nil
       || viewModel.place.recommendation == nil
     if !self.decisionButton.isHidden {
       /// 활동 결정이 가능한 경우 길찾기는 보조 동작으로 표시한다.
@@ -134,6 +153,30 @@ final class RecommendationDetailViewController: UIViewController {
     self.loadPhoto(for: viewModel.place)
   }
 
+  /// 예상 일정 요약을 눌러 이동 내역과 잔액을 펼치거나 접는다.
+  @IBAction private func toggleSchedule() {
+    self.scheduleButton.isSelected.toggle()
+    self.updateScheduleVisibility()
+  }
+
+  /// 일정이 없으면 예산 정보는 비용 행 아래에 그대로 표시한다.
+  private func updateScheduleVisibility() {
+    /// 세부 내역을 표시할 수 있는 일정이 있고 사용자가 펼친 상태다.
+    let expanded = !self.scheduleButton.isHidden && self.scheduleButton.isSelected
+    self.timelineRow.isHidden = !expanded
+    self.breakdownLabel.isHidden = !expanded
+    self.balanceLabel.isHidden = self.balanceLabel.text == nil
+      || (!expanded && !self.scheduleButton.isHidden)
+    self.scheduleButton.configuration?.background.backgroundColor =
+      expanded ? UIColor(named: "CardLightGreen") : .clear
+    self.scheduleButton.configuration?.image = UIImage(
+      systemName: expanded ? "chevron.up" : "chevron.down"
+    )
+    self.scheduleButton.accessibilityHint = expanded ? "세부 일정 접기" : "세부 일정 펼치기"
+    self.timelineRow.axis = self.traitCollection.preferredContentSizeCategory
+      .isAccessibilityCategory ? .vertical : .horizontal
+  }
+
   /// 화면 진입과 복귀 시 현재 출발 가능한 일정과 대안을 다시 확인한다.
   ///
   /// - Parameter date: 일정과 대안을 비교할 공통 기준 시각이다.
@@ -143,16 +186,28 @@ final class RecommendationDetailViewController: UIViewController {
     let schedule = model.context?.schedule(model.place, date)
     self.durationLabel.text = model.duration(for: schedule)
     self.durationRow.isHidden = self.durationLabel.text == nil
-    self.timelineLabel.isHidden = model.context == nil
-    self.timelineLabel.text = schedule.map { model.timeline(for: $0) }
-      ?? "현재 가능한 일정이 없어요. 더 짧은 활동을 찾아보세요."
+    /// 같은 일정에서 계산한 시간 정보를 각 열에 표시한다.
+    let timeline = schedule.map { model.timeline(for: $0) }
+    self.breakdownLabel.text = timeline?.breakdown
+    self.departureLabel.text = timeline?.departure
+    self.arrivalLabel.text = timeline?.arrival
+    self.endLabel.text = timeline?.end
+    self.scheduleButton.isHidden = timeline == nil
+    if let timeline {
+      self.scheduleButton.configuration?.title = "\(timeline.end) 종료 예정 · \(timeline.margin)"
+      self.scheduleButton.configuration?.titleLineBreakMode = .byWordWrapping
+    }
+    self.updateScheduleVisibility()
     self.decisionButton.isEnabled = schedule != nil
     /// 확인되지 않은 정보와 미리보기 전용 예시를 구분한다.
     var notes = [String]()
-    if let note = model.context?.previewNote {
-      notes.append(note)
-    } else if schedule?.isEstimated == true {
-      notes.append("선택한 지역 기준 추정")
+    if schedule != nil {
+      /// 위치를 추정한 경우에만 기준 지역을 함께 안내한다.
+      let basis = model.context?.previewNote
+        ?? (schedule?.isEstimated == true ? "선택 지역 기준" : nil)
+      notes.append([basis, "복귀·대기 시간 제외"].compactMap { $0 }.joined(separator: " · "))
+    } else if model.context != nil {
+      notes.append("현재 가능한 일정이 없어요. 더 짧은 활동을 찾아보세요.")
     }
     if model.context?.hoursVerified != true {
       notes.append("방문 전 영업시간을 확인해 주세요.")
@@ -182,17 +237,31 @@ final class RecommendationDetailViewController: UIViewController {
     self.onOpenAlternative?(other.place)
   }
 
-  /// 활동을 결정한 시점의 유효성을 다시 확인한 뒤 다음 단계에 전달한다.
-  @IBAction private func decideActivity() {
-    /// 사용자가 결정을 누른 시각이다.
+  /// 버튼 세그웨이가 시작되기 직전에 일정과 저장소를 확인한다.
+  ///
+  /// - Parameters:
+  ///   - identifier: 스토리보드 전환 식별자다.
+  ///   - sender: 화면 전환을 요청한 버튼이다.
+  /// - Returns: 설정을 시작할 수 있으면 참이다.
+  override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
+    guard identifier == "SetActivityReminder" else {
+      return super.shouldPerformSegue(withIdentifier: identifier, sender: sender)
+    }
+    /// 결정 시각은 한 번만 읽어 저장 전까지 유지한다.
     let now = Date()
-    guard let model = self.viewModel,
-      model.context?.schedule(model.place, now) != nil else {
+    guard let model = self.viewModel, let coordinator = self.decisionCoordinator,
+      let schedule = model.context?.schedule(model.place, now) else {
       self.refreshPlan(at: now)
       self.showRoutusMessage("시간이 부족해요. 더 짧은 활동을 찾아보세요.")
-      return
+      return false
     }
-    self.onDecideActivity?(model.place, now)
+    do {
+      try coordinator.start(place: model.place, at: now, schedule: schedule)
+      return true
+    } catch {
+      self.showRoutusMessage("진행 중인 활동을 확인하지 못했어요.")
+      return false
+    }
   }
 
   /// 공통 장소 상세의 형식으로 서버에서 받은 장소 정보를 표시한다.
@@ -211,6 +280,11 @@ final class RecommendationDetailViewController: UIViewController {
     self.summaryLabel.text = details.displayText(place.details?.summary)
     self.addressLabel.text = details.displayText(place.details?.address)
     self.openingHoursLabel.text = details.displayText(place.details?.openingHoursText)
+    self.ratingLabel.isHidden = details.ratingText == details.missingText
+    self.ratingStar.isHidden = self.ratingLabel.isHidden
+    self.summaryLabel.isHidden = self.summaryLabel.text == details.missingText
+    self.addressRow.isHidden = self.addressLabel.text == details.missingText
+    self.hoursRow.isHidden = self.openingHoursLabel.text == details.missingText
     self.priceLabel.text = details.priceText
     self.distanceLabel.text = details.distanceText
     self.distanceRow.isHidden = details.distanceText == nil
@@ -302,13 +376,17 @@ final class RecommendationDetailViewController: UIViewController {
     self.walkingCoordinator?.startWalkingRoute(to: place)
   }
 
-  /// 추천 상세에서 확인한 출발지와 목적지를 공통 길찾기 화면에 전달한다.
+  /// 종료 알림 설정 또는 길찾기 화면에 필요한 입력을 전달한다.
   ///
   /// - Parameters:
   ///   - segue: 길찾기 화면으로의 전환이다.
   ///   - sender: 위치 확인을 마친 공통 진입 정보다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
+    if let screen = segue.destination as? ActivityDecisionViewController {
+      self.decisionCoordinator?.prepare(screen)
+      return
+    }
     guard segue.identifier == self.walkingSegueID,
       let editor = segue.destination as? WalkingDirectionsViewController,
       let entry = sender as? WalkingRouteEntry else { return }

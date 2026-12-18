@@ -33,16 +33,20 @@ struct RecommendationDetailViewModel {
     self.place.recommendation?.reason?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
   }
 
-  /// 예상 비용이 알려진 경우에만 남은 예산을 계산한다.
+  /// 1인 비용을 무료와 미확인으로 구분한다.
   var cost: String {
     guard let price = self.place.recommendation?.estimatedCostKRWPerPerson, price >= 0 else {
       return "가격 미확인"
     }
-    /// 실제 0원과 미확인 가격을 구분한 비용 문구다.
-    let amount = price == 0 ? "무료" : "1인 \(price.formatted())원"
-    guard let budget = self.context?.budget else { return amount }
-    if price > budget { return "\(amount) · \((price - budget).formatted())원 초과" }
-    return "\(amount) · 남은 예산 \((budget - price).formatted())원"
+    return price == 0 ? "무료" : "\(price.formatted())원"
+  }
+
+  /// 비용과 상한이 모두 있을 때만 잔액이나 초과액을 표시한다.
+  var balance: String? {
+    guard let price = self.place.recommendation?.estimatedCostKRWPerPerson,
+      price >= 0, let budget = self.context?.budget else { return nil }
+    if price > budget { return "예산 \((price - budget).formatted())원 초과" }
+    return "남은 예산 \((budget - price).formatted())원"
   }
 
   /// 편도와 현장 시간을 합한 뒤 한 번만 분 단위로 올린다.
@@ -55,18 +59,32 @@ struct RecommendationDetailViewModel {
     }
     /// 편도 도보와 현장 활동의 합계이며 단위는 초다.
     let total = schedule.walkingSeconds + schedule.activitySeconds
+    return "약 \(Int(ceil(Double(total) / 60)))분"
+  }
+
+  /// 상세 화면에서 각 시각과 소요 내역을 별도 항목으로 표시한다.
+  struct Timeline {
+    /// 이동과 현장에 필요한 시간을 구분한 문구다.
+    let breakdown: String
+    /// 예상 출발 시각이다.
+    let departure: String
+    /// 예상 도착 시각이다.
+    let arrival: String
+    /// 활동 종료 예정 시각이다.
+    let end: String
+    /// 마감까지 남은 온전한 분을 안내한다.
+    let margin: String
+  }
+
+  /// 서울 시각 기준으로 예상 일정과 여유를 계산한다.
+  ///
+  /// - Parameter schedule: 시간 검증을 통과한 일정이다.
+  /// - Returns: 소요 내역과 세 시각 및 여유 문구다.
+  func timeline(for schedule: ActivityExecution.Schedule) -> Timeline {
     /// 표시할 편도 도보 시간이며 단위는 분이다.
     let walk = Int(ceil(Double(schedule.walkingSeconds) / 60))
     /// 표시할 현장 활동 시간이며 단위는 분이다.
     let stay = Int(ceil(Double(schedule.activitySeconds) / 60))
-    return "총 약 \(Int(ceil(Double(total) / 60)))분 · 도보 \(walk)분 · 현장 \(stay)분"
-  }
-
-  /// 서울 시각 기준으로 출발·도착·종료 및 남은 온전한 분을 표시한다.
-  ///
-  /// - Parameter schedule: 시간 검증을 통과한 일정이다.
-  /// - Returns: 일정 요약과 예상 여유 시간이다.
-  func timeline(for schedule: ActivityExecution.Schedule) -> String {
     /// 서울 현지의 시각을 표시하는 형식이다.
     let clock = DateFormatter()
     clock.locale = Locale(identifier: "ko_KR")
@@ -76,8 +94,13 @@ struct RecommendationDetailViewModel {
     let arrival = schedule.departureAt.addingTimeInterval(Double(schedule.walkingSeconds))
     /// 마감까지 남은 여유 시간이며 단위는 분이다.
     let spare = Int(schedule.deadline.timeIntervalSince(schedule.endAt) / 60)
-    return "출발 \(clock.string(from: schedule.departureAt)) → 도착 \(clock.string(from: arrival))"
-      + " → 종료 \(clock.string(from: schedule.endAt))\n여유 \(spare)분 · 복귀·대기 시간 제외"
+    return Timeline(
+      breakdown: "도보 \(walk)분 · 활동 \(stay)분",
+      departure: clock.string(from: schedule.departureAt),
+      arrival: clock.string(from: arrival),
+      end: clock.string(from: schedule.endAt),
+      margin: spare > 0 ? "\(spare)분 여유" : "여유 1분 미만"
+    )
   }
 
   /// 더 저렴한 유효 후보 중 첫 번째 최저가를 선택한다.
