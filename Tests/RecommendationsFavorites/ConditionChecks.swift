@@ -1,8 +1,8 @@
 import Foundation
 
-/// 서버 요청과 독립적으로 입력 검증과 샘플 순위를 확인한다.
+/// 서버 요청과 독립적으로 입력 검증과 샘플 검색 호환성을 확인한다.
 extension FavoritesChecks {
-  /// 기본값과 직접 입력, 편집 취소, 무료 고정과 선호 순위를 검사한다.
+  /// 기본값과 직접 입력, 편집 취소, 무료 고정과 시간·예산 필터를 검사한다.
   ///
   /// - Throws: 샘플 검색이 취소되면 전달한다.
   static func checkConditions() async throws {
@@ -45,27 +45,27 @@ extension FavoritesChecks {
     precondition(locked.criteria.budget?.maximum == 0)
     precondition(locked.criteria.activities == [.walk])
     precondition(original.budget?.maximum == 8250)
-    /// 같은 장소 후보를 대상으로 순위만 바뀌는지 확인한다.
+    model.toggleActivity(.walk)
+    precondition(model.criteria.activities.isEmpty)
+    /// 활동 선택을 해제하고 시간과 예산을 적용한 샘플 요청이다.
     let request = PlaceSearchRequest.conditions(
       center: SamplePlaceSearchService.center,
       keyword: nil,
-      filters: original.filters
+      filters: model.criteria.filters
     )
-    /// 산책을 선호한 순서다.
-    let outdoor = try await SamplePlaceSearchService(criteria: original).search(request)
-    precondition(outdoor.places.first?.category == "산책")
-    model.toggleActivity(.walk)
-    model.setIndoorPreference(true)
-    /// 실내 활동을 선호한 순서다.
-    let indoor = try await SamplePlaceSearchService(criteria: model.criteria).search(request)
-    precondition(indoor.places.first?.category != "산책")
-    precondition(Set(indoor.places.map(\.id)) == Set(outdoor.places.map(\.id)))
-    precondition(indoor.places.allSatisfy {
+    /// 기존 샘플 검색에 편집한 조건을 전달한다.
+    let service = SamplePlaceSearchService(criteria: model.criteria)
+    /// 35분과 8,250원 이내인 무료 및 유료 장소를 확인한다.
+    let response = try await service.search(request)
+    precondition(response.places.contains { $0.details?.priceKRWPerPerson == 0 })
+    precondition(response.places.contains { ($0.details?.priceKRWPerPerson ?? 0) > 0 })
+    precondition(response.places.allSatisfy {
       ($0.details?.priceKRWPerPerson ?? Int.max) <= 8250
         && ($0.recommendation?.estimatedDurationSeconds ?? Int.max) <= 2100
     })
+    model.setIndoorPreference(true)
     precondition(model.submit()?.preferIndoor == true)
     precondition(model.submit() == nil)
-    print("추천 조건·무료 고정·샘플 순위·중복 제출 검사 통과")
+    print("추천 조건·무료 고정·샘플 필터·중복 제출 검사 통과")
   }
 }

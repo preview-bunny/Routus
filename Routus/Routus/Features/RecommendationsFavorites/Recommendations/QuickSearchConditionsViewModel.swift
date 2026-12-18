@@ -55,6 +55,9 @@ struct RecommendationCriteria: Equatable {
 
   /// 1인 비용이 상한 이하인 장소를 포함한다.
   struct Budget: Equatable {
+    /// 기존 샘플 검색의 예산 하한은 무료 장소를 포함하도록 항상 0원이다.
+    var minimum: Int { 0 }
+
     /// 사용자가 입력한 1인당 최대 비용이며 단위는 원이다.
     let maximum: Int
   }
