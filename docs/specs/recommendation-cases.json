@@ -1,0 +1,502 @@
+{
+  "clock": "2026-12-22T14:00:00+09:00",
+  "savedRequest": {
+    "mode": "conditions",
+    "center": {
+      "latitude": 37.544628,
+      "longitude": 127.055983
+    },
+    "filters": {
+      "maxDistanceMeters": 500,
+      "maxBudgetKRWPerPerson": 5000
+    },
+    "recommendationPreferences": {
+      "availableMinutes": 30,
+      "deadline": "2026-12-22T14:30:00+09:00",
+      "activityTypes": [
+        "rest"
+      ],
+      "preferIndoor": true,
+      "preferredActivityTypes": [
+        "culture"
+      ],
+      "excludedPlaceIDs": [],
+      "includedPlaceIDs": [
+        "mock-seongsu-cafe-001"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "saved",
+      "title": "저장한 곳 1건",
+      "status": 200,
+      "expect": "위 요청과 짝을 이루는 응답이다. 온기 커피룸을 열면 25분·4,500원·여유 5분이 표시된다.",
+      "body": {
+        "places": [
+          {
+            "id": "mock-seongsu-cafe-001",
+            "name": "온기 커피룸",
+            "category": "카페",
+            "latitude": 37.544601,
+            "longitude": 127.055387,
+            "details": {
+              "priceKRWPerPerson": 4500,
+              "openingHoursText": "매일 08:00~20:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-cafe-001:rest:0",
+              "activityType": "rest",
+              "activityName": "음료 마시며 쉬기",
+              "rank": 1,
+              "reason": "실내에서 음료와 함께 쉴 수 있어요.",
+              "walkingDurationSeconds": 300,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1500,
+              "estimatedCostKRWPerPerson": 4500,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T08:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:10:00+09:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ten",
+      "title": "일반 추천 10건",
+      "status": 200,
+      "expect": "60분·1만 원, 포함 목록 생략. 첫 3개를 표시하고 나머지 7개를 추가 요청 없이 펼친다.",
+      "body": {
+        "places": [
+          {
+            "id": "mock-seongsu-cafe-001",
+            "name": "온기 커피룸",
+            "category": "카페",
+            "latitude": 37.544601,
+            "longitude": 127.055387,
+            "details": {
+              "priceKRWPerPerson": 4500,
+              "openingHoursText": "매일 08:00~20:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-cafe-001:rest:0",
+              "activityType": "rest",
+              "activityName": "음료 마시며 쉬기",
+              "rank": 1,
+              "reason": "실내에서 음료와 함께 쉴 수 있어요.",
+              "walkingDurationSeconds": 300,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1500,
+              "estimatedCostKRWPerPerson": 4500,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T08:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:40:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-gallery-003",
+            "name": "온기 아트룸",
+            "category": "전시장",
+            "latitude": 37.54436,
+            "longitude": 127.056635,
+            "details": {
+              "priceKRWPerPerson": 0,
+              "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-gallery-003:culture:0",
+              "activityType": "culture",
+              "activityName": "전시의 대표 작품 감상하기",
+              "rank": 2,
+              "reason": "무료로 즐길 수 있어요.",
+              "walkingDurationSeconds": 360,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1560,
+              "estimatedCostKRWPerPerson": 0,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T10:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:40:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-park-003",
+            "name": "온기 쉼터",
+            "category": "공원",
+            "latitude": 37.54453,
+            "longitude": 127.055244,
+            "details": {
+              "priceKRWPerPerson": 0,
+              "openingHoursText": "연중 24시간 개방"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-park-003:walk:0",
+              "activityType": "walk",
+              "activityName": "산책길 따라 걷기",
+              "rank": 3,
+              "reason": "무료로 즐길 수 있어요.",
+              "walkingDurationSeconds": 240,
+              "estimatedDurationSeconds": 900,
+              "totalDurationSeconds": 1140,
+              "estimatedCostKRWPerPerson": 0,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T00:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:45:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-cafe-002",
+            "name": "온기 로스터리",
+            "category": "카페",
+            "latitude": 37.545001,
+            "longitude": 127.055558,
+            "details": {
+              "priceKRWPerPerson": 5500,
+              "openingHoursText": "매일 10:00~22:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-cafe-002:rest:0",
+              "activityType": "rest",
+              "activityName": "바닐라 크림 라테 맛보기",
+              "rank": 4,
+              "reason": "예산 안에서 할 수 있어요.",
+              "walkingDurationSeconds": 360,
+              "estimatedDurationSeconds": 1500,
+              "totalDurationSeconds": 1860,
+              "estimatedCostKRWPerPerson": 5500,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T10:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:35:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-bookstore-004",
+            "name": "온기 책마루",
+            "category": "서점",
+            "latitude": 37.54395,
+            "longitude": 127.056207,
+            "details": {
+              "priceKRWPerPerson": 0,
+              "openingHoursText": "매일 13:00~21:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-bookstore-004:solo:0",
+              "activityType": "solo",
+              "activityName": "주제별로 새 책 살펴보기",
+              "rank": 5,
+              "reason": "무료로 즐길 수 있어요.",
+              "walkingDurationSeconds": 600,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1800,
+              "estimatedCostKRWPerPerson": 0,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T13:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:40:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-park-001",
+            "name": "온기 산책마당",
+            "category": "공원",
+            "latitude": 37.544288,
+            "longitude": 127.056447,
+            "details": {
+              "priceKRWPerPerson": 0,
+              "openingHoursText": "매일 06:00~22:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-park-001:walk:0",
+              "activityType": "walk",
+              "activityName": "산책길 따라 걷기",
+              "rank": 6,
+              "reason": "무료로 즐길 수 있어요.",
+              "walkingDurationSeconds": 360,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1560,
+              "estimatedCostKRWPerPerson": 0,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T06:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:40:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-cafe-003",
+            "name": "온기 티라운지",
+            "category": "카페",
+            "latitude": 37.544261,
+            "longitude": 127.055328,
+            "details": {
+              "priceKRWPerPerson": 7500,
+              "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-cafe-003:rest:0",
+              "activityType": "rest",
+              "activityName": "녹차와 쌀 디저트 맛보기",
+              "rank": 7,
+              "reason": "예산 안에서 할 수 있어요.",
+              "walkingDurationSeconds": 420,
+              "estimatedDurationSeconds": 900,
+              "totalDurationSeconds": 1320,
+              "estimatedCostKRWPerPerson": 7500,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T11:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:45:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-restaurant-001",
+            "name": "온기 식탁",
+            "category": "음식점",
+            "latitude": 37.544302,
+            "longitude": 127.055552,
+            "details": {
+              "priceKRWPerPerson": 10000,
+              "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-restaurant-001:food:0",
+              "activityType": "food",
+              "activityName": "간단히 식사하기",
+              "rank": 8,
+              "reason": "예산 안에서 할 수 있어요.",
+              "walkingDurationSeconds": 540,
+              "estimatedDurationSeconds": 1800,
+              "totalDurationSeconds": 2340,
+              "estimatedCostKRWPerPerson": 10000,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T11:30:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:30:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-popup-001",
+            "name": "온기 팝업룸",
+            "category": "팝업 공간",
+            "latitude": 37.544132,
+            "longitude": 127.055937,
+            "details": {
+              "priceKRWPerPerson": 0,
+              "openingHoursText": "매일 13:00~20:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-popup-001:culture:0",
+              "activityType": "culture",
+              "activityName": "팝업 전시품 둘러보기",
+              "rank": 9,
+              "reason": "무료로 즐길 수 있어요.",
+              "walkingDurationSeconds": 420,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1620,
+              "estimatedCostKRWPerPerson": 0,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T13:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:40:00+09:00"
+            }
+          },
+          {
+            "id": "mock-seongsu-bookstore-005",
+            "name": "온기 서가",
+            "category": "서점",
+            "latitude": 37.544004,
+            "longitude": 127.05664,
+            "details": {
+              "priceKRWPerPerson": 0,
+              "openingHoursText": "매일 11:00~20:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-bookstore-005:solo:0",
+              "activityType": "solo",
+              "activityName": "주제별로 새 책 살펴보기",
+              "rank": 10,
+              "reason": "무료로 즐길 수 있어요.",
+              "walkingDurationSeconds": 300,
+              "estimatedDurationSeconds": 1500,
+              "totalDurationSeconds": 1800,
+              "estimatedCostKRWPerPerson": 0,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T11:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:35:00+09:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "title": "정상 0건",
+      "status": 200,
+      "expect": "조건 수정과 제자리 활동을 보여준다. 빈 포함 목록도 같은 결과다.",
+      "body": {
+        "places": []
+      }
+    },
+    {
+      "id": "fallback",
+      "title": "AI 실패",
+      "status": 200,
+      "expect": "조건 기준 추천으로 연다. 이유가 없어도 활동을 선택할 수 있다.",
+      "body": {
+        "recommendationStatus": "unavailable",
+        "places": [
+          {
+            "id": "mock-seongsu-cafe-001",
+            "name": "온기 커피룸",
+            "category": "카페",
+            "latitude": 37.544601,
+            "longitude": 127.055387,
+            "details": {
+              "priceKRWPerPerson": 4500,
+              "openingHoursText": "매일 08:00~20:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-cafe-001:rest:0",
+              "activityType": "rest",
+              "activityName": "음료 마시며 쉬기",
+              "rank": 1,
+              "walkingDurationSeconds": 300,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1500,
+              "estimatedCostKRWPerPerson": 4500,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T08:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:10:00+09:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "partial",
+      "title": "일부 경로 미확인",
+      "status": 200,
+      "expect": "통과한 한 곳을 표시하고 일부 후보의 이동 시간을 확인하지 못했다고 안내한다.",
+      "body": {
+        "searchStatus": "walking_evaluation_incomplete",
+        "places": [
+          {
+            "id": "mock-seongsu-cafe-001",
+            "name": "온기 커피룸",
+            "category": "카페",
+            "latitude": 37.544601,
+            "longitude": 127.055387,
+            "details": {
+              "priceKRWPerPerson": 4500,
+              "openingHoursText": "매일 08:00~20:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-cafe-001:rest:0",
+              "activityType": "rest",
+              "activityName": "음료 마시며 쉬기",
+              "rank": 1,
+              "reason": "실내에서 음료와 함께 쉴 수 있어요.",
+              "walkingDurationSeconds": 300,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1500,
+              "estimatedCostKRWPerPerson": 4500,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T08:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:10:00+09:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "incomplete",
+      "title": "평가 미완료 0건",
+      "status": 200,
+      "expect": "시간 내 검사를 마치지 못했다. 정상 0건 안내 대신 같은 마감으로 재시도한다.",
+      "body": {
+        "searchStatus": "walking_evaluation_incomplete",
+        "places": []
+      }
+    },
+    {
+      "id": "partialFallback",
+      "title": "경로 일부 누락과 AI 실패",
+      "status": 200,
+      "expect": "일부 미확인과 조건 기준 추천을 함께 표시한다. 활동과 금액은 유지한다.",
+      "body": {
+        "searchStatus": "walking_evaluation_incomplete",
+        "recommendationStatus": "unavailable",
+        "places": [
+          {
+            "id": "mock-seongsu-cafe-001",
+            "name": "온기 커피룸",
+            "category": "카페",
+            "latitude": 37.544601,
+            "longitude": 127.055387,
+            "details": {
+              "priceKRWPerPerson": 4500,
+              "openingHoursText": "매일 08:00~20:00"
+            },
+            "recommendation": {
+              "activityID": "mock-seongsu-cafe-001:rest:0",
+              "activityType": "rest",
+              "activityName": "음료 마시며 쉬기",
+              "rank": 1,
+              "walkingDurationSeconds": 300,
+              "estimatedDurationSeconds": 1200,
+              "totalDurationSeconds": 1500,
+              "estimatedCostKRWPerPerson": 4500,
+              "calculatedAt": "2026-12-22T14:00:00+09:00",
+              "hoursVerified": true,
+              "earliestArrivalAt": "2026-12-22T08:00:00+09:00",
+              "latestArrivalAt": "2026-12-22T14:10:00+09:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "walkingError",
+      "title": "도보 검증 실패",
+      "status": 503,
+      "expect": "남은 마감 안에서 경로 조회를 다시 시도한다.",
+      "body": {
+        "error": {
+          "code": "walking_route_unavailable",
+          "message": "도보 시간을 확인하지 못했어요."
+        }
+      }
+    },
+    {
+      "id": "invalid",
+      "title": "잘못된 입력",
+      "status": 400,
+      "expect": "예를 들어 마감을 누락했다면 자동 재시도하지 않고 조건 입력을 연다.",
+      "body": {
+        "error": {
+          "code": "invalid_request",
+          "message": "검색 조건을 확인해 주세요."
+        }
+      }
+    },
+    {
+      "id": "dataError",
+      "title": "장소 데이터 조회 실패",
+      "status": 503,
+      "expect": "조건을 유지하고 다시 시도한다. 도보 오류와 문구를 구분한다.",
+      "body": {
+        "error": {
+          "code": "place_data_unavailable",
+          "message": "장소 데이터를 불러오지 못했어요."
+        }
+      }
+    }
+  ]
+}

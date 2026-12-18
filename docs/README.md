@@ -1,29 +1,25 @@
-# Routus 팀 공유 안내
+# Routus 개발 문서
 
-## 이번 구현 범위
+**2026.12.18 기준 · 12.21 통합본 고정 · 12.22 발표**
+기존 앱에서 남은 시간과 1인 예산을 기준으로 활동을 고르고, 원하는 경우 종료 알림까지 설정하는 흐름을 구현한다. 문서의 완료 기준은 검증할 목표다. 로그인·출시·실제 장소 수집은 제외한다.
 
-**로그인은 후속 구현 범위다.** 최신 시안에는 로그인 화면이 남아 있으며, 이번 구현에서는 앱 실행과 AI 추천 진입 시 로그인을 요구하지 않는다. 회원가입과 계정 연동도 후속 범위다. [로그인 구현 범위](specs/screens.md#후속-항목--로그인)
+## 먼저 읽을 문서
 
-## 구현 명세
+1. [통합 기획과 화면 체험](planning/routus-integrated-plan.html) · [사용자 흐름](planning/user-flow.md)에서 변경 목적과 사용 예시를 본다.
+2. [화면 구현 명세](specs/screens.md)는 화면·전환·복귀의 기준이다. [공통 구현 계약](specs/shared-contract.md)은 앱과 서버의 자료형·단위·상태를 정의한다.
+3. [5인 통합 기준](specs/integration.md)에서 파일 담당자·작업 순서·검증표를 확인한다. [구현 설계 HTML](specs/implementation-spec.html)에서 전체 구조를 한눈에 볼 수 있다.
+4. [응답 사례 JSON](specs/recommendation-cases.json)과 [상황별 화면 예시](planning/routus-integrated-plan.html#cases)로 같은 입력과 결과를 재현한다. [데모 배포와 검증](specs/backend-demo.md)은 기존 검증 기록과 신규 확인 절차를 구분한다.
 
-- [화면 동작 및 완료 기준](specs/screens.md)은 화면 전환, 탭 바, 검색·추천 시트, 길찾기 복귀를 구현할 때 기준으로 삼는다.
-- [구현 설계](specs/implementation-spec.html)에는 iOS 구조, 서버 연동, 작업 분담과 일정을 정리한다.
-- [담당자별 작업 스펙과 공통 구현 계약](specs/shared-contract.md)에서 담당자별 구현 작업, 선행 작업, 완료 기준과 공통 API·Swift 타입을 확인한다.
-- [백엔드 데모 배포와 검증](specs/backend-demo.md)에서 AWS 설정, iOS 연결, 로컬 테스트와 AWS 확인 절차를 확인한다.
-- [저장소 작업 규칙](../AGENTS.md)에서 Swift 스타일, 스토리보드 배치, Git 협업 규칙을 확인한다.
+## 담당별 개발 명세
 
-## 디자인
+- [백엔드·iOS 네트워크](specs/backend-ios-network.md)
+- [① 메인 지도·앱 통합](specs/main-map-integration.md)
+- [② 검색·지역·결과](specs/search-region-results.md)
+- [③ 추천·즐겨찾기·활동 기록](specs/recommendations-favorites.md)
+- [④ 상세·도보·알림](specs/place-detail-walking-route.md)
 
-- [전체 디자인 시안](design/app-preview.html)에서 앱 화면을 한눈에 확인한다.
-- [화면별 디자인 참고 자료](design/screen-reference.html)에서 개별 화면 이미지와 UI 요소를 확인한다. 화면 동작은 [화면 동작 및 완료 기준](specs/screens.md)을 따른다.
+## 참고 자료
 
-## 기획
-
-- [사용자 흐름](planning/user-flow.md)에서 초기 기획과 결정 배경을 확인한다.
-
-## 최신 화면 흐름 요약
-
-- 하단 탭은 지도·즐겨찾기·마이페이지다. 장소 검색, 추천 조건 입력, 장소 상세, 추천 상세의 전체 화면에서는 탭 바를 숨긴다.
-- `AI 추천`은 빠른 조건 입력 → 지도 위 추천 목록 → 추천 상세로 이어진다. `가까운 곳`은 조건 입력 없이 현재 위치를 기준으로 조회한다.
-- 검색·추천 목록은 지도 위 시트에 표시한다. 시트를 닫아도 마커는 남고, 지도 빈 곳을 탭하면 같은 목록을 다시 연다.
-- 즐겨찾기는 장소당 한 항목으로 저장하고 추천 활동이 있으면 함께 표시한다.
+- [프로젝트 작업 규칙](../AGENTS.md) · [도보 안내 자동화](../Tests/WalkingGuidance/README.md) · [경로 재생](../Tests/WalkingGuidance/Simulation/README.md) · [현장 검증](../Tests/WalkingGuidance/Field/README.md)
+- [기존 HTML 시안](design/app-preview.html) · [화면별 디자인 참고](design/screen-reference.html)는 시각 자료로 보존한다. 로그인·종전 추천 방식이 표시되어도 현재 화면 명세를 따른다.
+- [자투리 시간](planning/routus-integrated-plan.html#c7) · [대기 경험](planning/routus-integrated-plan.html#c8) · [가성비](planning/routus-integrated-plan.html#c11)는 통합 기획서에서 확인한다. 기존 제안의 반영 범위는 [원본 반영표](planning/routus-integrated-plan.html#c21)에 정리했다.

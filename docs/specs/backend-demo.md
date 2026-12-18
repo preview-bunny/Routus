@@ -1,11 +1,15 @@
 # 백엔드 데모 배포와 검증
 
+[발표 목표](backend-ios-network.md) · [요청·응답 계약](shared-contract.md#http-요청과-응답) · [통합 검증](integration.md)
+
+기존 환경을 유지하며 서버에서 이전 요청과 신규 요청을 함께 검증한 뒤 앱을 전환한다. 아래 배포 절차와 목표 응답은 실제 배포 완료 기록과 구분한다.
+
 ## 요청이 처리되는 순서
 
 1. iOS 또는 터미널에서 API Gateway의 `POST /places/search`로 요청을 보낸다. API Gateway는 앱이 HTTPS로 호출하는 진입 주소를 제공한다.
 2. Lambda가 실행된다. Lambda는 요청이 들어올 때 검색 코드를 실행하는 서비스다. 장소와 행사는 파일을 저장하는 S3에서 읽는다.
-3. 조건 검색은 서울 기준 영업시간과 행사 일정, 검색 거리와 예산을 검사한다. 후보가 남으면 기준 좌표의 날씨를 조회하고, 남은 시간을 선택했다면 카카오의 편도 도보 예상 시간과 현장 활동 시간을 합산해 시간 조건을 적용한다.
-4. 최종 후보가 있으면 Gemini에 최대 20곳을 전달해 활동과 이유를 붙인다. 후보가 없으면 Gemini 호출을 생략하고 도보 조회 결과에 따라 빈 목록 또는 오류를 반환한다. 검색 규칙과 요청 필드는 [백엔드 작업 스펙](backend-ios-network.md)과 [공통 구현 계약](shared-contract.md#http-요청과-응답)을 참고한다.
+3. 신규 조건 추천은 원본 가상 장소 330곳에 포함·제외 목록과 가격·거리·영업·활동을 적용한다. 도보는 최대 24곳을 검사한다. 도착·종료와 마감을 초 단위로 판정한다.
+4. 가능한 활동을 가진 최대 20곳에서 Gemini가 장소당 하나씩 최대 10곳을 고른다. 후보가 없으면 AI 호출을 생략한다. 생성 실패 시 검증 활동을 유지하고 이유만 생략한다.
 
 ## 1. S3 데이터 올리기
 
@@ -43,6 +47,32 @@ python3 -m backend.validate_demo_data
 3. **코드** 탭에서 [Lambda 코드](../../backend/lambda_function.py)를 반영하고 **Deploy**를 누른다. API Gateway의 HTTP API에서 `POST /places/search`가 해당 함수에 연결돼 있는지 확인한다. `$default` 스테이지를 사용하면 호출 주소에 스테이지 이름 없이 `/places/search`를 붙인다.
 
 ## 3. 터미널에서 AWS 응답 확인
+
+### 신규 조건 요청 확인
+
+서버에 신규 분기가 반영된 뒤 저장소 루트에서 실행한다. 아래 주소는 실제 데모 주소로 바꾼다. 고정 예시의 마감을 현재 서울 시각 기준으로 바꾸고 일반 추천을 확인한다. 저장한 장소 한 곳만 확인할 때는 `includedPlaceIDs`를 제거하는 줄을 뺀다.
+
+```bash
+routus_demo_endpoint='https://<API-ID>.execute-api.<REGION>.amazonaws.com/places/search'
+python3 - <<'PYREQUEST' | curl -sS --max-time 28 -w '\nHTTP %{http_code} / %{time_total}s\n' "$routus_demo_endpoint" -H 'Content-Type: application/json' --data-binary @-
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import json
+
+payload = json.loads(Path('docs/specs/recommendation-cases.json').read_text())['savedRequest']
+prefs = payload['recommendationPreferences']
+prefs.pop('includedPlaceIDs')
+prefs.pop('preferredActivityTypes')
+now = datetime.now(ZoneInfo('Asia/Seoul')).replace(microsecond=0)
+prefs['deadline'] = (now + timedelta(minutes=prefs['availableMinutes'])).isoformat()
+print(json.dumps(payload))
+PYREQUEST
+```
+
+현재 시간과 경로에 따라 건수가 달라진다. 응답의 각 활동에서 도보 + 현장 = 총 초, 마감·입장 한도, 비용과 순위, 장소 중복 여부를 확인한다. 강제 실패와 고정 사례는 서버 호출 없이 [공통 응답 10종](integration.md#공통-응답-사례)으로 대조한다.
+
+### 이전 요청 호환과 과거 실측
 
 `routus_demo_endpoint`를 API Gateway의 전체 검색 주소로 바꾼 뒤 저장소 루트에서 실행한다. 성수역을 기준으로 500m 안에 있는 가상 장소를 한 곳씩 검색한다.
 
@@ -88,13 +118,15 @@ Lambda의 **모니터링** 탭에서 CloudWatch 로그를 열고 요청 시각�
 
 - `recommendation_context`에서 `localTime`, `weekday`, `isRaining`을 확인한다. 후보가 남아 Gemini 호출로 이어진 조건 검색에서 기록된다.
 - `weather_unavailable`은 날씨를 확인하지 못해 나머지 조건으로 검색을 이어간 경우다.
-- `gemini_http_response`에서 `finishReason`으로 Gemini가 응답을 끝낸 이유를 확인한다. Lambda는 `STOP`으로 끝났고 모든 후보의 추천이 들어 있는 응답을 사용한다.
+- 신규 요청은 Gemini가 보낸 모든 항목의 조합·순서·중복을 검사하고 유효한 최대 10건만 남긴다. 모델에 보낸 전체 후보 수와 같을 필요는 없다.
 - Gemini가 첫 호출에서 HTTP 503을 반환하면 0.5초 기다린 뒤 같은 후보로 한 번만 재시도한다. 두 호출은 최대 12초의 공통 시간 한도를 사용하며 Lambda의 남은 실행 시간에서 응답용 1초를 확보한다. 대기 후 실행 시간이 5초 이상 남는 경우에만 재시도한다.
 - `gemini_retry`와 각 Gemini HTTP 로그의 `attempt`로 재시도 결과를 확인한다. 시간이 부족해 재시도하지 못하면 `gemini_retry_skipped`가 기록된다.
-- 첫 호출과 재시도가 모두 `503`이면 `recommendation_fallback`이 기록된다. 조건을 통과한 장소는 `200`으로 반환하며 `recommendationStatus`는 `unavailable`이다. 앱에서 추천 안내와 함께 장소 목록이 표시되고, 장소를 선택하면 일반 상세가 열린다.
+- 기존 요청에서 두 번의 503 이후 일반 장소만 표시하던 결과를 회귀 검사한다. 신규 요청의 생성 실패는 `recommendationStatus = unavailable`과 수치가 담긴 추천 객체로 표시한다. `reason`만 생략한다.
 - `completed`의 `placeCount`는 추천을 붙인 장소 수다. S3나 추천 처리 중 오류가 발생하면 [API 오류 코드](shared-contract.md#http-요청과-응답)를 함께 확인한다.
 
 ### 성수역 30분 조건 검색의 단계별 로그 확인
+
+아래는 **이전 요청**의 비교 명령이다. 신규 단계는 위의 신규 요청을 사용한다.
 
 키워드 없이 성수역 반경 500m를 검색한다. 데모 장소가 영업 중일 때 실행하면 도보 조회와 Gemini 로그를 함께 확인하기 쉽다.
 
@@ -113,7 +145,7 @@ CloudWatch에서 같은 `lambdaRequestID`의 `search_stage` 로그를 찾는다.
 | `kakao_walking` | 입력은 도보 조회 전 후보 수, 출력은 도보·활동 시간 조건을 통과한 수다. `kakaoRequestCount`는 실제 카카오 호출 수(성공·실패 포함), `routeCacheHitCount`는 저장한 도보 시간을 재사용한 수다. `routeResolvedCount`는 신규 조회와 재사용으로 도보 시간을 확인한 수다. `sameLocationCount`는 출발점과 장소가 같아 도보 시간이 0초인 경우, `routeFailedCount`는 조회에 실패한 수다. `overTimeCount`는 시간 초과, `notEvaluatedCount`는 조회 한도나 시간 예산 등으로 평가를 건너뛴 수다. |
 | `gemini` | 입력은 Gemini에 보낸 후보 수, 출력은 검증을 통과한 추천 수다. 실패 시 상태와 기존 종료 사유 로그를 함께 확인한다. |
 
-추천 입력 변경 전후를 비교할 때는 위 요청을 같은 조건으로 순차 실행한다. `gemini` 단계에서 입력과 출력이 모두 20곳이고 상태가 `ok`인 요청끼리 `elapsedMs`를 비교한다. Gemini 응답 로그의 `attempt`와 Lambda `REPORT`의 `Init Duration`도 확인하면 재시도나 새 실행 환경의 영향을 구분할 수 있다. 추천 이유는 한 문장, 40자 이내를 요청하며 출력 토큰 한도는 4,096을 사용한다.
+신규 요청은 같은 조건과 실행 환경끼리 단계별 `elapsedMs`를 비교한다. 검증된 장소 최대 20곳과 실제 응답 최대 10곳을 별도 기록한다. `attempt`, `Init Duration`으로 재시도와 새 실행 환경을 구분한다.
 
 도보 시간 재사용은 위 요청을 5분 안에 여러 번 순차 실행해서 확인한다. CloudWatch **Logs Insights**에서 Lambda 로그 그룹을 선택한 뒤 아래 쿼리를 실행한다.
 
@@ -136,8 +168,8 @@ fields @timestamp, @logStream, lambdaRequestID, elapsedMs, candidateCountOut,
 ## 5. iOS 시뮬레이터에서 확인
 
 1. Xcode에서 **Product → Scheme → Edit Scheme → Run → Arguments**를 연다. **Environment Variables**의 `ROUTUS_PLACE_SEARCH_ENDPOINT`에 API Gateway의 전체 HTTPS `/places/search` 주소를 넣는다.
-2. 시뮬레이터에서 앱을 실행하고 **지역 직접 선택**에서 성수역을 선택한다. **AI 추천**에서 남은 시간과 활동 종류를 고르고 결과 목록과 추천 상세를 확인한다.
-3. 조건에 맞는 장소가 0건이면 **조건에 맞는 장소가 없어요**와 **조건 수정**을 표시한다. 도보 조회에 실패해 결과가 없으면 **도보 시간을 확인하지 못했어요**와 **다시 시도**를 표시한다. 조회 오류 없이 한도나 시간 제한 때문에 미평가 후보가 남으면 **확인한 장소 중에는 조건에 맞는 곳이 없어요**와 **조건 수정**을 표시한다.
+2. 직접 선택에서 성수역을 지정하고 30분·5천 원으로 제출한다. 목록과 마커·상세의 시간·금액·활동 ID가 일치해야 한다. 더보기에서 신규 호출이 없어야 한다.
+3. 정상 0건과 미완료 0건, 경로 실패, AI 실패와 일부 미확인 중첩을 구분한다. 마감이 지나면 재시도 대신 시간 재설정을 연다. 실기기 권한·예약·완료 검증은 [통합 검증표](integration.md#통합-검증표)를 사용한다.
 
 ## 6. AWS 없이 백엔드 자동 테스트 실행
 
@@ -151,3 +183,5 @@ PYTHONDONTWRITEBYTECODE=1 "$routus_test_env/bin/python" -m unittest discover -s 
 ```
 
 테스트는 행사 기간과 입장 마감, 장소 영업시간, 비 올 때 실내 우선, 날씨 조회 실패, 후보 0건, 도보와 활동의 합산, 활동 대안 유지, 도보 조회 상한을 검증한다.
+
+기존 테스트 통과만으로 신규 계약이 검증되지는 않는다. 서버 테스트에 신규 필드·시간 경계·포함과 제외 우선순위·부분 성공·생성 실패·기존 형식 호환 사례를 추가하고 실행 결과를 별도로 남긴다.

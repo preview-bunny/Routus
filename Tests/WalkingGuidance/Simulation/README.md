@@ -1,5 +1,9 @@
 # 도보 안내 통합 검증
 
+## 12월 발표용 추가 시나리오
+
+[공통 응답](../../../docs/specs/recommendation-cases.json)은 고정 시각으로 사용한다. 14:05 출발·14:45 마감·현장 30분에서 도보 5분을 12분으로 변경하면 초과로 거절하고, 같은 출발 시각에 7분으로 바꿔 동의하면 종료를 14:42로 갱신한다. 위치 재생과 도착 감지는 활동을 자동 완료하지 않는다. 아래 경로 검사 외에 [통합 검증표](../../../docs/specs/integration.md#통합-검증표)를 별도로 실행한다.
+
 ## 앱에서 선택한 경로 재생하기
 
 1. Xcode에서 Debug 설정으로 iPhone 시뮬레이터를 실행하고 위치 권한을 허용한다.
@@ -47,7 +51,7 @@ Xcode에서 테스트 전용 iOS 26 이상 iPhone 시뮬레이터를 부팅한�
 
 ```bash
 xcrun simctl list devices booted
-bash Tests/WalkingGuidance/Simulation/run.sh <UDID>
+bash Tests/WalkingGuidance/Simulation/run.sh "<UDID>"
 ```
 
 실행 전 `<UDID>`를 실제 식별자로 바꾼다. 이 스크립트는 해당 기기의 모의 위치를
