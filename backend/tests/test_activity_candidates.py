@@ -171,3 +171,85 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(options[0]["latestArrivalAt"], "2026-12-22T14:05:00+09:00")
         self.assertEqual(options[0]["eventTitle"], "특별전")
         self.assertFalse(api.eligible_activities(candidate, 301, NOW, NOW + timedelta(hours=1)))
+
+
+class WalkingEvaluationTests(unittest.TestCase):
+    def evaluate(self, places, times, **preferences):
+        search = api.parse_activity_search(request(**preferences), NOW)
+        matches = api.activity_candidates(search, places, [])
+
+        def route(origin, place, api_key, deadline):
+            return times[place["id"]]
+
+        with patch.object(api, "walking_time_seconds", side_effect=route) as walking:
+            result = api.evaluate_activity_candidates(search, matches, "test")
+        self.assertLessEqual(walking.call_count, 24)
+        return result
+
+    def test_cap_preserves_nearest_order_and_all_valid_activities(self):
+        places = [venue(f"{n:02}", durations=(25, 26, 15)) for n in reversed(range(30))]
+        places[0]["latitude"] += 0.0001
+        places[-1]["latitude"] += 0.001
+        times = {p["id"]: (300, "resolved") for p in places}
+        result = self.evaluate(places, times)
+        self.assertEqual([c.place["id"] for c in result.candidates], [f"{n:02}" for n in range(1, 21)])
+        self.assertEqual([a["totalDurationSeconds"] for a in result.candidates[0].activities], [1800, 1200])
+        self.assertEqual(result.counts["kakaoRequestCount"], 24)
+        self.assertEqual(result.counts["overTimeCount"], 0)
+        self.assertFalse(result.incomplete)
+        self.assertFalse(result.walking_unavailable)
+
+    def test_failure_has_priority_over_skipped_and_over_time(self):
+        places = [venue(str(n)) for n in range(25)]
+        times = {p["id"]: (601, "resolved") for p in places}
+        limited = self.evaluate(places, times)
+        self.assertEqual(limited.candidates, [])
+        self.assertTrue(limited.incomplete)
+        self.assertFalse(limited.walking_unavailable)
+        times["0"] = (None, "failed")
+        failed = self.evaluate(places, times)
+        self.assertTrue(failed.walking_unavailable)
+        self.assertFalse(failed.incomplete)
+        times["1"] = (600, "cached")
+        partial = self.evaluate(places, times)
+        self.assertTrue(partial.incomplete)
+        self.assertFalse(partial.walking_unavailable)
+        self.assertEqual(partial.counts["routeCacheHitCount"], 1)
+        self.assertEqual(len(partial.candidates), 1)
+
+    def test_cached_walk_rechecks_deadline_and_preserves_true_empty(self):
+        places = [venue()]
+        times = {"a": (600, "cached")}
+        self.assertEqual(len(self.evaluate(places, times).candidates), 1)
+        empty = self.evaluate(places, times, deadline="2026-12-22T14:29:59+09:00")
+        self.assertFalse(empty.candidates)
+        self.assertFalse(empty.incomplete)
+        self.assertFalse(empty.walking_unavailable)
+        self.assertEqual(empty.counts["kakaoRequestCount"], 0)
+
+    def test_expired_or_empty_scope_skips_routes(self):
+        for fields in ({"deadline": NOW.isoformat()}, {"includedPlaceIDs": []}):
+            result = self.evaluate([venue()], {}, **fields)
+            self.assertFalse(result.candidates)
+            self.assertFalse(result.incomplete)
+            self.assertEqual(result.counts["kakaoRequestCount"], 0)
+
+    def test_saved_demo_request_through_route_cache(self):
+        root = Path(__file__).resolve().parents[2]
+        example = json.loads((root / "docs/specs/recommendation-cases.json").read_text())
+        data = json.loads((root / "backend/data/places.json").read_text())
+        search = api.parse_activity_search(example["savedRequest"], NOW)
+        matches = api.activity_candidates(search, data["places"], data["events"])
+        response = {"status": "OK", "route": {"properties": {"totalTime": 300}}}
+        with patch.dict(api.walking_route_cache, clear=True), patch.object(api, "urlopen") as upstream:
+            upstream.return_value = io.StringIO(json.dumps(response))
+            first = api.evaluate_activity_candidates(search, matches, "test")
+            second = api.evaluate_activity_candidates(search, matches, "test")
+            upstream.assert_called_once()
+        self.assertEqual(first.counts["kakaoRequestCount"], 1)
+        self.assertEqual(second.counts["routeCacheHitCount"], 1)
+        self.assertEqual(first.candidates, second.candidates)
+        self.assertEqual(len(first.candidates), 1)
+        expected = example["cases"][0]["body"]["places"][0]["recommendation"]
+        self.assertEqual(first.candidates[0].activities,
+                         [{k: v for k, v in expected.items() if k not in ("reason", "rank")}])

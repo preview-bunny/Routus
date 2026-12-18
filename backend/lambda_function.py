@@ -5,7 +5,7 @@ import re
 from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from http.client import HTTPException
@@ -604,9 +604,9 @@ def admission_windows(candidate, arrival):
 
 def eligible_activities(candidate, walking_seconds, departure, deadline):
     """편도 이동 후 같은 영업 구간 안에서 끝낼 수 있는 모든 활동을 반환합니다."""
-    arrival = departure + timedelta(seconds=walking_seconds)
-    if arrival >= deadline:
+    if walking_seconds >= (deadline - departure).total_seconds():
         return []
+    arrival = departure + timedelta(seconds=walking_seconds)
     windows = admission_windows(candidate, arrival)
     eligible = []
     for activity in candidate.activities:
@@ -688,47 +688,100 @@ def prioritize_matches(matches, options_by_place, activity_types, is_raining):
     ))
 
 
-def match_available_time(matches, options_by_place, origin, limit_seconds, activity_types, api_key):
-    candidate_count = len(matches)
-    matches = matches[:WALKING_ROUTE_LIMIT]
+def walking_batches(places, origin, api_key):
+    """요청당 한도와 전체 시간 예산을 공유하고, 원래 순서대로 도보 결과를 돌려줍니다."""
     deadline = monotonic() + WALKING_ROUTE_BUDGET_SECONDS
-    accepted = []
-    planned = {}
-    outcomes = Counter()
     with ThreadPoolExecutor(max_workers=WALKING_ROUTE_WORKERS) as executor:
-        for start in range(0, len(matches), WALKING_ROUTE_WORKERS):
-            if monotonic() >= deadline or len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+        for start in range(0, len(places), WALKING_ROUTE_WORKERS):
+            if monotonic() >= deadline:
                 break
-            batch = matches[start:start + WALKING_ROUTE_WORKERS]
+            batch = places[start:start + WALKING_ROUTE_WORKERS]
             times = executor.map(
-                lambda match: walking_time_seconds(origin, match[1], api_key, deadline), batch
+                lambda place: walking_time_seconds(origin, place, api_key, deadline), batch
             )
-            for match, (travel_seconds, outcome) in zip(batch, times):
-                outcomes[outcome] += 1
-                if travel_seconds is None:
-                    continue
-                place_id = match[1]["id"]
-                eligible = [
-                    activity for activity in options_by_place[place_id]
-                    if limit_seconds is None
-                    or travel_seconds + activity["durationMinutes"] * 60 <= limit_seconds
-                ]
-                if not eligible:
-                    continue
-                activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
-                planned[place_id] = {**activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60}
-                accepted.append(match)
+            yield start, list(times)
+
+
+def walking_counts(outcomes, candidate_count, eligible_count):
     resolved_count = outcomes["resolved"] + outcomes["cached"]
     evaluated_count = resolved_count + outcomes["same_location"] + outcomes["failed"]
-    return accepted, planned, {
+    return {
         "routeFailedCount": outcomes["failed"],
         "routeResolvedCount": resolved_count,
         "routeCacheHitCount": outcomes["cached"],
         "kakaoRequestCount": outcomes["resolved"] + outcomes["failed"],
         "sameLocationCount": outcomes["same_location"],
         "notEvaluatedCount": candidate_count - evaluated_count,
-        "overTimeCount": resolved_count + outcomes["same_location"] - len(accepted),
+        "overTimeCount": resolved_count + outcomes["same_location"] - eligible_count,
     }
+
+
+def match_available_time(matches, options_by_place, origin, limit_seconds, activity_types, api_key):
+    accepted = []
+    planned = {}
+    outcomes = Counter()
+    places = [place for _, place in matches[:WALKING_ROUTE_LIMIT]]
+    for start, times in walking_batches(places, origin, api_key):
+        for index, (travel_seconds, outcome) in enumerate(times, start):
+            match = matches[index]
+            outcomes[outcome] += 1
+            if travel_seconds is None:
+                continue
+            place_id = match[1]["id"]
+            eligible = [
+                activity for activity in options_by_place[place_id]
+                if limit_seconds is None
+                or travel_seconds + activity["durationMinutes"] * 60 <= limit_seconds
+            ]
+            if not eligible:
+                continue
+            activity = next((item for item in eligible if item["type"] in activity_types), eligible[0])
+            planned[place_id] = {
+                **activity, "totalSeconds": travel_seconds + activity["durationMinutes"] * 60,
+            }
+            accepted.append(match)
+        if len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+            break
+    return accepted, planned, walking_counts(outcomes, len(matches), len(accepted))
+
+
+@dataclass
+class ActivityEvaluation:
+    """추천 순위 선정 전의 검증 결과와 도보 단계 집계입니다."""
+    candidates: list
+    counts: dict
+
+    @property
+    def walking_unavailable(self):
+        return not self.candidates and self.counts["routeFailedCount"] > 0
+
+    @property
+    def incomplete(self):
+        if self.walking_unavailable or len(self.candidates) == MAX_RECOMMENDATION_CANDIDATES:
+            return False
+        return bool(self.counts["routeFailedCount"] or self.counts["notEvaluatedCount"])
+
+
+def evaluate_activity_candidates(search, candidates, api_key):
+    """거리순 후보 중 도보와 영업 조건을 통과한 장소별 활동을 모두 남깁니다."""
+    accepted = []
+    outcomes = Counter()
+    places = [candidate.place for candidate in candidates[:WALKING_ROUTE_LIMIT]]
+    for start, times in walking_batches(places, search.origin, api_key):
+        for index, (seconds, outcome) in enumerate(times, start):
+            outcomes[outcome] += 1
+            if seconds is None:
+                continue
+            candidate = candidates[index]
+            options = eligible_activities(candidate, seconds, search.requested_at, search.deadline)
+            if options:
+                accepted.append(replace(candidate, activities=options))
+        if len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+            break
+
+    # 마지막 병렬 묶음에서 20곳을 넘어도 실제 통과한 곳을 시간 초과로 집계하지 않습니다.
+    counts = walking_counts(outcomes, len(candidates), len(accepted))
+    return ActivityEvaluation(accepted[:MAX_RECOMMENDATION_CANDIDATES], counts)
 
 
 class RecommendationError(Exception):
