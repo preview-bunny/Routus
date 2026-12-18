@@ -5,9 +5,12 @@ build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 
 xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
-  Shared/Extensions/GeoMath.swift Shared/PlaceSearchModels.swift \
+  Services/URLSessionPlaceSearchService.swift Shared/Extensions/GeoMath.swift Shared/PlaceSearchModels.swift \
   Shared/Models/PlaceModels.swift Shared/Services/ServiceProtocols.swift \
-  Features/RecommendationsFavorites/Activity/{ActivityCompletion,MonthlySummary}.swift \
+  Features/RecommendationsFavorites/Activity/*.swift \
+  Features/RecommendationsFavorites/Data/SamplePlaceSearchService.swift \
+  Features/RecommendationsFavorites/Resources/PlaceCategoryGroup.swift \
+  Features/RecommendationsFavorites/Recommendations/QuickSearchConditionsViewModel.swift \
   Features/RecommendationsFavorites/Data/{CoreDataFavoritesStore,FavoritesEditingStore}.swift \
   ../../Tests/RecommendationsFavorites/*.swift -o "$build/checks"
 "$build/checks" "$build"

@@ -31,7 +31,7 @@ enum FavoritesChecks {
   /// 앱 저장소와 격리된 데이터베이스를 사용해 저장 순서와 재실행 후 복원을 검사한다.
   ///
   /// - Throws: 임시 데이터베이스를 열거나 읽고 쓸 수 없을 때 발생한다.
-  static func main() throws {
+  static func main() async throws {
     /// 테스트 실행 스크립트가 매번 새로 만든 디렉터리의 파일이다.
     let url = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("test.sqlite")
     /// 추천 활동이 없는 일반 검색 결과다.
@@ -72,5 +72,7 @@ enum FavoritesChecks {
     precondition(!stillSaved && remaining.isEmpty)
     print("즐겨찾기 저장·활동 교체·재열기·해제 검사 통과")
     self.checkMonthlySummary()
+    try await self.checkConditions()
+    try self.checkActivityStore(in: url.deletingLastPathComponent())
   }
 }
