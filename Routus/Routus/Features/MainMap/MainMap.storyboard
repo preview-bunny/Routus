@@ -411,17 +411,11 @@
 </connections>
 </button>
 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="1Hb-cQ-EWN" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-
-<fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
-<state key="normal" title="안내 종료">
-<color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-</state>
-<buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" title="안내 종료">
+<rect key="frame" x="0.0" y="0.0" width="100" height="46"/>
+<buttonConfiguration key="configuration" style="plain" cornerStyle="large" title="안내 종료">
     <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-    <color key="baseBackgroundColor" name="BrandGreen"/>
+    <color key="baseBackgroundColor" name="RoutusAccent"/>
 </buttonConfiguration>
-
 <accessibility key="accessibilityConfiguration" label="안내 종료"/>
 <connections>
 <action selector="routeEndDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="Vvu-q6-ZoP"/>
@@ -429,7 +423,7 @@
 </button>
 </subviews>
 <constraints>
-<constraint firstItem="0EK-iX-spw" firstAttribute="height" constant="48" id="ijn-qM-HeU"/>
+<constraint firstItem="0EK-iX-spw" firstAttribute="height" constant="46" id="ijn-qM-HeU"/>
 </constraints>
 </stackView>
 </subviews>
@@ -634,6 +628,7 @@
 <namedColor name="CardLightGreen"><color red="0.91" green="0.937" blue="0.796" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <namedColor name="CardPaper"><color red="1.0" green="0.992" blue="0.965" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <namedColor name="ChipBackground"><color red="0.941" green="0.929" blue="0.878" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="RoutusAccent"><color red="0.28" green="0.44" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <systemColor name="systemBackgroundColor"><color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/></systemColor>
 </resources>
 </document>
