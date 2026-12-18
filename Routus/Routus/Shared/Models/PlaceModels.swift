@@ -89,6 +89,42 @@ nonisolated struct DrivingDetails: Equatable, Sendable {
   }
 }
 
+/// 대중교통 후보 한 개에 포함된 환승, 요금과 이동 단계다.
+nonisolated struct TransitDetails: Equatable, Sendable {
+  /// 대중교통 환승 횟수다.
+  let transfers: Int
+  /// 노선별 요금 범위(원)다. 단일 요금은 양 끝이 같다.
+  let fare: ClosedRange<Int>?
+  /// 출발부터 도착까지의 단계 목록이다.
+  let steps: [Step]
+
+  /// 버스, 지하철 또는 도보로 이동하는 한 구간이다.
+  struct Step: Equatable, Sendable {
+    /// 이동 수단이다.
+    let kind: Kind
+    /// 승하차나 환승을 설명하는 원문이다.
+    let guidance: String
+    /// 구간 거리(미터)다.
+    let distance: Int
+    /// 구간 시간(초)이다.
+    let time: Int
+    /// 경유 정류장 또는 역 이름이다.
+    let stops: [String]
+    /// 이용할 수 있는 노선명이다.
+    let vehicles: [String]
+  }
+
+  /// 대중교통 응답의 이동 수단 코드다.
+  enum Kind: String, Sendable {
+    /// 버스 탑승이다.
+    case bus = "BUS"
+    /// 지하철 탑승이다.
+    case subway = "SUBWAY"
+    /// 도보 이동이다.
+    case walking = "WALKING"
+  }
+}
+
 /// 이동 경로의 좌표, 거리, 예상 소요 시간이다.
 nonisolated struct WalkingRoute: Equatable, Sendable {
   /// 경로선을 이루는 좌표 목록.
@@ -101,6 +137,8 @@ nonisolated struct WalkingRoute: Equatable, Sendable {
   var guidanceByIndex: [Int: String] = [:]
   /// 자동차 경로에만 포함되는 추가 정보다.
   var driving: DrivingDetails? = nil
+  /// 대중교통 경로에서만 제공되는 노선과 요금 정보다.
+  var transit: TransitDetails? = nil
 }
 
 // MARK: - PlaceSearchRequest 보조

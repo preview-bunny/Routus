@@ -316,3 +316,36 @@ extension Checks {
     try check(model.places.isEmpty && model.searchState == .idle, "검색 결과 잔존")
   }
 }
+
+/// 자전거 경로가 출발 핀을 다시 지나면서 생기는 선 겹침을 검증한다.
+extension Checks {
+  /// 성수역에서 온기 산책마당으로 향하는 앞부분만 보정하고 우회 경로는 보존한다.
+  ///
+  /// - Throws: 출발 핀 뒤로 실선이 남거나 실제 회전 지점이 잘리면 실패한다.
+  static func checkBicycleDeparture() throws {
+    /// 출발점 서쪽에 있는 도로 시작점이다.
+    let behind = Coordinate(latitude: 37.54472723, longitude: 127.05511038)
+    /// 첫 번째 짧은 자전거 도로의 경계다.
+    let joint = Coordinate(latitude: 37.54472956, longitude: 127.05516762)
+    /// 출발 핀을 다시 지나 동쪽에서 회전하는 지점이다.
+    let turn = Coordinate(latitude: 37.54436935, longitude: 127.05638791)
+    /// 실제 경로 끝점이다.
+    let last = Coordinate(latitude: 37.5443274, longitude: 127.05646493)
+    /// 지도에 전달할 자전거 표시선이다.
+    var path = MapRoutePath(
+      origin: MapCamera.defaultCenter,
+      destination: Coordinate(latitude: 37.544288, longitude: 127.056447),
+      points: [behind, joint, turn, last],
+      mode: .bicycle
+    )
+    try check(path.displayPoints == [path.origin, turn, last], "출발 핀 뒤의 실선 제거")
+    try check(path.connections == [[last, path.destination]], "겹치는 출발 점선")
+    try check(path.points?.first == behind, "응답 원본 보존")
+
+    /// 출발 핀에 도달하기 전에 남쪽으로 꺾는 별도 도로다.
+    let corner = Coordinate(latitude: 37.54426, longitude: 127.05494)
+    path.points = [behind, joint, corner, last]
+    try check(path.displayPoints == path.points, "교차로에서 실제 우회 경로 잘림")
+    try check(path.connections.first == [path.origin, behind], "별도 진입 구간 누락")
+  }
+}

@@ -31,7 +31,7 @@ struct WalkingViewport {
   ///   - bottom: 하단 안내창과 마커 여백(포인트)이다.
   ///   - side: 양쪽 핀과 화면 가장자리 사이에 확보할 폭(포인트)이다.
   ///   - controlsWidth: 화면 오른쪽 지도 버튼에 추가로 필요한 폭(포인트)이다.
-  ///   - isDriving: 차량의 실제 도로 좌표를 모두 포함할지 나타낸다.
+  ///   - mode: 지도에 그릴 선의 범위를 결정하는 이동 수단이다.
   init(
     origin: Coordinate,
     destination: Coordinate,
@@ -41,14 +41,14 @@ struct WalkingViewport {
     bottom: Double,
     side: Double,
     controlsWidth: Double = 0,
-    isDriving: Bool = false
+    mode: RouteTransportMode = .walking
   ) {
     self.size = size
     self.route = MapRoutePath(
       origin: origin,
       destination: destination,
       points: points,
-      isDriving: isDriving
+      mode: mode
     )
 
     /// 핀 사이의 직선거리를 기준으로 표시 배율을 선택한다.
@@ -132,7 +132,7 @@ struct WalkingViewport {
       bottom: self.margins.bottom,
       side: self.margins.side,
       controlsWidth: self.margins.controls,
-      isDriving: self.route.isDriving
+      mode: self.route.mode
     )
   }
 }

@@ -40,7 +40,7 @@ extension Checks {
       origin: self.start,
       destination: self.responseEnd,
       points: route.coordinates,
-      isDriving: true
+      mode: .driving
     )
     try check(path.displayPoints == route.coordinates && path.connections.isEmpty, "도로 보존")
 
@@ -53,7 +53,7 @@ extension Checks {
       top: 64,
       bottom: 110,
       side: 48,
-      isDriving: true
+      mode: .driving
     ).resized(to: CGSize(width: 320, height: 500))
     /// 표시 범위의 남서쪽 모서리다.
     let lower = viewport.bounds[0]

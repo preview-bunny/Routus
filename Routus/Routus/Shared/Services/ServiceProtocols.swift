@@ -11,6 +11,8 @@ nonisolated enum RouteTransportMode: Int {
   case bicycle
   /// 차량이 통행할 수 있는 도로를 따라가는 자동차 경로다.
   case driving
+  /// 버스와 지하철, 도보 환승을 포함하는 대중교통 경로다.
+  case transit
 
   /// 경로 요약과 오류 메시지에 표시할 이동 수단 이름이다.
   var title: String {
@@ -18,12 +20,25 @@ nonisolated enum RouteTransportMode: Int {
     case .walking: return "도보"
     case .bicycle: return "자전거"
     case .driving: return "자동차"
+    case .transit: return "대중교통"
     }
   }
 }
 
-/// 이동 수단별 응답을 공통 경로로 변환하는 경로 조회 계약이다.
-nonisolated protocol WalkingRouteService: Sendable {
+/// 한 번의 요청으로 비교 가능한 경로 목록을 가져온다.
+nonisolated protocol RouteOptionsService: Sendable {
+  /// 두 지점 사이의 경로 후보를 조회한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 출발 좌표다.
+  ///   - destination: 도착 좌표다.
+  /// - Returns: 제공자가 추천한 순서의 경로 목록이다.
+  /// - Throws: 경로를 구할 수 없거나 요청이 실패한 경우 오류를 전달한다.
+  func routes(from origin: Coordinate, to destination: Coordinate) async throws -> [WalkingRoute]
+}
+
+/// 한 개의 경로를 반환하는 이동 수단의 조회 계약이다.
+nonisolated protocol WalkingRouteService: RouteOptionsService {
   /// 두 지점 사이의 경로를 조회한다.
   ///
   /// - Parameters:
@@ -32,6 +47,23 @@ nonisolated protocol WalkingRouteService: Sendable {
   /// - Returns: 조회한 이동 경로.
   /// - Throws: 요청이 실패하거나 경로가 없으면 `ServiceError`.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute
+}
+
+/// 단일 경로 서비스도 같은 미리보기에서 사용할 수 있게 한다.
+extension WalkingRouteService {
+  /// 조회한 경로를 한 개의 후보로 반환한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 출발 좌표다.
+  ///   - destination: 도착 좌표다.
+  /// - Returns: 조회한 경로 하나를 담은 배열이다.
+  /// - Throws: 기존 서비스에서 발생한 오류를 전달한다.
+  nonisolated func routes(
+    from origin: Coordinate,
+    to destination: Coordinate
+  ) async throws -> [WalkingRoute] {
+    [try await self.route(from: origin, to: destination)]
+  }
 }
 
 /// 동네나 역 이름으로 검색 기준 지역을 찾는다.

@@ -21,6 +21,7 @@
                                     <segment title="도보"/>
                                     <segment title="자전거"/>
                                     <segment title="자동차"/>
+                                    <segment title="대중교통"/>
                                 </segments>
                                 <connections>
                                     <action selector="changeTransportMode" destination="directions-vc" eventType="valueChanged" id="transport-change"/>
@@ -217,6 +218,16 @@
                                     <stackView id="route-content" translatesAutoresizingMaskIntoConstraints="NO" spacing="0" axis="vertical">
                                         <rect key="frame" x="15" y="14" width="363" height="46" />
                                         <subviews>
+                                            <button id="transit-picker" hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                                <rect key="frame" x="0" y="0" width="363" height="0"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" priority="999" id="transit-height"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="plain" title="경로 목록" image="list.bullet" catalog="system" imagePlacement="trailing" imagePadding="8"/>
+                                                <connections>
+                                                    <action selector="openTransitList" destination="directions-vc" eventType="touchUpInside" id="open-transit"/>
+                                                </connections>
+                                            </button>
                                             <stackView id="route-buttons" translatesAutoresizingMaskIntoConstraints="NO" spacing="9" distribution="fillEqually">
                                                 <rect key="frame" x="0" y="0" width="363" height="46" />
                                                 <subviews>
@@ -268,11 +279,113 @@
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
                             </view>
+                            <stackView id="transit-empty" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" axis="vertical" alignment="center" spacing="10" userLabel="대중교통 결과 없음">
+                                <rect key="frame" x="20" y="463" width="353" height="111"/>
+                                <subviews>
+                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="figure.walk" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="transit-walk-icon">
+                                        <rect key="frame" x="154" y="0" width="45" height="45"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="45" id="transit-walk-height"/>
+                                            <constraint firstAttribute="width" constant="45" id="transit-walk-width"/>
+                                        </constraints>
+                                    </imageView>
+                                    <label opaque="NO" id="transit-empty-title" text="길찾기 결과가 없습니다." textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="80" y="55" width="193" height="24"/>
+                                        <color key="textColor" systemColor="labelColor"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle3"/>
+                                    </label>
+                                    <label opaque="NO" id="transit-empty-hint" text="가까운 거리는 도보 길찾기를 이용하세요." textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="38" y="89" width="277" height="22"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <view id="transit-list" customClass="TransitRouteListView" customModule="Routus" customModuleProvider="target" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" userLabel="대중교통 경로 목록">
+                                <rect key="frame" x="0" y="0" width="393" height="852"/>
+                                <subviews>
+                                    <button id="tl-back" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="8" y="59" width="44" height="44"/>
+                                        <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system"/>
+                                        <accessibility key="accessibilityConfiguration" label="지도로 돌아가기"/>
+                                        <connections>
+                                            <action selector="closeTransitList" destination="directions-vc" eventType="touchUpInside" id="tl-close"/>
+                                        </connections>
+                                    </button>
+                                    <label opaque="NO" id="tl-title" text="대중교통" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="145" y="70" width="103" height="22"/>
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <color key="textColor" systemColor="labelColor"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                    </label>
+                                    <label opaque="NO" id="tl-pair" text="출발 → 도착" textAlignment="center" numberOfLines="2" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="16" y="107" width="361" height="20"/>
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                    </label>
+                                    <segmentedControl id="tl-tabs" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="16" y="141" width="361" height="32"/>
+                                        <segments>
+                                            <segment title="버스"/>
+                                            <segment title="지하철"/>
+                                            <segment title="버스+지하철"/>
+                                        </segments>
+                                        <connections>
+                                            <action selector="changeTab" destination="transit-list" eventType="valueChanged" id="tl-change"/>
+                                        </connections>
+                                    </segmentedControl>
+                                    <tableView id="tl-table" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" style="plain" separatorStyle="singleLine" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="0" y="183" width="393" height="635"/>
+                                    </tableView>
+                                    <label opaque="NO" id="tl-status" text="경로를 찾고 있어요." textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO">
+                                        <rect key="frame" x="16" y="490" width="361" height="21"/>
+                                        <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                    </label>
+                                </subviews>
+                                <viewLayoutGuide key="safeArea" id="tl-safe"/>
+                                <constraints>
+                                    <constraint firstItem="tl-back" firstAttribute="top" secondItem="tl-safe" secondAttribute="top" constant="0" id="tl-c0"/>
+                                    <constraint firstItem="tl-back" firstAttribute="leading" secondItem="tl-safe" secondAttribute="leading" constant="6" id="tl-c1"/>
+                                    <constraint firstItem="tl-back" firstAttribute="height" constant="44" id="tl-c2"/>
+                                    <constraint firstItem="tl-back" firstAttribute="width" constant="44" id="tl-c3"/>
+                                    <constraint firstItem="tl-title" firstAttribute="centerX" secondItem="tl-safe" secondAttribute="centerX" constant="0" id="tl-c4"/>
+                                    <constraint firstItem="tl-title" firstAttribute="centerY" secondItem="tl-back" secondAttribute="centerY" constant="0" id="tl-c5"/>
+                                    <constraint firstItem="tl-pair" firstAttribute="top" secondItem="tl-back" secondAttribute="bottom" constant="4" id="tl-c6"/>
+                                    <constraint firstItem="tl-tabs" firstAttribute="top" secondItem="tl-pair" secondAttribute="bottom" constant="14" id="tl-c7"/>
+                                    <constraint firstItem="tl-table" firstAttribute="top" secondItem="tl-tabs" secondAttribute="bottom" constant="10" id="tl-c8"/>
+                                    <constraint firstItem="tl-table" firstAttribute="bottom" secondItem="tl-safe" secondAttribute="bottom" constant="0" id="tl-c9"/>
+                                    <constraint firstItem="tl-table" firstAttribute="leading" secondItem="tl-safe" secondAttribute="leading" constant="0" id="tl-c10"/>
+                                    <constraint firstItem="tl-table" firstAttribute="trailing" secondItem="tl-safe" secondAttribute="trailing" constant="0" id="tl-c11"/>
+                                    <constraint firstItem="tl-status" firstAttribute="centerY" secondItem="tl-table" secondAttribute="centerY" constant="0" id="tl-c12"/>
+                                    <constraint firstItem="tl-pair" firstAttribute="leading" secondItem="tl-safe" secondAttribute="leading" constant="16" id="tl-c13"/>
+                                    <constraint firstItem="tl-pair" firstAttribute="trailing" secondItem="tl-safe" secondAttribute="trailing" constant="-16" id="tl-c14"/>
+                                    <constraint firstItem="tl-tabs" firstAttribute="leading" secondItem="tl-safe" secondAttribute="leading" constant="16" id="tl-c15"/>
+                                    <constraint firstItem="tl-tabs" firstAttribute="trailing" secondItem="tl-safe" secondAttribute="trailing" constant="-16" id="tl-c16"/>
+                                    <constraint firstItem="tl-status" firstAttribute="leading" secondItem="tl-safe" secondAttribute="leading" constant="16" id="tl-c17"/>
+                                    <constraint firstItem="tl-status" firstAttribute="trailing" secondItem="tl-safe" secondAttribute="trailing" constant="-16" id="tl-c18"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="tabs" destination="tl-tabs" id="tl-out-tabs"/>
+                                    <outlet property="table" destination="tl-table" id="tl-out-table"/>
+                                    <outlet property="status" destination="tl-status" id="tl-out-status"/>
+                                    <outlet property="endpoints" destination="tl-pair" id="tl-out-pair"/>
+                                </connections>
+                            </view>
                         </subviews>
                         <constraints>
+                            <constraint firstItem="transit-list" firstAttribute="top" secondItem="walking-root" secondAttribute="top" constant="0" id="tl-c30"/>
+                            <constraint firstItem="transit-list" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" constant="0" id="tl-c31"/>
+                            <constraint firstItem="transit-list" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" constant="0" id="tl-c32"/>
+                            <constraint firstItem="transit-list" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" constant="0" id="tl-c33"/>
                             <constraint id="transport-top" constant="8" firstItem="transport-mode" firstAttribute="top" secondItem="walking-address-card" secondAttribute="bottom" />
                             <constraint id="transport-left" constant="14" firstItem="transport-mode" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
                             <constraint id="transport-right" constant="-14" firstItem="transport-mode" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
+                            <constraint id="empty-map-center" firstItem="transit-empty" firstAttribute="centerY" secondItem="walking-map" secondAttribute="centerY"/>
+                            <constraint id="empty-map-left" firstItem="transit-empty" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" constant="20"/>
+                            <constraint id="empty-map-right" firstItem="transit-empty" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" constant="-20"/>
                             <constraint id="runtime-map-top" constant="8" firstItem="walking-map" firstAttribute="top" secondItem="transport-mode" secondAttribute="bottom" />
                             <constraint id="runtime-map-leading" constant="0" firstItem="walking-map" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" />
                             <constraint id="runtime-map-bottom" constant="0" firstItem="walking-map" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" />
@@ -291,11 +404,15 @@
                         <viewLayoutGuide key="safeArea" id="walking-safe" />
                     </view>
                     <connections>
+                        <outlet property="transitList" destination="transit-list" id="out-transit-list"/>
+                        <outlet property="transitPicker" destination="transit-picker" id="out-transit-picker"/>
                         <outlet property="transportControl" destination="transport-mode" id="out-transport"/>
                         <outlet property="addressCard" destination="walking-address-card" id="out-walking-address-card" />
                         <segue destination="ShowEndpointSearchRef" kind="presentation" identifier="ShowEndpointSearch" modalPresentationStyle="overFullScreen" id="ShowEndpointSearchSegue"/>
                         <outlet property="originField" destination="origin-title" id="out-origin-field" />
                         <outlet property="destinationField" destination="destination-address" id="out-destination-address" />
+                        <outlet property="transitEmptyView" destination="transit-empty" id="out-transit-empty"/>
+                        <outlet property="mapControls" destination="walking-controls" id="out-map-controls"/>
                         <outlet property="mapView" destination="walking-map" id="out-walking-map" />
                         <outlet property="routePanel" destination="walking-panel" id="out-walking-panel" />
                         <outlet property="locateButton" destination="walking-locate" id="out-walking-locate" />
@@ -403,6 +520,8 @@
         </scene>
     </scenes>
     <resources>
+        <image name="figure.walk" catalog="system" width="90" height="128"/>
+        <image name="list.bullet" catalog="system" width="128" height="72"/>
         <image name="arrow.up.arrow.down" catalog="system" width="128" height="128" />
         <image name="xmark" catalog="system" width="128" height="128"/>
         <image name="chevron.left" catalog="system" width="128" height="128" />
