@@ -210,6 +210,64 @@ AWS의 `keyword` 검색은 전체 검색어가 `맛집`, `데이트`, `실내 �
 
 신규 전용 키 없이 기존 `availableTime`(`30_minutes`, `one_hour`, `two_hours_or_more`) 또는 `activityTypes`만 보내거나 추천 조건을 생략한 경우 기존 처리·응답을 유지한다. 이전 방식에서 두 번의 AI 503 이후 추천 객체가 생략된 장소만 일반 상세로 연다. 기존 502·504 `recommendation_unavailable` 처리를 신규 AI 실패와 섞지 않는다. [서버 검증 순서](backend-ios-network.md)를 먼저 통과한 뒤 앱 요청을 전환한다.
 
+<a id="detail-contract"></a>
+## 추천 상세 설명 계약 초안 · PR 5에서 확정
+
+기존 `POST /places/search`의 순위·짧은 이유와 [목록 예시 10종](recommendation-cases.json)을 유지한다. 신규 분 단위 검색의 정상·대체 결과 최상위에 선택 필드 `detailContext`를 추가할 예정이다. 아래 키와 오류 코드는 설계안이다. 예시의 요약·서명은 실제 호출에 사용할 수 없는 표시용 값이다.
+
+### 검색 요약과 상세 요청
+
+`POST /recommendations/detail`에 앱이 받은 `detailContext`를 그대로 복사한다. 대상과 숨긴 장소는 별도로 보낸다.
+
+```json
+{
+  "detailContext": {"summary": "encoded-search-summary", "signature": "example-signature"},
+  "placeID": "mock-seongsu-park-003",
+  "activityID": "mock-seongsu-park-003:rest:1",
+  "hiddenPlaceIDs": [],
+  "allowPersonalization": true
+}
+```
+
+- `summary`는 서버가 만든 문자열이다. 검색 식별자·시각·마감, 이번 조건, 검색 당시 강우 여부(선택), 최종 최대 10곳의 순위·장소·활동 조합, 도보·현장 초, 1인 비용, 입장 가능 구간과 비교에 필요한 특성을 담는다. 원본 위치 이력·정확한 좌표·활동 기록은 제외한다.
+- 서명은 문자열 변경 여부를 확인하며 내용을 숨기지 않는다. 앱은 요약을 다시 조립하지 않는다. 서버만 비밀키를 보관한다. 로그에는 키·요약·서명 원문을 남기지 않는다. 설정 누락 시 목록은 반환하고 요약은 생략한다.
+- 서버는 서명과 형식 → 선택 조합과 숨김 ID의 소속 → 마감·도착 구간을 확인한다. 현재 시각에 도보 초를 더한 도착이 허용 구간 안이고 활동까지 마감 내에 끝나야 한다. 생성 후에도 재검사한다. 숨긴 대상은 선택할 수 없다.
+- 요청은 근거를 추가할 수 없다. `allowPersonalization`은 검색 당시 동의로 포함된 양수 선호 상위 두 유형의 사용을 다시 제한한다. 생략·철회 시 개인화를 끈다. 이번 검색의 명시적 활동·실내 선호는 별개다. `isRaining`이 없으면 날씨 설명을 생략하고 false만으로 맑음이나 기온을 추정하지 않는다.
+
+### 성공 응답 예시 · HTTP 200
+
+```json
+{
+  "placeID": "mock-seongsu-park-003",
+  "activityID": "mock-seongsu-park-003:rest:1",
+  "reason": "걸어서 3분 안에 도착해 25분을 온전히 쉬는 데 쓸 수 있어요.",
+  "steps": [
+    {"minutes": 5, "text": "쉴 자리를 찾아보세요."},
+    {"minutes": 15, "text": "주변을 둘러보며 쉬어 보세요."},
+    {"minutes": 5, "text": "소지품을 챙기고 다음 일정을 준비하세요."}
+  ],
+  "personalization": "선호한 휴식 활동에 맞춰 이동보다 쉬는 시간에 집중했어요.",
+  "comparisons": [],
+  "keywords": ["야외", "무료", "휴식"]
+}
+```
+
+- `steps`는 양의 정수 분으로 구성하며 합계 × 60이 확정된 현장 초와 같아야 한다. 앱이 갱신하는 남은 시간과 여유 시간은 생성 문구에 넣지 않는다. AI는 순위·비용·이동 시간·활동을 수정할 수 없다.
+- `personalization`은 근거가 없으면 생략한다. `comparisons`는 서로 다른 유효 대안 0~2곳이다. 각 항목은 `placeID`, `activityID`, `advantage`(선택한 활동의 장점), `tradeoff`(대안에 비해 아쉬운 점)를 갖는다. 다른 후보 언급은 이 배열에만 둔다. 근거 없는 영업·혼잡·좌석 정보는 생성하지 않는다.
+
+### Swift 연결과 오류
+
+`RecommendationDetailContext?`, `RecommendationDetailRequest`, `RecommendationDetail`과 `RecommendationDetailService.detail(_:) async throws -> RecommendationDetail`을 별도로 둔다. 이전 검색·저장 장소도 읽을 수 있어야 한다. 로딩은 화면 상태다.
+
+| 결과 | 앱 처리 |
+| --- | --- |
+| 400 형식·서명·조합 오류 | 응답을 적용하지 않고 기본 정보를 유지한다. 같은 잘못된 요청을 반복하지 않는다. |
+| 410 선택 활동 만료 | 결정 가능 여부를 갱신하고 [만료 흐름](screens.md#detail-ui)을 따른다. 비교 대상만 만료되면 해당 비교만 제거한다. |
+| 일시적 통신 실패·5xx·생성 검증 실패 | 목록 상태는 보존한다. 실패를 저장하지 않고 해당 설명만 다시 요청할 수 있게 한다. |
+| 취소·결과 교체 | 늦게 온 응답을 버린다. 새 결과에 이전 오류도 표시하지 않는다. |
+
+현재 검색 식별자와 장소·활동 ID를 묶어 같은 요청을 한 번만 실행한다. 성공만 메모리에 보관한다. 표시 직전과 복귀 시 비교 대상·동의·시간을 재검사한다. 동의 철회 시 개인화된 설명과 진행 중 응답을 폐기한다. 새 검색은 같은 조건이어도 저장소를 비운다. 더보기와 단순 복귀는 유지한다.
+
 ## 담당자별 스펙
 
 - [백엔드·iOS 네트워크 작업 스펙](backend-ios-network.md)

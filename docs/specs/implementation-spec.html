@@ -124,13 +124,14 @@
     <a href="#state">상태와 복귀</a>
     <a href="#architecture">iOS 구조</a>
     <a href="#api">서버 연동</a>
+    <a href="#detail-api">추천 상세 계획</a>
     <a href="#delivery">담당과 일정</a>
     <a href="#verification">완료 기준</a>
     <a href="#decisions">범위와 참고 자료</a>
   </nav>
 
   <main id="main">
-<header><strong>ROUTUS　/　2026.12.18　·　5인 개발</strong>
+<header><strong>ROUTUS　/　2026.12.19　·　5인 개발</strong>
 <h1>Routus 구현 설계</h1>
 <p class="lead">30분과 5천 원으로 지금 가능한 활동을 고른다. 5분을 걷고 20분 쉬면 남는 시간은 5분이다. 결정까지 쓴 시간도 반영해 예상 종료를 알려준다.</p>
 <p class="source"><a href="../planning/routus-integrated-plan.html">통합 기획과 체험</a><a href="screens.md">화면 기준</a><a href="shared-contract.md">공통 계약</a><a href="integration.md">팀 검증표</a></p></header><section id="scope" aria-labelledby="scope-title"><h2 id="scope-title">발표 범위</h2>
@@ -234,6 +235,26 @@
 <tr><th scope="row">503 · 장소 데이터 조회 실패</th><td data-label="기대 동작">조건을 유지하고 다시 시도한다. 도보 오류와 문구를 구분한다.</td></tr>
 </tbody></table></div>
 </section>
+<section id="detail-api" aria-labelledby="detail-api-title">
+<h2 id="detail-api-title">추천 상세 설명 · 구현 예정</h2>
+<p>목록은 기존 <code>POST /places/search</code>로 받는다. 도보 최대 24곳 → 검증된 후보 최대 20곳 → 장소당 활동 하나씩 최대 10곳 → 첫 3곳과 더보기 순이다. 목록 이유는 40자 이내 한 문장으로 요청한다. 상세를 처음 열 때 선택한 활동 하나만 설명한다.</p>
+<ol class="flows">
+  <li><strong>1　검색 완료</strong><span>서버가 최종 결과와 시간·비용, 검색 때의 강우 여부와 동의한 선호를 요약해 서명한다. 정상·대체 목록 모두 지원한다. 별도 DB 없이 앱이 현재 결과와 함께 보관한다.</span></li>
+  <li><strong>2　상세 진입</strong><span>앱은 기본 정보와 버튼을 먼저 표시한다. 설명을 저장해 뒀다면 재검사 후 표시한다. 없으면 <code>POST /recommendations/detail</code>로 원본 요약·서명과 장소·활동 ID, 숨김 목록과 현재 동의 여부를 보낸다.</span></li>
+  <li><strong>3　서버 검증</strong><span>서명은 위변조를 검사한다. 정확한 좌표와 기록 원본은 제외하고 비밀키는 서버에만 둔다. 변조·목록 밖 조합·숨김·선택 만료는 생성 전에 거른다. 상세 요청과 재시도에서 도보·날씨를 다시 조회하지 않는다.</span></li>
+  <li><strong>4　설명 생성</strong><span>Gemini는 확정된 활동의 이유, 단계, 선택적 개인화와 비교, 키워드를 제안한다. 서버는 현장 시간 합계와 대상 ID, 도착 가능 시각을 다시 확인한다. 순위와 수치는 유지한다.</span></li>
+  <li><strong>5　화면 복귀</strong><span>앱은 마감까지 남은 시간과 여유를 갱신한다. 더보기 전 후보도 비교할 수 있다. 의미 있는 다른 후보 최대 두 곳을 각각 분리해 숨김·만료 시 해당 비교만 제거한다.</span></li>
+</ol>
+<div class="example">
+  <figure><figcaption>목록의 AI 선정이 실패하면</figcaption><p>서버가 검증한 활동과 순위를 유지한다. 짧은 이유가 없어도 서명된 요약이 있으면 상세 설명을 자동 요청한다. 도보 일부 미확인 안내도 유지한다.</p></figure>
+  <figure><figcaption>상세 설명만 실패하면</figcaption><p>설명 영역의 회색 표시를 안내와 재시도 버튼으로 교체한다. 기존 이유와 유효한 활동 결정·길찾기는 유지한다. 요약 없는 이전 응답은 기본 상세만 연다.</p></figure>
+</div>
+<h3>같은 검색에서만 성공한 설명 재사용</h3>
+<p>검색·장소·활동 ID가 같으면 진행 중 호출을 합친다. A → B → A는 두 번만 호출한다. 새 검색은 같은 조건이라도 초기화한다. 실패는 저장하지 않으며 이전 요청의 늦은 결과와 동의 철회 전 개인화는 표시하지 않는다.</p>
+<p>기존 검색 통신 검증 → 공통 모델·샘플 → 서버 서명과 생성, iOS 통신 → 통합 검증 순으로 진행한다. 네트워크 담당이 서버·공통 모델·통신을 맡고 ①은 검색 상태, ②는 결과와 숨김, ③은 추천 화면, ④는 실제 출발지 검증을 맡는다.</p>
+<p><a href="../planning/routus-integrated-plan.html#detail-story">온기 쉼터 상세 예시</a> · <a href="shared-contract.md#detail-contract">공통 계약</a> · <a href="backend-ios-network.md#detail-work">PR별 검증 기준</a></p>
+</section>
+
 <section id="delivery" aria-labelledby="delivery-title"><h2 id="delivery-title">파일 담당과 통합 일정</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">담당별 명세</th><th scope="col">담당 파일과 영역</th><th scope="col">연결 책임</th></tr></thead><tbody>
 <tr><th scope="row"><a href="backend-ios-network.md">백엔드·iOS 네트워크</a></th><td data-label="담당 파일과 영역"><code>backend/</code>의 검색·검증·테스트, <code>PlaceSearchModels.swift</code>, <code>URLSessionPlaceSearchService.swift</code>, <code>SamplePlaceSearchService.swift</code>, 공통 응답 10종</td><td data-label="연결 책임">세 검색 모드와 응답 모델, 오류·순서·시간 값을 ①에 전달한다.</td></tr>
