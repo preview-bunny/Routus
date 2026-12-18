@@ -103,18 +103,24 @@
                                     <constraint id="back-width" constant="44" firstAttribute="width" />
                                 </constraints>
                             </view>
+                            <label opaque="NO" id="directions-title" text="길찾기" textAlignment="center" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO">
+                                <rect key="frame" x="145" y="70" width="103" height="22"/>
+                                <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <color key="textColor" systemColor="labelColor"/>
+                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                            </label>
                             <view id="walking-address-card" translatesAutoresizingMaskIntoConstraints="NO" userLabel="출발·도착 주소">
-                                <rect key="frame" x="14" y="119" width="365" height="115" />
+                                <rect key="frame" x="14" y="119" width="365" height="73" />
                                 <color key="backgroundColor" red="1" green="0.99" blue="0.96" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
                                 <subviews>
-                                    <stackView id="address-stack" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" axis="vertical">
-                                        <rect key="frame" x="13" y="13" width="291" height="89" />
+                                    <stackView id="address-stack" translatesAutoresizingMaskIntoConstraints="NO" spacing="2" axis="vertical">
+                                        <rect key="frame" x="13" y="4" width="291" height="65" />
                                         <subviews>
                                             <stackView id="origin-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="0" width="291" height="36" />
+                                                <rect key="frame" x="0" y="0" width="291" height="30" />
                                                 <subviews>
                                                     <label id="origin-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="출발" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="0" y="0" width="36" height="44" />
+                                                        <rect key="frame" x="0" y="0" width="36" height="30" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <color key="textColor" systemColor="labelColor" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
@@ -123,28 +129,28 @@
                                                         </constraints>
                                                     </label>
                                                     <label id="origin-title" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="749" lineBreakMode="middleTruncation" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="43" y="0" width="248" height="44" />
+                                                        <rect key="frame" x="43" y="0" width="248" height="30" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <color key="textColor" systemColor="labelColor" />
                                                         <constraints>
-                                                            <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="44" />
+                                                            <constraint id="origin-title-height" firstAttribute="height" relation="greaterThanOrEqual" constant="30" />
                                                         </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                     </label>
                                                 </subviews>
                                             </stackView>
                                             <view id="address-divider" translatesAutoresizingMaskIntoConstraints="NO">
-                                                <rect key="frame" x="0" y="44" width="291" height="1" />
+                                                <rect key="frame" x="0" y="32" width="291" height="1" />
                                                 <color key="backgroundColor" systemColor="separatorColor" />
                                                 <constraints>
                                                     <constraint id="divider-height" constant="1" firstAttribute="height" />
                                                 </constraints>
                                             </view>
                                             <stackView id="arrival-row" translatesAutoresizingMaskIntoConstraints="NO" spacing="7" alignment="center">
-                                                <rect key="frame" x="0" y="53" width="291" height="36" />
+                                                <rect key="frame" x="0" y="35" width="291" height="30" />
                                                 <subviews>
                                                     <label id="arrival-heading" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="도착" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="0" y="0" width="36" height="44" />
+                                                        <rect key="frame" x="0" y="0" width="36" height="30" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <color key="textColor" systemColor="labelColor" />
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
@@ -153,11 +159,11 @@
                                                         </constraints>
                                                     </label>
                                                     <label id="destination-address" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="749" lineBreakMode="middleTruncation" adjustsFontForContentSizeCategory="YES">
-                                                        <rect key="frame" x="43" y="0" width="248" height="44" />
+                                                        <rect key="frame" x="43" y="0" width="248" height="30" />
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <color key="textColor" systemColor="labelColor" />
                                                         <constraints>
-                                                            <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="44" />
+                                                            <constraint id="destination-address-height" firstAttribute="height" relation="greaterThanOrEqual" constant="30" />
                                                         </constraints>
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
                                                     </label>
@@ -166,7 +172,7 @@
                                         </subviews>
                                     </stackView>
                                     <button id="swap-endpoints" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" userLabel="출발지와 도착지 전환">
-                                        <rect key="frame" x="310" y="35.5" width="44" height="44" />
+                                        <rect key="frame" x="310" y="14.5" width="44" height="44" />
                                         <buttonConfiguration key="configuration" style="plain" image="arrow.up.arrow.down" catalog="system">
                                             <color key="baseForegroundColor" systemColor="labelColor" />
                                         </buttonConfiguration>
@@ -181,9 +187,9 @@
                                     </button>
                                 </subviews>
                                 <constraints>
-                                    <constraint id="address-inset-top" constant="9" firstItem="address-stack" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" />
+                                    <constraint id="address-inset-top" constant="4" firstItem="address-stack" firstAttribute="top" secondItem="walking-address-card" secondAttribute="top" />
                                     <constraint id="address-inset-leading" constant="13" firstItem="address-stack" firstAttribute="leading" secondItem="walking-address-card" secondAttribute="leading" />
-                                    <constraint id="address-inset-bottom" constant="-9" firstItem="address-stack" firstAttribute="bottom" secondItem="walking-address-card" secondAttribute="bottom" />
+                                    <constraint id="address-inset-bottom" constant="-4" firstItem="address-stack" firstAttribute="bottom" secondItem="walking-address-card" secondAttribute="bottom" />
                                     <constraint id="address-swap-gap" constant="6" firstItem="swap-endpoints" firstAttribute="leading" secondItem="address-stack" secondAttribute="trailing" />
                                     <constraint id="address-swap-center" firstItem="swap-endpoints" firstAttribute="centerY" secondItem="walking-address-card" secondAttribute="centerY" />
                                     <constraint id="address-inset-trailing" constant="-11" firstItem="swap-endpoints" firstAttribute="trailing" secondItem="walking-address-card" secondAttribute="trailing" />
@@ -431,8 +437,11 @@
                             <constraint id="runtime-map-trailing" constant="0" firstItem="walking-map" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" />
                             <constraint id="back-top" constant="8" firstItem="walking-back-circle" firstAttribute="top" secondItem="walking-safe" secondAttribute="top" />
                             <constraint id="back-left" constant="8" firstItem="walking-back-circle" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
-                            <constraint id="address-top" constant="8" firstItem="walking-address-card" firstAttribute="top" secondItem="walking-safe" secondAttribute="top" />
-                            <constraint id="address-left" constant="8" firstItem="walking-address-card" firstAttribute="leading" secondItem="walking-back-circle" secondAttribute="trailing" />
+                            <constraint id="directions-title-center" firstItem="directions-title" firstAttribute="centerX" secondItem="walking-safe" secondAttribute="centerX"/>
+                            <constraint id="directions-title-middle" firstItem="directions-title" firstAttribute="centerY" secondItem="walking-back-circle" secondAttribute="centerY"/>
+                            <constraint id="directions-title-leading" firstItem="directions-title" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="walking-back-circle" secondAttribute="trailing" constant="8"/>
+                            <constraint id="address-top" constant="6" firstItem="walking-address-card" firstAttribute="top" secondItem="walking-back-circle" secondAttribute="bottom" />
+                            <constraint id="address-left" constant="14" firstItem="walking-address-card" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
                             <constraint id="address-right" constant="-14" firstItem="walking-address-card" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
                             <constraint id="map-controls-bottom" constant="-12" firstItem="walking-controls" firstAttribute="bottom" secondItem="walking-panel" secondAttribute="top" />
                             <constraint id="map-controls-right" constant="-15" firstItem="walking-controls" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
@@ -443,6 +452,7 @@
                         <viewLayoutGuide key="safeArea" id="walking-safe" />
                     </view>
                     <connections>
+                        <outlet property="directionsTitle" destination="directions-title" id="out-directions-title"/>
                         <outlet property="previewBackButton" destination="walking-back" id="out-preview-back"/>
                         <outlet property="transitBackButton" destination="tl-back" id="out-transit-back"/>
                         <outlet property="transitList" destination="transit-list" id="out-transit-list"/>

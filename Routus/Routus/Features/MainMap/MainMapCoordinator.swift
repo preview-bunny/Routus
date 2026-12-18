@@ -711,16 +711,18 @@ final class MainMapCoordinator: NSObject {
   /// - Parameters:
   ///   - editor: 상세에서 세그웨이로 열린 길찾기 화면이다.
   ///   - detail: 주소와 좌표를 전달할 장소 상세 정보다.
+  ///   - map: 상세에서 미리 준비한 길찾기 지도다.
   static func prepareStandaloneDirections(
     _ editor: WalkingDirectionsViewController,
-    detail: PlaceDetailViewModel
+    detail: PlaceDetailViewModel,
+    map: MapDisplaying?
   ) {
     /// 길찾기와 안내 지도에서 함께 사용할 서비스다.
     let dependencies = AppDependencies()
     /// 정확한 좌표가 없으면 길찾기 화면에서 상세 주소를 조회한다.
     let destination = detail.destinationCoordinate.map { detail.destination(at: $0) }
     editor.destinationAddress = detail.place.details?.address
-    editor.configure(dependencies: dependencies, destination: destination)
+    editor.configure(dependencies: dependencies, destination: destination, map: map)
     editor.onStartGuidance = { [weak editor] origin, resolved, route in
       guard let editor, editor.presentedViewController == nil else { return }
       /// 지도 탭에서 쓰는 화면을 독립적인 안내 화면으로 사용한다.
@@ -768,21 +770,34 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
+  /// 상세에서 미리 준비할 지도 객체를 만든다.
+  ///
+  /// - Returns: 현재 지도 탭과 같은 설정의 새 길찾기 지도다.
+  func makeWalkingMap() -> MapDisplaying {
+    return self.dependencies.makeMapDisplay()
+  }
+
   /// 두 상세 화면의 길찾기 전환에 같은 위치와 안내 시작 동작을 연결한다.
   ///
   /// - Parameters:
   ///   - viewController: 스토리보드에서 열린 길찾기 화면이다.
   ///   - entry: 상세에서 확정한 출발지와 목적지다.
+  ///   - map: 상세에서 미리 준비한 길찾기 지도다.
   ///   - source: 상세가 속한 탭의 내비게이션이다.
   func configureWalkingDirections(
     _ viewController: WalkingDirectionsViewController,
     entry: WalkingRouteEntry,
+    map: MapDisplaying?,
     from source: UINavigationController?
   ) {
     /// 길안내를 열었던 탭의 내비게이션이다.
     let navigation = source ?? self.navigationController
     viewController.initialOrigin = entry.origin
-    viewController.configure(dependencies: self.dependencies, destination: entry.destination)
+    viewController.configure(
+      dependencies: self.dependencies,
+      destination: entry.destination,
+      map: map
+    )
     viewController.onStartGuidance = { [weak self, weak navigation, weak viewController]
       origin, destination, route in
       guard let self, let navigation, let viewController,

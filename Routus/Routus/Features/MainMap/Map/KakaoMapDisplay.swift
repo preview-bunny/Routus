@@ -136,6 +136,20 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     return map.cameraMinLevel...map.cameraMaxLevel
   }
 
+  /// 상세에서 미리 시작한 엔진은 지도 레이어를 준비한 뒤 일시 정지한다.
+  func prepareEngine() {
+    guard self.controller == nil else { return }
+    /// 길찾기 화면에서 그대로 연결할 지도 컨테이너다.
+    let mapView = self.viewContainer ?? KMViewContainer()
+    self.viewContainer = mapView
+    /// 화면에 연결하기 전부터 초기화할 지도 엔진이다.
+    let controller = KMController(viewContainer: mapView)
+    self.controller = controller
+    controller.delegate = self
+    controller.prepareEngine()
+    if mapView.superview == nil { controller.activateEngine() }
+  }
+
   /// 컨테이너 뷰 안에 카카오맵 뷰를 붙이고 엔진을 준비한다.
   ///
   /// - Parameter containerView: 지도를 붙일 컨테이너 뷰.
@@ -143,7 +157,9 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     /// 안내로 이동할 때는 경로 레이어가 있는 기존 지도 뷰를 옮긴다.
     let mapView = self.viewContainer ?? KMViewContainer()
     guard mapView.superview !== containerView else { return }
-    if self.viewContainer != nil {
+    /// 상세에서 지도 레이어까지 준비했다면 새 화면에 준비 완료를 전달한다.
+    let prepared = mapView.superview == nil && self.kakaoMap != nil
+    if mapView.superview != nil {
       self.overview = nil
       mapView.removeFromSuperview()
     }
@@ -157,14 +173,9 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         mapView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
       ]
     )
-    guard self.controller == nil else { return }
     self.viewContainer = mapView
-
-    /// 컨테이너 뷰에 연결한 카카오맵 컨트롤러.
-    let controller = KMController(viewContainer: mapView)
-    controller.delegate = self
-    controller.prepareEngine()
-    self.controller = controller
+    self.prepareEngine()
+    if prepared { self.delegate?.mapDisplayDidBecomeReady(self) }
   }
 
   /// 지도 엔진의 렌더링을 켜거나 끈다.
@@ -843,6 +854,8 @@ extension KakaoMapDisplay: MapControllerDelegate {
     }
     if self.isActive {
       self.controller?.activateEngine()
+    } else if self.viewContainer?.superview == nil {
+      self.controller?.pauseEngine()
     }
     self.flushPendingContent()
     self.fitOverview(in: map.viewRect.size)
@@ -864,6 +877,14 @@ extension KakaoMapDisplay: MapControllerDelegate {
   ///   - errorCode: 카카오맵 인증 오류 코드.
   ///   - desc: 인증 오류 설명.
   func authenticationFailed(_ errorCode: Int, desc: String) {
+    if self.viewContainer?.superview == nil {
+      // 사전 인증에 실패한 경우 실제 진입 시 새 엔진으로 다시 시도한다.
+      self.controller?.delegate = nil
+      self.controller?.resetEngine()
+      self.controller = nil
+      self.viewContainer = nil
+      return
+    }
     self.delegate?.mapDisplay(
       self,
       didFailWith: "카카오맵 인증에 실패했어요. 네이티브 앱 키와 번들 ID 등록을 확인해 주세요. (\(errorCode))"

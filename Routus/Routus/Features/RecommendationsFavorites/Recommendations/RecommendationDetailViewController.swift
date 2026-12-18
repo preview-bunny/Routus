@@ -8,6 +8,8 @@ final class RecommendationDetailViewController: UIViewController {
   weak var walkingCoordinator: MainMapCoordinator?
   /// 지도와 공유하는 위치 서비스다.
   var originService: LocationService?
+  /// 길찾기 진입 전까지 상세에서 보관하는 지도다.
+  var preparedWalkingMap: MapDisplaying?
 
   /// 장소의 대표 사진을 표시한다.
   @IBOutlet private weak var photoView: UIImageView!
@@ -129,19 +131,21 @@ final class RecommendationDetailViewController: UIViewController {
       "영업시간, \(self.openingHoursLabel.text ?? "")"
   }
 
-  /// 상세 화면의 자체 뒤로 가기 버튼을 사용하도록 내비게이션 바를 숨긴다.
+  /// 내비게이션 바를 숨기고 허용된 기기에서 길찾기 출발지를 준비한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+    self.prepareWalkingOrigin()
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
   }
 
-  /// 추천 상세가 표시되면 카카오 지도 렌더링을 시작한다.
+  /// 추천 상세 지도 렌더링을 시작하고 길찾기 엔진을 준비한다.
   ///
   /// - Parameter animated: 화면 표시 전환에 애니메이션을 사용할지 여부다.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
+    self.prepareWalkingMap()
     if self.viewModel != nil { self.mapDisplay.setActive(true) }
   }
 
@@ -151,7 +155,8 @@ final class RecommendationDetailViewController: UIViewController {
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
     self.cancelWalkingOrigin()
-    if self.navigationController?.topViewController !== self {
+    if self.navigationController?.topViewController !== self,
+      !(self.navigationController?.topViewController is WalkingDirectionsViewController) {
       self.navigationController?.setNavigationBarHidden(false, animated: animated)
     }
   }
@@ -220,6 +225,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.walkingCoordinator?.configureWalkingDirections(
       editor,
       entry: entry,
+      map: self.takeWalkingMap(),
       from: self.navigationController
     )
   }

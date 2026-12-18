@@ -137,6 +137,9 @@ protocol MapDisplaying: AnyObject {
   /// 현재 지도에서 허용하는 확대 단계 범위다.
   var zoomRange: ClosedRange<Int> { get }
 
+  /// 화면에 지도를 그리지 않고 엔진 초기화만 시작한다.
+  func prepareEngine()
+
   /// 스토리보드의 지도 영역에 지도를 붙이고 화면 전환 시 기존 지도를 옮긴다.
   ///
   /// - Parameter containerView: 지도를 담을 뷰.
@@ -163,6 +166,12 @@ protocol MapDisplaying: AnyObject {
   ///
   /// - Parameter viewport: 안내창을 제외한 공간에 맞춘 경로 표시 범위다.
   func fit(_ viewport: WalkingViewport)
+}
+
+/// 별도 준비가 필요 없는 지도는 화면 연결 시점부터 동작한다.
+extension MapDisplaying {
+  /// 엔진을 사용하지 않는 지도의 기본 동작이다.
+  func prepareEngine() {}
 }
 
 // MARK: - 지도를 쓸 수 없을 때

@@ -8,6 +8,8 @@ final class PlaceDetailViewController: UIViewController {
   weak var walkingCoordinator: MainMapCoordinator?
   /// 지도와 공유하는 위치 서비스다.
   var originService: LocationService?
+  /// 길찾기 진입 전까지 상세에서 보관하는 지도다.
+  var preparedWalkingMap: MapDisplaying?
 
   /// 상세 내용을 세로로 스크롤하는 뷰입니다.
   @IBOutlet private weak var scrollView: UIScrollView!
@@ -99,11 +101,12 @@ final class PlaceDetailViewController: UIViewController {
     self.render()
   }
 
-  /// 내비게이션 바를 숨기고 뒤로 가기 가능 여부를 반영합니다.
+  /// 내비게이션 바와 뒤로 가기를 설정하고 허용된 기기에서 출발지를 준비한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 나타냅니다.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+    self.prepareWalkingOrigin()
     /// 현재 화면의 내비게이션 바를 관리하는 컨트롤러입니다.
     if let navigationController = self.navigationController {
       self.wasNavigationBarHidden = navigationController.isNavigationBarHidden
@@ -114,6 +117,14 @@ final class PlaceDetailViewController: UIViewController {
     self.backButton.alpha = self.canGoBack ? 1 : 0.65
   }
 
+  /// 상세 전환이 끝나면 다음 길찾기 화면의 지도 엔진을 준비한다.
+  ///
+  /// - Parameter animated: 화면 전환에 애니메이션을 적용했는지 나타낸다.
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    self.prepareWalkingMap()
+  }
+
   /// 출발지 확인을 취소하고 상세 진입 전 내비게이션 바 상태를 복원합니다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 나타냅니다.
@@ -121,7 +132,8 @@ final class PlaceDetailViewController: UIViewController {
     super.viewWillDisappear(animated)
     self.cancelWalkingOrigin()
     /// 진입 시 저장한 내비게이션 바의 숨김 상태입니다.
-    if let wasNavigationBarHidden = self.wasNavigationBarHidden {
+    if !(self.navigationController?.topViewController is WalkingDirectionsViewController),
+      let wasNavigationBarHidden = self.wasNavigationBarHidden {
       self.navigationController?.setNavigationBarHidden(wasNavigationBarHidden, animated: animated)
     }
   }
@@ -380,11 +392,16 @@ final class PlaceDetailViewController: UIViewController {
       self.walkingCoordinator?.configureWalkingDirections(
         editor,
         entry: entry,
+        map: self.takeWalkingMap(),
         from: self.navigationController
       )
     } else if let origin = sender as? Coordinate, let detail = self.viewModel {
       editor.initialOrigin = origin
-      MainMapCoordinator.prepareStandaloneDirections(editor, detail: detail)
+      MainMapCoordinator.prepareStandaloneDirections(
+        editor,
+        detail: detail,
+        map: self.takeWalkingMap()
+      )
     }
   }
 
