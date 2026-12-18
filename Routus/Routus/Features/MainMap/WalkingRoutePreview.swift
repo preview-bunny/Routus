@@ -8,14 +8,6 @@ struct WalkingRouteEntry {
   let destination: Place
 }
 
-/// 길찾기 화면에서 선택할 이동 수단과 표시 순서다.
-nonisolated enum RouteTransportMode: Int {
-  /// 실시간 안내를 지원하는 기본 이동 수단이다.
-  case walking
-  /// 자전거 도로를 이용하는 경로 미리보기다.
-  case bicycle
-}
-
 /// 안내 시작 전 경로 조회에 사용한 좌표와 성공한 경로를 관리한다.
 final class WalkingRoutePreview {
   /// 출발지와 도착지를 편집해도 유지할 이동 수단이다.

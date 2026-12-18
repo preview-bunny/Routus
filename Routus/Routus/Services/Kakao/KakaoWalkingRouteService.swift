@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Response models
 
-/// 카카오 도보 길찾기 API의 응답 본문.
+/// 카카오 도보·자전거 길찾기 API의 공통 응답이다.
 nonisolated struct KakaoWalkingRouteResponse: Decodable {
   /// 경로 조회 결과 코드. 성공은 `OK`이고 응답에 없을 수도 있다.
   let status: String?
@@ -54,30 +54,48 @@ nonisolated struct KakaoWalkingRouteResponse: Decodable {
 
 // MARK: - Service
 
-/// 카카오맵 REST API의 도보 길찾기로 경로, 거리, 예상 시간을 조회한다.
-nonisolated struct KakaoWalkingRouteService: WalkingRouteService {
+/// 카카오맵 도보 또는 자전거 길찾기로 경로, 거리, 예상 시간을 조회한다.
+nonisolated struct KakaoWalkingRouteService {
   /// 카카오 REST API를 호출하는 HTTP 클라이언트.
   private let client: KakaoHTTPClient
 
-  /// HTTP 클라이언트로 서비스를 만든다.
+  /// 조회할 이동 수단이다.
+  private let mode: RouteTransportMode
+
+  /// HTTP 클라이언트와 이동 수단으로 서비스를 만든다.
   ///
-  /// - Parameter client: 카카오 REST API 호출에 쓰는 HTTP 클라이언트.
-  init(client: KakaoHTTPClient = KakaoHTTPClient()) {
+  /// - Parameters:
+  ///   - client: 카카오 REST API 호출에 쓰는 HTTP 클라이언트다.
+  ///   - mode: 경로 조회에 사용할 이동 수단이다.
+  init(client: KakaoHTTPClient = KakaoHTTPClient(), mode: RouteTransportMode = .walking) {
+    self.mode = mode
     self.client = client
   }
+}
 
-  /// 두 지점 사이의 도보 경로를 조회한다.
+/// 도보와 자전거 경로 조회를 구현한다.
+extension KakaoWalkingRouteService: WalkingRouteService {
+  /// 두 지점 사이의 선택한 이동 수단 경로를 조회한다.
   ///
   /// - Parameters:
   ///   - origin: 출발지 좌표.
   ///   - destination: 도착지 좌표.
-  /// - Returns: 조회한 도보 경로.
+  /// - Returns: 조회한 경로.
   /// - Throws: 요청이 실패하거나 경로가 없으면 `ServiceError`.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
-    /// 카카오 도보 길찾기 응답.
+    /// 자전거는 기본 옵션인 자전거도로 우선으로 조회한다.
+    let path: String
+    switch self.mode {
+    case .walking:
+      path = "/v2/routing/walk"
+    case .bicycle:
+      path = "/v2/routing/bicycle"
+    }
+
+    /// 도보와 자전거의 공통 길찾기 응답이다.
     let response = try await self.client.decode(
       KakaoWalkingRouteResponse.self,
-      path: "/v2/routing/walk",
+      path: path,
       queryItems: [
         URLQueryItem(name: "start_x", value: String(origin.longitude)),
         URLQueryItem(name: "start_y", value: String(origin.latitude)),
@@ -88,10 +106,10 @@ nonisolated struct KakaoWalkingRouteService: WalkingRouteService {
     return try Self.walkingRoute(from: response)
   }
 
-  /// 카카오 응답을 도보 경로로 바꾼다.
+  /// 도보와 자전거의 공통 응답을 앱에서 표시할 경로로 바꾼다.
   ///
   /// - Parameter response: 서버에서 받은 응답.
-  /// - Returns: 도보 경로.
+  /// - Returns: 선택한 이동 수단의 경로다.
   /// - Throws: 너무 멀면 `routeTooFar`, 경로를 찾지 못하면 `noRoute`.
   static func walkingRoute(from response: KakaoWalkingRouteResponse) throws -> WalkingRoute {
     switch response.status {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// 길안내 입력값을 출발 좌표와 목적지로 변환하고 도보 경로를 조회합니다.
+/// 길안내 입력값을 출발 좌표와 목적지로 변환하고 이동 수단별 경로를 조회합니다.
 final class WalkingDirectionsViewModel {
   /// 사용자가 경로를 지정하는 두 입력란입니다.
   enum Field: String {
@@ -31,7 +31,9 @@ final class WalkingDirectionsViewModel {
   /// 경로 재시도와 안내 시작에서 공유할 미리보기 상태다.
   let preview = WalkingRoutePreview()
   /// 도보 경로를 조회하는 서비스입니다.
-  let routeService: WalkingRouteService
+  private let walkingService: WalkingRouteService
+  /// 자전거 경로를 조회하는 서비스다.
+  private let bicycleService: WalkingRouteService
   /// 주소와 역 이름을 검색하는 서비스입니다.
   private let regions: RegionSearchService
   /// 장소 이름을 검색하는 서비스입니다.
@@ -59,6 +61,16 @@ final class WalkingDirectionsViewModel {
     return address.flatMap { $0.isEmpty ? nil : $0 } ?? self.destination?.name ?? ""
   }
 
+  /// 현재 선택한 이동 수단의 경로만 요청한다.
+  var routeService: WalkingRouteService {
+    switch self.preview.mode {
+    case .walking:
+      return self.walkingService
+    case .bicycle:
+      return self.bicycleService
+    }
+  }
+
   /// 지도 화면에서 사용하는 서비스와 목적지를 연결합니다.
   ///
   /// - Parameters:
@@ -67,7 +79,8 @@ final class WalkingDirectionsViewModel {
   init(dependencies: AppDependencies, destination: Place?) {
     self.history = dependencies.recentSearchStore
     self.locationService = dependencies.locationService
-    self.routeService = dependencies.walkingRouteService
+    self.walkingService = dependencies.walkingRouteService
+    self.bicycleService = dependencies.bicycleRouteService
     self.regions = dependencies.regionSearchService
     self.places = dependencies.placeSearchService
     self.destination = destination
@@ -334,7 +347,9 @@ final class WalkingDirectionsViewModel {
 
 /// 경로 상세 시트에 표시할 전체 요약과 출발부터 도착까지의 안내다.
 struct WalkingRouteDetails {
-  /// 전체 도보 시간과 거리다.
+  /// 경로를 조회한 이동 수단이다.
+  let mode: RouteTransportMode
+  /// 전체 이동 시간과 거리다.
   let summary: String
   /// 출발지 이름 또는 현재 위치 주소다.
   let origin: String
@@ -348,19 +363,38 @@ struct WalkingRouteDetails {
   /// - Parameters:
   ///   - origin: 화면에 표시한 출발지다.
   ///   - destination: 선택한 목적지 이름이다.
-  ///   - route: 좌표와 구간별 안내가 포함된 도보 경로다.
-  init(origin: String, destination: String, route: WalkingRoute) {
+  ///   - route: 좌표와 구간별 안내가 포함된 경로다.
+  ///   - mode: 요청한 이동 수단이다.
+  init(origin: String, destination: String, route: WalkingRoute, mode: RouteTransportMode) {
+    self.mode = mode
     self.origin = origin
     self.destination = destination
     /// 경로 좌표와 제공자의 안내 문구를 함께 분석한 결과다.
     var instructions = WalkingInstructions(route: route)
     self.steps = instructions.remaining(fraction: 1)
+    self.summary = Self.summary(for: route, mode: mode)
+  }
+
+  /// 미리보기와 상세 시트에서 같은 시간과 거리를 표시한다.
+  ///
+  /// - Parameters:
+  ///   - route: 거리와 예상 시간을 받은 경로다.
+  ///   - mode: 경로를 조회한 이동 수단이다.
+  /// - Returns: 이동 수단과 예상 시간, 총거리 문구다.
+  static func summary(for route: WalkingRoute, mode: RouteTransportMode) -> String {
+    /// 요약에 표시할 이동 수단이다.
+    let transport = mode == .walking ? "도보" : "자전거"
     /// 예상 시간이 없는 경우 임의의 시간을 표시하지 않는다.
-    let time = route.expectedTravelTimeSeconds > 0
-      ? PlaceFormatters.walkingDurationText(seconds: route.expectedTravelTimeSeconds)
-      : "도보 시간 정보 없음"
-    /// 도보 경로를 따라 측정한 총거리다.
-    let distance = PlaceFormatters.distanceText(meters: Int(instructions.total.rounded()))
-    self.summary = "\(time)  ·  \(distance)"
+    let seconds = route.expectedTravelTimeSeconds
+    /// 이동 수단과 제공된 예상 시간을 함께 표기한다.
+    let time = seconds > 0
+      ? PlaceFormatters.durationText(seconds: seconds, transport: transport)
+      : "\(transport) 시간 정보 없음"
+    /// 이동 경로를 따라 측정한 총거리다.
+    let meters = route.distanceMeters > 0
+      ? route.distanceMeters : Int(WalkingInstructions(route: route).total.rounded())
+    /// 표시 단위로 변환한 경로 거리다.
+    let distance = PlaceFormatters.distanceText(meters: meters)
+    return "\(time)  ·  \(distance)"
   }
 }

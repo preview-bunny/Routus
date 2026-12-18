@@ -1,8 +1,8 @@
 import UIKit
 
-/// 지도에 표시한 도보 경로를 출발지부터 순서대로 보여주는 하단 시트다.
+/// 지도에 표시한 이동 경로를 출발지부터 순서대로 보여주는 하단 시트다.
 final class WalkingRouteDetailsViewController: UIViewController {
-  /// 총거리와 예상 도보 시간을 표시한다.
+  /// 총거리와 예상 이동 시간을 표시한다.
   @IBOutlet private weak var summaryLabel: UILabel!
   /// 이동 순서대로 구간과 안내 문구를 표시한다.
   @IBOutlet private weak var tableView: UITableView!
@@ -29,7 +29,10 @@ final class WalkingRouteDetailsViewController: UIViewController {
     self.tableView.estimatedRowHeight = 64
     self.tableView.dataSource = self
     self.startButton.configuration?.baseBackgroundColor = DirectionsPalette.buttonGreen
-    self.startButton.isEnabled = self.onStart != nil
+    if self.details.mode == .bicycle {
+      self.startButton.configuration?.title = "지도로 돌아가기"
+    }
+    self.startButton.isEnabled = self.details.mode == .bicycle || self.onStart != nil
   }
 
   /// 손잡이를 누르면 기본 높이와 확장 높이를 전환한다.
@@ -42,15 +45,19 @@ final class WalkingRouteDetailsViewController: UIViewController {
     self.dismiss(animated: true)
   }
 
-  /// 시트가 사라진 뒤 길찾기 화면과 동일한 절차로 현재 위치를 다시 확인한다.
+  /// 자전거는 지도로 돌아가고 도보는 시트를 닫은 뒤 현재 위치를 확인한다.
   @IBAction private func startGuidance() {
+    if self.details.mode == .bicycle {
+      self.closeDetails()
+      return
+    }
     guard let onStart = self.onStart else { return }
     self.startButton.isEnabled = false
     self.dismiss(animated: false, completion: onStart)
   }
 }
 
-/// 도보 경로의 시작점, 구간별 동작과 도착지를 목록으로 구성한다.
+/// 이동 경로의 시작점, 구간별 동작과 도착지를 목록으로 구성한다.
 extension WalkingRouteDetailsViewController: UITableViewDataSource {
   /// 구간 안내가 없을 때도 두 끝점을 표시한다.
   ///

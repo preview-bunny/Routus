@@ -1,6 +1,6 @@
 import UIKit
 
-/// 카카오맵에서 출발지와 도착지를 편집하고 도보 경로를 확인합니다.
+/// 카카오맵에서 출발지와 도착지를 편집하고 도보와 자전거 경로를 확인합니다.
 final class WalkingDirectionsViewController: UIViewController {
   /// 같은 두 지점 사이에서 이동 수단을 선택한다.
   @IBOutlet private weak var transportControl: UISegmentedControl!
@@ -88,7 +88,6 @@ final class WalkingDirectionsViewController: UIViewController {
       self.configure(dependencies: AppDependencies(), destination: nil)
     }
     self.styleScreen()
-    self.transportControl.setEnabled(false, forSegmentAt: RouteTransportMode.bicycle.rawValue)
     self.transportControl.selectedSegmentTintColor = DirectionsPalette.buttonGreen
     self.transportControl.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
     self.startButton.isEnabled = self.canStartGuidance
@@ -315,11 +314,12 @@ final class WalkingDirectionsViewController: UIViewController {
     /// 이동 수단 선택기의 현재 항목이다.
     let index = self.transportControl.selectedSegmentIndex
     guard let mode = RouteTransportMode(rawValue: index),
-      self.transportControl.isEnabledForSegment(at: index),
       mode != self.viewModel.preview.mode else { return }
 
     self.cancelRequest()
     self.viewModel.preview.select(mode)
+    _ = self.viewModel.restoreRouteView()
+    self.renderLocateButton()
     self.startButton.isHidden = mode != .walking
     self.startButton.isEnabled = self.canStartGuidance
     self.content.route = nil
@@ -540,11 +540,12 @@ final class WalkingDirectionsViewController: UIViewController {
       return
     }
 
-    /// 현재 표시 중인 출발지와 실제 도보 응답으로 만든 상세 정보다.
+    /// 현재 표시 중인 출발지와 실제 경로 응답으로 만든 상세 정보다.
     let details = WalkingRouteDetails(
       origin: self.originField.text ?? WalkingDirectionsViewModel.currentLocation,
       destination: cached.destination.name,
-      route: route
+      route: route,
+      mode: self.viewModel.preview.mode
     )
     MainMapCoordinator.presentRouteDetails(
       details,
@@ -553,7 +554,7 @@ final class WalkingDirectionsViewController: UIViewController {
     )
   }
 
-  /// 위치를 확인하면 두 핀을 먼저 표시하고 도보 경로를 받아 선을 연결합니다.
+  /// 위치를 확인하면 두 핀을 먼저 표시하고 경로를 받아 선을 연결합니다.
   ///
   /// - Parameters:
   ///   - showDetails: 조회 성공 후 경로 상세 시트를 열지 나타낸다.
@@ -563,6 +564,7 @@ final class WalkingDirectionsViewController: UIViewController {
     let from = self.originField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     /// 공백을 제외한 목적지입니다.
     let to = self.destinationField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    self.detailsButton.configuration?.subtitle = nil
     self.performRequest(indicator: self.detailsButton, showDetails: showDetails) {
       do {
         /// 재시도에서는 기기 위치와 목적지 주소를 다시 조회하지 않는다.
@@ -588,7 +590,7 @@ final class WalkingDirectionsViewController: UIViewController {
         self.map.apply(self.content)
         if self.viewModel.selectedEndpoints != nil { self.showOverview() }
 
-        /// 실패해도 최초 요청 좌표를 유지하는 도보 경로다.
+        /// 실패해도 최초 요청 좌표를 유지하는 경로다.
         let route: WalkingRoute
         do {
           route = try await self.viewModel.preview.load(using: self.viewModel.routeService)
@@ -599,6 +601,12 @@ final class WalkingDirectionsViewController: UIViewController {
           return
         }
         try Task.checkCancellation()
+        if self.viewModel.preview.mode == .bicycle {
+          self.detailsButton.configuration?.subtitle = WalkingRouteDetails.summary(
+            for: route,
+            mode: .bicycle
+          )
+        }
         self.content.route?.points = route.coordinates
         self.map.apply(self.content)
         self.showOverview()
@@ -617,12 +625,26 @@ final class WalkingDirectionsViewController: UIViewController {
   ///   - showDetails: 성공하면 경로 상세 시트를 열지 나타낸다.
   private func showRouteFailure(_ error: Error, showDetails: Bool) {
     /// 좌표 확인 실패와 구분해서 표시할 경로 조회 오류다.
-    let message = (error as? ServiceError)?.userMessage ?? "도보 경로를 불러오지 못했어요."
+    let message: String
+    switch (self.viewModel.preview.mode, error as? ServiceError) {
+    case (.bicycle, .noRoute):
+      message = "자전거 경로를 찾지 못했어요."
+    case (.bicycle, .routeTooFar):
+      message = "거리가 너무 멀어 자전거 경로를 만들 수 없어요."
+    default:
+      message = (error as? ServiceError)?.userMessage ?? "경로를 불러오지 못했어요."
+    }
     /// 재시도 여부를 선택할 안내창이다.
     let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
       self?.loadRoute(showDetails: showDetails)
     })
+    if self.viewModel.preview.mode == .bicycle {
+      alert.addAction(UIAlertAction(title: "도보로 보기", style: .default) { [weak self] _ in
+        self?.transportControl.selectedSegmentIndex = RouteTransportMode.walking.rawValue
+        self?.changeTransportMode()
+      })
+    }
     alert.addAction(UIAlertAction(title: "안내 종료", style: .cancel) { [weak self] _ in
       self?.goBack()
     })
