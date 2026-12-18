@@ -1,6 +1,6 @@
 import Foundation
 
-/// 북쪽을 위로 두는 전체 도보 경로의 표시 범위다.
+/// 북쪽을 위로 두는 전체 이동 경로의 표시 범위다.
 struct WalkingViewport {
   /// 가까운 목적지는 두 단계 더 확대하되 전체 표시 경로가 들어오는 범위로 제한한다.
   let maximumLevel: Int
@@ -23,14 +23,15 @@ struct WalkingViewport {
   /// 경로의 동서·남북 범위를 화면의 빈 영역에 맞춘다.
   ///
   /// - Parameters:
-  ///   - origin: 도보 출발지다.
-  ///   - destination: 도보 목적지다.
+  ///   - origin: 경로 출발지다.
+  ///   - destination: 경로 목적지다.
   ///   - points: 경로선 좌표다.
   ///   - size: 지도 크기(포인트)다.
   ///   - top: 상단 안내창과 마커 여백(포인트)이다.
   ///   - bottom: 하단 안내창과 마커 여백(포인트)이다.
   ///   - side: 양쪽 핀과 화면 가장자리 사이에 확보할 폭(포인트)이다.
   ///   - controlsWidth: 화면 오른쪽 지도 버튼에 추가로 필요한 폭(포인트)이다.
+  ///   - isDriving: 차량의 실제 도로 좌표를 모두 포함할지 나타낸다.
   init(
     origin: Coordinate,
     destination: Coordinate,
@@ -39,10 +40,16 @@ struct WalkingViewport {
     top: Double,
     bottom: Double,
     side: Double,
-    controlsWidth: Double = 0
+    controlsWidth: Double = 0,
+    isDriving: Bool = false
   ) {
     self.size = size
-    self.route = MapRoutePath(origin: origin, destination: destination, points: points)
+    self.route = MapRoutePath(
+      origin: origin,
+      destination: destination,
+      points: points,
+      isDriving: isDriving
+    )
 
     /// 핀 사이의 직선거리를 기준으로 표시 배율을 선택한다.
     let distance = self.route.distanceMeters
@@ -124,7 +131,8 @@ struct WalkingViewport {
       top: self.margins.top,
       bottom: self.margins.bottom,
       side: self.margins.side,
-      controlsWidth: self.margins.controls
+      controlsWidth: self.margins.controls,
+      isDriving: self.route.isDriving
     )
   }
 }

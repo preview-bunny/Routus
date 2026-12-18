@@ -1,6 +1,6 @@
 import UIKit
 
-/// 카카오맵에서 출발지와 도착지를 편집하고 도보와 자전거 경로를 확인합니다.
+/// 카카오맵에서 출발지와 도착지를 편집하고 이동 수단별 경로를 확인합니다.
 final class WalkingDirectionsViewController: UIViewController {
   /// 같은 두 지점 사이에서 이동 수단을 선택한다.
   @IBOutlet private weak var transportControl: UISegmentedControl!
@@ -585,7 +585,8 @@ final class WalkingDirectionsViewController: UIViewController {
         self.content.route = MapRoutePath(
           origin: entry.origin,
           destination: entry.destination.coordinate,
-          points: nil
+          points: nil,
+          isDriving: self.viewModel.preview.mode == .driving
         )
         self.map.apply(self.content)
         if self.viewModel.selectedEndpoints != nil { self.showOverview() }
@@ -601,10 +602,10 @@ final class WalkingDirectionsViewController: UIViewController {
           return
         }
         try Task.checkCancellation()
-        if self.viewModel.preview.mode == .bicycle {
+        if self.viewModel.preview.mode != .walking {
           self.detailsButton.configuration?.subtitle = WalkingRouteDetails.summary(
             for: route,
-            mode: .bicycle
+            mode: self.viewModel.preview.mode
           )
         }
         self.content.route?.points = route.coordinates
@@ -626,11 +627,11 @@ final class WalkingDirectionsViewController: UIViewController {
   private func showRouteFailure(_ error: Error, showDetails: Bool) {
     /// 좌표 확인 실패와 구분해서 표시할 경로 조회 오류다.
     let message: String
-    switch (self.viewModel.preview.mode, error as? ServiceError) {
-    case (.bicycle, .noRoute):
-      message = "자전거 경로를 찾지 못했어요."
-    case (.bicycle, .routeTooFar):
-      message = "거리가 너무 멀어 자전거 경로를 만들 수 없어요."
+    switch error as? ServiceError {
+    case .noRoute:
+      message = "\(self.viewModel.preview.mode.title) 경로를 찾지 못했어요."
+    case .routeTooFar:
+      message = "거리가 너무 멀어 \(self.viewModel.preview.mode.title) 경로를 만들 수 없어요."
     default:
       message = (error as? ServiceError)?.userMessage ?? "경로를 불러오지 못했어요."
     }
@@ -639,7 +640,7 @@ final class WalkingDirectionsViewController: UIViewController {
     alert.addAction(UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
       self?.loadRoute(showDetails: showDetails)
     })
-    if self.viewModel.preview.mode == .bicycle {
+    if self.viewModel.preview.mode != .walking {
       alert.addAction(UIAlertAction(title: "도보로 보기", style: .default) { [weak self] _ in
         self?.transportControl.selectedSegmentIndex = RouteTransportMode.walking.rawValue
         self?.changeTransportMode()
@@ -669,7 +670,8 @@ final class WalkingDirectionsViewController: UIViewController {
       top: 64,
       bottom: self.mapView.bounds.maxY - panel.minY + 24,
       side: WalkingViewport.pinMargin,
-      controlsWidth: max(0, self.mapView.bounds.maxX - buttonFrame.minX)
+      controlsWidth: max(0, self.mapView.bounds.maxX - buttonFrame.minX),
+      isDriving: route.isDriving
     )
     self.map.fit(viewport)
   }

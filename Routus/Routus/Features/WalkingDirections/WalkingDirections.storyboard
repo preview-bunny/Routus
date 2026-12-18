@@ -20,6 +20,7 @@
                                 <segments>
                                     <segment title="도보"/>
                                     <segment title="자전거"/>
+                                    <segment title="자동차"/>
                                 </segments>
                                 <connections>
                                     <action selector="changeTransportMode" destination="directions-vc" eventType="valueChanged" id="transport-change"/>

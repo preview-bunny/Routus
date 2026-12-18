@@ -9,9 +9,20 @@ nonisolated enum RouteTransportMode: Int {
   case walking
   /// 자전거 도로를 이용하는 경로 미리보기다.
   case bicycle
+  /// 차량이 통행할 수 있는 도로를 따라가는 자동차 경로다.
+  case driving
+
+  /// 경로 요약과 오류 메시지에 표시할 이동 수단 이름이다.
+  var title: String {
+    switch self {
+    case .walking: return "도보"
+    case .bicycle: return "자전거"
+    case .driving: return "자동차"
+    }
+  }
 }
 
-/// 도보와 자전거가 같은 응답 형식을 사용하는 경로 조회 계약이다.
+/// 이동 수단별 응답을 공통 경로로 변환하는 경로 조회 계약이다.
 nonisolated protocol WalkingRouteService: Sendable {
   /// 두 지점 사이의 경로를 조회한다.
   ///
