@@ -161,7 +161,7 @@ extension CoreDataFavoritesStore: FavoritesStore {
 
   /// 같은 식별자의 레코드를 갱신하거나 새로 만든다.
   ///
-  /// 이미 추천 활동이 있는 레코드는 먼저 저장한 활동을 유지한다.
+  /// 새 추천을 저장하면 활동을 교체하고 일반 장소만 저장하면 이전 활동을 유지한다.
   ///
   /// - Parameters:
   ///   - place: 화면에 표시하거나 저장할 장소.
@@ -185,8 +185,7 @@ extension CoreDataFavoritesStore: FavoritesStore {
     record.setValue(place.id, forKey: Record.placeID)
     record.setValue(placeData, forKey: Record.placeData)
 
-    // Keep the first activity until the team agrees how to handle a different activity.
-    if let recommendationData, record.value(forKey: Record.recommendationData) == nil {
+    if let recommendationData {
       record.setValue(recommendationData, forKey: Record.recommendationData)
     }
     record.setValue(Date(), forKey: Record.updatedAt)
