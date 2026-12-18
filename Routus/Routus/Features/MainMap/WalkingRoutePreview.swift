@@ -8,12 +8,31 @@ struct WalkingRouteEntry {
   let destination: Place
 }
 
+/// 길찾기 화면에서 선택할 이동 수단과 표시 순서다.
+nonisolated enum RouteTransportMode: Int {
+  /// 실시간 안내를 지원하는 기본 이동 수단이다.
+  case walking
+  /// 자전거 도로를 이용하는 경로 미리보기다.
+  case bicycle
+}
+
 /// 안내 시작 전 경로 조회에 사용한 좌표와 성공한 경로를 관리한다.
 final class WalkingRoutePreview {
+  /// 출발지와 도착지를 편집해도 유지할 이동 수단이다.
+  private(set) var mode: RouteTransportMode = .walking
   /// 입력이 바뀌기 전까지 재사용할 출발지와 목적지다.
   private(set) var entry: WalkingRouteEntry?
   /// 경로 상세와 안내 시작에 재사용할 성공 응답이다.
   private(set) var route: WalkingRoute?
+
+  /// 두 좌표는 보존하고 이동 수단이 바뀐 경우에만 이전 경로를 지운다.
+  ///
+  /// - Parameter mode: 새로 선택한 이동 수단이다.
+  func select(_ mode: RouteTransportMode) {
+    guard self.mode != mode else { return }
+    self.mode = mode
+    self.route = nil
+  }
 
   /// 직접 선택한 출발지나 목적지가 바뀌면 이전 요청을 비운다.
   func reset() {

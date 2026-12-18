@@ -15,6 +15,16 @@
                         <rect key="frame" x="0" y="0" width="393" height="852" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                         <subviews>
+                            <segmentedControl id="transport-mode" translatesAutoresizingMaskIntoConstraints="NO" selectedSegmentIndex="0">
+                                <rect key="frame" x="14" y="166" width="365" height="32"/>
+                                <segments>
+                                    <segment title="도보"/>
+                                    <segment title="자전거"/>
+                                </segments>
+                                <connections>
+                                    <action selector="changeTransportMode" destination="directions-vc" eventType="valueChanged" id="transport-change"/>
+                                </connections>
+                            </segmentedControl>
                             <view id="walking-map" translatesAutoresizingMaskIntoConstraints="NO" userLabel="카카오맵">
                                 <rect key="frame" x="0" y="0" width="393" height="852" />
                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
@@ -259,7 +269,10 @@
                             </view>
                         </subviews>
                         <constraints>
-                            <constraint id="runtime-map-top" constant="12" firstItem="walking-map" firstAttribute="top" secondItem="walking-address-card" secondAttribute="bottom" />
+                            <constraint id="transport-top" constant="8" firstItem="transport-mode" firstAttribute="top" secondItem="walking-address-card" secondAttribute="bottom" />
+                            <constraint id="transport-left" constant="14" firstItem="transport-mode" firstAttribute="leading" secondItem="walking-safe" secondAttribute="leading" />
+                            <constraint id="transport-right" constant="-14" firstItem="transport-mode" firstAttribute="trailing" secondItem="walking-safe" secondAttribute="trailing" />
+                            <constraint id="runtime-map-top" constant="8" firstItem="walking-map" firstAttribute="top" secondItem="transport-mode" secondAttribute="bottom" />
                             <constraint id="runtime-map-leading" constant="0" firstItem="walking-map" firstAttribute="leading" secondItem="walking-root" secondAttribute="leading" />
                             <constraint id="runtime-map-bottom" constant="0" firstItem="walking-map" firstAttribute="bottom" secondItem="walking-root" secondAttribute="bottom" />
                             <constraint id="runtime-map-trailing" constant="0" firstItem="walking-map" firstAttribute="trailing" secondItem="walking-root" secondAttribute="trailing" />
@@ -277,6 +290,7 @@
                         <viewLayoutGuide key="safeArea" id="walking-safe" />
                     </view>
                     <connections>
+                        <outlet property="transportControl" destination="transport-mode" id="out-transport"/>
                         <outlet property="addressCard" destination="walking-address-card" id="out-walking-address-card" />
                         <segue destination="ShowEndpointSearchRef" kind="presentation" identifier="ShowEndpointSearch" modalPresentationStyle="overFullScreen" id="ShowEndpointSearchSegue"/>
                         <outlet property="originField" destination="origin-title" id="out-origin-field" />

@@ -2,6 +2,8 @@ import UIKit
 
 /// 카카오맵에서 출발지와 도착지를 편집하고 도보 경로를 확인합니다.
 final class WalkingDirectionsViewController: UIViewController {
+  /// 같은 두 지점 사이에서 이동 수단을 선택한다.
+  @IBOutlet private weak var transportControl: UISegmentedControl!
   /// 출발지와 도착지 주소를 담는 카드입니다.
   @IBOutlet private weak var addressCard: UIView!
   /// 현재 위치나 직접 입력한 출발지를 표시합니다.
@@ -86,7 +88,10 @@ final class WalkingDirectionsViewController: UIViewController {
       self.configure(dependencies: AppDependencies(), destination: nil)
     }
     self.styleScreen()
-    self.startButton.isEnabled = self.onStartGuidance != nil
+    self.transportControl.setEnabled(false, forSegmentAt: RouteTransportMode.bicycle.rawValue)
+    self.transportControl.selectedSegmentTintColor = DirectionsPalette.buttonGreen
+    self.transportControl.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+    self.startButton.isEnabled = self.canStartGuidance
     self.originField.text = WalkingDirectionsViewModel.currentLocation
     self.originField.accessibilityLabel = "출발지"
     self.destinationField.text = self.viewModel.destination == nil
@@ -300,6 +305,30 @@ final class WalkingDirectionsViewController: UIViewController {
     self.updateRoute(pair)
   }
 
+  /// 도보 경로에만 실시간 안내를 연결한다.
+  private var canStartGuidance: Bool {
+    self.viewModel.preview.mode == .walking && self.onStartGuidance != nil
+  }
+
+  /// 두 지점과 검색 입력을 유지한 채 새 이동 수단으로 경로를 다시 조회한다.
+  @IBAction private func changeTransportMode() {
+    /// 이동 수단 선택기의 현재 항목이다.
+    let index = self.transportControl.selectedSegmentIndex
+    guard let mode = RouteTransportMode(rawValue: index),
+      self.transportControl.isEnabledForSegment(at: index),
+      mode != self.viewModel.preview.mode else { return }
+
+    self.cancelRequest()
+    self.viewModel.preview.select(mode)
+    self.startButton.isHidden = mode != .walking
+    self.startButton.isEnabled = self.canStartGuidance
+    self.content.route = nil
+    self.map.apply(self.content)
+    guard self.originField.hasText, self.destinationField.hasText else { return }
+
+    self.loadRoute(showDetails: false, origin: self.viewModel.displayedEndpoints?.entry.origin)
+  }
+
   /// 출발지와 도착지의 이름, 주소, 좌표를 함께 바꾸고 역방향 경로를 요청한다.
   @IBAction private func swapEndpoints() {
     guard self.presentedViewController == nil,
@@ -451,7 +480,7 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 현재 지도 범위를 유지하며 출발지를 확인하고 재사용할 수 있는 경로를 전달한다.
   @IBAction private func startDirections() {
     self.view.endEditing(true)
-    guard let onStartGuidance = self.onStartGuidance else { return }
+    guard self.canStartGuidance, let onStartGuidance = self.onStartGuidance else { return }
     /// 상세에서 넘겨받은 주소는 경로 조회가 끝나기 전에도 사용할 수 있다.
     let address = self.destinationField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     self.performRequest(indicator: self.startButton) {
@@ -520,7 +549,7 @@ final class WalkingDirectionsViewController: UIViewController {
     MainMapCoordinator.presentRouteDetails(
       details,
       from: self,
-      onStart: self.onStartGuidance == nil ? nil : { [weak self] in self?.startDirections() }
+      onStart: self.canStartGuidance ? { [weak self] in self?.startDirections() } : nil
     )
   }
 
@@ -677,7 +706,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.locateButton.configuration?.showsActivityIndicator = false
     self.locateButton.isEnabled = true
     self.startButton.configuration?.showsActivityIndicator = false
-    self.startButton.isEnabled = self.onStartGuidance != nil
+    self.startButton.isEnabled = self.canStartGuidance
     self.detailsButton.configuration?.showsActivityIndicator = false
     self.detailsButton.isEnabled = true
   }
@@ -697,7 +726,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.cancelRequest()
     self.locateButton.isEnabled = false
     indicator?.configuration?.showsActivityIndicator = true
-    self.startButton.isEnabled = self.onStartGuidance != nil && indicator !== self.startButton
+    self.startButton.isEnabled = self.canStartGuidance && indicator !== self.startButton
     self.detailsButton.isEnabled = false
     self.request = Task {
       defer {

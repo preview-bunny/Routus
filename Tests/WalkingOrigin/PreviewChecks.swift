@@ -66,7 +66,14 @@ func checkPreviewRetry() async throws {
   precondition(requests == [points, points] && preview.route == route)
   precondition(preview.entry?.destination == place)
 
+  precondition(preview.mode == .walking)
+  preview.select(.walking)
+  precondition(preview.route == route)
+  preview.select(.bicycle)
+  precondition(preview.route == nil && preview.entry?.origin == origin)
+  precondition(preview.entry?.destination == place)
   preview.reset()
+  precondition(preview.mode == .bicycle)
   precondition(preview.route == nil && preview.entry == nil)
   /// 입력 변경 후 새롭게 확인한 출발지다.
   let next = try await preview.resolveEntry {
