@@ -5,12 +5,14 @@ import re
 from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from datetime import date, datetime
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from http.client import HTTPException
 from math import asin, cos, radians, sin, sqrt
 from threading import Lock
 from time import monotonic, sleep
+from typing import Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -348,6 +350,94 @@ def recommendation_preferences(request, mode):
     ):
         raise ValueError("활동 종류를 확인해 주세요.")
     return available_time, set(activity_types)
+
+
+@dataclass(frozen=True)
+class ActivitySearch:
+    """신규 추천의 최초 요청 시각과 이후 단계에서 공유할 검색 조건입니다."""
+    origin: tuple
+    requested_at: datetime
+    deadline: datetime
+    keyword: str
+    max_distance: Optional[int]
+    max_budget: Optional[int]
+    included_ids: Optional[frozenset]
+    excluded_ids: frozenset
+    activity_types: tuple
+    preferred_types: tuple
+    prefer_indoor: bool
+
+
+def preference_list(preferences, key):
+    values = preferences.get(key, [])
+    if not isinstance(values, list) or any(
+        not isinstance(value, str) or not value.strip() for value in values
+    ):
+        raise ValueError(key)
+    return tuple(dict.fromkeys(values))
+
+
+def parse_activity_search(request, requested_at):
+    """기존 요청은 None, 신규 요청은 정규화한 조건을 반환합니다. 잘못된 입력은 ValueError입니다."""
+    preferences = request.get("recommendationPreferences", {})
+    if not isinstance(preferences, dict):
+        raise ValueError("recommendationPreferences")
+    if not preferences.keys() - {"availableTime", "activityTypes"}:
+        return None
+    if request.get("mode") != "conditions" or request.keys() - {
+        "mode", "center", "keyword", "filters", "recommendationPreferences"
+    } or preferences.keys() - {
+        "availableMinutes", "deadline", "activityTypes", "preferIndoor",
+        "preferredActivityTypes", "includedPlaceIDs", "excludedPlaceIDs",
+    }:
+        raise ValueError("지원하지 않는 검색 조건입니다.")
+
+    center = request.get("center")
+    if not isinstance(center, dict) or set(center) != {"latitude", "longitude"}:
+        raise ValueError("center")
+    origin = center["latitude"], center["longitude"]
+    if not is_valid_coordinate(*origin):
+        raise ValueError("center")
+    keyword = request.get("keyword", "")
+    if not isinstance(keyword, str):
+        raise ValueError("keyword")
+    filters = request.get("filters", {})
+    if not isinstance(filters, dict) or filters.keys() - {"maxDistanceMeters", "maxBudgetKRWPerPerson"}:
+        raise ValueError("filters")
+    if any(type(value) is not int or value < 0 for value in filters.values()):
+        raise ValueError("filters")
+
+    minutes = preferences.get("availableMinutes")
+    if type(minutes) is not int or not 5 <= minutes <= 180 or minutes % 5:
+        raise ValueError("availableMinutes")
+    timestamp = preferences.get("deadline")
+    if not isinstance(timestamp, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+        timestamp,
+    ):
+        raise ValueError("deadline")
+    try:
+        deadline = datetime.fromisoformat(timestamp.replace("Z", "+00:00")).astimezone(SEOUL_TIME_ZONE)
+    except OverflowError as error:
+        raise ValueError("deadline") from error
+    requested_at = requested_at.astimezone(SEOUL_TIME_ZONE)
+    selected = preference_list(preferences, "activityTypes")
+    preferred = preference_list(preferences, "preferredActivityTypes")
+    if len(preferences.get("preferredActivityTypes", [])) > 2 or not ACTIVITY_TYPES.issuperset(selected + preferred):
+        raise ValueError("활동 유형을 확인해 주세요.")
+    indoor = preferences.get("preferIndoor", False)
+    if type(indoor) is not bool:
+        raise ValueError("preferIndoor")
+    included = preference_list(preferences, "includedPlaceIDs")
+    return ActivitySearch(
+        origin=origin, requested_at=requested_at,
+        deadline=min(deadline, requested_at + timedelta(minutes=minutes)),
+        keyword=keyword.strip().casefold(),
+        max_distance=filters.get("maxDistanceMeters"), max_budget=filters.get("maxBudgetKRWPerPerson"),
+        included_ids=frozenset(included) if "includedPlaceIDs" in preferences else None,
+        excluded_ids=frozenset(preference_list(preferences, "excludedPlaceIDs")),
+        activity_types=selected, preferred_types=preferred, prefer_indoor=indoor,
+    )
 
 
 def place_activities(place):
