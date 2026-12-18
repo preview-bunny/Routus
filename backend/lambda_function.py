@@ -519,6 +519,121 @@ def activity_candidates(search, places, events):
     return sorted(candidates, key=lambda item: (item.distance, item.place["id"]))
 
 
+@dataclass(frozen=True)
+class AdmissionWindow:
+    start: Optional[datetime] = None
+    end: Optional[datetime] = None
+    last_entry: Optional[datetime] = None
+    title: Optional[str] = None
+
+
+def venue_windows(place, arrival):
+    """도착일과 전날의 자정 경과 구간을 확인합니다. 빈 배열은 확인된 휴무입니다."""
+    details = place.get("details") or {}
+    schedule = details.get("openingHoursByWeekday")
+    midnight = arrival.replace(hour=0, minute=0, second=0, microsecond=0)
+    windows = []
+    for day in (midnight, midnight - timedelta(days=1)):
+        if isinstance(schedule, dict):
+            periods = opening_periods(schedule.get(WEEKDAY_KEYS[day.weekday()]))
+        else:
+            text = details.get("openingHoursText")
+            if not isinstance(text, str) or not text.strip().startswith("매일 "):
+                return [AdmissionWindow()]
+            periods = opening_periods([text.strip().removeprefix("매일 ")])
+        if periods is None:
+            if day == midnight:
+                windows.append(AdmissionWindow())
+            continue
+        for start, end in periods:
+            opens = day + timedelta(minutes=start)
+            closes = day + timedelta(minutes=end)
+            if opens <= arrival < closes:
+                windows.append(AdmissionWindow(opens, closes))
+    return windows
+
+
+def event_windows(events, arrival):
+    """행사 시작일과 종료일, 마지막 입장 시각을 포함해 도착 가능한 일정을 찾습니다."""
+    midnight = arrival.replace(hour=0, minute=0, second=0, microsecond=0)
+    for event in events:
+        try:
+            first = date.fromisoformat(event["startsOn"])
+            last = date.fromisoformat(event["endsOn"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        hours = event.get("dailyHours")
+        if not isinstance(hours, dict):
+            hours = {}
+        start = event_time_in_minutes(hours.get("opensAt"))
+        end = event_time_in_minutes(hours.get("closesAt"))
+        entry = event_time_in_minutes(hours.get("lastEntryAt"))
+        if start is None or end is None or start == end:
+            if first <= arrival.date() <= last:
+                cutoff = midnight + timedelta(minutes=entry) if entry is not None else None
+                if cutoff is None or arrival <= cutoff:
+                    yield AdmissionWindow(last_entry=cutoff, title=event["title"])
+            continue
+        if end < start:
+            end += MINUTES_PER_DAY
+            if entry is not None and entry < start:
+                entry += MINUTES_PER_DAY
+        for day in (midnight, midnight - timedelta(days=1)):
+            if not first <= day.date() <= last:
+                continue
+            opens = day + timedelta(minutes=start)
+            closes = day + timedelta(minutes=end)
+            cutoff = day + timedelta(minutes=entry) if entry is not None else None
+            if opens <= arrival < closes and (cutoff is None or arrival <= cutoff):
+                yield AdmissionWindow(opens, closes, cutoff, event["title"])
+
+
+def admission_windows(candidate, arrival):
+    """행사에 의존하는 검색은 장소와 행사 양쪽에서 허용한 시간만 사용합니다."""
+    venues = venue_windows(candidate.place, arrival)
+    if not candidate.requires_event or not candidate.events:
+        return venues
+    windows = []
+    for event in event_windows(candidate.events, arrival):
+        for venue in venues:
+            start = max((v for v in (venue.start, event.start) if v is not None), default=None)
+            end = min((v for v in (venue.end, event.end) if v is not None), default=None)
+            windows.append(AdmissionWindow(start, end, event.last_entry, event.title))
+    return windows
+
+
+def eligible_activities(candidate, walking_seconds, departure, deadline):
+    """편도 이동 후 같은 영업 구간 안에서 끝낼 수 있는 모든 활동을 반환합니다."""
+    arrival = departure + timedelta(seconds=walking_seconds)
+    if arrival >= deadline:
+        return []
+    windows = admission_windows(candidate, arrival)
+    eligible = []
+    for activity in candidate.activities:
+        duration = timedelta(seconds=activity["estimatedDurationSeconds"])
+        for window in windows:
+            latest = min(deadline, window.end or deadline) - duration
+            if window.last_entry is not None:
+                latest = min(latest, window.last_entry)
+            if arrival > latest:
+                continue
+            option = {
+                **activity,
+                "walkingDurationSeconds": walking_seconds,
+                "totalDurationSeconds": walking_seconds + activity["estimatedDurationSeconds"],
+                "hoursVerified": window.start is not None,
+                "latestArrivalAt": latest.isoformat(),
+                "calculatedAt": departure.isoformat(),
+            }
+            if window.start is not None:
+                option["earliestArrivalAt"] = window.start.isoformat()
+            if window.title:
+                option["eventTitle"] = window.title
+            eligible.append(option)
+            break
+    return eligible
+
+
 def walking_time_seconds(origin, place, api_key, deadline):
     """도보 시간(초)과 후보별 조회 상태를 반환합니다."""
     destination = place["latitude"], place["longitude"]

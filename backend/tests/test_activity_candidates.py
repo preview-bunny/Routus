@@ -123,3 +123,51 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual([a["activityID"] for a in result[0].activities], ["paid:rest:1", "paid:rest:2"])
         self.assertEqual(result[0].activities[0]["estimatedCostKRWPerPerson"], 5000)
         self.assertEqual(len(places[3]["activities"]), 3)
+
+
+class AdmissionTests(unittest.TestCase):
+    def options(self, departure=NOW, walking=300, minutes=25, hours=None, events=None, **fields):
+        place = venue(durations=(minutes,), details={"openingHoursByWeekday": hours}, **fields)
+        candidate = candidates([place], events)[0]
+        return api.eligible_activities(candidate, walking, departure, departure + timedelta(minutes=30))
+
+    def test_exact_deadline_and_unverified_hours(self):
+        option = self.options()[0]
+        self.assertEqual(option["totalDurationSeconds"], 1800)
+        self.assertEqual(option["latestArrivalAt"], "2026-12-22T14:05:00+09:00")
+        self.assertFalse(option["hoursVerified"])
+        self.assertNotIn("earliestArrivalAt", option)
+        self.assertFalse(self.options(walking=301))
+
+    def test_arrival_open_close_break_and_holiday(self):
+        hours = {"tue": ["14:05~14:30", "15:00~18:00"]}
+        option = self.options(hours=hours)[0]
+        self.assertTrue(option["hoursVerified"])
+        self.assertEqual(option["earliestArrivalAt"], "2026-12-22T14:05:00+09:00")
+        self.assertFalse(self.options(hours=hours, walking=299))
+        self.assertFalse(self.options(hours={"tue": ["13:00~14:29", "14:30~18:00"]}))
+        self.assertFalse(self.options(hours={"tue": []}))
+
+    def test_previous_evening_and_arrival_after_midnight(self):
+        hours = {"tue": ["22:00~01:00"], "wed": []}
+        departure = NOW.replace(hour=23, minute=58)
+        self.assertEqual(self.options(departure, hours=hours)[0]["earliestArrivalAt"],
+                         "2026-12-22T22:00:00+09:00")
+        self.assertFalse(self.options(departure + timedelta(minutes=33), hours=hours))
+
+    def test_event_inclusive_dates_and_last_entry(self):
+        event = {
+            "placeID": "a", "title": "특별전", "startsOn": "2026-12-22", "endsOn": "2026-12-23",
+            "dailyHours": {"opensAt": "14:00", "closesAt": "15:00", "lastEntryAt": "14:05"},
+        }
+        for day, expected in ((21, False), (22, True), (23, True), (24, False)):
+            options = self.options(NOW.replace(day=day), events=[event], hoursSource="eventSchedule")
+            self.assertEqual(bool(options), expected)
+        self.assertFalse(self.options(NOW + timedelta(seconds=1), events=[event], hoursSource="eventSchedule"))
+        self.assertFalse(self.options(hours={"tue": ["13:00~14:20"]}, events=[event],
+                                      hoursSource="eventSchedule"))
+        candidate = candidates([venue()], [event], keyword="특별전")[0]
+        options = api.eligible_activities(candidate, 300, NOW, NOW + timedelta(hours=1))
+        self.assertEqual(options[0]["latestArrivalAt"], "2026-12-22T14:05:00+09:00")
+        self.assertEqual(options[0]["eventTitle"], "특별전")
+        self.assertFalse(api.eligible_activities(candidate, 301, NOW, NOW + timedelta(hours=1)))
