@@ -765,7 +765,7 @@ final class MainMapViewController: UIViewController {
 
     /// 길찾기 미리보기와 동일한 색과 동작을 제공한다.
     let active = self.viewModel.isLocationFocused
-    self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
+    self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .label
     self.locateButton.accessibilityLabel = guiding ? "내 위치 보기" : "내 위치로 이동"
     self.locateButton.accessibilityValue = guiding ? (active ? "켬" : "끔") : nil
     if guiding {

@@ -29,7 +29,7 @@
 <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="16"/>
 <color key="textColor" name="BrandGreen"/>
 </label>
-<button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-bk-Btn">
+<button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-bk-Btn" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0" y="0" width="44" height="44"/>
 <accessibility key="accessibilityConfiguration" label="경로 미리보기로 돌아가기"/>
 <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system">
@@ -192,11 +192,10 @@
 <stackView distribution="fillEqually" id="walking-controls" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" userLabel="지도 버튼" axis="vertical">
 <rect key="frame" x="334" y="591" width="44" height="148" />
 <subviews>
-<button id="walking-locate" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+<button id="walking-locate" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0" y="0" width="44" height="44" />
-<buttonConfiguration key="configuration" style="filled" cornerStyle="capsule" image="scope" catalog="system">
-<color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-<color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+<buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" image="scope" catalog="system">
+<color key="baseForegroundColor" systemColor="labelColor"/>
 </buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="현재 위치 따라가기" />
 <connections>
@@ -206,11 +205,10 @@
 <constraint id="walking-locate-height" constant="44" firstAttribute="height" />
 </constraints>
 </button>
-<button id="walking-zoom-in" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+<button id="walking-zoom-in" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0" y="52" width="44" height="44" />
-<buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="plus" catalog="system">
-<color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-<color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+<buttonConfiguration key="configuration" style="plain" cornerStyle="medium" image="plus" catalog="system">
+<color key="baseForegroundColor" systemColor="labelColor"/>
 </buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="지도 확대" />
 <connections>
@@ -220,11 +218,10 @@
 <constraint id="walking-zoom-in-height" constant="44" firstAttribute="height" />
 </constraints>
 </button>
-<button id="walking-zoom-out" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+<button id="walking-zoom-out" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0" y="104" width="44" height="44" />
-<buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="minus" catalog="system">
-<color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-<color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+<buttonConfiguration key="configuration" style="plain" cornerStyle="medium" image="minus" catalog="system">
+<color key="baseForegroundColor" systemColor="labelColor"/>
 </buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="지도 축소" />
 <connections>
@@ -245,6 +242,16 @@
 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="qmD-cP-AeK">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="TCl-Mq-wA8" customClass="GlassPressButton" customModule="Routus" customModuleProvider="target">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<state key="normal">
+<color key="titleColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+</state>
+<accessibility key="accessibilityConfiguration" label="AI 추천"/>
+<connections>
+<action selector="conditionsDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="c3k-R5-veo"/>
+</connections>
+</button>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="AI 추천 ✦" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="h2x-Xp-vFc">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
@@ -264,16 +271,6 @@
 <color key="tintColor" systemColor="labelColor"/>
 <accessibility key="accessibilityConfiguration" isElement="NO"/>
 </imageView>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="TCl-Mq-wA8">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<state key="normal">
-<color key="titleColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-</state>
-<accessibility key="accessibilityConfiguration" label="AI 추천"/>
-<connections>
-<action selector="conditionsDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="c3k-R5-veo"/>
-</connections>
-</button>
 </subviews>
 <color key="backgroundColor" name="CardLightGreen"/>
 <constraints>
@@ -297,6 +294,16 @@
 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ieA-n2-qHk">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="vE8-Ov-rZY" customClass="GlassPressButton" customModule="Routus" customModuleProvider="target">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<state key="normal">
+<color key="titleColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+</state>
+<accessibility key="accessibilityConfiguration" label="가까운 곳"/>
+<connections>
+<action selector="nearbyDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="DCo-QX-AJj"/>
+</connections>
+</button>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="가까운 곳" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="hlc-gt-hY1">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
@@ -316,16 +323,6 @@
 <color key="tintColor" systemColor="labelColor"/>
 <accessibility key="accessibilityConfiguration" isElement="NO"/>
 </imageView>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="vE8-Ov-rZY">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<state key="normal">
-<color key="titleColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-</state>
-<accessibility key="accessibilityConfiguration" label="가까운 곳"/>
-<connections>
-<action selector="nearbyDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="DCo-QX-AJj"/>
-</connections>
-</button>
 </subviews>
 <color key="backgroundColor" name="CardPaper"/>
 <constraints>
@@ -404,14 +401,18 @@
 <action selector="routeRetryDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="1Rt-eh-q5q"/>
 </connections>
 </button>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="1Hb-cQ-EWN">
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="1Hb-cQ-EWN" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="backgroundColor" name="BrandGreen"/>
+
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
 <state key="normal" title="안내 종료">
 <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
 </state>
-<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+<buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" title="안내 종료">
+    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+    <color key="baseBackgroundColor" name="BrandGreen"/>
+</buttonConfiguration>
+
 <accessibility key="accessibilityConfiguration" label="안내 종료"/>
 <connections>
 <action selector="routeEndDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="Vvu-q6-ZoP"/>
@@ -465,9 +466,9 @@
 </label>
 </subviews>
 </stackView>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="eQ8-uu-nzp">
+<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="eQ8-uu-nzp" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="backgroundColor" name="BrandGreen"/>
+
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
 <state key="normal" title="계속">
 <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -475,7 +476,11 @@
 <constraints>
 <constraint firstItem="eQ8-uu-nzp" firstAttribute="height" constant="52" id="CKK-ts-sIu"/>
 </constraints>
-<userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
+<buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" title="계속">
+    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+    <color key="baseBackgroundColor" name="BrandGreen"/>
+</buttonConfiguration>
+
 <accessibility key="accessibilityConfiguration" hint="iOS 위치 권한 팝업을 열어요."/>
 <connections>
 <action selector="locationIntroContinueButtonDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="7PZ-7F-Rk5"/>

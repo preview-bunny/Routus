@@ -210,23 +210,6 @@ final class WalkingDirectionsViewController: UIViewController {
     self.renderLocateButton()
     self.setIcon("plus", title: "지도 확대", on: self.zoomInButton)
     self.setIcon("minus", title: "지도 축소", on: self.zoomOutButton)
-
-    /// 안내 시작 버튼의 제목과 채우기 색상 설정입니다.
-    var start = UIButton.Configuration.filled()
-    start.title = "안내 시작"
-    start.baseBackgroundColor = DirectionsPalette.buttonGreen
-    start.baseForegroundColor = .white
-    start.cornerStyle = .large
-    self.startButton.configuration = start
-
-    /// 경로 상세 버튼의 제목과 테두리 설정입니다.
-    var details = UIButton.Configuration.bordered()
-    details.title = "경로 상세"
-    details.cornerStyle = .large
-    details.baseForegroundColor = DirectionsPalette.textGreen
-    details.background.strokeColor = DirectionsPalette.textGreen
-    details.background.strokeWidth = 1
-    self.detailsButton.configuration = details
   }
 
   /// 지도 조작 버튼에 아이콘과 접근성 이름을 적용합니다.
@@ -236,14 +219,13 @@ final class WalkingDirectionsViewController: UIViewController {
   ///   - title: 화면 읽기 기능으로 안내할 버튼 이름입니다.
   ///   - button: 아이콘과 이름을 적용할 버튼입니다.
   private func setIcon(_ symbol: String, title: String, on button: UIButton) {
-    /// 아이콘의 크기와 배경색을 지정할 버튼 설정입니다.
-    var configuration = UIButton.Configuration.filled()
+    /// 지도 조작에 사용할 기본 글래스 설정입니다.
+    var configuration = UIButton.Configuration.glass()
     configuration.image = UIImage(systemName: symbol)
     configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
       pointSize: 17,
       weight: .semibold
     )
-    configuration.baseBackgroundColor = DirectionsPalette.surface
     configuration.baseForegroundColor = .label
     configuration.cornerStyle = .medium
     button.configuration = configuration
@@ -486,7 +468,7 @@ final class WalkingDirectionsViewController: UIViewController {
   private func renderLocateButton() {
     /// 내 위치를 중심으로 보는 동안 켜지는 상태다.
     let active = self.viewModel.savedRouteView != nil
-    self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .black
+    self.locateButton.configuration?.baseForegroundColor = active ? .systemBlue : .label
     self.locateButton.accessibilityLabel = "내 위치 보기"
     self.locateButton.accessibilityValue = active ? "켬" : "끔"
     self.locateButton.accessibilityHint = active ? "이전 경로로 돌아갑니다." : "현재 위치를 표시합니다."

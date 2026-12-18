@@ -80,19 +80,14 @@ final class QuickSearchConditionsViewController: UIViewController {
       self.viewModel.criteria.budget?.rawValue ?? UISegmentedControl.noSegment
     self.submitButton.isEnabled = !self.viewModel.didSubmit && self.onSubmit != nil
 
-    /// 선택된 활동에 표시할 흰색 체크 아이콘이다.
-    let checkmark = UIImage(
-      systemName: "checkmark",
-      withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
-    )?.withTintColor(.white, renderingMode: .alwaysOriginal)
     for button in self.activityButtons {
-      guard let activity = RecommendationCriteria.Activity(rawValue: button.tag) else { continue }
+      guard let activity = RecommendationCriteria.Activity(rawValue: button.tag),
+            let title = button.configuration?.title ?? button.title(for: .normal) else { continue }
       /// 해당 활동을 현재 조건에서 선택했는지 나타낸다.
       let isSelected = self.viewModel.criteria.activities.contains(activity)
-      button.backgroundColor = isSelected ? .routusAccent : .routusPill
-      button.setTitleColor(isSelected ? .white : .routusText, for: .normal)
-      button.setImage(isSelected ? checkmark : nil, for: .normal)
-      button.layer.cornerRadius = 16
+      button.configuration = .selectionChip(title: title, isSelected: isSelected)
+      button.titleLabel?.adjustsFontSizeToFitWidth = true
+      button.titleLabel?.minimumScaleFactor = 0.75
       if isSelected {
         button.accessibilityTraits.insert(.selected)
       } else {

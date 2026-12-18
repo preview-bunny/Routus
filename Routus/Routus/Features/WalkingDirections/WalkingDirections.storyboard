@@ -34,7 +34,7 @@
                             <view id="walking-back-circle" translatesAutoresizingMaskIntoConstraints="NO" userLabel="뒤로 버튼 영역" clipsSubviews="YES">
                                 <rect key="frame" x="14" y="67" width="44" height="44" />
                                 <subviews>
-                                    <button id="walking-back" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+                                    <button id="walking-back" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="0" width="44" height="44" />
                                         <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system">
                                             <color key="baseForegroundColor" systemColor="labelColor" />
@@ -164,12 +164,11 @@
                             <stackView id="walking-controls" translatesAutoresizingMaskIntoConstraints="NO" spacing="8" userLabel="지도 버튼" axis="vertical">
                                 <rect key="frame" x="334" y="591" width="44" height="148" />
                                 <subviews>
-                                    <button id="walking-locate" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+                                    <button id="walking-locate" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="0" width="44" height="44" />
-                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule" image="scope" catalog="system">
-                                            <color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                            <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                        </buttonConfiguration>
+                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" image="scope" catalog="system">
+                                            <color key="baseForegroundColor" systemColor="labelColor"/>
+                                            </buttonConfiguration>
                                         <accessibility key="accessibilityConfiguration" label="내 위치 확인" />
                                         <connections>
                                             <action selector="locate" destination="directions-vc" eventType="touchUpInside" id="walking-locate-action" />
@@ -178,12 +177,11 @@
                                             <constraint id="walking-locate-height" constant="44" firstAttribute="height" />
                                         </constraints>
                                     </button>
-                                    <button id="walking-zoom-in" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+                                    <button id="walking-zoom-in" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="52" width="44" height="44" />
-                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="plus" catalog="system">
-                                            <color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                            <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                        </buttonConfiguration>
+                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="medium" image="plus" catalog="system">
+                                            <color key="baseForegroundColor" systemColor="labelColor"/>
+                                            </buttonConfiguration>
                                         <accessibility key="accessibilityConfiguration" label="지도 확대" />
                                         <connections>
                                             <action selector="zoomIn" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-in-action" />
@@ -192,12 +190,11 @@
                                             <constraint id="walking-zoom-in-height" constant="44" firstAttribute="height" />
                                         </constraints>
                                     </button>
-                                    <button id="walking-zoom-out" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" enabled="NO">
+                                    <button id="walking-zoom-out" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" enabled="NO" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0" y="104" width="44" height="44" />
-                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="medium" image="minus" catalog="system">
-                                            <color key="baseForegroundColor" red="0.09" green="0.09" blue="0.09" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                            <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                        </buttonConfiguration>
+                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="medium" image="minus" catalog="system">
+                                            <color key="baseForegroundColor" systemColor="labelColor"/>
+                                            </buttonConfiguration>
                                         <accessibility key="accessibilityConfiguration" label="지도 축소" />
                                         <connections>
                                             <action selector="zoomOut" destination="directions-vc" eventType="touchUpInside" id="walking-zoom-out-action" />
@@ -248,11 +245,11 @@
                                                             <constraint id="walking-details-min-height" constant="46" relation="greaterThanOrEqual" firstAttribute="height" />
                                                         </constraints>
                                                     </button>
-                                                    <button id="walking-start" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system">
+                                                    <button id="walking-start" translatesAutoresizingMaskIntoConstraints="NO" buttonType="system" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
                                                         <rect key="frame" x="186" y="0" width="177" height="46" />
-                                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="large" title="안내 시작">
+                                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="large" title="안내 시작">
                                                             <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                                                            <color key="baseBackgroundColor" red="0.29" green="0.45" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                            <color key="baseBackgroundColor" name="RoutusAccent"/>
                                                         </buttonConfiguration>
                                                         <connections>
                                                             <action selector="startDirections" destination="directions-vc" eventType="touchUpInside" id="walking-start-action" />
@@ -304,7 +301,7 @@
                             <view id="transit-list" customClass="TransitRouteListView" customModule="Routus" customModuleProvider="target" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" userLabel="대중교통 경로 목록">
                                 <rect key="frame" x="0" y="0" width="393" height="852"/>
                                 <subviews>
-                                    <button id="tl-back" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO">
+                                    <button id="tl-back" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="8" y="59" width="44" height="44"/>
                                         <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system"/>
                                         <accessibility key="accessibilityConfiguration" label="지도로 돌아가기"/>
@@ -448,13 +445,13 @@
                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
                             </label>
-                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="details-close">
+                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="details-close" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="333" y="69" width="44" height="44"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="44" id="close-width"/>
                                     <constraint firstAttribute="height" constant="44" id="close-height"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="gray" cornerStyle="capsule" image="xmark" catalog="system"/>
+                                <buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" image="xmark" catalog="system"/>
                                 <accessibility key="accessibilityConfiguration" label="경로 상세 닫기"/>
                                 <connections>
                                     <action selector="closeDetails" destination="details-vc" eventType="touchUpInside" id="close-details-action"/>
@@ -468,12 +465,15 @@
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" style="plain" allowsSelection="NO" translatesAutoresizingMaskIntoConstraints="NO" id="details-table">
                                 <rect key="frame" x="0" y="159" width="393" height="587"/>
                             </tableView>
-                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="details-start">
+                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="details-start" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="16" y="758" width="361" height="48"/>
                                 <constraints>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="details-start-height"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" title="안내 시작" cornerStyle="large"/>
+                                <buttonConfiguration key="configuration" style="plain" title="안내 시작" cornerStyle="large">
+                                    <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                </buttonConfiguration>
                                 <connections>
                                     <action selector="startGuidance" destination="details-vc" eventType="touchUpInside" id="details-start-action"/>
                                 </connections>
@@ -537,5 +537,6 @@
         <systemColor name="separatorColor">
             <color red="0.86" green="0.85" blue="0.81" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </systemColor>
-    </resources>
+    <namedColor name="RoutusAccent"><color red="0.28" green="0.44" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+</resources>
 </document>

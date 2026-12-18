@@ -227,12 +227,17 @@
                                                                     <constraint firstItem="map-message" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="detail-map" secondAttribute="trailing" constant="-16" id="map-message-right"/>
                                                                 </constraints>
                                                             </view>
-                                                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-route">
+                                                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-route" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
                                                                 <rect key="frame" x="0.0000" y="398.3333" width="349.0000" height="52.0000"/>
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="route-min-height"/>
                                                                 </constraints>
                                                                 <state key="normal" title="길찾기"/>
+                                                                <buttonConfiguration key="configuration" style="plain" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
+                                                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                    <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                                                    <directionalEdgeInsets key="contentInsets" top="13" leading="18" bottom="13" trailing="18"/>
+                                                                </buttonConfiguration>
                                                                 <connections>
                                                                     <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-route-action"/>
                                                                 </connections>
@@ -282,26 +287,28 @@
                                 <viewLayoutGuide key="contentLayoutGuide" id="detail-content-guide"/>
                                 <viewLayoutGuide key="frameLayoutGuide" id="detail-frame-guide"/>
                             </scrollView>
-                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back">
+                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="16.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="detail-back-height"/>
                                     <constraint firstAttribute="width" constant="44" id="detail-back-width"/>
                                 </constraints>
                                 <state key="normal" image="chevron.left" catalog="system"/>
+                                <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" systemColor="labelColor"/>
+                                </buttonConfiguration>
                                 <connections>
                                     <action selector="goBack" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-back-action"/>
                                 </connections>
                             </button>
-                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-favorite">
+                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-favorite" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="333.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="detail-favorite-height"/>
                                     <constraint firstAttribute="width" constant="44" id="detail-favorite-width"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="heart" catalog="system" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="plain" image="heart" catalog="system" cornerStyle="capsule">
                                     <color key="baseForegroundColor" systemColor="systemRedColor"/>
-                                    <color key="baseBackgroundColor" systemColor="systemBackgroundColor"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="saveFavorite" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-favorite-action"/>
@@ -390,5 +397,6 @@
         <systemColor name="systemRedColor">
             <color red="1" green="0.23137254901960785" blue="0.18823529411764706" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
-    </resources>
+    <namedColor name="RoutusAccent"><color red="0.28" green="0.44" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+</resources>
 </document>
