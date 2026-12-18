@@ -28,7 +28,6 @@ final class WalkingRouteDetailsViewController: UIViewController {
     self.tableView.rowHeight = UITableView.automaticDimension
     self.tableView.estimatedRowHeight = 64
     self.tableView.dataSource = self
-    self.startButton.configuration?.baseBackgroundColor = DirectionsPalette.buttonGreen
     if self.details.mode != .walking {
       self.startButton.configuration?.title = "지도로 돌아가기"
     }

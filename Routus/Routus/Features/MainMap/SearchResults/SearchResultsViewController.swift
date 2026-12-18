@@ -53,16 +53,8 @@ final class SearchResultsViewController: UIViewController {
   /// 스토리보드의 목록을 설정하고 현재 결과를 표시한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.sheetCloseButton.setImage(UIImage(systemName: "xmark"), for: .normal)
+    self.sheetCloseButton.configuration?.image = UIImage(systemName: "xmark")
     self.sheetCloseButton.tintColor = .label
-    /// 스토리보드 하단 버튼에 적용할 녹색 글래스 구성이다.
-    var configuration = UIButton.Configuration.prominentGlass()
-    configuration.title = self.moreRecommendationsButton.configuration?.title
-    configuration.image = self.moreRecommendationsButton.configuration?.image
-    configuration.imagePadding = 7
-    configuration.baseBackgroundColor = .routusAccent
-    configuration.baseForegroundColor = .white
-    self.moreRecommendationsButton.configuration = configuration
     self.configureTableView()
     if let query = self.endpointQuery {
       self.sheetTitleLabel.text = query

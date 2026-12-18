@@ -50,13 +50,6 @@ final class FavoritesViewController: UIViewController {
   /// 필터와 목록 및 편집 버튼을 초기화한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    /// 삭제 버튼의 이미지와 색상 설정이다.
-    var delete = UIButton.Configuration.prominentGlass()
-    delete.title = "삭제"
-    delete.image = UIImage(systemName: "trash")
-    delete.imagePadding = 6
-    delete.baseBackgroundColor = .systemRed
-    self.deleteButton.configuration = delete
     self.refreshViews()
   }
 
@@ -134,14 +127,16 @@ final class FavoritesViewController: UIViewController {
 
   /// 현재 필터에 맞춰 목록과 상태 안내를 다시 표시한다.
   ///
-  /// - Parameter error: 조회가 실패했을 때 표시할 안내 문구.
-  private func refreshViews(error: String? = nil) {
+  /// - Parameters:
+  ///   - error: 조회가 실패했을 때 표시할 안내 문구.
+  ///   - reloadsCategories: 카테고리 셀을 다시 불러올지 여부.
+  private func refreshViews(error: String? = nil, reloadsCategories: Bool = true) {
     self.refreshEditingControls()
     self.statusLabel.isHidden = error == nil && !self.favorites.isEmpty
     self.statusLabel.text = error ?? (self.viewModel?.category == nil
       ? "아직 저장한 장소가 없어요"
       : "이 카테고리에 저장한 장소가 없어요")
-    self.categoryView.reloadData()
+    if reloadsCategories { self.categoryView.reloadData() }
     self.tableView.reloadData()
   }
 
@@ -308,11 +303,33 @@ extension FavoritesViewController: UICollectionViewDelegate {
   ///   - collectionView: 카테고리 필터를 표시하는 컬렉션 뷰.
   ///   - indexPath: 대상 항목의 섹션과 위치.
   func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-    guard self.categories.indices.contains(indexPath.item) else { return }
+    guard let previousIndex = self.categories.firstIndex(of: self.viewModel?.category),
+          previousIndex != indexPath.item, self.categories.indices.contains(indexPath.item)
+    else { return }
     /// 화면 상태를 변경하기 전에 읽어 둔 카테고리다.
     let category = self.categories[indexPath.item]
     self.viewModel?.selectCategory(category)
-    self.refreshViews()
-    self.tableView.setContentOffset(.zero, animated: false)
+    for item in [previousIndex, indexPath.item] {
+      guard let cell = collectionView.cellForItem(at: IndexPath(item: item, section: 0))
+        as? FavoritesCategoryCell else { continue }
+      cell.configure(
+        title: self.categories[item] ?? "전체",
+        isActive: item == indexPath.item,
+        animated: true
+      )
+    }
+    if UIAccessibility.isReduceMotionEnabled {
+      self.refreshViews(reloadsCategories: false)
+      self.tableView.setContentOffset(.zero, animated: false)
+    } else {
+      UIView.transition(
+        with: self.tableView,
+        duration: 0.22,
+        options: [.transitionCrossDissolve, .beginFromCurrentState, .allowUserInteraction]
+      ) {
+        self.refreshViews(reloadsCategories: false)
+        self.tableView.setContentOffset(.zero, animated: false)
+      }
+    }
   }
 }

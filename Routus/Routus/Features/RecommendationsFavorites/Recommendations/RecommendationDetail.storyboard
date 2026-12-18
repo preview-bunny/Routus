@@ -335,12 +335,12 @@
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
                                                         <color key="textColor" name="RoutusSecondaryText"/>
                                                     </label>
-                                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-button" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-button" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
                                                         <rect key="frame" x="0.0000" y="509.0000" width="359.0000" height="54.0000"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="54" id="rts-096-id"/>
                                                         </constraints>
-                                                        <buttonConfiguration key="configuration" style="filled" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
+                                                        <buttonConfiguration key="configuration" style="plain" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
                                                             <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                             <color key="baseBackgroundColor" name="RoutusAccent"/>
                                                         </buttonConfiguration>
@@ -385,29 +385,27 @@
                                 <viewLayoutGuide key="contentLayoutGuide" id="detail-content"/>
                                 <viewLayoutGuide key="frameLayoutGuide" id="detail-frame"/>
                             </scrollView>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="15.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="rts-098-id"/>
                                     <constraint firstAttribute="width" constant="44" id="rts-100-id"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" catalog="system" cornerStyle="capsule">
-                                    <color key="baseForegroundColor" name="RoutusText"/>
-                                    <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" systemColor="labelColor"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="backButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-099-id"/>
                                 </connections>
                             </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heart" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heart" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="334.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="rts-101-id"/>
                                     <constraint firstAttribute="width" constant="44" id="rts-103-id"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="heart" catalog="system" cornerStyle="capsule">
-                                    <color key="baseForegroundColor" red="0.67000000000000004" green="0.17999999999999999" blue="0.23000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                    <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <buttonConfiguration key="configuration" style="plain" image="heart" catalog="system" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" systemColor="systemRedColor"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="favoriteButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-102-id"/>
@@ -516,5 +514,11 @@
         <namedColor name="RoutusCanvas">
             <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
+        <systemColor name="labelColor">
+            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <systemColor name="systemRedColor">
+            <color red="1" green="0.21960784310000001" blue="0.23529411759999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
     </resources>
 </document>

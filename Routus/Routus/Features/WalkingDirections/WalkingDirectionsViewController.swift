@@ -265,7 +265,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.view.backgroundColor = DirectionsPalette.surface
 
     /// 미리보기와 목록에서 동일하게 사용하는 원형 뒤로가기 버튼 설정이다.
-    var back = UIButton.Configuration.glass()
+    var back = self.previewBackButton.configuration ?? .glass()
     back.image = UIImage(systemName: "chevron.backward")
     back.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
       pointSize: 18,
@@ -293,14 +293,6 @@ final class WalkingDirectionsViewController: UIViewController {
         weight: .semibold
       )
     }
-
-    /// 안내 시작 버튼의 제목과 채우기 색상 설정입니다.
-    var start = UIButton.Configuration.filled()
-    start.title = "안내 시작"
-    start.baseBackgroundColor = DirectionsPalette.buttonGreen
-    start.baseForegroundColor = .white
-    start.cornerStyle = .large
-    self.startButton.configuration = start
 
     /// 경로 상세 버튼의 제목과 테두리 설정입니다.
     var details = UIButton.Configuration.bordered()

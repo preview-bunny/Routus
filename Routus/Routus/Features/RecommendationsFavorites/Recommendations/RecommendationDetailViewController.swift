@@ -246,24 +246,6 @@ final class RecommendationDetailViewController: UIViewController {
     self.reasonCard.layer.cornerRadius = 12
     self.categoryPill.layer.cornerRadius = 9
 
-    /// 뒤로 가기 버튼의 글래스 스타일 설정이다.
-    var back = UIButton.Configuration.glass()
-    back.image = UIImage(systemName: "chevron.left")
-    back.cornerStyle = .capsule
-    self.backButton.configuration = back
-    /// 즐겨찾기 버튼의 글래스 스타일 설정이다.
-    var favorite = UIButton.Configuration.glass()
-    favorite.baseForegroundColor = .systemRed
-    favorite.cornerStyle = .capsule
-    self.favoriteButton.configuration = favorite
-    /// 길찾기 버튼의 강조 스타일 설정이다.
-    var walk = UIButton.Configuration.prominentGlass()
-    walk.title = "길찾기"
-    walk.image = UIImage(systemName: "arrow.turn.up.right")
-    walk.imagePadding = 8
-    walk.cornerStyle = .capsule
-    walk.baseBackgroundColor = .routusAccent
-    self.walkingButton.configuration = walk
     self.backButton.accessibilityLabel = "뒤로"
   }
 

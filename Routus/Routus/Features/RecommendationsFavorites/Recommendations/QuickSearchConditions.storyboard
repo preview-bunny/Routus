@@ -140,29 +140,56 @@
                                                     <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="7" distribution="fillEqually" id="rts-040-id">
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <subviews>
-                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="0" id="activity-0" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" contentHorizontalAlignment="center" tag="0" id="activity-0" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" id="rts-041-id" constant="44" />
                                                                 </constraints>
-                                                                <state key="normal" title="휴식" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                <state key="normal" title="휴식">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-042-id" />
                                                                 </connections>
                                                             </button>
-                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="1" id="activity-1" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" contentHorizontalAlignment="center" tag="1" id="activity-1" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" id="rts-043-id" constant="44" />
                                                                 </constraints>
-                                                                <state key="normal" title="데이트" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                <state key="normal" title="데이트">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-044-id" />
                                                                 </connections>
                                                             </button>
-                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="2" id="activity-2" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" contentHorizontalAlignment="center" tag="2" id="activity-2" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" id="rts-045-id" constant="44" />
                                                                 </constraints>
-                                                                <state key="normal" title="혼자만의 시간" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                <state key="normal" title="혼자만의 시간">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-046-id" />
                                                                 </connections>
@@ -172,29 +199,56 @@
                                                     <stackView translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="7" distribution="fillEqually" id="rts-047-id">
                                                         <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                         <subviews>
-                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="3" id="activity-3" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" contentHorizontalAlignment="center" tag="3" id="activity-3" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" id="rts-048-id" constant="44" />
                                                                 </constraints>
-                                                                <state key="normal" title="문화·전시" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                <state key="normal" title="문화·전시">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-049-id" />
                                                                 </connections>
                                                             </button>
-                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="4" id="activity-4" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" contentHorizontalAlignment="center" tag="4" id="activity-4" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" id="rts-050-id" constant="44" />
                                                                 </constraints>
-                                                                <state key="normal" title="운동·산책" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                <state key="normal" title="운동·산책">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-051-id" />
                                                                 </connections>
                                                             </button>
-                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" tag="5" id="activity-5" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" contentHorizontalAlignment="center" tag="5" id="activity-5" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" id="rts-052-id" constant="44" />
                                                                 </constraints>
-                                                                <state key="normal" title="맛집 탐방" />
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead" />
+                                                                <state key="normal" title="맛집 탐방">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                                 <connections>
                                                                     <action selector="activityButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-053-id" />
                                                                 </connections>
@@ -268,6 +322,9 @@
         </namedColor>
         <namedColor name="RoutusCanvas">
             <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusPill">
+            <color red="1" green="0.99215686274509807" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <namedColor name="RoutusSecondaryText">
             <color red="0.3725490" green="0.3803922" blue="0.3176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
