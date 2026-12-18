@@ -13,6 +13,7 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Services/Kakao/{KakaoWalkingRouteService,KakaoDrivingRouteService}.swift \
   Services/Kakao/KakaoTransitRouteService.swift \
   Features/MainMap/WalkingRoutePreview.swift Shared/Extensions/PlaceFormatters.swift \
+  Features/WalkingDirections/RouteDirection+Presentation.swift \
   Features/WalkingDirections/TransitDetails+Presentation.swift \
   Features/PlaceDetail/{PlacesDetail,PlaceDetailViewModel}.swift \
   Features/RecommendationsFavorites/Recommendations/RecommendationResultsPage.swift \

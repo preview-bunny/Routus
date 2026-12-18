@@ -36,29 +36,20 @@ final class TransitRouteListView: UIView {
     self.table.register(UITableViewCell.self, forCellReuseIdentifier: "TransitRoute")
   }
 
-  /// 새 지점 조회 시 이전 결과를 비우고 전환 즉시 대기 상태를 표시한다.
-  ///
-  /// - Parameters:
-  ///   - from: 현재 출발지다.
-  ///   - to: 현재 도착지다.
-  func beginLoading(from: String, to: String) {
-    self.endpoints.text = "\(from) → \(to)"
-    self.routes = []
-    self.indices = []
-    self.tabs.isEnabled = false
-    self.tabs.selectedSegmentIndex = 0
-    self.status.text = "대중교통 경로를 찾고 있어요."
-    self.status.isHidden = false
-    self.table.reloadData()
-    self.isHidden = false
-  }
-
   /// 기존 선택이 있으면 해당 탭으로, 없으면 결과가 있는 첫 탭으로 이동한다.
   ///
   /// - Parameters:
   ///   - routes: 현재 두 지점의 모든 경로다.
   ///   - selectedIndex: 지도에 표시 중인 경로의 원본 순번이다.
-  func show(_ routes: [WalkingRoute], selectedIndex: Int?) {
+  ///   - from: 현재 출발지다.
+  ///   - to: 현재 도착지다.
+  func show(
+    _ routes: [WalkingRoute],
+    selectedIndex: Int?,
+    from: String,
+    to: String
+  ) {
+    self.endpoints.text = "\(from) → \(to)"
     self.routes = routes
     self.selectedIndex = selectedIndex
     /// 원본 순번으로 찾은 선택 경로의 탭이다.
@@ -67,9 +58,7 @@ final class TransitRouteListView: UIView {
     }
     /// 버스부터 결과가 있는 첫 탭을 확인한다.
     let first = TransitCategory.allCases.first { !$0.indices(in: routes).isEmpty }
-    self.tabs.isEnabled = true
     self.tabs.selectedSegmentIndex = (selected ?? first ?? .bus).rawValue
-    self.isHidden = false
     self.changeTab()
     UIAccessibility.post(notification: .screenChanged, argument: self.tabs)
   }

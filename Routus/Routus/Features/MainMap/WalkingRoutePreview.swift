@@ -25,6 +25,19 @@ final class WalkingRoutePreview {
   /// 지도와 상세에서 공유할 선택 순번이다.
   private(set) var selectedIndex: Int?
 
+  /// 현재 위치가 미리보기 출발지에서 30m 이내이면 선택한 도보 경로를 유지한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 안내 시작 시 확인한 현재 위치다.
+  ///   - destination: 안내할 목적지다.
+  /// - Returns: 도착 좌표가 같고 출발 위치가 가까운 도보 경로다.
+  func reusableRoute(from origin: Coordinate, to destination: Place) -> WalkingRoute? {
+    guard self.mode == .walking, let entry = self.entry,
+      entry.destination.coordinate == destination.coordinate,
+      GeoMath.distanceMeters(from: entry.origin, to: origin) <= 30 else { return nil }
+    return self.route
+  }
+
   /// 추가 조회 없이 표시할 후보를 바꾼다.
   ///
   /// - Parameter index: 현재 후보 목록의 순번이다.

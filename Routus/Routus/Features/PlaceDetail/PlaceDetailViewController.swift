@@ -306,7 +306,7 @@ final class PlaceDetailViewController: UIViewController {
 
   /// 이전 지도 요청을 취소하고 좌표 또는 주소로 미니 지도를 표시합니다.
   ///
-  /// - Parameter viewModel: 지도 중심과 핀 종류을 결정하는 장소 정보입니다.
+  /// - Parameter viewModel: 지도 중심과 핀 종류를 결정하는 장소 정보입니다.
   private func renderMap(for viewModel: PlaceDetailViewModel) {
     self.mapTask?.cancel()
     self.mapPin.isHidden = true
@@ -326,10 +326,10 @@ final class PlaceDetailViewController: UIViewController {
     self.mapMessageLabel.text = "카카오맵 불러오는 중…"
     /// 지도 이미지를 요청할 서비스입니다.
     let mapService = self.mapService
-    /// 메인 지도와 동일한 일반 장소 핀이다.
+    /// 길찾기 도착 핀과 같은 크기로 표시할 카테고리별 장소 핀이다.
     let marker = MapMarkerImageFactory.placeMarker(
       pin: MapPlacePin(category: viewModel.place.category),
-      isSelected: false
+      style: .detail
     )
     self.mapPin.image = marker.image
     self.mapPinBottom.constant = marker.image.size.height * (1 - marker.anchor.y)

@@ -50,8 +50,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
 
     /// 길찾기 핀의 끝을 지도 좌표에 맞출 이미지 내부의 상대 위치다.
     static let routePinAnchor = CGPoint(x: 0.5, y: MapMarkerImageFactory.pinTipRatio)
-    /// 원본 길찾기 핀과 출발 화살표에 적용할 표시 배율이다.
-    static let routePinScale: CGFloat = 0.8
+    /// 장소 상세와 같은 핀 배율로 출발 화살표의 위치와 크기를 맞춘다.
+    static let routePinScale = MapMarkerImageFactory.routePinScale
     /// 원본 출발 핀 에셋의 위쪽에서 원형 머리 중심까지의 거리(포인트)다.
     static let departurePinHeadY: CGFloat = 19.5
   }
@@ -140,8 +140,13 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   ///
   /// - Parameter containerView: 지도를 붙일 컨테이너 뷰.
   func attach(to containerView: UIView) {
-    /// 카카오맵을 그릴 컨테이너 뷰.
-    let mapView = KMViewContainer()
+    /// 안내로 이동할 때는 경로 레이어가 있는 기존 지도 뷰를 옮긴다.
+    let mapView = self.viewContainer ?? KMViewContainer()
+    guard mapView.superview !== containerView else { return }
+    if self.viewContainer != nil {
+      self.overview = nil
+      mapView.removeFromSuperview()
+    }
     mapView.translatesAutoresizingMaskIntoConstraints = false
     containerView.addSubview(mapView)
     NSLayoutConstraint.activate(
@@ -152,6 +157,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         mapView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
       ]
     )
+    guard self.controller == nil else { return }
     self.viewContainer = mapView
 
     /// 컨테이너 뷰에 연결한 카카오맵 컨트롤러.
@@ -559,7 +565,10 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     for pin in pins {
       for isSelected in [false, true] {
         /// 선택 상태에 맞춘 장소 이미지와 핀 끝의 상대 위치다.
-        let marker = MapMarkerImageFactory.placeMarker(pin: pin, isSelected: isSelected)
+        let marker = MapMarkerImageFactory.placeMarker(
+          pin: pin,
+          style: isSelected ? .selected : .normal
+        )
         self.addPoiStyle(
           self.placeStyleID(pin: pin, isSelected: isSelected),
           image: marker.image,
@@ -684,7 +693,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     arrowRotation: Double? = nil
   ) -> UIImage {
     /// 화면에 표시할 길찾기 핀의 한 변 길이(포인트)다.
-    let side = MapMarkerImageFactory.pinAssetSide * Metric.routePinScale
+    let side = MapMarkerImageFactory.routePinSide
     /// 길찾기 핀을 그릴 정사각형 영역이다.
     let imageRect = CGRect(x: 0, y: 0, width: side, height: side)
     /// 해당 경로 끝점의 핀 에셋이다.

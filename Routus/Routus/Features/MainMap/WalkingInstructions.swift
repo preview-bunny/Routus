@@ -23,6 +23,23 @@ struct WalkingInstruction: Equatable {
     case reverse = "유턴"
     /// 목적지까지 남은 구간이다.
     case destination = "목적지"
+
+    /// 제공자의 안내 문구에서 회전 또는 직진 동작을 찾는다.
+    ///
+    /// - Parameter guidance: 지명이나 이동 거리를 포함할 수 있는 구간 설명이다.
+    init?(guidance: String) {
+      if guidance.contains("좌회전") {
+        self = .left
+      } else if guidance.contains("우회전") {
+        self = .right
+      } else if guidance.contains("유턴") || guidance.localizedCaseInsensitiveContains("U턴") {
+        self = .reverse
+      } else if guidance.contains("직진") {
+        self = .straight
+      } else {
+        return nil
+      }
+    }
   }
 
   /// 현재 위치 또는 직전 안내 지점부터의 이동을 설명한다.
@@ -102,14 +119,8 @@ struct WalkingInstructions {
       let angle = atan2(sin(change), cos(change)) * 180 / .pi
       /// 구간 안내의 명시적인 회전을 우선한다.
       let direction: WalkingInstruction.Direction
-      if text?.contains("좌회전") == true {
-        direction = .left
-      } else if text?.contains("우회전") == true {
-        direction = .right
-      } else if text?.contains("유턴") == true {
-        direction = .reverse
-      } else if text?.contains("직진") == true {
-        direction = .straight
+      if let text, let action = WalkingInstruction.Direction(guidance: text) {
+        direction = action
       } else if i > 0 && abs(angle) >= 45 && lengths[i] >= 5 && measured - lengths[i] >= 5 {
         direction = abs(angle) > 155 ? .reverse : (angle > 0 ? .right : .left)
       } else if let text, !text.isEmpty, !text.contains("출발") {

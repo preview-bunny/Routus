@@ -137,7 +137,7 @@ protocol MapDisplaying: AnyObject {
   /// 현재 지도에서 허용하는 확대 단계 범위다.
   var zoomRange: ClosedRange<Int> { get }
 
-  /// 스토리보드의 지도 영역 안에 지도를 붙인다.
+  /// 스토리보드의 지도 영역에 지도를 붙이고 화면 전환 시 기존 지도를 옮긴다.
   ///
   /// - Parameter containerView: 지도를 담을 뷰.
   func attach(to containerView: UIView)
@@ -252,29 +252,53 @@ final class UnavailableMapDisplay: MapDisplaying {
 enum MapMarkerImageFactory {
   /// 장소와 길찾기 핀 이미지의 기본 한 변 길이(포인트)다.
   static let pinAssetSide: CGFloat = 44
+  /// 장소 상세와 길찾기에서 공통으로 사용하는 핀 배율이다.
+  static let routePinScale: CGFloat = 0.8
+  /// 장소 상세와 길찾기 핀의 한 변 길이(포인트)다.
+  static let routePinSide = pinAssetSide * routePinScale
   /// 이미지 높이에서 핀 끝이 놓이는 비율이다.
   static let pinTipRatio: CGFloat = 38.5 / MapMarkerImageFactory.pinAssetSide
 
-  /// 메인 지도와 상세 지도에서 같은 장소 핀과 위치 기준점을 사용한다.
+  /// 지도에서 장소 핀을 표시하는 용도다.
+  enum PlaceMarkerStyle {
+    /// 탐색 지도에 표시하는 일반 장소다.
+    case normal
+    /// 탐색 지도에서 선택한 장소다.
+    case selected
+    /// 장소 상세에서 길찾기 핀과 같은 크기로 표시하는 장소다.
+    case detail
+  }
+
+  /// 메인 지도와 상세 지도에서 용도별 크기로 같은 장소 핀과 위치 기준점을 사용한다.
   ///
   /// - Parameters:
   ///   - pin: 장소 카테고리의 핀이다. 없으면 기본 핀을 사용한다.
-  ///   - isSelected: 선택한 장소를 강조할지 여부다.
+  ///   - style: 장소 핀의 표시 용도다.
   /// - Returns: 표시할 이미지와 지도 좌표에 맞출 이미지 내부의 상대 위치다.
   static func placeMarker(
     pin: MapPlacePin?,
-    isSelected: Bool
+    style: PlaceMarkerStyle
   ) -> (image: UIImage, anchor: CGPoint) {
     guard let pin, let asset = UIImage(named: pin.rawValue) else {
       /// 기본 핀에 적용할 선택 상태별 색상이다.
-      let color = isSelected
+      let color = style == .selected
         ? UIColor(red: 0.89, green: 0.35, blue: 0.20, alpha: 1)
         : UIColor(red: 0.29, green: 0.50, blue: 0.22, alpha: 1)
-      return (self.pin(color: color, pointSize: isSelected ? 46 : 34), CGPoint(x: 0.5, y: 0.9))
+      /// 카테고리 에셋이 없는 장소에 사용할 심볼 크기(포인트)다.
+      let pointSize: CGFloat = switch style {
+      case .normal: 34
+      case .selected: 46
+      case .detail: self.routePinSide
+      }
+      return (self.pin(color: color, pointSize: pointSize), CGPoint(x: 0.5, y: 0.9))
     }
 
-    /// 선택 상태별 기준 크기의 42.5%로 표시할 카테고리 핀의 한 변 길이(포인트)다.
-    let side = (isSelected ? 54 : self.pinAssetSide) * 0.425
+    /// 탐색 지도에서만 축소하는 카테고리 핀의 한 변 길이(포인트)다.
+    let side: CGFloat = switch style {
+    case .normal: self.pinAssetSide * 0.425
+    case .selected: 54 * 0.425
+    case .detail: self.routePinSide
+    }
     /// 지도에 표시할 이미지 크기(포인트)다.
     let size = CGSize(width: side, height: side)
     /// 원본 비율을 유지해 그린 카테고리 핀이다.

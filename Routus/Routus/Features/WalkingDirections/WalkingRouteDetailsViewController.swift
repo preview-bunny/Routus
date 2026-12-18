@@ -93,7 +93,7 @@ extension WalkingRouteDetailsViewController: UITableViewDataSource {
     if indexPath.row == 0 {
       content.text = "출발"
       content.secondaryText = self.details.origin
-      content.image = UIImage(systemName: "location.circle.fill")
+      content.image = UIImage(systemName: WalkingInstruction.Direction.departureSymbolName)
     } else if indexPath.row <= self.details.transitSteps.count {
       /// 버스와 지하철, 환승 도보를 실제 이동 순서로 구분한다.
       let step = self.details.transitSteps[indexPath.row - 1]
@@ -107,11 +107,11 @@ extension WalkingRouteDetailsViewController: UITableViewDataSource {
       if guide.distance > 0 {
         content.secondaryText = PlaceFormatters.distanceText(meters: guide.distance)
       }
-      content.image = UIImage(systemName: "car.fill")
+      content.image = UIImage(systemName: guide.symbolName)
     } else if self.details.steps.isEmpty {
       content.text = "도착"
       content.secondaryText = self.details.destination
-      content.image = UIImage(systemName: "flag.checkered")
+      content.image = UIImage(systemName: WalkingInstruction.Direction.destination.symbolName)
     } else {
       /// 첫 행은 출발지이므로 구간 번호는 행 번호보다 하나 작다.
       let step = self.details.steps[indexPath.row - 1]
@@ -126,20 +126,6 @@ extension WalkingRouteDetailsViewController: UITableViewDataSource {
     cell.backgroundColor = .clear
     cell.contentConfiguration = content
     return cell
-  }
-}
-
-/// 실시간 안내와 상세 목록에서 같은 방향 아이콘을 사용한다.
-extension WalkingInstruction.Direction {
-  /// 이동 방향을 나타내는 시스템 이미지 이름이다.
-  var symbolName: String {
-    switch self {
-    case .left: return "arrow.turn.up.left"
-    case .right: return "arrow.turn.up.right"
-    case .reverse: return "arrow.uturn.down"
-    case .straight: return "arrow.up"
-    case .destination: return "flag.checkered"
-    }
   }
 }
 

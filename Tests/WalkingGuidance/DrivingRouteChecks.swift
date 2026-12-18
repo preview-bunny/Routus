@@ -15,6 +15,50 @@ extension Checks {
     return try await service.route(from: self.start, to: self.responseEnd)
   }
 
+  /// 지명이나 거리가 포함된 운전 안내도 실제 방향에 맞는 아이콘을 사용한다.
+  ///
+  /// - Throws: 안내 문구에 대응하는 시스템 이미지 이름이 기대값과 다르면 실패한다.
+  static func checkDrivingSymbols() async throws {
+    /// 도보와 자전거의 공통 아이콘 및 자동차 전용 진입 안내 예시다.
+    let cases = [
+      ("출발지", "location.circle.fill"),
+      ("유턴", "arrow.uturn.down"),
+      ("U턴", "arrow.uturn.down"),
+      ("화양사거리 방면으로 우회전", "arrow.turn.up.right"),
+      ("성동교 왕십리역 방면으로 좌회전", "arrow.turn.up.left"),
+      ("직진", "arrow.up"),
+      ("오른쪽 2시 방향", "arrow.up.right"),
+      ("왼쪽 10시 방향", "arrow.up.left"),
+      ("목적지", "flag.checkered"),
+      ("요금소", "car.fill")
+    ]
+    for (text, expected) in cases {
+      /// 경로 상세에서 사용하는 자동차 구간이다.
+      let guide = DrivingDetails.Guide(distance: 0, guidance: text)
+      try check(guide.symbolName == expected, text)
+    }
+  }
+
+  /// 자동차 상세에서 중복 출발지만 생략하고 첫 회전과 목적지는 유지한다.
+  ///
+  /// - Throws: 출발지 외의 안내가 누락되거나 원본이 변경되면 실패한다.
+  static func checkDrivingDeparture() async throws {
+    /// 출발지 다음에 표시할 실제 구간 안내다.
+    let steps = [
+      DrivingDetails.Guide(distance: 403, guidance: "유턴"),
+      DrivingDetails.Guide(distance: 315, guidance: "우회전"),
+      DrivingDetails.Guide(distance: 276, guidance: "목적지")
+    ]
+    /// 출발지 안내가 포함된 응답과 생략된 응답을 모두 확인한다.
+    let origin = DrivingDetails.Guide(distance: 0, guidance: "출발지")
+    for guides in [[origin] + steps, steps] {
+      /// 화면용 안내와 비교할 원본 응답이다.
+      let details = DrivingDetails(toll: 0, taxi: 4900, guides: guides)
+      try check(details.displayGuides == steps, "출발지만 생략하고 목적지 유지")
+      try check(details.guides == guides, "원본 안내 유지")
+    }
+  }
+
   /// 인접한 도로의 중복 좌표만 제거하고 우회로와 안내 문구를 보존한다.
   ///
   /// - Throws: 운행 경로 또는 요금이 기대값과 다르면 실패한다.
