@@ -73,12 +73,45 @@ class DetailGenerationTests(DetailFixture):
         self.assertEqual(data["onsiteMinutes"], 25)
         self.assertEqual(data["selected"]["estimatedCostKRWPerPerson"], 0)
         self.assertEqual([c["rank"] for c in data["candidates"]], list(range(2, 11)))
-        self.assertEqual(data["preferredActivityTypes"], ["rest"])
+        self.assertEqual(data["preferredActivityTypes"], ["휴식"])
+        self.assertEqual(data["selected"]["activityType"], "휴식")
+        self.assertEqual(data["candidates"][0]["activityType"], "휴식")
         self.assertTrue(data["isRaining"])
         self.assertIn("personalization", schema["properties"])
         self.assertNotIn("personalization", schema["required"])
         for key in ("signature", "summary", "searchID", "deadline", "latestArrivalAt", "requestedAt"):
             self.assertNotIn(key, json.dumps(data))
+
+    def test_roastery_time_and_localized_preferences_keep_original_ids(self):
+        summary = api.verify_detail_request(self.request(), NOW)
+        summary.update(activityTypes=["rest"], preferredActivityTypes=["rest", "food"])
+        summary["selected"].update(
+            name="온기 로스터리", activityName="바닐라 크림 라테 맛보기",
+            walkingDurationSeconds=170, estimatedCostKRWPerPerson=5500,
+        )
+        output = explanation(steps=[
+            {"minutes": 5, "text": "바닐라 크림 라테를 주문해 보세요."},
+            {"minutes": 15, "text": "크림과 커피의 맛을 천천히 느껴 보세요."},
+            {"minutes": 5, "text": "음료를 마무리하고 다음 일정을 준비해요."},
+        ], personalization="음료를 천천히 즐기면서 쉬어 보세요.")
+        with patch.object(api, "generate_gemini_json", return_value=json.load(gemini_response(output))) as send:
+            self.assertEqual(api.request_activity_detail(summary, None), output)
+        data = send.call_args.args[0]
+        self.assertEqual(data["activityTypes"], ["휴식"])
+        self.assertEqual(data["preferredActivityTypes"], ["휴식", "먹거리"])
+        self.assertEqual(data["selected"]["walkingTimeText"], "2분 50초")
+        self.assertEqual(data["selected"]["estimatedCostKRWPerPerson"], 5500)
+        self.assertEqual(data["selected"]["activityID"], "a:rest:0")
+        self.assertEqual(data["onsiteMinutes"], 25)
+        self.assertEqual(summary["preferredActivityTypes"], ["rest", "food"])
+        self.assertEqual(set(api.DETAIL_ACTIVITY_LABELS), api.ACTIVITY_TYPES)
+
+    def test_raw_codes_or_repeated_reason_only_remove_personalization(self):
+        summary = api.verify_detail_request(self.request(), NOW)
+        for text in ("선호 기록에 포함된 rest와 food 유형", "REST를 즐겨요.", explanation()["reason"]):
+            with self.subTest(text=text):
+                result = api.validated_detail(explanation(personalization=text), summary)
+                self.assertEqual(result, explanation())
 
     def test_no_weather_or_consent_and_hidden_places(self):
         request = self.request(rain=None)
