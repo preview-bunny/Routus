@@ -88,7 +88,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// 이전 화면으로 돌아가는 버튼이다.
   @IBOutlet private weak var backButton: UIButton!
   /// 즐겨찾기 저장 상태를 전환하는 버튼이다.
-  @IBOutlet private weak var favoriteButton: UIButton!
+  @IBOutlet private weak var favoriteButton: PlaceDetailHeaderButton!
   /// 도보 길찾기 시작을 요청하는 버튼이다.
   @IBOutlet private weak var walkingButton: UIButton!
   /// 미니 지도만 다시 불러오는 버튼이다.
@@ -152,7 +152,7 @@ final class RecommendationDetailViewController: UIViewController {
     }
     self.walkingButton.isEnabled =
       self.walkingCoordinator != nil || self.onPreviewWalkingRoute != nil
-    self.refreshFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
+    self.favoriteButton.showFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
     self.attachMiniMap(for: viewModel.place)
     if let origin = self.previewRouteOrigin {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
@@ -392,7 +392,7 @@ final class RecommendationDetailViewController: UIViewController {
     do {
       /// 저장소에서 반환한 변경 후 저장 상태다.
       let isSaved = try viewModel.toggleFavorite()
-      self.refreshFavorite(isSaved: isSaved)
+      self.favoriteButton.showFavorite(isSaved: isSaved)
       self.favoriteToast.show(saved: isSaved, in: self.view, feedbackView: sender)
     } catch {
       self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
@@ -429,17 +429,6 @@ final class RecommendationDetailViewController: UIViewController {
       map: self.takeWalkingMap(),
       from: self.navigationController
     )
-  }
-
-  /// 저장 여부에 따라 하트 이미지와 접근성 이름을 갱신한다.
-  ///
-  /// - Parameter isSaved: 현재 장소가 즐겨찾기에 저장되어 있으면 참.
-  private func refreshFavorite(isSaved: Bool) {
-    /// 저장 상태를 표현할 하트 이미지 이름이다.
-    let symbol = isSaved ? "heart.fill" : "heart"
-    self.favoriteButton.configuration?.image = UIImage(systemName: symbol)?
-      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
-    self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 
   /// 카드와 미니맵 및 버튼의 모양을 설정한다.

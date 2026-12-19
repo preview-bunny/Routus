@@ -340,14 +340,13 @@
                                     <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-route-action"/>
                                 </connections>
                             </button>
-                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
+                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="PlaceDetailHeaderButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="16.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="detail-back-height"/>
                                     <constraint firstAttribute="width" constant="44" id="detail-back-width"/>
                                 </constraints>
-                                <state key="normal" image="chevron.left" catalog="system"/>
-                                <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="plain" image="chevron.backward" catalog="system" cornerStyle="capsule">
                                     <color key="baseForegroundColor" systemColor="labelColor"/>
                                 </buttonConfiguration>
                                 <connections>
@@ -368,7 +367,7 @@
                                     <action selector="sharePlace:" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-share-action"/>
                                 </connections>
                             </button>
-                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-favorite" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
+                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-favorite" customClass="PlaceDetailHeaderButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="333.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="detail-favorite-height"/>
@@ -444,7 +443,7 @@
     <resources>
         <image name="place-information" width="393" height="594"/>
         <image name="PlaceDetailRest" width="1536" height="1024"/>
-        <image name="chevron.left" catalog="system" width="93" height="128"/>
+        <image name="chevron.backward" catalog="system" width="93" height="128"/>
         <image name="clock" catalog="system" width="128" height="128"/>
         <image name="fork.knife" catalog="system" width="91" height="128"/>
         <image name="square.and.arrow.up" catalog="system" width="115" height="128"/>
