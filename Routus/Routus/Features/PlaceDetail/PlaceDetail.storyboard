@@ -22,7 +22,7 @@
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-content">
                                         <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="818.0000"/>
                                         <subviews>
-                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="PlaceDetailRest" translatesAutoresizingMaskIntoConstraints="NO" id="detail-photo">
+                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="PlaceDetailRest" translatesAutoresizingMaskIntoConstraints="NO" id="detail-photo" customClass="PlaceDetailPhotoView" customModule="Routus" customModuleProvider="target">
                                                 <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="310.3333"/>
                                                 <accessibility key="accessibilityConfiguration">
                                                     <accessibilityTraits key="traits" image="YES"/>
@@ -30,6 +30,9 @@
                                                 <constraints>
                                                     <constraint firstAttribute="height" secondItem="detail-photo" secondAttribute="width" multiplier="0.79" id="hero-height"/>
                                                 </constraints>
+                                            <connections>
+                                                <outlet property="statusButton" destination="photo-status" id="photo-status-outlet"/>
+                                            </connections>
                                             </imageView>
                                             <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-fade">
                                                 <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="251.6667"/>
@@ -37,6 +40,15 @@
                                                     <constraint firstAttribute="height" secondItem="detail-fade" secondAttribute="width" multiplier="0.64" id="detail-visible-photo-height"/>
                                                 </constraints>
                                             </view>
+                                            <button hidden="YES" opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="photo-status">
+                                                <rect key="frame" x="111" y="157" width="171" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="photo-status-height"/>
+                                                </constraints>
+                                                <connections>
+                                                    <action selector="loadPhoto" destination="detail-photo" eventType="touchUpInside" id="photo-retry"/>
+                                                </connections>
+                                            </button>
                                             <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-paper">
                                                 <rect key="frame" x="0.0000" y="251.6667" width="393.0000" height="566.3333"/>
                                                 <subviews>
@@ -246,6 +258,9 @@
                                             </view>
                                         </subviews>
                                         <constraints>
+                                            <constraint firstItem="photo-status" firstAttribute="centerX" secondItem="detail-fade" secondAttribute="centerX" id="photo-status-center"/>
+                                            <constraint firstItem="photo-status" firstAttribute="bottom" secondItem="detail-fade" secondAttribute="bottom" constant="-12" id="photo-status-bottom"/>
+                                            <constraint firstItem="photo-status" firstAttribute="width" relation="lessThanOrEqual" secondItem="detail-fade" secondAttribute="width" constant="-32" id="photo-status-width"/>
                                             <constraint firstItem="detail-paper" firstAttribute="leading" secondItem="detail-content" secondAttribute="leading" id="detail-paper-leading"/>
                                             <constraint firstItem="detail-paper" firstAttribute="trailing" secondItem="detail-content" secondAttribute="trailing" id="detail-paper-trailing"/>
                                             <constraint firstItem="detail-photo" firstAttribute="leading" secondItem="detail-content" secondAttribute="leading" id="detail-photo-leading"/>
