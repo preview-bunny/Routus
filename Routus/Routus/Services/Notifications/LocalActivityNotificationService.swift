@@ -162,6 +162,8 @@ final class LocalActivityNotificationService {
 }
 
 /// 저장된 활동에 한해 예약 변경과 복원용 조회를 제공한다.
+///
+/// 호출자와 관계없이 예약 대기열과 알림 센터를 메인 액터에서 함께 관리한다.
 extension LocalActivityNotificationService: ActivityNotificationService {
   /// 허용된 알림을 등록하고 오래된 요청이 새 실행을 덮어쓰지 않도록 ID를 확인한다.
   ///
@@ -169,6 +171,7 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   ///   - reminder: 저장된 알림 선택이다.
   ///   - executionID: 저장소에서 확인한 현재 실행 ID다.
   /// - Returns: 이 예약 시도에 대한 상태다.
+  @MainActor
   func schedule(_ reminder: ActivityReminder, executionID: UUID) async -> ReminderStatus {
     guard executionID == reminder.executionID else { return .failed }
     await self.acquire()
@@ -200,6 +203,7 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   /// 활동 완료나 취소가 저장된 뒤 남은 예약을 해제한다.
   ///
   /// - Parameter executionID: 해제할 활동의 실행 ID다.
+  @MainActor
   func cancel(executionID: UUID) async {
     await self.acquire()
     defer { self.release() }
@@ -209,6 +213,7 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   /// 앞선 변경이 완료된 후 다른 종류의 알림을 제외한 예약을 조회한다.
   ///
   /// - Returns: 현재 대기 중인 활동 예약 ID 집합이다.
+  @MainActor
   func pendingIdentifiers() async -> Set<String> {
     await self.acquire()
     defer { self.release() }
