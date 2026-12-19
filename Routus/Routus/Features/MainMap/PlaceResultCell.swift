@@ -42,9 +42,13 @@ final class PlaceResultCell: UITableViewCell {
   @IBOutlet private weak var priceLabel: UILabel!
   /// 영업 일정을 확인하지 못한 경우 안내한다.
   @IBOutlet private weak var hoursLabel: UILabel!
+  /// 현재 탐색에서 추천 장소를 숨기는 버튼이다.
+  @IBOutlet private weak var hidePlaceButton: UIButton!
   /// 결과 행의 장소를 즐겨찾기에 추가하거나 취소한다.
   @IBOutlet private weak var favoriteButton: UIButton!
 
+  /// 현재 장소에 대한 관심 없음 선택을 시트에 전달한다.
+  private var onHidePlace: (() -> Void)?
   /// 현재 셀의 장소를 저장하거나 취소하는 동작이다.
   private var onFavorite: (() -> Void)?
   /// 재사용 전에 취소할 장소 사진 조회 작업이다.
@@ -54,6 +58,7 @@ final class PlaceResultCell: UITableViewCell {
   override func prepareForReuse() {
     super.prepareForReuse()
     self.onFavorite = nil
+    self.onHidePlace = nil
     self.photoTask?.cancel()
     self.iconImageView.image = nil
     self.accessibilityCustomActions = nil
@@ -69,6 +74,7 @@ final class PlaceResultCell: UITableViewCell {
   ///   - context: 현재 추천 묶음의 예산과 일정 판정 정보다.
   ///   - isSelected: 지도에서 선택된 장소인지 여부.
   ///   - isSaved: 즐겨찾기에 저장됐는지 여부.
+  ///   - onHidePlace: 관심 없음을 눌렀을 때 실행할 동작이다.
   ///   - onFavorite: 결과 행의 즐겨찾기 버튼을 눌렀을 때 실행할 동작.
   func configure(
     with place: Place,
@@ -76,8 +82,11 @@ final class PlaceResultCell: UITableViewCell {
     context: RecommendationDetailViewModel.Context? = nil,
     isSelected: Bool,
     isSaved: Bool,
+    onHidePlace: (() -> Void)? = nil,
     onFavorite: (() -> Void)?
   ) {
+    self.onHidePlace = onHidePlace
+    self.hidePlaceButton.isHidden = onHidePlace == nil
     self.onFavorite = onFavorite
     /// 활동이 포함된 추천 행에만 표시할 정보다.
     let activity = number == nil ? nil : place.recommendation
@@ -153,7 +162,7 @@ final class PlaceResultCell: UITableViewCell {
     self.endLabel.isHidden = context == nil
     guard let context else { return }
     guard let schedule = context.schedule(place, Date()) else {
-      self.endLabel.text = "지금은 활동 시간이 맞지 않아요"
+      self.endLabel.isHidden = true
       return
     }
 
@@ -196,8 +205,21 @@ final class PlaceResultCell: UITableViewCell {
           return true
         }
       )
-      return [action]
+      guard let hide = self.onHidePlace else { return [action] }
+      /// 화면 읽기 사용자도 동일한 장소를 숨길 수 있다.
+      let dismiss = UIAccessibilityCustomAction(name: "관심 없음") { _ in
+        hide()
+        return true
+      }
+      return [action, dismiss]
     }
+  }
+
+  /// 표시 중인 장소를 이번 탐색에서 숨긴다.
+  ///
+  /// - Parameter sender: 선택한 카드의 관심 없음 버튼이다.
+  @IBAction private func hidePlaceDidTap(_ sender: UIButton) {
+    self.onHidePlace?()
   }
 
   /// 결과 행의 저장 또는 취소를 요청한다.

@@ -70,8 +70,11 @@
 <rect key="frame" x="0.0" y="0.0" width="393" height="48"/>
 <autoresizingMask key="autoresizingMask" widthSizable="YES"/>
 <subviews>
+<stackView axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ResultActions">
+<subviews>
 <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="MoreRecommendationsButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="16" y="0.0" width="361" height="48"/>
+<constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" priority="999" id="ExpandHeight"/></constraints>
 <buttonConfiguration key="configuration" style="tinted" image="chevron.down" catalog="system" title="더보기" imagePadding="7" cornerStyle="capsule">
 <color key="baseForegroundColor" name="BrandGreen"/>
 </buttonConfiguration>
@@ -79,13 +82,59 @@
 <action selector="moreRecommendationsDidTap:" destination="ResultsController" eventType="touchUpInside" id="MoreRecommendationsAction"/>
 </connections>
 </button>
+<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="newPlacesButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="newPlacesHeight"/>
+</constraints>
+<buttonConfiguration key="configuration" style="plain" title="새로운 곳 추천" cornerStyle="capsule">
+<color key="baseForegroundColor" name="BrandGreen"/>
+</buttonConfiguration>
+<connections>
+<action selector="newPlacesDidTap:" destination="ResultsController" eventType="touchUpInside" id="newPlacesAction"/>
+</connections>
+</button>
+<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="revisitButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="revisitHeight"/>
+</constraints>
+<buttonConfiguration key="configuration" style="plain" title="이전에 본 곳 다시 보기" cornerStyle="capsule">
+<color key="baseForegroundColor" name="BrandGreen"/>
+</buttonConfiguration>
+<connections>
+<action selector="revisitDidTap:" destination="ResultsController" eventType="touchUpInside" id="revisitAction"/>
+</connections>
+</button>
+<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="allPlacesButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="allPlacesHeight"/>
+</constraints>
+<buttonConfiguration key="configuration" style="plain" title="전체 장소에서 찾기" cornerStyle="capsule">
+<color key="baseForegroundColor" name="BrandGreen"/>
+</buttonConfiguration>
+<connections>
+<action selector="allPlacesDidTap:" destination="ResultsController" eventType="touchUpInside" id="allPlacesAction"/>
+</connections>
+</button>
+<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="retryButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="retryHeight"/>
+</constraints>
+<buttonConfiguration key="configuration" style="plain" title="다시 시도" cornerStyle="capsule">
+<color key="baseForegroundColor" name="BrandGreen"/>
+</buttonConfiguration>
+<connections>
+<action selector="retryDidTap:" destination="ResultsController" eventType="touchUpInside" id="retryAction"/>
+</connections>
+</button>
+</subviews>
+</stackView>
 </subviews>
 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
 <constraints>
-<constraint firstItem="MoreRecommendationsButton" firstAttribute="leading" secondItem="MoreRecommendationsFooter" secondAttribute="leading" constant="16" id="MoreRecommendationsLeading"/>
-<constraint firstAttribute="trailing" secondItem="MoreRecommendationsButton" secondAttribute="trailing" constant="16" id="MoreRecommendationsTrailing"/>
-<constraint firstItem="MoreRecommendationsButton" firstAttribute="top" secondItem="MoreRecommendationsFooter" secondAttribute="top" id="MoreRecommendationsTop"/>
-<constraint firstAttribute="bottom" secondItem="MoreRecommendationsButton" secondAttribute="bottom" id="MoreRecommendationsBottom"/>
+<constraint firstItem="ResultActions" firstAttribute="leading" secondItem="MoreRecommendationsFooter" secondAttribute="leading" constant="16" id="MoreRecommendationsLeading"/>
+<constraint firstAttribute="trailing" secondItem="ResultActions" secondAttribute="trailing" constant="16" id="MoreRecommendationsTrailing"/>
+<constraint firstItem="ResultActions" firstAttribute="top" secondItem="MoreRecommendationsFooter" secondAttribute="top" id="MoreRecommendationsTop"/>
+<constraint firstAttribute="bottom" secondItem="ResultActions" secondAttribute="bottom" id="MoreRecommendationsBottom"/>
 </constraints>
 </view>
 <prototypes>
@@ -193,6 +242,17 @@
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
 <color key="textColor" systemColor="secondaryLabelColor"/>
 </label>
+<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="hidePlaceButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<constraints>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="hidePlaceHeight"/>
+</constraints>
+<buttonConfiguration key="configuration" style="plain" title="관심 없음" cornerStyle="capsule">
+<color key="baseForegroundColor" systemColor="secondaryLabelColor"/>
+</buttonConfiguration>
+<connections>
+<action selector="hidePlaceDidTap:" destination="4Rm-kW-yX0" eventType="touchUpInside" id="hidePlaceAction"/>
+</connections>
+</button>
 </subviews>
 </stackView>
 </subviews>
@@ -227,6 +287,7 @@
 <outlet property="metricsStack" destination="ResultMetrics" id="ResultMetricsConnection"/>
 <outlet property="endLabel" destination="ResultEnd" id="ResultEndConnection"/>
 <outlet property="priceLabel" destination="ResultPrice" id="ResultPriceConnection"/>
+<outlet property="hidePlaceButton" destination="hidePlaceButton" id="hidePlaceOutlet"/>
 <outlet property="hoursLabel" destination="ResultHours" id="ResultHoursConnection"/>
 </connections>
 </tableViewCell>
@@ -256,6 +317,10 @@
 <outlet property="resultsTableView" destination="bIP-tD-5aa" id="ResultsOutlet2"/>
 <outlet property="recommendationNoticeLabel" destination="RecommendationNoticeLabel" id="RecommendationNoticeOutlet"/>
 <outlet property="sheetConditionsButton" destination="SheetConditionsButton" id="ResultsOutlet3"/>
+<outlet property="newPlacesButton" destination="newPlacesButton" id="newPlacesOutlet"/>
+<outlet property="revisitButton" destination="revisitButton" id="revisitOutlet"/>
+<outlet property="allPlacesButton" destination="allPlacesButton" id="allPlacesOutlet"/>
+<outlet property="retryButton" destination="retryButton" id="retryOutlet"/>
 <outlet property="moreRecommendationsButton" destination="MoreRecommendationsButton" id="MoreRecommendationsButtonConnection"/>
 <outlet property="scopeLabel" destination="ResultScope" id="ResultScopeConnection"/>
 <outlet property="moreRecommendationsFooter" destination="MoreRecommendationsFooter" id="ResultsMoreFooterOutlet"/>
