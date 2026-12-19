@@ -382,16 +382,32 @@
                                                             <action selector="openAlternative" destination="screen-vc" eventType="touchUpInside" id="visit-other-action"/>
                                                         </connections>
                                                     </button>
-                                                    <view opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="place-map">
+                                                    <view opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="place-map">
                                                         <rect key="frame" x="0.0000" y="367.0000" width="359.0000" height="132.0000"/>
                                                         <subviews>
-                                                            <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-map-container">
+                                                            <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" userInteractionEnabled="NO" id="recommendation-map-container">
                                                                 <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="132.0000"/>
                                                                 <accessibility key="accessibilityConfiguration" isElement="YES"/>
                                                             </view>
+                                                            <button hidden="YES" opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="map-retry" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <rect key="frame" x="90" y="44" width="169" height="44"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="retry-min-height"/>
+                                                                </constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="지도 다시 불러오기" cornerStyle="capsule">
+                                                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                    <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                                                </buttonConfiguration>
+                                                                <connections>
+                                                                    <action selector="retryMiniMap" destination="screen-vc" eventType="touchUpInside" id="map-retry-action"/>
+                                                                </connections>
+                                                            </button>
                                                         </subviews>
                                                         <color key="backgroundColor" name="RoutusCanvas"/>
                                                         <constraints>
+                                                            <constraint firstItem="map-retry" firstAttribute="centerX" secondItem="place-map" secondAttribute="centerX" id="retry-center-x"/>
+                                                            <constraint firstItem="map-retry" firstAttribute="centerY" secondItem="place-map" secondAttribute="centerY" id="retry-center-y"/>
+                                                            <constraint firstItem="map-retry" firstAttribute="width" relation="lessThanOrEqual" secondItem="place-map" secondAttribute="width" constant="-24" id="retry-max-width"/>
                                                             <constraint firstAttribute="height" constant="132" priority="746" id="rts-083-id"/>
                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="108" id="recommendation-map-minimum-height"/>
                                                             <constraint firstItem="recommendation-map-container" firstAttribute="top" secondItem="place-map" secondAttribute="top" id="recommendation-map-top"/>
@@ -552,6 +568,7 @@
                         <outlet property="durationLabel" destination="duration-label" id="rts-122-id"/>
                         <outlet property="durationRow" destination="duration-row" id="rts-124-id"/>
                         <outlet property="favoriteButton" destination="detail-heart" id="rts-127-id"/>
+                        <outlet property="mapRetryButton" destination="map-retry" id="outlet-map-retry"/>
                         <outlet property="mapContainerView" destination="recommendation-map-container" id="rts-129-id"/>
                         <outlet property="photoView" destination="place-photo" id="rts-112-id"/>
                         <outlet property="placeLabel" destination="place-label" id="rts-116-id"/>
