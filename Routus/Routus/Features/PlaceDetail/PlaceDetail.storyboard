@@ -223,9 +223,25 @@
                                                                             </label>
                                                                         </subviews>
                                                                     </stackView>
+                                                                    <button hidden="YES" opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="map-retry" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                        <rect key="frame" x="90" y="62" width="169" height="44"/>
+                                                                        <constraints>
+                                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="retry-min-height"/>
+                                                                        </constraints>
+                                                                        <buttonConfiguration key="configuration" style="filled" title="지도 다시 불러오기" cornerStyle="capsule">
+                                                                            <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                            <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                                                        </buttonConfiguration>
+                                                                        <connections>
+                                                                            <action selector="retryMiniMap" destination="Y6W-OH-hqX" eventType="touchUpInside" id="map-retry-action"/>
+                                                                        </connections>
+                                                                    </button>
                                                                 </subviews>
                                                                 <color key="backgroundColor" red="0.91000000000000003" green="0.93000000000000005" blue="0.84999999999999998" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                 <constraints>
+                                                                    <constraint firstItem="map-retry" firstAttribute="centerX" secondItem="detail-map" secondAttribute="centerX" id="retry-center-x"/>
+                                                                    <constraint firstItem="map-retry" firstAttribute="centerY" secondItem="detail-map" secondAttribute="centerY" id="retry-center-y"/>
+                                                                    <constraint firstItem="map-retry" firstAttribute="width" relation="lessThanOrEqual" secondItem="detail-map" secondAttribute="width" constant="-24" id="retry-max-width"/>
                                                                     <constraint firstItem="map-pin" firstAttribute="centerX" secondItem="detail-map" secondAttribute="centerX" id="map-pin-x"/>
                                                                     <constraint firstItem="map-pin" firstAttribute="bottom" secondItem="detail-map" secondAttribute="centerY" constant="5.5" id="map-pin-y"/>
                                                                     <constraint firstAttribute="height" constant="168" id="map-height"/>
@@ -358,6 +374,7 @@
                         <outlet property="heroImageView" destination="detail-photo" id="outlet-detail-photo"/>
                         <outlet property="mapPin" destination="map-pin" id="outlet-map-pin"/>
                         <outlet property="mapPinBottom" destination="map-pin-y" id="outlet-map-pin-bottom"/>
+                        <outlet property="mapRetryButton" destination="map-retry" id="outlet-map-retry"/>
                         <outlet property="mapContainer" destination="detail-map" id="outlet-detail-map"/>
                         <outlet property="mapImageView" destination="detail-kakao-map" id="outlet-detail-kakao-map"/>
                         <outlet property="mapMessageLabel" destination="map-message-label" id="outlet-map-message-label"/>

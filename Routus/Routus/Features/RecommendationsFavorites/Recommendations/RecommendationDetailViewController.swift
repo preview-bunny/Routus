@@ -91,6 +91,8 @@ final class RecommendationDetailViewController: UIViewController {
   @IBOutlet private weak var favoriteButton: UIButton!
   /// 도보 길찾기 시작을 요청하는 버튼이다.
   @IBOutlet private weak var walkingButton: UIButton!
+  /// 미니 지도만 다시 불러오는 버튼이다.
+  @IBOutlet private weak var mapRetryButton: UIButton!
   /// 장소와 경로 미리보기를 표시하는 지도다.
   @IBOutlet private weak var mapContainerView: UIView!
   /// 샘플 경로와 조회된 도보 경로를 구분해 안내한다.
@@ -104,8 +106,16 @@ final class RecommendationDetailViewController: UIViewController {
   var previewRouteOrigin: Coordinate?
   /// 도보 경로 응답을 기다리는 작업이다.
   private var routeTask: Task<Void, Never>?
+  /// 첫 표시와 재시도에서 같은 환경으로 지도 엔진을 생성한다.
+  var makeMapDisplay: () -> MapDisplaying = { AppDependencies.makeDefaultMapDisplay() }
   /// 추천 상세의 카카오 지도 표시를 맡는다.
-  lazy var mapDisplay: MapDisplaying = AppDependencies.makeDefaultMapDisplay()
+  private lazy var mapDisplay = self.makeMapDisplay()
+  /// 엔진에서 응답이 없을 때도 재시도할 수 있도록 표시 중에만 기다린다.
+  private var mapTimeout: Task<Void, Never>?
+  /// 지도를 다시 보여 줄 때 준비 대기를 재개할지 나타낸다.
+  private var isWaitingForMap = false
+  /// 재시도할 때 경로를 다시 요청하지 않고 마지막으로 표시한 좌표를 복원한다.
+  private var previewPoints: [Coordinate]?
   /// 독립 미리보기에서 사용할 카카오 도보 경로 서비스다.
   private let previewRouteService: WalkingRouteService = KakaoWalkingRouteService()
 
@@ -143,8 +153,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.walkingButton.isEnabled =
       self.walkingCoordinator != nil || self.onPreviewWalkingRoute != nil
     self.refreshFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
-    self.mapDisplay.attach(to: self.mapContainerView)
-    self.showLocation(viewModel.place)
+    self.attachMiniMap(for: viewModel.place)
     if let origin = self.previewRouteOrigin {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
     }
@@ -312,7 +321,10 @@ final class RecommendationDetailViewController: UIViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     self.prepareWalkingMap()
-    if self.viewModel != nil { self.mapDisplay.setActive(true) }
+    if self.viewModel != nil {
+      self.mapDisplay.setActive(true)
+      self.waitForMiniMap()
+    }
   }
 
   /// 상세에서 돌아갈 때 출발지 확인을 취소하고 내비게이션 바를 복원한다.
@@ -332,6 +344,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
+    self.mapTimeout?.cancel()
     if self.viewModel != nil { self.mapDisplay.setActive(false) }
     if self.isMovingFromParent || self.isBeingDismissed {
       self.photoView.cancelLoading()
@@ -419,6 +432,53 @@ final class RecommendationDetailViewController: UIViewController {
     self.backButton.accessibilityLabel = "뒤로"
   }
 
+  /// 미니 지도 오류를 전달받도록 연결하고 선택한 장소를 표시한다.
+  ///
+  /// - Parameter place: 지도에 표시할 추천 장소다.
+  private func attachMiniMap(for place: Place) {
+    self.isWaitingForMap = true
+    self.mapDisplay.delegate = self
+    self.mapDisplay.attach(to: self.mapContainerView)
+    self.showLocation(place)
+  }
+
+  /// 정적 지도 요청과 동일하게 15초 동안 준비 응답이 없으면 재시도를 제공한다.
+  private func waitForMiniMap() {
+    self.mapTimeout?.cancel()
+    guard self.isWaitingForMap else { return }
+    self.mapTimeout = Task { [weak self] in
+      try? await Task.sleep(for: .seconds(15))
+      guard !Task.isCancelled else { return }
+      self?.showMapRetry()
+    }
+  }
+
+  /// 실패한 지도를 가리고 현재 화면에서 다시 요청할 수 있도록 한다.
+  private func showMapRetry() {
+    self.mapTimeout?.cancel()
+    self.isWaitingForMap = false
+    self.mapContainerView.isHidden = true
+    self.routeCaption.isHidden = true
+    self.mapRetryButton.isHidden = false
+  }
+
+  /// 실패한 지도만 교체하고 기존 도보 경로가 있으면 그대로 다시 그린다.
+  @IBAction private func retryMiniMap() {
+    guard !self.mapRetryButton.isHidden, let place = self.viewModel?.place else { return }
+    self.mapRetryButton.isHidden = true
+    self.mapDisplay.delegate = nil
+    self.mapDisplay.setActive(false)
+    self.mapContainerView.subviews.forEach { $0.removeFromSuperview() }
+    self.mapContainerView.isHidden = false
+    self.mapDisplay = self.makeMapDisplay()
+    self.attachMiniMap(for: place)
+    if let origin = self.previewRouteOrigin, let points = self.previewPoints {
+      self.drawPreview(from: origin, to: place.coordinate, points: points)
+    }
+    self.mapDisplay.setActive(true)
+    self.waitForMiniMap()
+  }
+
   /// 샘플 경로를 먼저 표시하고 도보 경로를 조회한다.
   ///
   /// 조회에 성공하면 샘플 선을 실제 경로로 교체한다.
@@ -460,6 +520,23 @@ final class RecommendationDetailViewController: UIViewController {
     points: [Coordinate],
     isSample: Bool
   ) {
+    self.previewPoints = points
+    self.drawPreview(from: origin, to: destination, points: points)
+    self.routeCaption.text = isSample ? "샘플 경로 미리보기" : "도보 경로 미리보기"
+    self.routeCaption.isHidden = !self.mapRetryButton.isHidden
+  }
+
+  /// 조회된 경로를 현재 지도 크기에 맞춰 그린다.
+  ///
+  /// - Parameters:
+  ///   - origin: 도보 경로의 출발 좌표다.
+  ///   - destination: 추천 장소 좌표다.
+  ///   - points: 표시할 경로의 좌표 목록이다.
+  private func drawPreview(
+    from origin: Coordinate,
+    to destination: Coordinate,
+    points: [Coordinate]
+  ) {
     /// 지도에서 표시할 도보 경로의 선과 양쪽 끝점이다.
     let path = MapRoutePath(origin: origin, destination: destination, points: points)
     self.mapDisplay.apply(MapContent(route: path))
@@ -473,8 +550,6 @@ final class RecommendationDetailViewController: UIViewController {
       bottom: 18,
       side: 24
     ))
-    self.routeCaption.text = isSample ? "샘플 경로 미리보기" : "도보 경로 미리보기"
-    self.routeCaption.isHidden = false
   }
 
   /// 장소의 위치에 핀을 추가하고 지도의 중심을 맞춘다.
@@ -490,6 +565,55 @@ final class RecommendationDetailViewController: UIViewController {
     self.mapDisplay.apply(MapContent(markers: [marker]))
     self.mapContainerView.accessibilityLabel = "\(place.name) 위치"
   }
+}
+
+/// 추천 상세의 미니 지도는 표시 상태만 반영하고 지도 조작은 받지 않는다.
+extension RecommendationDetailViewController: MapDisplayingDelegate {
+  /// 현재 엔진이 준비되면 실패 안내를 제거한다.
+  ///
+  /// - Parameter map: 준비를 마친 지도다.
+  func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
+    guard map === self.mapDisplay else { return }
+    self.mapTimeout?.cancel()
+    self.isWaitingForMap = false
+    self.mapRetryButton.isHidden = true
+    self.mapContainerView.isHidden = false
+    self.routeCaption.isHidden = self.previewPoints == nil
+  }
+
+  /// 실패한 지도만 가리고 다시 불러오기 버튼을 제공한다.
+  ///
+  /// - Parameters:
+  ///   - map: 오류를 전달한 지도다.
+  ///   - message: 화면에 노출하지 않는 SDK 진단 문구다.
+  func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
+    guard map === self.mapDisplay else { return }
+    self.showMapRetry()
+  }
+
+  /// 미니 지도에서는 장소를 다시 선택하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - map: 이벤트를 보낸 지도다.
+  ///   - id: 선택된 마커의 식별자다.
+  func mapDisplay(_ map: MapDisplaying, didTapMarkerWith id: String) {}
+
+  /// 미니 지도에서는 빈 영역 탭을 처리하지 않는다.
+  ///
+  /// - Parameter map: 이벤트를 보낸 지도다.
+  func mapDisplayDidTapBlankArea(_ map: MapDisplaying) {}
+
+  /// 미니 지도에서는 사용자 이동을 처리하지 않는다.
+  ///
+  /// - Parameter map: 이동을 시작한 지도다.
+  func mapDisplayWillMoveByUser(_ map: MapDisplaying) {}
+
+  /// 미니 지도 이동으로 검색 기준을 변경하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - map: 이동을 마친 지도다.
+  ///   - camera: 이동 이후의 지도 위치와 확대 수준이다.
+  func mapDisplay(_ map: MapDisplaying, didStopMovingCameraTo camera: MapCamera) {}
 }
 
 /// 기능 화면에서 사용하는 안내 창을 제공한다.

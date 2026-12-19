@@ -44,6 +44,8 @@ final class PlaceDetailViewController: UIViewController {
   /// 검색 기준점에서 장소까지의 직선거리를 표시합니다.
   @IBOutlet private weak var distanceLabel: UILabel!
 
+  /// 미니 지도만 다시 불러오는 버튼이다.
+  @IBOutlet private weak var mapRetryButton: UIButton!
   /// 미니 지도와 위치 안내를 담는 영역입니다.
   @IBOutlet private weak var mapContainer: UIView!
   /// 지도를 표시할 수 없을 때 안내 문구를 담는 영역입니다.
@@ -136,13 +138,14 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 길찾기 전환 중에는 유지하고 상세 화면이 닫힐 때 사진 요청을 취소한다.
+  /// 길찾기 전환 중에는 유지하고 상세 화면이 닫힐 때 사진과 미니 지도 요청을 취소한다.
   ///
   /// - Parameter animated: 화면을 닫을 때 애니메이션을 사용했는지 나타낸다.
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
     if self.isMovingFromParent || self.isBeingDismissed {
       self.heroImageView.cancelLoading()
+      self.mapTask?.cancel()
     }
   }
 
@@ -268,11 +271,18 @@ final class PlaceDetailViewController: UIViewController {
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 
+  /// 이전 요청이 실패한 경우 현재 장소의 지도만 다시 요청한다.
+  @IBAction private func retryMiniMap() {
+    guard !self.mapRetryButton.isHidden, let viewModel = self.viewModel else { return }
+    self.renderMap(for: viewModel)
+  }
+
   /// 이전 지도 요청을 취소하고 좌표 또는 주소로 미니 지도를 표시합니다.
   ///
   /// - Parameter viewModel: 지도 중심과 핀 종류를 결정하는 장소 정보입니다.
   private func renderMap(for viewModel: PlaceDetailViewModel) {
     self.mapTask?.cancel()
+    self.mapRetryButton.isHidden = true
     self.mapPin.isHidden = true
     self.mapImageView.image = nil
     self.mapImageView.isHidden = true
@@ -322,9 +332,14 @@ final class PlaceDetailViewController: UIViewController {
       } catch KakaoStaticMapService.MapError.locationUnavailable {
         guard !Task.isCancelled else { return }
         self?.mapMessageLabel.text = "주소 위치를 찾지 못했어요."
-      } catch {
+      } catch KakaoStaticMapService.MapError.missingKey,
+        KakaoStaticMapService.MapError.invalidRequest {
         guard !Task.isCancelled else { return }
         self?.mapMessageLabel.text = "카카오맵을 불러오지 못했어요."
+      } catch {
+        guard !Task.isCancelled else { return }
+        self?.mapPlaceholder.isHidden = true
+        self?.mapRetryButton.isHidden = false
       }
     }
   }
