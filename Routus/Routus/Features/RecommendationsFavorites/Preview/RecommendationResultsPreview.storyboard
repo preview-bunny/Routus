@@ -17,9 +17,33 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <tableView opaque="NO" contentMode="scaleToFill" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="87" sectionHeaderHeight="22" sectionFooterHeight="22" translatesAutoresizingMaskIntoConstraints="NO" id="results-table">
-                                <rect key="frame" x="0.0" y="59" width="393" height="700"/>
+                            <tableView clipsSubviews="YES" opaque="NO" contentMode="scaleToFill" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="87" sectionHeaderHeight="22" sectionFooterHeight="22" translatesAutoresizingMaskIntoConstraints="NO" id="results-table">
+                                <rect key="frame" x="0.0" y="59" width="393" height="749"/>
                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <view key="tableFooterView" opaque="NO" contentMode="scaleToFill" id="results-footer">
+                                    <rect key="frame" x="0" y="0" width="393" height="60"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES"/>
+                                    <subviews>
+                                        <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="results-more" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                            <rect key="frame" x="16" y="6" width="361" height="44"/>
+                                            <constraints>
+                                                <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="rts-more-h"/>
+                                            </constraints>
+                                            <buttonConfiguration key="configuration" style="plain" image="arrow.clockwise" catalog="system" title="다른 추천 보기" imagePadding="7" cornerStyle="capsule">
+                                                <color key="baseForegroundColor" name="BrandGreen"/>
+                                            </buttonConfiguration>
+                                            <connections>
+                                                <action selector="moreButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-more-act"/>
+                                            </connections>
+                                        </button>
+                                    </subviews>
+                                    <constraints>
+                                        <constraint firstItem="results-more" firstAttribute="leading" secondItem="results-footer" secondAttribute="leading" constant="16" id="rts-more-l"/>
+                                        <constraint firstAttribute="trailing" secondItem="results-more" secondAttribute="trailing" constant="16" id="rts-more-r"/>
+                                        <constraint firstItem="results-more" firstAttribute="top" secondItem="results-footer" secondAttribute="top" constant="6" id="rts-017-id"/>
+                                        <constraint firstAttribute="bottom" secondItem="results-more" secondAttribute="bottom" constant="10" id="rts-more-b"/>
+                                    </constraints>
+                                </view>
                                 <prototypes>
                                     <tableViewCell opaque="NO" contentMode="scaleToFill" selectionStyle="default" indentationWidth="10" reuseIdentifier="RecommendationPreviewCell" id="result-cell" customClass="RecommendationPreviewCell" customModule="Routus" customModuleProvider="target">
                                         <rect key="frame" x="0.0" y="50.333333969116211" width="393" height="81"/>
@@ -99,29 +123,14 @@
                                     <outlet property="delegate" destination="screen-vc" id="results-table-delegate"/>
                                 </connections>
                             </tableView>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="results-more" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
-                                <rect key="frame" x="16" y="764" width="361" height="44"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="rts-more-h"/>
-                                </constraints>
-                                <buttonConfiguration key="configuration" style="plain" image="arrow.clockwise" catalog="system" title="다른 추천 보기" imagePadding="7" cornerStyle="large">
-                                    <color key="baseForegroundColor" name="BrandGreen"/>
-                                </buttonConfiguration>
-                                <connections>
-                                    <action selector="moreButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-more-act"/>
-                                </connections>
-                            </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="screen-safe"/>
                         <color key="backgroundColor" name="RoutusCanvas"/>
                         <constraints>
+                            <constraint firstItem="screen-safe" firstAttribute="bottom" secondItem="results-table" secondAttribute="bottom" id="results-bottom"/>
                             <constraint firstItem="results-table" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" id="rts-015-id"/>
                             <constraint firstItem="results-table" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" id="rts-016-id"/>
-                            <constraint firstItem="results-more" firstAttribute="top" secondItem="results-table" secondAttribute="bottom" constant="5" id="rts-017-id"/>
                             <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="results-table" secondAttribute="trailing" id="rts-018-id"/>
-                            <constraint firstItem="screen-safe" firstAttribute="bottom" secondItem="results-more" secondAttribute="bottom" constant="10" id="rts-more-b"/>
-                            <constraint firstItem="results-more" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="16" id="rts-more-l"/>
-                            <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="results-more" secondAttribute="trailing" constant="16" id="rts-more-r"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="AI 추천 결과" id="rts-002-id">
@@ -132,7 +141,6 @@
                         </barButtonItem>
                     </navigationItem>
                     <connections>
-                        <outlet property="moreButton" destination="results-more" id="rts-more-out"/>
                         <outlet property="tableView" destination="results-table" id="rts-019-id"/>
                     </connections>
                 </viewController>

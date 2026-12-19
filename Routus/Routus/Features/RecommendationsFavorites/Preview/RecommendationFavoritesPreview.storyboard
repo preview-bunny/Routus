@@ -69,8 +69,15 @@
                             <constraint firstItem="map-recommend" firstAttribute="trailing" secondItem="map-safe" secondAttribute="centerX" constant="-4" id="recommend-width"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="지도" id="PrM-00-005"/>
+                    <navigationItem key="navigationItem" title="지도" id="PrM-00-005">
+                        <barButtonItem key="rightBarButtonItem" title="활동 완료" id="review-button">
+                            <connections>
+                                <action selector="requestReview" destination="PrM-00-001" id="review-action"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
                     <connections>
+                        <segue destination="review-ref" kind="presentation" identifier="reviewActivity" id="review-segue"/>
                         <outlet property="mapView" destination="PrM-00-004" id="PrM-00-006"/>
                     </connections>
                 </viewController>
@@ -81,15 +88,7 @@
         <!--마이페이지-->
         <scene sceneID="PrP-00-002">
             <objects>
-                <viewController storyboardIdentifier="RecommendationPreviewProfile" id="PrP-00-001" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="PrP-00-003">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <viewLayoutGuide key="safeArea" id="gaS-k8-90p"/>
-                        <color key="backgroundColor" name="RoutusCanvas"/>
-                    </view>
-                    <navigationItem key="navigationItem" title="마이페이지" id="PrP-00-004"/>
-                </viewController>
+                <viewControllerPlaceholder storyboardName="MyPage" referencedIdentifier="MyPageViewController" id="PrP-00-001" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PrP-00-005" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="-4015" y="1568"/>
@@ -152,6 +151,13 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="responder-favorites-ref" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="-5421" y="1568"/>
+        </scene>
+        <scene sceneID="scene-review-ref">
+            <objects>
+                <viewControllerPlaceholder storyboardName="ActivityReview" referencedIdentifier="ActivityReview" id="review-ref" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder-review" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="900" y="0"/>
         </scene>
     </scenes>
     <resources>

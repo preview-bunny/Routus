@@ -139,6 +139,10 @@
 <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
 <color key="textColor" systemColor="labelColor"/>
 </label>
+<label opaque="NO" text="이번 달 완료한 활동이 없어요" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="activity-overview" customClass="RoutusLabel" customModule="Routus">
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<color key="textColor" systemColor="secondaryLabelColor"/>
+</label>
 
 </subviews>
 </stackView>
@@ -155,7 +159,7 @@
 </stackView>
 <button buttonType="system" tag="0" translatesAutoresizingMaskIntoConstraints="NO" id="activity-button" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0000" y="0.0000" width="357.0000" height="51.0000"/>
-<connections><action selector="menuRowDidTap:" destination="YL0-QX-S75" eventType="touchUpInside" id="activity-action"/></connections>
+<connections><segue destination="history-ref" kind="show" identifier="showHistory" id="activity-history"/></connections>
 </button>
 </subviews>
 <constraints>
@@ -612,6 +616,7 @@
 <outlet property="profileNote" destination="my-profileNote" id="outlet-profileNote"/>
 <outlet property="settingsHeading" destination="my-settingsHeading" id="outlet-settingsHeading"/>
 <outlet property="activityTitle" destination="activity-label" id="outlet-activityTitle"/>
+<outlet property="activityOverview" destination="activity-overview" id="overview-output"/>
 <outlet property="activityButton" destination="activity-button" id="outlet-activityButton"/>
 <outlet property="recommendationTitle" destination="recommendation-label" id="outlet-recommendationTitle"/>
 <outlet property="recommendationButton" destination="recommendation-button" id="outlet-recommendationButton"/>
@@ -636,6 +641,13 @@
 <placeholder placeholderIdentifier="IBFirstResponder" id="Ogc-Bb-fZB" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
 </objects>
 <point key="canvasLocation" x="0.0" y="0.0"/>
+</scene>
+<scene sceneID="history-reference">
+<objects>
+<viewControllerPlaceholder storyboardName="ActivityHistory" referencedIdentifier="ActivityHistory" id="history-ref" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="history-responder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="980" y="0"/>
 </scene>
 </scenes>
 <resources>

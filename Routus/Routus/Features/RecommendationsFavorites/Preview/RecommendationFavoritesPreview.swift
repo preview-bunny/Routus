@@ -56,6 +56,12 @@ final class RecommendationFavoritesPreview: UITabBarController {
     super.viewDidAppear(animated)
     if self.screens == nil {
       self.showRoutusMessage("미리보기 저장소를 열지 못했어요")
+      return
+    }
+    do {
+      try self.browse.reviewCoordinator?.askIfOverdue(from: self, at: Date())
+    } catch {
+      self.showRoutusMessage("진행 중인 활동을 읽지 못했어요.")
     }
   }
 
@@ -63,6 +69,20 @@ final class RecommendationFavoritesPreview: UITabBarController {
   ///
   /// - Parameter screens: 화면 전환에 사용할 추천·즐겨찾기 화면 생성기.
   private func configureTabs(_ screens: RecommendationFavoritesScreens) {
+    if let store = self.previewStore {
+      /// 미리보기 완료 기록이 실제 사용자의 기록과 섞이지 않도록 분리한다.
+      let profile = self.viewControllers?[2] as? UINavigationController
+      (profile?.viewControllers.first as? MyPageViewController)?.activityStore = store
+      self.browse.activeID = store.activeExecution()?.executionID
+      self.browse.reviewCoordinator = ActivityReviewCoordinator(
+        store: store,
+        cancelReminder: { _ in },
+        didFinish: { [weak self] id in
+          if self?.browse.activeID == id { self?.browse.activeID = nil }
+        }
+      )
+    }
+    self.browse.onReviewRequested = { [weak self] in self?.openReview(for: $0) }
     self.browse.onMapTap = { [weak self] in self?.toggleResultSheet() }
     self.browse.onRequestRecommendation = { [weak self] in self?.restoreConditions() }
     /// 두 번째 탭의 루트는 즐겨찾기 스토리보드를 참조한다.
@@ -206,6 +226,21 @@ final class RecommendationFavoritesPreview: UITabBarController {
     self.browse.present(sheet, animated: true)
   }
 
+  /// 결과 목록을 닫은 뒤에만 같은 지도에서 완료 화면을 연다.
+  ///
+  /// - Parameter id: 완료 버튼을 누른 활동의 실행 번호다.
+  private func openReview(for id: UUID) {
+    guard let sheet = self.resultSheet, self.browse.presentedViewController === sheet else {
+      self.browse.showReview(for: id)
+      return
+    }
+    guard !sheet.isBeingPresented, !sheet.isBeingDismissed,
+      sheet.presentedViewController == nil else { return }
+    sheet.dismiss(animated: true) { [weak self] in
+      self?.browse.showReview(for: id)
+    }
+  }
+
   /// 지도에서 기존 결과 시트를 접거나 다시 연다.
   private func toggleResultSheet() {
     guard let sheet = self.resultSheet, self.navigation.topViewController === self.browse,
@@ -281,7 +316,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
       self?.openRecommendation(alternative, candidates: candidates, from: controller)
     }
     if let store = self.previewStore, let context = controller.viewModel?.context {
-      controller.decisionCoordinator = ActivityDecisionCoordinator { selected, now, plan in
+      controller.decisionCoordinator = ActivityDecisionCoordinator { [weak self] selected, now, plan in
         /// 미리보기에서만 사용할 활동이며 서버 활동 ID를 대신한다.
         let draft = ActivityExecution(
           executionID: UUID(),
@@ -308,7 +343,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
             store: store,
             cancel: { _ in },
             schedule: { _ in "scheduled" },
-            didChange: { _ in }
+            didChange: { [weak self] in self?.browse.activeID = $0.executionID }
           ),
           isPreview: true,
           canStart: { context.schedule(selected, $0) != nil }

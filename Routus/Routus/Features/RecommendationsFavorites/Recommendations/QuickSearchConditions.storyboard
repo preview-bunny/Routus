@@ -313,11 +313,11 @@
                                             </stackView>
                                             <stackView alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-row">
                                                 <subviews>
-                                                    <label opaque="NO" text="실내 선호" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                    <label opaque="NO" horizontalHuggingPriority="249" text="실내 선호" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
                                                         <color key="textColor" name="RoutusText" />
                                                     </label>
-                                                    <switch opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-switch">
+                                                    <switch opaque="NO" horizontalHuggingPriority="999" horizontalCompressionResistancePriority="999" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-switch">
                                                         <accessibility key="accessibilityConfiguration" label="실내 선호" />
                                                         <color key="onTintColor" name="RoutusAccent" />
                                                         <connections>
