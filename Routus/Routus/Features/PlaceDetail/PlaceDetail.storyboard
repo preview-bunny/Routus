@@ -17,7 +17,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-scroll">
-                                <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="818.0000"/>
+                                <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="750.0000"/>
                                 <subviews>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-content">
                                         <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="818.0000"/>
@@ -227,21 +227,6 @@
                                                                     <constraint firstItem="map-message" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="detail-map" secondAttribute="trailing" constant="-16" id="map-message-right"/>
                                                                 </constraints>
                                                             </view>
-                                                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-route" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
-                                                                <rect key="frame" x="0.0000" y="398.3333" width="349.0000" height="52.0000"/>
-                                                                <constraints>
-                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="route-min-height"/>
-                                                                </constraints>
-                                                                <state key="normal" title="길찾기"/>
-                                                                <buttonConfiguration key="configuration" style="plain" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
-                                                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                    <color key="baseBackgroundColor" name="RoutusAccent"/>
-                                                                    <directionalEdgeInsets key="contentInsets" top="13" leading="18" bottom="13" trailing="18"/>
-                                                                </buttonConfiguration>
-                                                                <connections>
-                                                                    <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-route-action"/>
-                                                                </connections>
-                                                            </button>
                                                         </subviews>
                                                     </stackView>
                                                 </subviews>
@@ -253,7 +238,7 @@
                                                     <constraint firstItem="place-information-background" firstAttribute="leading" secondItem="detail-paper" secondAttribute="leading" id="place-information-paper-leading"/>
                                                     <constraint firstItem="place-information-background" firstAttribute="height" secondItem="place-information-background" secondAttribute="width" multiplier="594:393" id="place-information-paper-height"/>
                                                     <constraint firstItem="place-information-background" firstAttribute="trailing" secondItem="detail-paper" secondAttribute="trailing" id="place-information-paper-trailing"/>
-                                                    <constraint firstItem="detail-body" firstAttribute="bottom" relation="lessThanOrEqual" secondItem="detail-paper" secondAttribute="bottom" constant="-26" id="body-bottom"/>
+                                                    <constraint firstItem="detail-body" firstAttribute="bottom" relation="lessThanOrEqual" secondItem="detail-paper" secondAttribute="bottom" constant="-8" id="body-bottom"/>
                                                     <constraint firstItem="detail-body" firstAttribute="leading" secondItem="detail-paper" secondAttribute="leading" constant="22" id="body-leading"/>
                                                     <constraint firstItem="detail-body" firstAttribute="top" secondItem="detail-paper" secondAttribute="top" constant="30" id="body-top"/>
                                                     <constraint firstItem="detail-body" firstAttribute="trailing" secondItem="detail-paper" secondAttribute="trailing" constant="-22" id="body-trailing"/>
@@ -287,6 +272,21 @@
                                 <viewLayoutGuide key="contentLayoutGuide" id="detail-content-guide"/>
                                 <viewLayoutGuide key="frameLayoutGuide" id="detail-frame-guide"/>
                             </scrollView>
+                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-route" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
+                                <rect key="frame" x="22" y="758" width="349.0000" height="52.0000"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="route-min-height"/>
+                                </constraints>
+                                <state key="normal" title="길찾기"/>
+                                <buttonConfiguration key="configuration" style="plain" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                    <directionalEdgeInsets key="contentInsets" top="13" leading="18" bottom="13" trailing="18"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="startWalkingRoute" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-route-action"/>
+                                </connections>
+                            </button>
                             <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="16.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
@@ -322,7 +322,10 @@
                             <constraint firstItem="detail-back" firstAttribute="top" secondItem="detail-safe-area" secondAttribute="top" constant="8" id="detail-back-top"/>
                             <constraint firstItem="detail-favorite" firstAttribute="top" secondItem="detail-safe-area" secondAttribute="top" constant="8" id="detail-favorite-top"/>
                             <constraint firstItem="detail-favorite" firstAttribute="trailing" secondItem="detail-safe-area" secondAttribute="trailing" constant="-16" id="detail-favorite-trailing"/>
-                            <constraint firstItem="detail-scroll" firstAttribute="bottom" secondItem="detail-safe-area" secondAttribute="bottom" id="scroll-bottom"/>
+                            <constraint firstItem="detail-scroll" firstAttribute="bottom" secondItem="detail-route" secondAttribute="top" constant="-8" id="scroll-bottom"/>
+                            <constraint firstItem="detail-route" firstAttribute="leading" secondItem="detail-safe-area" secondAttribute="leading" constant="22" id="actions-leading"/>
+                            <constraint firstItem="detail-route" firstAttribute="trailing" secondItem="detail-safe-area" secondAttribute="trailing" constant="-22" id="actions-trailing"/>
+                            <constraint firstItem="detail-route" firstAttribute="bottom" secondItem="detail-safe-area" secondAttribute="bottom" constant="-8" id="actions-bottom"/>
                             <constraint firstItem="detail-scroll" firstAttribute="leading" secondItem="detail-root" secondAttribute="leading" id="scroll-leading"/>
                             <constraint firstItem="detail-scroll" firstAttribute="top" secondItem="detail-root" secondAttribute="top" id="scroll-top"/>
                             <constraint firstItem="detail-scroll" firstAttribute="trailing" secondItem="detail-root" secondAttribute="trailing" id="scroll-trailing"/>
