@@ -1541,7 +1541,54 @@ def legacy_search_parameters(request, mode):
     return available_time, activity_types, lat, lon, keyword, max_budget, max_distance
 
 
+def activity_detail_response(event, context):
+    """목록을 다시 조회하지 않고 생성 전후로 서명과 활동 가능 시간을 확인합니다."""
+    try:
+        request = json.loads(event.get("body"))
+        summary = verify_detail_request(request, datetime.now(SEOUL_TIME_ZONE))
+        try:
+            detail = request_activity_detail(summary, context)
+        except (RecommendationError, TimeoutError) as error:
+            log_recommendation(context, "detail_generation_failed", errorType=type(error).__name__)
+            detail = None
+        current = verify_detail_request(request, datetime.now(SEOUL_TIME_ZONE))
+        if detail is None:
+            raise DetailUnavailable()
+    except (TypeError, ValueError, RecursionError):
+        return response(400, {"error": {
+            "code": "invalid_request", "message": "선택한 장소와 활동을 확인해 주세요.",
+        }})
+    except DetailExpired:
+        return response(410, {"error": {
+            "code": "activity_expired", "message": "선택한 활동의 이용 가능 시간이 지났어요.",
+        }})
+    except DetailUnavailable:
+        return response(503, {"error": {
+            "code": "detail_unavailable", "message": "상세 설명을 불러오지 못했어요.",
+        }})
+
+    remaining = {item["placeID"] for item in current["candidates"]}
+    detail["comparisons"] = [
+        item for item in detail["comparisons"] if item["placeID"] in remaining
+    ]
+    return response(200, detail)
+
+
 def lambda_handler(event, context):
+    # API Gateway HTTP API와 REST API, 경로 없이 본문만 보내는 기존 검색 테스트를 지원합니다.
+    gateway = event.get("requestContext") or {}
+    http = gateway.get("http") or {}
+    route = event.get("routeKey") or gateway.get("routeKey")
+    path = event.get("rawPath") or event.get("path") or http.get("path")
+    method = http.get("method") or event.get("httpMethod")
+    route_method, _, route_path = (route or "").partition(" ")
+    if route_path == "/recommendations/detail" or path == "/recommendations/detail":
+        if (method and method != "POST") or route_method not in ("", "POST", "$default", "ANY"):
+            return response(405, {"error": {
+                "code": "method_not_allowed", "message": "POST 요청만 지원해요.",
+            }})
+        return activity_detail_response(event, context)
+
     requested_at = datetime.now(SEOUL_TIME_ZONE)
     try:
         request = json.loads(event["body"])

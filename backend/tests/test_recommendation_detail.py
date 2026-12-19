@@ -2,7 +2,9 @@ import io
 import json
 import secrets
 import unittest
+from datetime import timedelta
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from backend import lambda_function as api
 from backend.tests.test_activity_candidates import NOW, venue
@@ -43,7 +45,9 @@ class DetailFixture(unittest.TestCase):
     def request(self, rain=True, consent=True, fallback=False, durations=(25, 20, 20, 20)):
         places = [venue(key, price=i * 500, durations=(minutes,))
                   for i, (key, minutes) in enumerate(zip("abcdefghij", durations))]
-        search, candidates = evaluated(places, preferredActivityTypes=["rest"])
+        routes = [(0, [(0, "same_location")] * len(places))]
+        with patch.object(api, "walking_batches", return_value=routes):
+            search, candidates = evaluated(places, preferredActivityTypes=["rest"])
         choices = {p["id"]: (p["id"] + ":rest:0", "목록 이유") for p in places}
         result = api.ranked_activity_result(search, candidates, {} if fallback else choices, rain, NOW)
         return {
@@ -109,3 +113,110 @@ class DetailGenerationTests(DetailFixture):
         ):
             with self.subTest(items=items), self.assertRaises(api.RecommendationError):
                 api.validated_detail(explanation(comparisons=items), summary)
+
+
+class DetailHandlerTests(DetailFixture):
+    def setUp(self):
+        super().setUp()
+        for name in ("load_place_data", "get_rain_status", "walking_time_seconds"):
+            guard = patch.object(api, name, side_effect=AssertionError(name))
+            guard.start()
+            self.addCleanup(guard.stop)
+        remote = patch.object(api, "urlopen")
+        self.send = remote.start()
+        self.addCleanup(remote.stop)
+
+    def invoke(self, request, elapsed=0, **route):
+        event = route or {"routeKey": "POST /recommendations/detail"}
+        event["body"] = json.dumps(request)
+        with patch.object(api, "datetime", wraps=type(NOW)) as clock:
+            clock.now.side_effect = [NOW, NOW + timedelta(seconds=elapsed)]
+            result = api.lambda_handler(event, None)
+        return result["statusCode"], json.loads(result["body"])
+
+    def test_search_response_to_detail_including_fallback(self):
+        for fallback in (False, True):
+            self.send.return_value = gemini_response(explanation())
+            request = self.request(fallback=fallback)
+            self.assertEqual(self.invoke(request), (200, explanation()))
+        self.assertEqual(self.send.call_count, 2)
+
+    def test_http_api_and_rest_paths(self):
+        for route in (
+            {"rawPath": "/recommendations/detail", "requestContext": {"http": {"method": "POST"}}},
+            {"path": "/recommendations/detail", "httpMethod": "POST"},
+            {"requestContext": {"routeKey": "POST /recommendations/detail"}},
+        ):
+            self.send.return_value = gemini_response(explanation())
+            self.assertEqual(self.invoke(self.request(), **route), (200, explanation()))
+        code, _ = self.invoke(self.request(), rawPath="/recommendations/detail", httpMethod="GET")
+        self.assertEqual(code, 405)
+        self.assertEqual(self.send.call_count, 3)
+
+    def test_invalid_requests_never_generate(self):
+        request = self.request()
+        bad = dict(request["detailContext"])
+        bad["summary"] += " "
+        for body in (
+            None, [], {}, dict(request, detailContext=bad), dict(request, activityID="b:rest:0"),
+            dict(request, hiddenPlaceIDs=["a"]), dict(request, isRaining=False),
+        ):
+            code, result = self.invoke(body)
+            self.assertEqual((code, result["error"]["code"]), (400, "invalid_request"))
+        self.send.assert_not_called()
+
+    def test_missing_signing_configuration(self):
+        request = self.request()
+        with patch.dict("os.environ", {KEY_NAME: ""}):
+            code, result = self.invoke(request)
+        self.assertEqual((code, result["error"]["code"]), (503, "detail_unavailable"))
+        self.send.assert_not_called()
+
+    def test_expired_before_generation_skips_gemini(self):
+        request = self.request()
+        with patch.object(api, "datetime", wraps=type(NOW)) as clock:
+            clock.now.return_value = NOW + timedelta(minutes=6)
+            result = api.lambda_handler({
+                "routeKey": "POST /recommendations/detail", "body": json.dumps(request),
+            }, None)
+        self.assertEqual(result["statusCode"], 410)
+        self.assertEqual(json.loads(result["body"])["error"]["code"], "activity_expired")
+        self.send.assert_not_called()
+
+    def test_selected_activity_expires_during_generation(self):
+        self.send.return_value = gemini_response(explanation())
+        code, result = self.invoke(self.request(), elapsed=301)
+        self.assertEqual((code, result["error"]["code"]), (410, "activity_expired"))
+        self.send.assert_called_once()
+
+    def test_only_expired_comparison_removed_after_generation(self):
+        request = self.request(durations=(25, 30, 20, 20))
+        self.send.return_value = gemini_response(explanation(comparisons=[
+            comparison("b"), comparison("d"),
+        ]))
+        self.assertEqual(self.invoke(request, elapsed=1), (200, explanation()))
+        self.send.assert_called_once()
+
+    def test_timeout_invalid_steps_truncated_or_unreadable_output(self):
+        for upstream in (
+            TimeoutError(), gemini_response(explanation(steps=[])),
+            gemini_response(explanation(), "MAX_TOKENS"), io.StringIO("bad"),
+        ):
+            self.send.side_effect = [upstream]
+            code, result = self.invoke(self.request())
+            self.assertEqual((code, result["error"]["code"]), (503, "detail_unavailable"))
+
+    def test_first_503_recovers_without_repeating_search(self):
+        self.send.side_effect = [
+            HTTPError("test", 503, "busy", {}, io.BytesIO()), gemini_response(explanation()),
+        ]
+        with patch.object(api, "sleep"):
+            self.assertEqual(self.invoke(self.request()), (200, explanation()))
+        self.assertEqual(self.send.call_count, 2)
+
+    def test_two_503s_return_retryable_detail_error(self):
+        self.send.side_effect = [HTTPError("test", 503, "busy", {}, io.BytesIO()) for _ in range(2)]
+        with patch.object(api, "sleep"):
+            code, result = self.invoke(self.request())
+        self.assertEqual(self.send.call_count, 2)
+        self.assertEqual((code, result["error"]["code"]), (503, "detail_unavailable"))
