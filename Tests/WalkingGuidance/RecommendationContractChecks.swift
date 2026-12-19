@@ -24,6 +24,7 @@ extension Checks {
       /// 독립적인 두 상태와 서버 순서를 확인할 결과다.
       let response = try await service.search(self.sampleRequest)
       try check(response.places.count == count, id)
+      try check(response.detailContext == nil, "이전 목록에 상세 정보가 생김")
       try check(response.recommendationUnavailable == unavailable, id)
       try check(response.walkingEvaluationIncomplete == incomplete, id)
       try check(service.clock == ISO8601DateFormatter().date(from: "2026-12-22T05:00:00Z"), id)

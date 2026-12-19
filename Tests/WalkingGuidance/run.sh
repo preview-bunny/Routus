@@ -4,7 +4,11 @@ tests="$(cd "$(dirname "$0")" && pwd)"
 cd "$tests/../../Routus/Routus"
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
-cp Features/RecommendationsFavorites/Resources/recommendation-cases.json "$build/"
+for name in recommendation-cases.json recommendation-detail-cases.json; do
+  sample="Features/RecommendationsFavorites/Resources/$name"
+  cmp "../../docs/specs/$name" "$sample"
+  cp "$sample" "$build/"
+done
 
 xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/cache" \
   Shared/Extensions/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
@@ -17,12 +21,14 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Features/WalkingDirections/RouteDirection+Presentation.swift \
   Features/WalkingDirections/TransitDetails+Presentation.swift \
   Features/PlaceDetail/{PlacesDetail,PlaceDetailViewModel}.swift \
+  Shared/Models/RecommendationDetail.swift \
   Shared/Models/ActivityTiming.swift \
   Features/RecommendationsFavorites/Recommendations/RecommendationDetailViewModel.swift \
   Features/RecommendationsFavorites/Activity/*.swift \
   Features/RecommendationsFavorites/Recommendations/RecommendationResultsPage.swift \
   Features/RecommendationsFavorites/Recommendations/QuickSearchConditionsViewModel.swift \
   Features/RecommendationsFavorites/Resources/PlaceCategoryGroup.swift \
+  Features/RecommendationsFavorites/Data/SampleRecommendationDetailService.swift \
   Features/RecommendationsFavorites/Data/{SamplePlaceSearchService,FavoritesEditingStore,CoreDataFavoritesStore}.swift \
   Features/MainMap/{MainMapState,MainMapViewModel,WalkingRouteProgress}.swift \
   Features/MainMap/Debug/{WalkingDebugRecorder,WalkingSimulation}.swift \

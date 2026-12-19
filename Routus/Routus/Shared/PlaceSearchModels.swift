@@ -51,6 +51,14 @@ nonisolated enum PlaceSearchRequest: Equatable, Hashable, Sendable {
   case nearby(center: Coordinate)
 }
 
+/// 이번 검색의 상세 요청에만 사용하고 장소나 즐겨찾기에 저장하지 않는 서버 발급 정보다.
+nonisolated struct RecommendationDetailContext: Codable, Equatable, Sendable {
+  /// 앱에서 해석하거나 재구성하지 않는 검색 요약이다.
+  let summary: String
+  /// 서버가 검색 요약과 함께 확인할 서명이다.
+  let signature: String
+}
+
 /// 장소 목록과 활동 추천을 함께 제공할 수 있는지 나타내는 검색 응답이다.
 nonisolated struct PlaceSearchResponse: Equatable, Sendable {
   /// 서버가 반환한 순서의 장소 목록이다.
@@ -59,6 +67,8 @@ nonisolated struct PlaceSearchResponse: Equatable, Sendable {
   var recommendationUnavailable = false
   /// 조회 한도나 제한 시간으로 도보 시간을 평가하지 못한 후보가 남은 경우 참이다.
   var walkingEvaluationIncomplete = false
+  /// 이전 서버 응답이나 상세를 제공하지 않는 검색에서는 nil이다.
+  var detailContext: RecommendationDetailContext? = nil
 }
 
 nonisolated struct Place: Equatable, Hashable, Sendable {

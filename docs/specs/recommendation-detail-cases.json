@@ -1,0 +1,405 @@
+{
+  "clock": "2026-12-22T14:00:00+09:00",
+  "cases": [
+    {
+      "id": "normal",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-normal",
+          "signature": "sample-only-normal"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 200,
+      "body": {
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "reason": "비 오는 날 실내에서 음료를 마시며 쉬고 싶다면, 걸어서 5분 거리에 있는 이 카페가 잘 맞아요.",
+        "steps": [
+          {
+            "minutes": 3,
+            "text": "블렌드 커피나 차를 골라 주문하세요."
+          },
+          {
+            "minutes": 12,
+            "text": "첫 모금의 향을 느끼며 잠시 쉬어 보세요."
+          },
+          {
+            "minutes": 5,
+            "text": "음료를 마무리하고 다음 약속 장소를 확인하세요."
+          }
+        ],
+        "personalization": "평소 선호한 휴식 활동에 맞춰 한곳에서 쉬는 시간을 넉넉히 잡았어요.",
+        "comparisons": [
+          {
+            "placeID": "mock-seongsu-cafe-002",
+            "activityID": "mock-seongsu-cafe-002:rest:0",
+            "advantage": "라테를 마시러 갈 때보다 도보가 1분 짧고 1,000원을 아낄 수 있어요.",
+            "tradeoff": "음료를 즐기는 시간은 5분 짧아요."
+          }
+        ],
+        "keywords": [
+          "실내",
+          "음료",
+          "휴식"
+        ]
+      },
+      "isRaining": true
+    },
+    {
+      "id": "noPersonalization",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-noPersonalization",
+          "signature": "sample-only-noPersonalization"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": []
+      },
+      "status": 200,
+      "body": {
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "reason": "비 오는 날 실내에서 음료를 마시며 쉬고 싶다면, 걸어서 5분 거리에 있는 이 카페가 잘 맞아요.",
+        "steps": [
+          {
+            "minutes": 3,
+            "text": "블렌드 커피나 차를 골라 주문하세요."
+          },
+          {
+            "minutes": 12,
+            "text": "첫 모금의 향을 느끼며 잠시 쉬어 보세요."
+          },
+          {
+            "minutes": 5,
+            "text": "음료를 마무리하고 다음 약속 장소를 확인하세요."
+          }
+        ],
+        "comparisons": [
+          {
+            "placeID": "mock-seongsu-cafe-002",
+            "activityID": "mock-seongsu-cafe-002:rest:0",
+            "advantage": "라테를 마시러 갈 때보다 도보가 1분 짧고 1,000원을 아낄 수 있어요.",
+            "tradeoff": "음료를 즐기는 시간은 5분 짧아요."
+          }
+        ],
+        "keywords": [
+          "실내",
+          "음료",
+          "휴식"
+        ]
+      },
+      "isRaining": true
+    },
+    {
+      "id": "noComparison",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-noComparison",
+          "signature": "sample-only-noComparison"
+        },
+        "placeID": "mock-seongsu-cafe-002",
+        "activityID": "mock-seongsu-cafe-002:rest:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 200,
+      "body": {
+        "placeID": "mock-seongsu-cafe-002",
+        "activityID": "mock-seongsu-cafe-002:rest:0",
+        "reason": "걸어서 6분이면 도착해 실내에서 바닐라 크림 라테를 즐길 수 있어요.",
+        "steps": [
+          {
+            "minutes": 5,
+            "text": "바닐라 크림 라테를 주문하세요."
+          },
+          {
+            "minutes": 15,
+            "text": "크림과 커피를 섞어 가며 맛의 변화를 즐겨 보세요."
+          },
+          {
+            "minutes": 5,
+            "text": "음료를 마무리하고 소지품을 챙기세요."
+          }
+        ],
+        "personalization": "평소 선호한 휴식 활동에 맞춰 한곳에서 쉬는 시간을 넉넉히 잡았어요.",
+        "comparisons": [],
+        "keywords": [
+          "실내",
+          "음료",
+          "휴식"
+        ]
+      },
+      "isRaining": true
+    },
+    {
+      "id": "twoComparisons",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-twoComparisons",
+          "signature": "sample-only-twoComparisons"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 200,
+      "body": {
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "reason": "비 오는 날 실내에서 음료를 마시며 쉬고 싶다면, 걸어서 5분 거리에 있는 이 카페가 잘 맞아요.",
+        "steps": [
+          {
+            "minutes": 3,
+            "text": "블렌드 커피나 차를 골라 주문하세요."
+          },
+          {
+            "minutes": 12,
+            "text": "첫 모금의 향을 느끼며 잠시 쉬어 보세요."
+          },
+          {
+            "minutes": 5,
+            "text": "음료를 마무리하고 다음 약속 장소를 확인하세요."
+          }
+        ],
+        "personalization": "평소 선호한 휴식 활동에 맞춰 한곳에서 쉬는 시간을 넉넉히 잡았어요.",
+        "comparisons": [
+          {
+            "placeID": "mock-seongsu-cafe-002",
+            "activityID": "mock-seongsu-cafe-002:rest:0",
+            "advantage": "라테를 마시러 갈 때보다 도보가 1분 짧고 1,000원을 아낄 수 있어요.",
+            "tradeoff": "음료를 즐기는 시간은 5분 짧아요."
+          },
+          {
+            "placeID": "mock-seongsu-gallery-003",
+            "activityID": "mock-seongsu-gallery-003:culture:0",
+            "advantage": "작품을 보며 이동하기보다 한곳에서 음료를 마시며 쉬기 좋아요.",
+            "tradeoff": "무료 전시와 달리 음료 비용 4,500원이 들어요."
+          }
+        ],
+        "keywords": [
+          "실내",
+          "음료",
+          "휴식"
+        ]
+      },
+      "isRaining": true
+    },
+    {
+      "id": "noWeather",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-noWeather",
+          "signature": "sample-only-noWeather"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 200,
+      "body": {
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "reason": "걸어서 5분이면 도착해 실내에서 음료를 마시며 20분간 쉬어 갈 수 있어요.",
+        "steps": [
+          {
+            "minutes": 3,
+            "text": "블렌드 커피나 차를 골라 주문하세요."
+          },
+          {
+            "minutes": 12,
+            "text": "첫 모금의 향을 느끼며 잠시 쉬어 보세요."
+          },
+          {
+            "minutes": 5,
+            "text": "음료를 마무리하고 다음 약속 장소를 확인하세요."
+          }
+        ],
+        "personalization": "평소 선호한 휴식 활동에 맞춰 한곳에서 쉬는 시간을 넉넉히 잡았어요.",
+        "comparisons": [
+          {
+            "placeID": "mock-seongsu-cafe-002",
+            "activityID": "mock-seongsu-cafe-002:rest:0",
+            "advantage": "라테를 마시러 갈 때보다 도보가 1분 짧고 1,000원을 아낄 수 있어요.",
+            "tradeoff": "음료를 즐기는 시간은 5분 짧아요."
+          }
+        ],
+        "keywords": [
+          "실내",
+          "음료",
+          "휴식"
+        ]
+      }
+    },
+    {
+      "id": "fallback",
+      "searchCaseID": "fallback",
+      "request": {
+        "detailContext": {
+          "summary": "sample-fallback",
+          "signature": "sample-only-fallback"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 200,
+      "body": {
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "reason": "비 오는 날 실내에서 음료를 마시며 쉬고 싶다면, 걸어서 5분 거리에 있는 이 카페가 잘 맞아요.",
+        "steps": [
+          {
+            "minutes": 3,
+            "text": "블렌드 커피나 차를 골라 주문하세요."
+          },
+          {
+            "minutes": 12,
+            "text": "첫 모금의 향을 느끼며 잠시 쉬어 보세요."
+          },
+          {
+            "minutes": 5,
+            "text": "음료를 마무리하고 다음 약속 장소를 확인하세요."
+          }
+        ],
+        "personalization": "평소 선호한 휴식 활동에 맞춰 한곳에서 쉬는 시간을 넉넉히 잡았어요.",
+        "comparisons": [],
+        "keywords": [
+          "실내",
+          "음료",
+          "휴식"
+        ]
+      },
+      "isRaining": true
+    },
+    {
+      "id": "unavailable",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-unavailable",
+          "signature": "sample-only-unavailable"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 503,
+      "body": {
+        "error": {
+          "code": "detail_unavailable",
+          "message": "상세 설명을 불러오지 못했어요."
+        }
+      },
+      "isRaining": true
+    },
+    {
+      "id": "expired",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-expired",
+          "signature": "sample-only-expired"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 410,
+      "body": {
+        "error": {
+          "code": "activity_expired",
+          "message": "선택한 활동의 이용 가능 시간이 지났어요."
+        }
+      },
+      "isRaining": true
+    },
+    {
+      "id": "comparisonRemoved",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-twoComparisons",
+          "signature": "sample-only-twoComparisons"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "hiddenPlaceIDs": [
+          "mock-seongsu-cafe-002"
+        ],
+        "allowPersonalization": true
+      },
+      "status": 200,
+      "body": {
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-cafe-001:rest:0",
+        "reason": "비 오는 날 실내에서 음료를 마시며 쉬고 싶다면, 걸어서 5분 거리에 있는 이 카페가 잘 맞아요.",
+        "steps": [
+          {
+            "minutes": 3,
+            "text": "블렌드 커피나 차를 골라 주문하세요."
+          },
+          {
+            "minutes": 12,
+            "text": "첫 모금의 향을 느끼며 잠시 쉬어 보세요."
+          },
+          {
+            "minutes": 5,
+            "text": "음료를 마무리하고 다음 약속 장소를 확인하세요."
+          }
+        ],
+        "personalization": "평소 선호한 휴식 활동에 맞춰 한곳에서 쉬는 시간을 넉넉히 잡았어요.",
+        "comparisons": [
+          {
+            "placeID": "mock-seongsu-gallery-003",
+            "activityID": "mock-seongsu-gallery-003:culture:0",
+            "advantage": "작품을 보며 이동하기보다 한곳에서 음료를 마시며 쉬기 좋아요.",
+            "tradeoff": "무료 전시와 달리 음료 비용 4,500원이 들어요."
+          }
+        ],
+        "keywords": [
+          "실내",
+          "음료",
+          "휴식"
+        ]
+      },
+      "isRaining": true
+    },
+    {
+      "id": "invalid",
+      "searchCaseID": "ten",
+      "request": {
+        "detailContext": {
+          "summary": "sample-invalid",
+          "signature": "sample-only-invalid"
+        },
+        "placeID": "mock-seongsu-cafe-001",
+        "activityID": "mock-seongsu-gallery-003:culture:0",
+        "hiddenPlaceIDs": [],
+        "allowPersonalization": true
+      },
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_request",
+          "message": "선택한 장소와 활동을 확인해 주세요."
+        }
+      },
+      "isRaining": true
+    }
+  ]
+}

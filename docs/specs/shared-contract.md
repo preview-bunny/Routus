@@ -211,9 +211,9 @@ AWS의 `keyword` 검색은 전체 검색어가 `맛집`, `데이트`, `실내 �
 신규 전용 키 없이 기존 `availableTime`(`30_minutes`, `one_hour`, `two_hours_or_more`) 또는 `activityTypes`만 보내거나 추천 조건을 생략한 경우 기존 처리·응답을 유지한다. 이전 방식에서 두 번의 AI 503 이후 추천 객체가 생략된 장소만 일반 상세로 연다. 기존 502·504 `recommendation_unavailable` 처리를 신규 AI 실패와 섞지 않는다. [서버 검증 순서](backend-ios-network.md)를 먼저 통과한 뒤 앱 요청을 전환한다.
 
 <a id="detail-contract"></a>
-## 추천 상세 설명 계약 초안 · PR 5에서 확정
+## 추천 상세 설명 계약 · PR 5
 
-기존 `POST /places/search`의 순위·짧은 이유와 [목록 예시 10종](recommendation-cases.json)을 유지한다. 신규 분 단위 검색의 정상·대체 결과 최상위에 선택 필드 `detailContext`를 추가할 예정이다. 아래 키와 오류 코드는 설계안이다. 예시의 요약·서명은 실제 호출에 사용할 수 없는 표시용 값이다.
+기존 `POST /places/search`의 순위·짧은 이유와 [목록 예시 10종](recommendation-cases.json)을 유지한다. 분 단위 검색의 정상·대체 결과 최상위에서 선택 필드 `detailContext`를 읽는다. 요약이나 서명이 없거나 형식이 잘못되면 기본 목록만 사용한다. 이 값은 검색 응답에만 두며 장소와 즐겨찾기에 저장하지 않는다. 예시의 요약·서명은 실제 호출에 사용할 수 없는 표시용 값이다.
 
 ### 검색 요약과 상세 요청
 
@@ -254,6 +254,30 @@ AWS의 `keyword` 검색은 전체 검색어가 `맛집`, `데이트`, `실내 �
 
 - `steps`는 양의 정수 분으로 구성하며 합계 × 60이 확정된 현장 초와 같아야 한다. 앱이 갱신하는 남은 시간과 여유 시간은 생성 문구에 넣지 않는다. AI는 순위·비용·이동 시간·활동을 수정할 수 없다.
 - `personalization`은 근거가 없으면 생략한다. `comparisons`는 서로 다른 유효 대안 0~2곳이다. 각 항목은 `placeID`, `activityID`, `advantage`(선택한 활동의 장점), `tradeoff`(대안에 비해 아쉬운 점)를 갖는다. 다른 후보 언급은 이 배열에만 둔다. 근거 없는 영업·혼잡·좌석 정보는 생성하지 않는다.
+
+### 상세 샘플 10종
+
+[상세 예시](recommendation-detail-cases.json)의 `searchCaseID`로 [기존 목록](recommendation-cases.json)의 같은 ID를 찾는다. `request`는 앱이 보낼 JSON이고 `status`와 `body`는 그 요청에 대한 HTTP 상태와 응답이다. 사례의 `isRaining`은 검색 당시 날씨를 설명하는 예시용 값이다. 상세 요청에 별도로 넣지 않는다.
+
+| 사례 ID | 확인할 결과 |
+| --- | --- |
+| `normal` | 1위 카페에서 20분 동안 할 활동을 제안하고 4위와 비교한다. |
+| `noPersonalization` | 동의 필드를 생략하면 개인화 문구가 없다. |
+| `noComparison` | 4위 활동의 25분을 5분, 15분, 5분으로 나누고 비교는 비워 둔다. |
+| `twoComparisons` | 4위와 2위 각각에 대한 장점과 아쉬운 점을 제공한다. |
+| `noWeather` | 강우 정보가 없으면 날씨를 언급하지 않는다. |
+| `fallback` | 목록에 짧은 이유가 없는 대체 추천도 상세 설명을 받을 수 있다. |
+| `unavailable` | 503 · `detail_unavailable` · 상세 생성만 다시 시도할 수 있다. |
+| `expired` | 410 · `activity_expired` · 선택한 활동이 만료됐다. |
+| `comparisonRemoved` | 두 곳 중 4위를 숨긴 뒤 2위 비교만 남은 기대 결과다. 재호출을 요구하지 않는다. |
+| `invalid` | 400 · `invalid_request` · 서로 다른 장소와 활동의 조합을 거부한다. |
+
+```swift
+let sample = try SampleRecommendationDetailService(caseID: "normal")
+let detail = try await sample.detail(sample.request)
+```
+
+저장소 루트에서 `bash Tests/WalkingGuidance/run.sh`를 실행하면 문서와 앱의 JSON이 일치하는지 비교하고 전체 사례를 검사한다. 샘플은 지정한 요청에만 응답하며 실제 네트워크 호출이나 서명 검증은 하지 않는다.
 
 ### Swift 연결과 오류
 
