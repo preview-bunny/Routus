@@ -1,7 +1,9 @@
+import hmac
 import json
 import logging
 import os
 import re
+import secrets
 from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -68,6 +70,7 @@ GEMINI_RETRY_MIN_SECONDS = 5
 LAMBDA_RESPONSE_BUFFER_SECONDS = 1
 
 MAX_RANKED_ACTIVITIES = 10
+DETAIL_SUMMARY_MAX_BYTES = 64 * 1024
 
 
 def recommendation_schema(activity_field):
@@ -359,6 +362,7 @@ class ActivitySearch:
     """신규 추천의 최초 요청 시각과 이후 단계에서 공유할 검색 조건입니다."""
     origin: tuple
     requested_at: datetime
+    available_minutes: int
     deadline: datetime
     keyword: str
     max_distance: Optional[int]
@@ -432,7 +436,7 @@ def parse_activity_search(request, requested_at):
         raise ValueError("preferIndoor")
     included = preference_list(preferences, "includedPlaceIDs")
     return ActivitySearch(
-        origin=origin, requested_at=requested_at,
+        origin=origin, requested_at=requested_at, available_minutes=minutes,
         deadline=min(deadline, requested_at + timedelta(minutes=minutes)),
         keyword=keyword.strip().casefold(),
         max_distance=filters.get("maxDistanceMeters"), max_budget=filters.get("maxBudgetKRWPerPerson"),
@@ -1101,6 +1105,59 @@ def fallback_choices(search, candidates, is_raining):
     return sorted(best, key=priority)[:MAX_RANKED_ACTIVITIES]
 
 
+def detail_signing_key():
+    """다른 API 키를 재사용하지 않고 설정이 없거나 짧으면 발급을 생략합니다."""
+    key = os.getenv("RECOMMENDATION_DETAIL_SIGNING_KEY", "").strip().encode("utf-8")
+    return key if len(key) >= 32 else None
+
+
+def detail_candidate(rank, candidate, activity):
+    """좌표, 주소, 원본 장소 상세와 생성 문구를 제외한 최종 활동 근거입니다."""
+    place = candidate.place
+    return {
+        "rank": rank, "placeID": place["id"], "name": place["name"],
+        "category": place["category"], "isIndoor": is_indoor(place),
+        **{key: activity[key] for key in (
+            "activityID", "activityType", "activityName", "eventTitle",
+            "walkingDurationSeconds", "estimatedDurationSeconds", "estimatedCostKRWPerPerson",
+            "hoursVerified", "earliestArrivalAt", "latestArrivalAt",
+        ) if key in activity},
+    }
+
+
+def issue_detail_context(search, ranked, is_raining):
+    """최종 순서와 최초 마감을 고정하고 앱이 그대로 돌려줄 문자열에 서명합니다."""
+    key = detail_signing_key()
+    if key is None or not ranked:
+        return None
+    summary = {
+        "version": 1,
+        "searchID": secrets.token_hex(16),
+        "requestedAt": search.requested_at.isoformat(),
+        "deadline": search.deadline.isoformat(),
+        "availableMinutes": search.available_minutes,
+        "activityTypes": search.activity_types,
+        "preferIndoor": search.prefer_indoor,
+        "candidates": [
+            detail_candidate(rank, candidate, activity)
+            for rank, (candidate, activity) in enumerate(ranked, 1)
+        ],
+    }
+    if search.max_distance is not None:
+        summary["maxDistanceMeters"] = search.max_distance
+    if search.max_budget is not None:
+        summary["maxBudgetKRWPerPerson"] = search.max_budget
+    if search.preferred_types:
+        summary["preferredActivityTypes"] = search.preferred_types
+    if is_raining is not None:
+        summary["isRaining"] = is_raining
+    text = json.dumps(summary, ensure_ascii=False, separators=(",", ":"))
+    encoded = text.encode("utf-8")
+    if len(encoded) > DETAIL_SUMMARY_MAX_BYTES:
+        return None
+    return {"summary": text, "signature": hmac.digest(key, encoded, "sha256").hex()}
+
+
 def ranked_activity_result(search, candidates, choices, is_raining, calculated_at):
     """최종 검증을 통과한 선택이 없을 때만 남은 활동을 조건 기준으로 다시 정렬합니다."""
     valid = recheck_activities(candidates, calculated_at, search.deadline)
@@ -1132,6 +1189,9 @@ def ranked_activity_result(search, candidates, choices, is_raining, calculated_a
         result["places"].append({
             **public, "distanceMeters": round(candidate.distance), "recommendation": recommendation,
         })
+    detail = issue_detail_context(search, ranked, is_raining)
+    if detail is not None:
+        result["detailContext"] = detail
     return result
 
 
