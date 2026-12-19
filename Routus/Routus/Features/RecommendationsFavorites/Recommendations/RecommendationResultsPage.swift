@@ -5,7 +5,7 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
   /// 대표 활동 한 개와 대안 두 개를 먼저 보여준다.
   private static let initialCount = 3
   /// 한 묶음에서 공개할 수 있는 최대 장소 수다.
-  private static let maximumCount = 10
+  static let maximumCount = 10
 
   /// 아직 펼치지 않은 절약 대안까지 포함한 유효 후보 목록이다.
   private(set) var eligiblePlaces: [Place] = []
