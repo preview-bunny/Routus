@@ -515,13 +515,13 @@
                                     </button>
                                 </subviews>
                             </stackView>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
-                                <rect key="frame" x="15.0000" y="67.0000" width="44.0000" height="44.0000"/>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="PlaceDetailHeaderButton" customModule="Routus" customModuleProvider="target">
+                                <rect key="frame" x="16.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="rts-098-id"/>
                                     <constraint firstAttribute="width" constant="44" id="rts-100-id"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="plain" image="chevron.left" catalog="system" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="plain" image="chevron.backward" catalog="system" cornerStyle="capsule">
                                     <color key="baseForegroundColor" systemColor="labelColor"/>
                                 </buttonConfiguration>
                                 <connections>
@@ -529,7 +529,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-share" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
-                                <rect key="frame" x="282.0000" y="67.0000" width="44.0000" height="44.0000"/>
+                                <rect key="frame" x="281.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <accessibility key="accessibilityConfiguration" label="장소 공유"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="detail-share-height"/>
@@ -542,8 +542,8 @@
                                     <action selector="sharePlace:" destination="screen-vc" eventType="touchUpInside" id="detail-share-action"/>
                                 </connections>
                             </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heart" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
-                                <rect key="frame" x="334.0000" y="67.0000" width="44.0000" height="44.0000"/>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heart" customClass="PlaceDetailHeaderButton" customModule="Routus" customModuleProvider="target">
+                                <rect key="frame" x="333.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="rts-101-id"/>
                                     <constraint firstAttribute="width" constant="44" id="rts-103-id"/>
@@ -566,12 +566,12 @@
                             <constraint firstItem="detail-actions" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="17" id="actions-leading"/>
                             <constraint firstItem="detail-actions" firstAttribute="trailing" secondItem="screen-safe" secondAttribute="trailing" constant="-17" id="actions-trailing"/>
                             <constraint firstItem="detail-actions" firstAttribute="bottom" secondItem="screen-safe" secondAttribute="bottom" constant="-8" id="actions-bottom"/>
-                            <constraint firstItem="detail-back" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="5" id="rts-108-id"/>
+                            <constraint firstItem="detail-back" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="8" id="rts-108-id"/>
                             <constraint firstItem="detail-share" firstAttribute="centerY" secondItem="detail-heart" secondAttribute="centerY" id="detail-share-center"/>
                             <constraint firstItem="detail-heart" firstAttribute="leading" secondItem="detail-share" secondAttribute="trailing" constant="8" id="detail-share-spacing"/>
-                            <constraint firstItem="detail-heart" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="5" id="rts-109-id"/>
-                            <constraint firstItem="detail-back" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="15" id="rts-110-id"/>
-                            <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="detail-heart" secondAttribute="trailing" constant="15" id="rts-111-id"/>
+                            <constraint firstItem="detail-heart" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="8" id="rts-109-id"/>
+                            <constraint firstItem="detail-back" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="16" id="rts-110-id"/>
+                            <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="detail-heart" secondAttribute="trailing" constant="16" id="rts-111-id"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" id="rts-064-id"/>
@@ -651,7 +651,7 @@
             <color red="0.9098039" green="0.9372549" blue="0.7960784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <image name="arrow.turn.up.right" catalog="system" width="128" height="104"/>
-        <image name="chevron.left" catalog="system" width="93" height="128"/>
+        <image name="chevron.backward" catalog="system" width="93" height="128"/>
         <image name="clock" catalog="system" width="128" height="128"/>
         <image name="creditcard" catalog="system" width="128" height="91"/>
         <image name="square.and.arrow.up" catalog="system" width="115" height="128"/>

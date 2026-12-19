@@ -21,7 +21,7 @@ final class PlaceDetailViewController: UIViewController {
   /// 이전 화면으로 돌아가는 버튼입니다.
   @IBOutlet private weak var backButton: UIButton!
   /// 선택한 장소를 즐겨찾기에 저장하는 버튼입니다.
-  @IBOutlet private weak var favoriteButton: UIButton!
+  @IBOutlet private weak var favoriteButton: PlaceDetailHeaderButton!
   /// 선택한 장소까지 도보 길찾기를 요청하는 버튼입니다.
   @IBOutlet private weak var routeButton: UIButton!
 
@@ -247,7 +247,7 @@ final class PlaceDetailViewController: UIViewController {
     let openingHours = self.openingHoursLabel.text ?? ""
     self.openingHoursLabel.accessibilityLabel = "영업시간, \(openingHours)"
     self.ratingLabel.accessibilityLabel = "평점, \(viewModel.ratingText)"
-    self.renderFavorite(isSaved: viewModel.isFavorite)
+    self.favoriteButton.showFavorite(isSaved: viewModel.isFavorite)
     self.heroImageView.configure(
       name: place.name,
       category: place.category,
@@ -255,21 +255,6 @@ final class PlaceDetailViewController: UIViewController {
       defaultAsset: place.purpose?.imageAssetName ?? "PlaceDetailRest"
     )
     self.renderMap(for: viewModel)
-  }
-
-  /// 저장 여부에 따라 빨간 하트 모양과 접근성 안내를 갱신합니다.
-  ///
-  /// - Parameter isSaved: 이미 즐겨찾기에 저장했는지 나타냅니다.
-  private func renderFavorite(isSaved: Bool) {
-    /// 저장 여부에 해당하는 하트 아이콘 이름입니다.
-    let symbol = isSaved ? "heart.fill" : "heart"
-    /// 스토리보드의 버튼에 적용할 빨간 하트 이미지입니다.
-    let image = UIImage(systemName: symbol)?
-      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
-    self.favoriteButton.configuration?.preferredSymbolConfigurationForImage =
-      UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
-    self.favoriteButton.configuration?.image = image
-    self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 
   /// 이전 요청이 실패한 경우 현재 장소의 지도만 다시 요청한다.
@@ -423,7 +408,7 @@ final class PlaceDetailViewController: UIViewController {
       /// 상태 전환 후 실제로 저장되어 있는지 나타냅니다.
       let isSaved = try onToggleFavorite(place)
       self.viewModel?.isFavorite = isSaved
-      self.renderFavorite(isSaved: isSaved)
+      self.favoriteButton.showFavorite(isSaved: isSaved)
       self.favoriteToast.show(saved: isSaved, in: self.view, feedbackView: self.favoriteButton)
     } catch {
       self.showMessage("즐겨찾기를 변경하지 못했어요. 다시 시도해 주세요.")
