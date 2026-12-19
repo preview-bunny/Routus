@@ -1297,9 +1297,9 @@ steps: 도보를 제외한 현장 활동을 실제 순서대로 나누세요. �
 
 personalization: preferredActivityTypes가 있고 활동과 직접 연결될 때만 한 문장으로 작성해요.
 선호 목록을 나열하거나 reason을 반복하지 말고 취향에 맞는 즐기는 방법을 알려주세요. 방문 이력은 추측하지 마세요.
-comparisons: 다른 후보는 여기에서만 언급해요. candidates 중 실제 차이가 의미 있는 서로 다른 대안 0~2곳을 골라요.
-각각 선택한 활동의 장점(advantage)과 대안이 더 나을 수 있는 경우(tradeoff)를 독립적으로 설명해요.
-두 곳 모두 근거가 있을 때만 비용이나 도보 시간 차이를 정확히 비교해요. 비교가 어려우면 빈 배열을 반환해요.
+메뉴와 체험은 selected의 activityName과 eventTitle에 나온 것만 사용해요. 다른 장소는 문장에 언급하지 마세요.
+comparisons: candidates에서 이번 조건에 비춰 비교할 가치가 있는 대안 0~2곳의 placeID와 activityID만 골라요.
+서버가 비교 문구를 작성하므로 직접 계산하거나 설명하지 마세요. 비교가 어려우면 빈 배열을 반환해요.
 keywords: 활동의 특징을 보여 주는 짧은 한국어 핵심어를 # 없이 중복되지 않게 써요.
 
 확정된 활동과 수치를 바꾸지 마세요. 가격이 0원이면 무료이고 값이 없으면 가격을 언급하지 마세요.
@@ -1324,7 +1324,7 @@ def detail_schema(personalized):
         },
         "comparisons": {
             "type": "array", "maxItems": 2,
-            "items": record({**pair, "advantage": text, "tradeoff": text}),
+            "items": record(pair),
         },
         "keywords": {"type": "array", "items": text, "minItems": 1},
     })
@@ -1337,6 +1337,52 @@ def detail_text(value):
     if not isinstance(value, str) or not value.strip():
         raise RecommendationError("invalid_detail_text")
     return value.strip()
+
+
+def duration_text(seconds):
+    """초 단위 차이를 반올림 없이 표시합니다."""
+    minutes, seconds = divmod(seconds, 60)
+    if not minutes:
+        return f"{seconds}초"
+    return f"{minutes}분 {seconds}초" if seconds else f"{minutes}분"
+
+
+def detail_comparison(selected, alternative):
+    """선택 장소에서 대안의 값을 뺍니다. 음수면 선택 장소의 비용이나 소요 시간이 적습니다."""
+    advantages, tradeoffs = [], []
+    cost = selected.get("estimatedCostKRWPerPerson")
+    other_cost = alternative.get("estimatedCostKRWPerPerson")
+    if cost is not None and other_cost is not None:
+        difference = cost - other_cost
+        if difference < 0:
+            advantages.append(f"1인당 {-difference:,}원을 아낄 수 있어요.")
+        elif difference > 0:
+            tradeoffs.append(f"1인당 {difference:,}원이 더 들어요.")
+
+    walking = selected["walkingDurationSeconds"] - alternative["walkingDurationSeconds"]
+    if walking < 0:
+        advantages.append(f"편도 도보 시간이 {duration_text(-walking)} 더 짧아요.")
+    elif walking > 0:
+        tradeoffs.append(f"편도 도보 시간이 {duration_text(walking)} 더 길어요.")
+
+    onsite = selected["estimatedDurationSeconds"] - alternative["estimatedDurationSeconds"]
+    if onsite < 0:
+        advantages.append(f"현장 활동에 {duration_text(-onsite)} 덜 걸려요.")
+    elif onsite > 0:
+        tradeoffs.append(f"현장 활동에 {duration_text(onsite)} 더 필요해요.")
+
+    # 활동명이 다르면 각 장소의 확정된 활동으로 수치만으로 설명하기 어려운 선택지를 보여 줍니다.
+    if selected["activityName"] != alternative["activityName"]:
+        if not advantages:
+            advantages.append(f'{selected["name"]}에서는 ‘{selected["activityName"]}’를 즐길 수 있어요.')
+        if not tradeoffs:
+            tradeoffs.append(f'‘{alternative["activityName"]}’에 관심이 있다면 {alternative["name"]}도 좋아요.')
+    if not advantages or not tradeoffs:
+        return None
+    return {
+        "placeID": alternative["placeID"], "activityID": alternative["activityID"],
+        "advantage": " ".join(advantages), "tradeoff": " ".join(tradeoffs),
+    }
 
 
 def validated_detail(output, summary):
@@ -1356,19 +1402,17 @@ def validated_detail(output, summary):
     comparisons = output.get("comparisons")
     if not isinstance(comparisons, list) or len(comparisons) > 2:
         raise RecommendationError("invalid_detail_comparisons")
-    available = {item["placeID"]: item["activityID"] for item in summary["candidates"]}
+    available = {item["placeID"]: item for item in summary["candidates"]}
     checked = []
     for item in comparisons:
         place_id = item.get("placeID") if isinstance(item, dict) else None
         if not isinstance(place_id, str) or place_id not in available or (
-            item.get("activityID") != available[place_id]
+            item.get("activityID") != available[place_id]["activityID"]
         ):
             raise RecommendationError("invalid_detail_comparison")
-        checked.append({
-            "placeID": place_id, "activityID": available.pop(place_id),
-            "advantage": detail_text(item.get("advantage")),
-            "tradeoff": detail_text(item.get("tradeoff")),
-        })
+        comparison = detail_comparison(selected, available.pop(place_id))
+        if comparison:
+            checked.append(comparison)
     result = {
         "placeID": selected["placeID"], "activityID": selected["activityID"],
         "reason": detail_text(output.get("reason")),
@@ -1388,18 +1432,19 @@ def validated_detail(output, summary):
 def request_activity_detail(summary, context):
     """서명, 검색 ID, 시각을 제외한 고정된 검색 근거만 전달합니다."""
     fields = (
-        "rank", "placeID", "name", "category", "isIndoor", "activityID",
-        "activityName", "eventTitle", "walkingDurationSeconds", "estimatedDurationSeconds",
+        "rank", "placeID", "category", "isIndoor", "activityID",
+        "walkingDurationSeconds", "estimatedDurationSeconds",
         "estimatedCostKRWPerPerson",
     )
 
-    def facts(item):
+    def facts(item, *, include_activity=False):
         data = {key: item[key] for key in fields if key in item}
+        if include_activity:
+            for key in ("name", "activityName", "eventTitle"):
+                if key in item:
+                    data[key] = item[key]
         data["activityType"] = DETAIL_ACTIVITY_LABELS[item["activityType"]]
-        minutes, seconds = divmod(item["walkingDurationSeconds"], 60)
-        data["walkingTimeText"] = " ".join(filter(None, (
-            f"{minutes}분" if minutes else "", f"{seconds}초" if seconds else "",
-        ))) or "0초"
+        data["walkingTimeText"] = duration_text(item["walkingDurationSeconds"])
         return data
 
     conditions = (
@@ -1412,7 +1457,7 @@ def request_activity_detail(summary, context):
         raise RecommendationError("invalid_detail_duration")
     data = {
         **{key: summary[key] for key in conditions if key in summary},
-        "selected": facts(selected), "onsiteMinutes": minutes,
+        "selected": facts(selected, include_activity=True), "onsiteMinutes": minutes,
         "candidates": [facts(item) for item in summary["candidates"]],
     }
     for field in ("activityTypes", "preferredActivityTypes"):
