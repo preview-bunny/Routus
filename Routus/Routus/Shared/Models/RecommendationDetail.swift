@@ -73,3 +73,39 @@ protocol RecommendationDetailService {
   /// - Throws: 상세 요청 실패 또는 작업 취소 시 발생한다.
   func detail(_ request: RecommendationDetailRequest) async throws -> RecommendationDetail
 }
+
+/// 샘플과 실제 응답에서 같은 방식으로 요청 대상과 설명 형식을 확인한다.
+extension RecommendationDetail {
+  /// 상태 코드와 응답을 확인하고 목록에서 선택한 활동에 맞는 설명만 반환한다.
+  ///
+  /// - Parameters:
+  ///   - status: 상세 응답의 HTTP 상태 코드다.
+  ///   - data: 서버에서 받은 상세 본문이다.
+  ///   - request: 이 응답을 요청한 활동과 허용 범위다.
+  /// - Returns: 요청의 대상과 비교 제한을 지킨 상세 설명이다.
+  /// - Throws: 형식 오류, 활동 만료 또는 일시적인 실패를 구분해 전달한다.
+  static func decode(
+    status: Int,
+    data: Data,
+    for request: RecommendationDetailRequest
+  ) throws -> Self {
+    switch status {
+    case 200: break
+    case 410: throw RecommendationDetailError.expired
+    case 400..<500 where status != 429: throw RecommendationDetailError.invalidRequest
+    default: throw RecommendationDetailError.unavailable
+    }
+    guard let detail = try? JSONDecoder().decode(Self.self, from: data),
+      detail.placeID == request.placeID, detail.activityID == request.activityID,
+      !request.hiddenPlaceIDs.contains(detail.placeID),
+      request.allowPersonalization == true || detail.personalization == nil,
+      !detail.reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      !detail.steps.isEmpty, detail.steps.allSatisfy({ $0.minutes > 0 }),
+      detail.comparisons.count <= 2,
+      Set(detail.comparisons.map(\.placeID)).count == detail.comparisons.count,
+      detail.comparisons.allSatisfy({
+        $0.placeID != detail.placeID && !request.hiddenPlaceIDs.contains($0.placeID)
+      }) else { throw RecommendationDetailError.invalidResponse }
+    return detail
+  }
+}
