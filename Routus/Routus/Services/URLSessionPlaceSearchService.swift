@@ -46,6 +46,7 @@ extension URLSessionPlaceSearchService: PlaceSearchService {
     urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
     /// 신규 조건 요청 여부를 응답 검증에도 사용한다.
     let body = SearchBody(request)
+    try body.recommendationPreferences?.validateActivityRequest()
     urlRequest.httpBody = try encoder.encode(body)
 
     /// 서버가 보낸 원본 본문과 응답 정보다.
@@ -59,6 +60,23 @@ extension URLSessionPlaceSearchService: PlaceSearchService {
       data: data,
       requiresActivity: body.recommendationPreferences?.availableMinutes != nil
     )
+  }
+}
+
+/// 기존 시간 코드와 분 단위 검색을 구분한다.
+private extension RecommendationPreferences {
+  /// 신규 전용 필드가 있을 때만 시간과 기기 선호의 전송 조건을 확인한다.
+  ///
+  /// - Throws: 분과 마감이 불완전하거나 구형 시간 혼용, 선호 개수 초과 시 발생한다.
+  func validateActivityRequest() throws {
+    guard self.availableMinutes != nil || self.deadline != nil || self.preferIndoor != nil
+      || self.preferredActivityTypes != nil || self.includedPlaceIDs != nil
+      || self.excludedPlaceIDs != nil else { return }
+    guard self.availableTime == nil, self.deadline != nil,
+          let minutes = self.availableMinutes, (5...180).contains(minutes),
+          minutes.isMultiple(of: 5), (self.preferredActivityTypes?.count ?? 0) <= 2 else {
+      throw PlaceSearchError.invalidRequest
+    }
   }
 }
 
