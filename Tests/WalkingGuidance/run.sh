@@ -17,6 +17,7 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Features/WalkingDirections/RouteDirection+Presentation.swift \
   Features/WalkingDirections/TransitDetails+Presentation.swift \
   Features/PlaceDetail/{PlacesDetail,PlaceDetailViewModel}.swift \
+  Shared/Models/RecommendationDetail.swift \
   Shared/Models/ActivityTiming.swift \
   Features/RecommendationsFavorites/Recommendations/RecommendationDetailViewModel.swift \
   Features/RecommendationsFavorites/Activity/*.swift \

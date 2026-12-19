@@ -124,7 +124,8 @@ extension PlaceSearchResponse {
     return PlaceSearchResponse(
       places: decoded.places.map(\.place),
       recommendationUnavailable: unavailable,
-      walkingEvaluationIncomplete: decoded.searchStatus == "walking_evaluation_incomplete"
+      walkingEvaluationIncomplete: decoded.searchStatus == "walking_evaluation_incomplete",
+      detailContext: decoded.detailContext
     )
   }
 }
@@ -196,6 +197,41 @@ private struct SearchPayload: Decodable {
   let recommendationStatus: String?
   /// 도보 시간 조건을 평가하지 못한 후보가 남았을 때 서버가 제공하는 상태다.
   let searchStatus: String?
+  /// 손상된 상세 정보는 기본 목록의 표시를 막지 않는다.
+  let detailContext: RecommendationDetailContext?
+
+  /// 목록 필드는 기존 규칙으로 읽고 상세 요청에 필요한 두 문자열만 별도로 확인한다.
+  ///
+  /// - Parameter decoder: 검색 응답의 최상위 디코더다.
+  /// - Throws: 장소 목록이나 상태 필드 형식이 잘못되면 발생한다.
+  init(from decoder: Decoder) throws {
+    /// 응답의 필드 이름이다.
+    enum Keys: CodingKey {
+      /// 서버 순서의 장소 목록이다.
+      case places
+      /// 추천 생성 상태다.
+      case recommendationStatus
+      /// 도보 평가 상태다.
+      case searchStatus
+      /// 선택적으로 발급한 상세 요청 정보다.
+      case detailContext
+    }
+    /// 목록과 상세 정보가 함께 들어 있는 응답이다.
+    let values = try decoder.container(keyedBy: Keys.self)
+    self.places = try values.decode([PlacePayload].self, forKey: .places)
+    self.recommendationStatus = try values.decodeIfPresent(
+      String.self,
+      forKey: .recommendationStatus
+    )
+    self.searchStatus = try values.decodeIfPresent(String.self, forKey: .searchStatus)
+    if let context = try? values.decode(RecommendationDetailContext.self, forKey: .detailContext),
+      !context.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      !context.signature.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      self.detailContext = context
+    } else {
+      self.detailContext = nil
+    }
+  }
 }
 
 /// 장소 검색 오류의 서버 코드를 디코딩한다.

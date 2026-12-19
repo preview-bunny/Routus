@@ -101,6 +101,7 @@ struct Runner {
       ("추천 재시도와 동의 철회", Checks.checkActivityRetry),
       ("추천 상세의 일정과 전체 후보", Checks.checkActivityDetail),
       ("조건 기준 추천과 입장 마감", Checks.checkFallbackDetail),
+      ("검색 요약 전달과 이전 목록 호환", Checks.checkDetailContext),
       ("공통 추천 응답 10종과 고정 시각", Checks.checkRecommendationCases),
       ("신규 추천 필수값과 시간 합계", Checks.checkRecommendationValidation),
       ("이전 즐겨찾기와 조건 기준 추천 복원", Checks.checkRecommendationStorage),
