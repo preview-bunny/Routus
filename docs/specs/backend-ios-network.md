@@ -50,7 +50,7 @@
 <a id="detail-work"></a>
 ## 후속 구현 순서 · 문서 공유 후 진행
 
-아래 PR 번호는 작업 순번이다. 저장소 번호는 #으로 표시한다. [설계 흐름](implementation-spec.html#detail-api)과 [상세 계약 초안](shared-contract.md#detail-contract)을 함께 확인한다. 백엔드·iOS 네트워크 담당이 공통 모델, 서버, 통신, 샘플과 검증을 맡는다. 화면 연결은 ①·③과 조율한다.
+아래 PR 번호는 작업 순번이다. 저장소 번호는 #으로 표시한다. [설계 흐름](implementation-spec.html#detail-api)과 [상세 계약](shared-contract.md#detail-contract)을 함께 확인한다. 백엔드·iOS 네트워크 담당이 공통 모델, 서버, 통신, 샘플과 검증을 맡는다. 화면 연결은 ①·③과 조율한다.
 
 ### PR 4 · 기존 검색 통신 검증 우선
 
@@ -71,7 +71,7 @@
 | 8 · `feat/ios-recommendation-detail-service` | 5 이후 모의 응답으로 별도 통신 서비스와 메모리 재사용을 구현할 수 있다. A → B → A는 두 번, 새 검색 후 A는 한 번 더 요청한다. 중복·실패 재시도·취소·늦은 응답·비교 제거·동의 철회를 검사한다. |
 | 9 · `docs/recommendation-detail-integration` | 5~8 통합 후 [데모 안내](backend-demo.md)와 [팀 검증표](integration.md#detail-team)에 실제 설정과 결과를 기록한다. ①·③과 로딩·재시도·결정·복귀를 확인한다. |
 
-상세 샘플 10종은 정상, 개인화 생략, 비교 없음, 두 곳 비교, 날씨 없음, 대체 추천의 상세 성공, 생성 실패, 선택 만료, 비교 한 곳 제거, 잘못된 요청이다. PR 7 본문에 [기존 문구와 A·B·C, 최종안](../planning/routus-integrated-plan.html#detail-story) 및 선택 이유를 넣는다.
+[상세 샘플 10종](recommendation-detail-cases.json)은 정상, 개인화 생략, 비교 없음, 두 곳 비교, 날씨 없음, 대체 추천의 상세 성공, 생성 실패, 선택 만료, 비교 한 곳 제거, 잘못된 요청이다. PR 7 본문에 [기존 문구와 A·B·C, 최종안](../planning/routus-integrated-plan.html#detail-story) 및 선택 이유를 넣는다.
 
 통합 시 `python3 -m unittest discover -s backend/tests -v`와 `bash Tests/WalkingGuidance/run.sh`, 시뮬레이터 빌드, develop 대상 자동 검사 실행 여부를 확인한다. #174의 62개는 이전 기준이다. 배포는 서버 서명 설정 → Lambda → API Gateway 상세 경로 → AWS 목록·상세 확인 → iOS 연결 순이다.
 
