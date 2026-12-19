@@ -43,6 +43,9 @@ python3 -m backend.validate_demo_data
    | `PLACES_S3_KEY` | `demo/places.json`. 생략하면 같은 기본값을 사용한다. |
    | `GEMINI_API_KEY` | Google AI Studio에서 만든 Gemini API 키 |
    | `KAKAO_REST_API_KEY` | 카카오 도보 API를 호출할 수 있는 앱의 REST API 키 |
+   | `RECOMMENDATION_DETAIL_SIGNING_KEY` | 상세 요약 전용 비밀값. 기존 검색만 사용할 때는 생략할 수 있다. |
+
+   상세 요약을 사용하려면 별도로 생성한 무작위 값 하나를 Lambda에 설정한다. 예를 들어 로컬 터미널에서 `python3 -c 'import secrets; print(secrets.token_hex(32))'`를 한 번 실행하고 출력된 64자리 값을 사용한다. 이 값을 앱, Git, PR, 캡처, 채팅에 남기지 않는다. 키를 교체하면 이전 검색의 요약은 검증할 수 없으므로 새로 검색한다.
 
 3. **코드** 탭에서 [Lambda 코드](../../backend/lambda_function.py)를 반영하고 **Deploy**를 누른다. API Gateway의 HTTP API에서 `POST /places/search`가 해당 함수에 연결돼 있는지 확인한다. `$default` 스테이지를 사용하면 호출 주소에 스테이지 이름 없이 `/places/search`를 붙인다.
 
@@ -164,6 +167,18 @@ fields @timestamp, @logStream, lambdaRequestID, elapsedMs, candidateCountOut,
 - `no_places_within_available_time`은 도보 시간까지 확인한 후보가 모두 선택한 시간을 넘었음을 뜻한다.
 - `walking_lookup_failed`는 도보 조회 실패가 있었고 확인된 도보 시간이 하나도 없었음을 뜻한다. 일부 조회만 실패했거나 평가하지 못한 후보가 남은 상태에서 결과가 0건이면 `walking_lookup_incomplete`로 기록한다.
 - `routeFailedCount`가 0보다 크고 통과한 장소가 없으면 HTTP 503과 `walking_route_unavailable`을 반환한다. 조회 실패 없이 `notEvaluatedCount`만 0보다 크면 HTTP 200의 빈 목록에 `searchStatus: "walking_evaluation_incomplete"`를 붙인다.
+
+### 상세 추천 요약 확인 · PR 6 배포 후
+
+1. 분 단위 조건 검색에서 장소가 한 곳 이상 나오는 조건을 사용한다. 정상 추천과 조건 기준 대체 추천 모두 최상위 `detailContext` 안에 `summary`와 `signature`가 있어야 한다. 기존 `places` 순서는 그대로 유지된다.
+2. 응답 본문은 공유하지 않고 아래 명령으로 두 값의 존재 여부만 확인한다. `curl`로 저장한 JSON 본문 파일의 경로를 `<` 뒤에 지정한다.
+
+   ```bash
+   python3 -c 'import json,sys; r=json.load(sys.stdin); c=r.get("detailContext") or {}; print("장소 수",len(r["places"]),"요약",bool(c.get("summary")),"서명",bool(c.get("signature")))' < /tmp/routus-search.json
+   ```
+
+3. 0건, 키워드·주변 검색, 이전 시간 구간 요청은 요약을 발급하지 않는다. 키가 없거나 앞뒤 공백을 제거한 값이 32바이트 미만인 경우에도 목록은 정상 반환한다.
+4. 이 단계는 목록 발급과 서버 내부 검증까지만 포함한다. 상세 요청 경로와 실제 설명 생성은 PR 7에서 연결한다.
 
 ## 5. iOS 시뮬레이터에서 확인
 
