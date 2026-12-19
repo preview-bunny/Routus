@@ -101,3 +101,120 @@ class ContextTests(unittest.TestCase):
         self.assertEqual([c["placeID"] for c in json.loads(result["detailContext"]["summary"])["candidates"]], ["b"])
         empty = api.ranked_activity_result(search, candidates, {}, None, search.deadline)
         self.assertEqual(empty, {"places": []})
+
+    def detail(self, **preferences):
+        return {
+            "detailContext": self.result(**preferences)["detailContext"],
+            "placeID": "a", "activityID": "a:rest:0", "hiddenPlaceIDs": [],
+        }
+
+    def test_reject_changed_text_signature_or_key_before_parsing(self):
+        body = self.detail()
+        context = body["detailContext"]
+        for invalid in (
+            None, [], {}, dict(context, summary=None), dict(context, signature="서명"),
+            dict(context, summary=context["summary"] + " "),
+            dict(context, summary=context["summary"].replace('"rank":1', '"rank":2')),
+            dict(context, signature=self.detail()["detailContext"]["signature"]),
+            dict(context, summary="x" * (api.DETAIL_SUMMARY_MAX_BYTES + 1)),
+        ):
+            with self.assertRaises(ValueError), patch.object(api.json, "loads") as parse:
+                api.verify_detail_request(dict(body, detailContext=invalid), NOW)
+            parse.assert_not_called()
+        with patch.dict("os.environ", {KEY_NAME: secrets.token_hex(32)}), self.assertRaises(ValueError):
+            api.verify_detail_request(body, NOW)
+        with patch.dict("os.environ", {KEY_NAME: ""}), self.assertRaises(api.DetailUnavailable):
+            api.verify_detail_request(body, NOW)
+
+    def test_reject_cross_place_hidden_and_untrusted_fields(self):
+        body = self.detail()
+        for changes in (
+            {"placeID": "unknown"}, {"activityID": "b:rest:0"}, {"activityID": "a:rest:1"},
+            {"placeID": []}, {"hiddenPlaceIDs": ["a"]}, {"hiddenPlaceIDs": ["unknown"]},
+            {"hiddenPlaceIDs": "b"}, {"hiddenPlaceIDs": [[]]}, {"allowPersonalization": 1},
+            {"preferredActivityTypes": ["walk"]}, {"isRaining": True}, {"deadline": "later"},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                api.verify_detail_request(dict(body, **changes), NOW)
+
+    def test_consent_can_only_narrow_original_preference_and_weather_is_reused(self):
+        body = self.detail(preferredActivityTypes=["walk"], activityTypes=["rest"], rain=None)
+        with patch.object(api, "urlopen") as send, patch.object(api, "load_place_data") as load:
+            for consent in ({}, {"allowPersonalization": False}, {"allowPersonalization": True}):
+                data = api.verify_detail_request(dict(body, **consent), NOW)
+                self.assertEqual(data["activityTypes"], ["rest"])
+                self.assertNotIn("isRaining", data)
+                self.assertEqual(data.get("preferredActivityTypes"), ["walk"] if any(consent.values()) else None)
+                self.assertEqual(data["selected"]["placeID"], "a")
+                self.assertEqual([item["placeID"] for item in data["candidates"]], ["b"])
+            send.assert_not_called()
+            load.assert_not_called()
+        hidden = api.verify_detail_request(dict(self.detail(), hiddenPlaceIDs=["b"], allowPersonalization=True), NOW)
+        self.assertNotIn("preferredActivityTypes", hidden)
+        self.assertIs(hidden["isRaining"], False)
+        self.assertEqual(hidden["candidates"], [])
+
+    def test_walking_and_activity_deadline_exact_then_expired(self):
+        search, candidates = evaluated([venue()])
+        candidates[0].activities[0]["walkingDurationSeconds"] = 300
+        result = api.ranked_activity_result(search, candidates, {}, True, NOW)
+        body = dict(self.detail(), detailContext=result["detailContext"])
+        exact = NOW + timedelta(minutes=5)
+        self.assertTrue(api.verify_detail_request(body, exact)["isRaining"])
+        for late in (exact + timedelta(seconds=1), search.deadline):
+            with self.assertRaises(api.DetailExpired):
+                api.verify_detail_request(body, late)
+
+    def test_expiring_comparison_keeps_selected_and_remaining_original_ranks(self):
+        event = {
+            "title": "체험", "placeID": "b", "startsOn": "2026-12-22", "endsOn": "2026-12-22",
+            "dailyHours": {"opensAt": "14:00", "closesAt": "15:00", "lastEntryAt": "14:02"},
+        }
+        search = api.parse_activity_search(request(), NOW)
+        places = [venue("a"), venue("b", hoursSource="eventSchedule"), venue("c"), venue("d")]
+        matches = api.activity_candidates(search, places, [event])
+        candidates = api.evaluate_activity_candidates(search, matches, "test").candidates
+        choices = {key: (key + ":rest:0", "추천") for key in "abcd"}
+        result = api.ranked_activity_result(search, candidates, choices, False, NOW)
+        body = dict(self.detail(), detailContext=result["detailContext"], hiddenPlaceIDs=["c"])
+        exact = NOW + timedelta(minutes=2)
+        before = api.verify_detail_request(body, exact)
+        self.assertEqual([item["rank"] for item in before["candidates"]], [2, 4])
+        self.assertEqual(before["candidates"][0]["eventTitle"], "체험")
+        later = exact + timedelta(seconds=1)
+        after = api.verify_detail_request(body, later)
+        self.assertEqual(after["selected"], before["selected"])
+        self.assertEqual([item["rank"] for item in after["candidates"]], [4])
+        selected = dict(body, placeID="b", activityID="b:rest:0")
+        with self.assertRaises(api.DetailExpired):
+            api.verify_detail_request(selected, later)
+
+    def test_invalid_summary_format_is_not_treated_as_a_valid_choice(self):
+        body = self.detail()
+        summary = json.loads(body["detailContext"]["summary"])
+        for change in (
+            {"version": 2}, {"deadline": None}, {"deadline": "2026-12-22T14:30:00"},
+            {"candidates": []}, {"candidates": [None]}, {"candidates": summary["candidates"] * 6},
+        ):
+            text = json.dumps(dict(summary, **change))
+            signature = hmac.new(self.key.encode(), text.encode(), "sha256").hexdigest()
+            context = {"summary": text, "signature": signature}
+            with self.assertRaises(ValueError):
+                api.verify_detail_request(dict(body, detailContext=context), NOW)
+
+    def test_legacy_searches_do_not_issue_detail_context(self):
+        with patch.object(api, "load_place_data", return_value=([venue()], [])), patch.object(
+            api, "get_rain_status", return_value=None
+        ), patch.object(api, "request_recommendations", side_effect=api.GeminiUnavailableAfterRetry()), patch.object(
+            api, "log_recommendation"
+        ), patch.object(api, "datetime", wraps=type(NOW)) as clock:
+            clock.now.return_value = NOW
+            for mode in ("keyword", "nearby", "conditions"):
+                body = {"mode": mode, "center": request()["center"]}
+                if mode == "keyword":
+                    body["keyword"] = "카페"
+                response = api.lambda_handler({"body": json.dumps(body)}, None)
+                self.assertEqual(response["statusCode"], 200)
+                result = json.loads(response["body"])
+                self.assertEqual(len(result["places"]), 1)
+                self.assertNotIn("detailContext", result)
