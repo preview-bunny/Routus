@@ -18,7 +18,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <scrollView opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="NO" showsHorizontalScrollIndicator="NO" contentInsetAdjustmentBehavior="never" translatesAutoresizingMaskIntoConstraints="NO" id="detail-scroll">
-                                <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="818.0000"/>
+                                <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="684.0000"/>
                                 <subviews>
                                     <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-hero">
                                         <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="217.0000"/>
@@ -395,30 +395,6 @@
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
                                                         <color key="textColor" name="RoutusSecondaryText"/>
                                                     </label>
-                                                    <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="visit-decide" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
-                                                        <constraints>
-                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="54" id="visit-decide-height"/>
-                                                        </constraints>
-                                                        <buttonConfiguration key="configuration" style="plain" title="이 활동으로 결정하기" cornerStyle="capsule">
-                                                            <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                        </buttonConfiguration>
-                                                        <connections>
-                                                            <segue destination="decision-reference" kind="presentation" identifier="SetActivityReminder" modalPresentationStyle="pageSheet" id="visit-decide-segue"/>
-                                                        </connections>
-                                                    </button>
-                                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-button" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
-                                                        <rect key="frame" x="0.0000" y="509.0000" width="359.0000" height="54.0000"/>
-                                                        <constraints>
-                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="54" id="rts-096-id"/>
-                                                        </constraints>
-                                                        <buttonConfiguration key="configuration" style="plain" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
-                                                            <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                                            <color key="baseBackgroundColor" name="RoutusAccent"/>
-                                                        </buttonConfiguration>
-                                                        <connections>
-                                                            <action selector="requestWalkingDirections" destination="screen-vc" eventType="touchUpInside" id="walking-origin-action"/>
-                                                        </connections>
-                                                    </button>
                                                 </subviews>
                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                             </stackView>
@@ -433,8 +409,8 @@
                                             <constraint firstItem="recommendation-paper-fill" firstAttribute="bottom" secondItem="detail-body" secondAttribute="bottom" id="recommendation-paper-fill-bottom"/>
                                             <constraint firstItem="detail-fields" firstAttribute="top" secondItem="detail-body" secondAttribute="top" constant="22" id="rts-084-id"/>
                                             <constraint firstItem="detail-fields" firstAttribute="leading" secondItem="detail-body" secondAttribute="leading" constant="17" id="rts-085-id"/>
-                                            <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="detail-fields" secondAttribute="bottom" constant="16" id="rts-086-id"/>
-                                            <constraint firstAttribute="bottom" secondItem="detail-fields" secondAttribute="bottom" priority="200" constant="16" id="recommendation-body-height-fit"/>
+                                            <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="detail-fields" secondAttribute="bottom" constant="8" id="rts-086-id"/>
+                                            <constraint firstAttribute="bottom" secondItem="detail-fields" secondAttribute="bottom" priority="200" constant="8" id="recommendation-body-height-fit"/>
                                             <constraint firstAttribute="trailing" secondItem="detail-fields" secondAttribute="trailing" constant="17" id="rts-087-id"/>
                                         </constraints>
                                     </view>
@@ -456,6 +432,36 @@
                                 <viewLayoutGuide key="contentLayoutGuide" id="detail-content"/>
                                 <viewLayoutGuide key="frameLayoutGuide" id="detail-frame"/>
                             </scrollView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="detail-actions">
+                                <rect key="frame" x="17" y="692" width="359" height="118"/>
+                                <subviews>
+                                    <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="visit-decide" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="359" height="54"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="54" id="visit-decide-height"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain" title="이 활동으로 결정하기" cornerStyle="capsule">
+                                            <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <segue destination="decision-reference" kind="presentation" identifier="SetActivityReminder" modalPresentationStyle="pageSheet" id="visit-decide-segue"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-button" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="0.0000" y="64.0000" width="359.0000" height="54.0000"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="54" id="rts-096-id"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
+                                            <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                            <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <action selector="requestWalkingDirections" destination="screen-vc" eventType="touchUpInside" id="walking-origin-action"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-back" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="15.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
@@ -489,7 +495,10 @@
                             <constraint firstItem="detail-scroll" firstAttribute="top" secondItem="screen-root" secondAttribute="top" id="rts-104-id"/>
                             <constraint firstItem="detail-scroll" firstAttribute="leading" secondItem="screen-root" secondAttribute="leading" id="rts-105-id"/>
                             <constraint firstItem="detail-scroll" firstAttribute="trailing" secondItem="screen-root" secondAttribute="trailing" id="rts-106-id"/>
-                            <constraint firstItem="detail-scroll" firstAttribute="bottom" secondItem="screen-safe" secondAttribute="bottom" id="rts-107-id"/>
+                            <constraint firstItem="detail-scroll" firstAttribute="bottom" secondItem="detail-actions" secondAttribute="top" constant="-8" id="scroll-bottom"/>
+                            <constraint firstItem="detail-actions" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="17" id="actions-leading"/>
+                            <constraint firstItem="detail-actions" firstAttribute="trailing" secondItem="screen-safe" secondAttribute="trailing" constant="-17" id="actions-trailing"/>
+                            <constraint firstItem="detail-actions" firstAttribute="bottom" secondItem="screen-safe" secondAttribute="bottom" constant="-8" id="actions-bottom"/>
                             <constraint firstItem="detail-back" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="5" id="rts-108-id"/>
                             <constraint firstItem="detail-heart" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="5" id="rts-109-id"/>
                             <constraint firstItem="detail-back" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="15" id="rts-110-id"/>
