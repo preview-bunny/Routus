@@ -745,6 +745,26 @@ final class MainMapCoordinator: NSObject {
     self.viewModel.endKeywordLookup()
   }
 
+  /// 장소 공유 창을 열고 사용자가 전송할 앱을 직접 고르게 한다.
+  ///
+  /// - Parameters:
+  ///   - content: 선택한 장소의 공개 정보다.
+  ///   - presenter: 공유 창을 표시할 상세 화면이다.
+  ///   - button: iPad에서 공유 창의 기준이 되는 버튼이다.
+  static func presentPlaceShare(
+    _ content: PlaceShareContent,
+    from presenter: UIViewController,
+    source button: UIButton
+  ) {
+    guard presenter.presentedViewController == nil else { return }
+
+    /// 장소 정보만 전달하는 시스템 공유 창이다.
+    let sheet = UIActivityViewController(activityItems: [content.text], applicationActivities: nil)
+    sheet.popoverPresentationController?.sourceView = button
+    sheet.popoverPresentationController?.sourceRect = button.bounds
+    presenter.present(sheet, animated: true)
+  }
+
   /// 길찾기 화면 너비에 맞춰 경로 상세 시트를 열고 안내 시작 동작을 연결한다.
   ///
   /// - Parameters:

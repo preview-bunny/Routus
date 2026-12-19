@@ -506,6 +506,20 @@
                                     <action selector="backButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-099-id"/>
                                 </connections>
                             </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-share" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
+                                <rect key="frame" x="282.0000" y="67.0000" width="44.0000" height="44.0000"/>
+                                <accessibility key="accessibilityConfiguration" label="장소 공유"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="44" id="detail-share-height"/>
+                                    <constraint firstAttribute="width" constant="44" id="detail-share-width"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="plain" image="square.and.arrow.up" catalog="system" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" systemColor="labelColor"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="sharePlace:" destination="screen-vc" eventType="touchUpInside" id="detail-share-action"/>
+                                </connections>
+                            </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-heart" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="334.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
@@ -531,6 +545,8 @@
                             <constraint firstItem="detail-actions" firstAttribute="trailing" secondItem="screen-safe" secondAttribute="trailing" constant="-17" id="actions-trailing"/>
                             <constraint firstItem="detail-actions" firstAttribute="bottom" secondItem="screen-safe" secondAttribute="bottom" constant="-8" id="actions-bottom"/>
                             <constraint firstItem="detail-back" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="5" id="rts-108-id"/>
+                            <constraint firstItem="detail-share" firstAttribute="centerY" secondItem="detail-heart" secondAttribute="centerY" id="detail-share-center"/>
+                            <constraint firstItem="detail-heart" firstAttribute="leading" secondItem="detail-share" secondAttribute="trailing" constant="8" id="detail-share-spacing"/>
                             <constraint firstItem="detail-heart" firstAttribute="top" secondItem="screen-safe" secondAttribute="top" constant="5" id="rts-109-id"/>
                             <constraint firstItem="detail-back" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="15" id="rts-110-id"/>
                             <constraint firstItem="screen-safe" firstAttribute="trailing" secondItem="detail-heart" secondAttribute="trailing" constant="15" id="rts-111-id"/>
@@ -616,6 +632,7 @@
         <image name="chevron.left" catalog="system" width="93" height="128"/>
         <image name="clock" catalog="system" width="128" height="128"/>
         <image name="creditcard" catalog="system" width="128" height="91"/>
+        <image name="square.and.arrow.up" catalog="system" width="115" height="128"/>
         <image name="heart" catalog="system" width="128" height="111"/>
         <namedColor name="RoutusTint">
             <color red="0.22745098039215686" green="0.396078431372549" blue="0.094117647058823528" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>

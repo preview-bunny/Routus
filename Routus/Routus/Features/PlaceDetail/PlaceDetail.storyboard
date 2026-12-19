@@ -332,6 +332,20 @@
                                     <action selector="goBack" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-back-action"/>
                                 </connections>
                             </button>
+                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-share" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
+                                <rect key="frame" x="281.0000" y="67.0000" width="44.0000" height="44.0000"/>
+                                <accessibility key="accessibilityConfiguration" label="장소 공유"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="44" id="detail-share-height"/>
+                                    <constraint firstAttribute="width" constant="44" id="detail-share-width"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="plain" image="square.and.arrow.up" catalog="system" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" systemColor="labelColor"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="sharePlace:" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-share-action"/>
+                                </connections>
+                            </button>
                             <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-favorite" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="333.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <constraints>
@@ -351,6 +365,8 @@
                         <constraints>
                             <constraint firstItem="detail-back" firstAttribute="leading" secondItem="detail-safe-area" secondAttribute="leading" constant="16" id="detail-back-leading"/>
                             <constraint firstItem="detail-back" firstAttribute="top" secondItem="detail-safe-area" secondAttribute="top" constant="8" id="detail-back-top"/>
+                            <constraint firstItem="detail-share" firstAttribute="centerY" secondItem="detail-favorite" secondAttribute="centerY" id="detail-share-center"/>
+                            <constraint firstItem="detail-favorite" firstAttribute="leading" secondItem="detail-share" secondAttribute="trailing" constant="8" id="detail-share-spacing"/>
                             <constraint firstItem="detail-favorite" firstAttribute="top" secondItem="detail-safe-area" secondAttribute="top" constant="8" id="detail-favorite-top"/>
                             <constraint firstItem="detail-favorite" firstAttribute="trailing" secondItem="detail-safe-area" secondAttribute="trailing" constant="-16" id="detail-favorite-trailing"/>
                             <constraint firstItem="detail-scroll" firstAttribute="bottom" secondItem="detail-route" secondAttribute="top" constant="-8" id="scroll-bottom"/>
@@ -409,6 +425,7 @@
         <image name="chevron.left" catalog="system" width="93" height="128"/>
         <image name="clock" catalog="system" width="128" height="128"/>
         <image name="fork.knife" catalog="system" width="91" height="128"/>
+        <image name="square.and.arrow.up" catalog="system" width="115" height="128"/>
         <image name="heart" catalog="system" width="128" height="107"/>
         <image name="map" catalog="system" width="128" height="116"/>
         <image name="mappin.and.ellipse" catalog="system" width="106" height="128"/>

@@ -393,6 +393,21 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
+  /// 현재 장소의 이름과 확인된 위치 정보를 공유한다.
+  ///
+  /// - Parameter sender: 공유 창을 여는 버튼이다.
+  @IBAction private func sharePlace(_ sender: UIButton) {
+    guard let viewModel = self.viewModel else { return }
+
+    /// 현재 위치나 개인 추천 사유를 포함하지 않는 공유 정보다.
+    let content = PlaceShareContent(
+      name: viewModel.place.name,
+      address: viewModel.place.details?.address,
+      coordinate: viewModel.destinationCoordinate
+    )
+    MainMapCoordinator.presentPlaceShare(content, from: self, source: sender)
+  }
+
   /// 즐겨찾기 변경에 성공하면 하트를 갱신하고 진동과 안내를 제공합니다.
   @IBAction private func saveFavorite() {
     /// 즐겨찾기에 저장할 장소입니다.
