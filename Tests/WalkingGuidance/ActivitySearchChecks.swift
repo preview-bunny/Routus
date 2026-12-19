@@ -100,3 +100,91 @@ extension Checks {
     try check(expired, "마감 이후 재시도 허용")
   }
 }
+
+/// 공통 샘플 응답으로 앱이 상세 화면에 전달하는 정보를 확인한다.
+extension Checks {
+  /// 목록의 순위와 비교 후보, 실제 이동 시간과 예산을 그대로 사용한다.
+  ///
+  /// - Throws: 정상 추천에서 상세 일정이나 후보가 누락되면 실패한다.
+  static func checkActivityDetail() async throws {
+    /// 추천 결과 열 곳을 담은 공통 응답이다.
+    let service = try SamplePlaceSearchService(caseID: "ten")
+    /// 수동 선택한 지역에서 출발할 지도다.
+    let map = MainMapViewModel(
+      placeSearchService: service,
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    /// 기존 상세에서 가격을 비교할 때 사용할 입력 조건이다.
+    var criteria = RecommendationCriteria()
+    criteria.time = .init(minutes: 60)
+    criteria.budget = .init(maximum: 10000)
+    guard let now = service.clock, let input = ActivitySearchInput.submitted(
+      criteria: criteria,
+      includedIDs: nil,
+      at: now
+    ) else { throw Failure(description: "공통 검색 시각 누락") }
+    map.selectRegion(SearchRegion(id: "end", name: "강남", center: self.end))
+    map.submitActivitySearch(input, center: self.end, at: now)
+    try await self.wait("정상 추천 누락") { map.isResultsSheetVisible }
+    map.prepareForDetailEntry()
+    guard let place = map.places.first, let context = map.recommendationContext(for: place),
+      let schedule = context.schedule(place, now) else {
+      throw Failure(description: "추천 상세 일정 누락")
+    }
+    try check(context.candidates.count == 10 && context.budget == 10000, "비교 후보와 예산")
+    try check(context.candidates.map { $0.recommendation?.rank } == Array(1...10), "순위 변경")
+    try check(context.hoursVerified && schedule.isEstimated, "선택 지역과 영업 확인")
+    try check(schedule.origin == self.end && schedule.deadline == input.deadline, "출발지와 마감")
+    try check(schedule.walkingSeconds == 300 && schedule.activitySeconds == 1200, "시간 유실")
+    try check(schedule.endAt == now.addingTimeInterval(1500), "종료 시각")
+    /// 실제 저장 정보에 접근하지 않는 비교 검사용 임시 폴더다.
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    /// 기존 추천 상세의 가격 비교 로직을 그대로 사용한다.
+    let detail = RecommendationDetailViewModel(
+      place: place,
+      store: try CoreDataFavoritesStore(storeURL: directory.appendingPathComponent("test.sqlite")),
+      context: context
+    )
+    guard let other = detail.alternative(at: now) else {
+      throw Failure(description: "절약 대안 누락")
+    }
+    try check(other.savings == 4500 && other.place == context.candidates[1], "최저가 동점 순서")
+    try check(map.recommendationContext(for: other.place)?.budget == 10000, "대안 연결 누락")
+    try check(detail.alternative(at: input.deadline) == nil, "만료된 대안 표시")
+    map.restoreAfterDetail()
+    map.submitSearch(.nearby(center: self.end))
+    try check(map.recommendationContext(for: place) == nil, "주변 검색에 이전 일정 노출")
+  }
+
+  /// 이유가 없는 조건 기준 추천도 마감 경계까지 상세 일정을 제공한다.
+  ///
+  /// - Throws: 대체 활동이 일반 장소로 처리되거나 만료된 일정이 남으면 실패한다.
+  static func checkFallbackDetail() async throws {
+    /// 도보 일부 미확인과 추천 대체가 동시에 발생한 공통 응답이다.
+    let service = try SamplePlaceSearchService(caseID: "partialFallback")
+    /// 현재 위치에서 추천을 요청하는 지도다.
+    let map = MainMapViewModel(
+      placeSearchService: service,
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    guard let now = service.clock, let input = ActivitySearchInput.submitted(
+      criteria: RecommendationCriteria(),
+      includedIDs: nil,
+      at: now
+    ) else { throw Failure(description: "기본 추천 누락") }
+    map.submitActivitySearch(input, center: self.start, at: now)
+    try await self.wait("대체 추천 누락") { map.isResultsSheetVisible }
+    guard let place = map.places.first, let context = map.recommendationContext(for: place) else {
+      throw Failure(description: "조건 기준 추천 상세 누락")
+    }
+    try check(map.resultsTitle == "조건 기준 추천" && map.showsRecommendationPages, "대체 구분")
+    try check(place.recommendation?.reason == nil, "없는 추천 이유를 생성")
+    try check(context.schedule(place, now)?.isEstimated == false, "현재 위치 기준 누락")
+    try check(context.schedule(place, now.addingTimeInterval(300)) != nil, "정시 도착 제외")
+    try check(context.schedule(place, now.addingTimeInterval(301)) == nil, "마감 후 일정 허용")
+  }
+}

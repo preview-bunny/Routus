@@ -598,6 +598,29 @@ final class MainMapCoordinator: NSObject {
       place: place,
       store: self.dependencies.favoritesStore
     )
+    self.connectRecommendationDetail(viewController, place: place)
+  }
+
+  /// 최초 상세와 절약 대안에 같은 탐색을 연결하고 지도 복귀 위치는 덮어쓰지 않는다.
+  ///
+  /// - Parameters:
+  ///   - viewController: 선택한 활동의 상세 화면이다.
+  ///   - place: 목록 또는 가격 비교에서 선택한 장소다.
+  private func connectRecommendationDetail(
+    _ viewController: RecommendationDetailViewController,
+    place: Place
+  ) {
+    viewController.viewModel?.context = self.viewModel.recommendationContext(for: place)
+    viewController.onOpenAlternative = { [weak self, weak viewController] alternative in
+      guard let self, let viewController,
+        self.navigationController.topViewController === viewController,
+        self.navigationController.transitionCoordinator == nil else { return }
+      /// 기존 상세와 같은 저장소를 쓰는 대안 화면이다.
+      let detail = RecommendationFavoritesScreens(store: self.dependencies.favoritesStore)
+        .recommendation(place: alternative)
+      self.connectRecommendationDetail(detail, place: alternative)
+      self.navigationController.pushViewController(detail, animated: true)
+    }
     viewController.walkingCoordinator = self
     viewController.originService = self.dependencies.locationService
     viewController.mapDisplay = self.dependencies.makeMapDisplay()

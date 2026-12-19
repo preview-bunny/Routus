@@ -133,9 +133,16 @@ final class MainMapViewModel {
     return self.showsRecommendationPages ? self.recommendationPage.places(in: places) : places
   }
 
-  /// 조건 검색에서 추천 활동을 생성하지 못해 장소 목록만 표시하는지 나타낸다.
+  /// 서버가 이유 없이 선정한 활동도 일반 추천과 같은 상세 정보를 사용한다.
+  private var hasRankedFallback: Bool {
+    self.resultMode == .conditions
+      && self.lastSuccess?.response.recommendationUnavailable == true
+      && self.allPlaces.first?.recommendation?.activityID != nil
+  }
+
+  /// 이전 서버가 활동 없이 장소 목록만 반환해 안내가 필요한지 나타낸다.
   var isShowingRecommendationFallback: Bool {
-    guard self.resultMode == .conditions else { return false }
+    guard self.resultMode == .conditions, !self.hasRankedFallback else { return false }
     switch self.searchState {
     case let .results(_, response):
       return response.recommendationUnavailable
@@ -143,6 +150,50 @@ final class MainMapViewModel {
       return self.lastSuccess?.response.recommendationUnavailable == true
     default:
       return false
+    }
+  }
+
+  /// 현재 표시한 결과가 성공했을 때의 조건으로 상세 일정과 가격 비교를 준비한다.
+  ///
+  /// - Parameter place: 현재 추천 목록에서 선택한 장소다.
+  /// - Returns: 전체 후보와 일정 판정 함수다. 기존 장소 검색에는 제공하지 않는다.
+  func recommendationContext(for place: Place) -> RecommendationDetailViewModel.Context? {
+    guard self.resultMode == .conditions, let success = self.lastSuccess,
+      case let .conditions(origin, _, filters, preferences) = success.request,
+      let deadline = preferences?.deadline, place.recommendation?.activityID != nil,
+      success.response.places.contains(place) else { return nil }
+    /// 상세 진입 후에도 최초 검색 기준점의 종류를 유지한다.
+    let estimated = self.region != nil
+    return RecommendationDetailViewModel.Context(
+      candidates: success.response.places,
+      budget: filters.maxBudgetKRWPerPerson,
+      hoursVerified: place.recommendation?.hoursVerified == true
+    ) { candidate, departure in
+      guard let activity = candidate.recommendation,
+        let walk = activity.walkingDurationSeconds, walk >= 0,
+        let stay = activity.estimatedDurationSeconds, stay > 0,
+        let latest = activity.latestArrivalAt else { return nil }
+      /// 상세를 보는 동안에도 입장 가능 시간과 최초 마감 시각을 함께 확인한다.
+      let timing = ActivityTiming(
+        departureAt: departure,
+        walkingSeconds: walk,
+        activitySeconds: stay,
+        earliestArrivalAt: activity.earliestArrivalAt,
+        latestArrivalAt: latest,
+        deadline: deadline
+      )
+      guard timing.isFeasible else { return nil }
+      return ActivityExecution.Schedule(
+        origin: origin,
+        isEstimated: estimated,
+        departureAt: departure,
+        walkingSeconds: walk,
+        activitySeconds: stay,
+        earliestArrivalAt: timing.earliestArrivalAt,
+        latestArrivalAt: latest,
+        endAt: timing.endAt,
+        deadline: deadline
+      )
     }
   }
 
@@ -210,6 +261,7 @@ final class MainMapViewModel {
     case let .keyword(_, keyword, _):
       return keyword
     case .conditions:
+      if self.hasRankedFallback { return "조건 기준 추천" }
       return self.isShowingRecommendationFallback ? "조건에 맞는 장소" : "AI 추천 결과"
     case nil:
       return "검색 결과"
