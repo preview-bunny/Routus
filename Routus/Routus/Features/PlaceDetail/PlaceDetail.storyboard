@@ -104,11 +104,33 @@
                                                                     </stackView>
                                                                 </subviews>
                                                             </stackView>
-                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-summary" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                            <stackView contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="summary-view" customClass="PlaceSummaryView" customModule="Routus" customModuleProvider="target">
                                                                 <rect key="frame" x="0.0000" y="75.0000" width="349.0000" height="20.3333"/>
-                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
-                                                                <nil key="highlightedColor"/>
-                                                            </label>
+                                                                <subviews>
+                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="4" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-summary" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                        <rect key="frame" x="0.0000" y="0.0000" width="349.0000" height="20.3333"/>
+                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                        <nil key="highlightedColor"/>
+                                                                    </label>
+                                                                    <button hidden="YES" contentMode="scaleToFill" contentHorizontalAlignment="leading" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="summary-toggle" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                        <rect key="frame" x="0.0" y="20.3333" width="349.0000" height="0.0"/>
+                                                                        <constraints>
+                                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="summary-tap-height"/>
+                                                                        </constraints>
+                                                                        <buttonConfiguration key="configuration" style="plain" title="더보기">
+                                                                            <directionalEdgeInsets key="contentInsets" top="4" leading="0.0" bottom="4" trailing="0.0"/>
+                                                                            <color key="baseForegroundColor" name="RoutusAccent"/>
+                                                                        </buttonConfiguration>
+                                                                        <connections>
+                                                                            <action selector="toggleSummary" destination="summary-view" eventType="touchUpInside" id="summary-action"/>
+                                                                        </connections>
+                                                                    </button>
+                                                                </subviews>
+                                                                <connections>
+                                                                    <outlet property="summaryLabel" destination="detail-summary" id="summary-text-outlet"/>
+                                                                    <outlet property="toggleButton" destination="summary-toggle" id="summary-toggle-outlet"/>
+                                                                </connections>
+                                                            </stackView>
                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-separator">
                                                                 <rect key="frame" x="0.0000" y="110.3333" width="349.0000" height="1.0000"/>
                                                                 <color key="backgroundColor" systemColor="separatorColor"/>
@@ -401,7 +423,7 @@
                         <outlet property="ratingLabel" destination="detail-rating" id="outlet-detail-rating"/>
                         <outlet property="routeButton" destination="detail-route" id="outlet-detail-route"/>
                         <outlet property="scrollView" destination="detail-scroll" id="outlet-detail-scroll"/>
-                        <outlet property="summaryLabel" destination="detail-summary" id="outlet-detail-summary"/>
+                        <outlet property="summaryView" destination="summary-view" id="outlet-detail-summary"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Eif-a0-LHa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>

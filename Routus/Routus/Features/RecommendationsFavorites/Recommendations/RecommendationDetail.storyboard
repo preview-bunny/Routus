@@ -129,11 +129,33 @@
                                                             <constraint firstItem="detail-tags" firstAttribute="trailing" secondItem="recommendation-tags-container" secondAttribute="trailing" id="recommendation-tags-trailing"/>
                                                         </constraints>
                                                     </view>
-                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-summary" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                    <stackView contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="summary-view" customClass="PlaceSummaryView" customModule="Routus" customModuleProvider="target">
                                                         <rect key="frame" x="0.0000" y="77.3333" width="359.0000" height="20.3333"/>
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
-                                                        <nil key="highlightedColor"/>
-                                                    </label>
+                                                        <subviews>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="햇빛 드는 창가에서 커피와 파운드케이크를 즐겨요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="4" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-summary" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <rect key="frame" x="0.0000" y="0.0000" width="359.0000" height="20.3333"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                <nil key="highlightedColor"/>
+                                                            </label>
+                                                            <button hidden="YES" contentMode="scaleToFill" contentHorizontalAlignment="leading" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="summary-toggle" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <rect key="frame" x="0.0" y="20.3333" width="359.0000" height="0.0"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="summary-tap-height"/>
+                                                                </constraints>
+                                                                <buttonConfiguration key="configuration" style="plain" title="더보기">
+                                                                    <directionalEdgeInsets key="contentInsets" top="4" leading="0.0" bottom="4" trailing="0.0"/>
+                                                                    <color key="baseForegroundColor" name="RoutusAccent"/>
+                                                                </buttonConfiguration>
+                                                                <connections>
+                                                                    <action selector="toggleSummary" destination="summary-view" eventType="touchUpInside" id="summary-action"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                        <connections>
+                                                            <outlet property="summaryLabel" destination="recommendation-detail-summary" id="summary-text-outlet"/>
+                                                            <outlet property="toggleButton" destination="summary-toggle" id="summary-toggle-outlet"/>
+                                                        </connections>
+                                                    </stackView>
                                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-detail-separator">
                                                         <rect key="frame" x="0.0000" y="107.6667" width="359.0000" height="1.0000"/>
                                                         <color key="backgroundColor" systemColor="separatorColor"/>
@@ -555,7 +577,7 @@
                     <navigationItem key="navigationItem" id="rts-064-id"/>
                     <connections>
                         <outlet property="ratingLabel" destination="recommendation-detail-rating" id="recommendation-outlet-detail-rating"/>
-                        <outlet property="summaryLabel" destination="recommendation-detail-summary" id="recommendation-outlet-detail-summary"/>
+                        <outlet property="summaryView" destination="summary-view" id="recommendation-outlet-detail-summary"/>
                         <outlet property="addressLabel" destination="recommendation-detail-address" id="recommendation-outlet-detail-address"/>
                         <outlet property="openingHoursLabel" destination="recommendation-detail-hours" id="recommendation-outlet-detail-hours"/>
                         <outlet property="priceLabel" destination="recommendation-detail-price" id="recommendation-outlet-detail-price"/>
