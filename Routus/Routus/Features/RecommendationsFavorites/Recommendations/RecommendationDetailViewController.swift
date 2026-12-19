@@ -366,7 +366,7 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
-  /// 즐겨찾기 저장 상태를 전환하고 하트를 갱신한다.
+  /// 즐겨찾기 변경에 성공하면 하트를 갱신하고 진동과 안내를 제공한다.
   ///
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func favoriteButtonDidTap(_ sender: UIButton) {
@@ -375,7 +375,7 @@ final class RecommendationDetailViewController: UIViewController {
       /// 저장소에서 반환한 변경 후 저장 상태다.
       let isSaved = try viewModel.toggleFavorite()
       self.refreshFavorite(isSaved: isSaved)
-      self.favoriteToast.show(saved: isSaved, in: self.view)
+      self.favoriteToast.show(saved: isSaved, in: self.view, feedbackView: sender)
     } catch {
       self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
     }
