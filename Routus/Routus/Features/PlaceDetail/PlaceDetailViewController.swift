@@ -32,7 +32,7 @@ final class PlaceDetailViewController: UIViewController {
   /// 장소의 분류를 표시합니다.
   @IBOutlet private weak var categoryLabel: UILabel!
   /// 장소 소개를 표시합니다.
-  @IBOutlet private weak var summaryLabel: UILabel!
+  @IBOutlet private weak var summaryView: PlaceSummaryView!
   /// 장소의 주소를 표시합니다.
   @IBOutlet private weak var addressLabel: UILabel!
   /// 영업시간을 표시합니다.
@@ -231,10 +231,11 @@ final class PlaceDetailViewController: UIViewController {
 
     /// 상세 문구와 대표 사진을 표시할 장소입니다.
     let place = viewModel.place
+    self.placeNameLabel.lineBreakStrategy = [.hangulWordPriority, .pushOut]
     self.placeNameLabel.text = place.name
     self.ratingLabel.text = viewModel.ratingText
     self.categoryLabel.text = "·  \(place.category)"
-    self.summaryLabel.text = viewModel.displayText(place.details?.summary)
+    self.summaryView.configure(text: viewModel.displayText(place.details?.summary))
     self.addressLabel.text = viewModel.displayText(place.details?.address)
     self.openingHoursLabel.text = viewModel.displayText(place.details?.openingHoursText)
     self.priceLabel.text = viewModel.priceText

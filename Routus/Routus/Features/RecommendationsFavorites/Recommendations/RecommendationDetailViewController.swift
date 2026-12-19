@@ -60,7 +60,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// 장소 분류를 감싸는 배경이다.
   @IBOutlet private weak var categoryPill: UIView!
   /// 서버에서 받은 장소 소개를 표시한다.
-  @IBOutlet private weak var summaryLabel: UILabel!
+  @IBOutlet private weak var summaryView: PlaceSummaryView!
   /// 장소의 주소를 표시한다.
   @IBOutlet private weak var addressLabel: UILabel!
   /// 장소의 영업시간을 표시한다.
@@ -284,16 +284,19 @@ final class RecommendationDetailViewController: UIViewController {
       place: PlaceDetail(place),
       distanceMeters: place.distanceMeters
     )
+    self.placeLabel.lineBreakStrategy = [.hangulWordPriority, .pushOut]
+    self.placeLabel.accessibilityTraits.insert(.header)
     self.placeLabel.text = place.name
     self.categoryLabel.text = place.category
     self.categoryPill.isHidden = place.category.isEmpty
     self.ratingLabel.text = details.ratingText
-    self.summaryLabel.text = details.displayText(place.details?.summary)
+    /// 소개가 없는 추천 장소는 소개 영역을 비운다.
+    let summary = details.displayText(place.details?.summary)
+    self.summaryView.configure(text: summary == details.missingText ? nil : summary)
     self.addressLabel.text = details.displayText(place.details?.address)
     self.openingHoursLabel.text = details.displayText(place.details?.openingHoursText)
     self.ratingLabel.isHidden = details.ratingText == details.missingText
     self.ratingStar.isHidden = self.ratingLabel.isHidden
-    self.summaryLabel.isHidden = self.summaryLabel.text == details.missingText
     self.addressRow.isHidden = self.addressLabel.text == details.missingText
     self.hoursRow.isHidden = self.openingHoursLabel.text == details.missingText
     self.priceLabel.text = details.priceText
