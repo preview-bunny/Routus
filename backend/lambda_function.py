@@ -1,7 +1,9 @@
+import hmac
 import json
 import logging
 import os
 import re
+import secrets
 from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -68,6 +70,7 @@ GEMINI_RETRY_MIN_SECONDS = 5
 LAMBDA_RESPONSE_BUFFER_SECONDS = 1
 
 MAX_RANKED_ACTIVITIES = 10
+DETAIL_SUMMARY_MAX_BYTES = 64 * 1024
 
 
 def recommendation_schema(activity_field):
@@ -359,6 +362,7 @@ class ActivitySearch:
     """신규 추천의 최초 요청 시각과 이후 단계에서 공유할 검색 조건입니다."""
     origin: tuple
     requested_at: datetime
+    available_minutes: int
     deadline: datetime
     keyword: str
     max_distance: Optional[int]
@@ -432,7 +436,7 @@ def parse_activity_search(request, requested_at):
         raise ValueError("preferIndoor")
     included = preference_list(preferences, "includedPlaceIDs")
     return ActivitySearch(
-        origin=origin, requested_at=requested_at,
+        origin=origin, requested_at=requested_at, available_minutes=minutes,
         deadline=min(deadline, requested_at + timedelta(minutes=minutes)),
         keyword=keyword.strip().casefold(),
         max_distance=filters.get("maxDistanceMeters"), max_budget=filters.get("maxBudgetKRWPerPerson"),
@@ -1101,6 +1105,162 @@ def fallback_choices(search, candidates, is_raining):
     return sorted(best, key=priority)[:MAX_RANKED_ACTIVITIES]
 
 
+def detail_signing_key():
+    """다른 API 키를 재사용하지 않고 설정이 없거나 짧으면 발급을 생략합니다."""
+    key = os.getenv("RECOMMENDATION_DETAIL_SIGNING_KEY", "").strip().encode("utf-8")
+    return key if len(key) >= 32 else None
+
+
+def detail_candidate(rank, candidate, activity):
+    """좌표, 주소, 원본 장소 상세와 생성 문구를 제외한 최종 활동 근거입니다."""
+    place = candidate.place
+    return {
+        "rank": rank, "placeID": place["id"], "name": place["name"],
+        "category": place["category"], "isIndoor": is_indoor(place),
+        **{key: activity[key] for key in (
+            "activityID", "activityType", "activityName", "eventTitle",
+            "walkingDurationSeconds", "estimatedDurationSeconds", "estimatedCostKRWPerPerson",
+            "hoursVerified", "earliestArrivalAt", "latestArrivalAt",
+        ) if key in activity},
+    }
+
+
+def issue_detail_context(search, ranked, is_raining):
+    """최종 순서와 최초 마감을 고정하고 앱이 그대로 돌려줄 문자열에 서명합니다."""
+    key = detail_signing_key()
+    if key is None or not ranked:
+        return None
+    summary = {
+        "version": 1,
+        "searchID": secrets.token_hex(16),
+        "requestedAt": search.requested_at.isoformat(),
+        "deadline": search.deadline.isoformat(),
+        "availableMinutes": search.available_minutes,
+        "activityTypes": search.activity_types,
+        "preferIndoor": search.prefer_indoor,
+        "candidates": [
+            detail_candidate(rank, candidate, activity)
+            for rank, (candidate, activity) in enumerate(ranked, 1)
+        ],
+    }
+    if search.max_distance is not None:
+        summary["maxDistanceMeters"] = search.max_distance
+    if search.max_budget is not None:
+        summary["maxBudgetKRWPerPerson"] = search.max_budget
+    if search.preferred_types:
+        summary["preferredActivityTypes"] = search.preferred_types
+    if is_raining is not None:
+        summary["isRaining"] = is_raining
+    text = json.dumps(summary, ensure_ascii=False, separators=(",", ":"))
+    encoded = text.encode("utf-8")
+    if len(encoded) > DETAIL_SUMMARY_MAX_BYTES:
+        return None
+    return {"summary": text, "signature": hmac.digest(key, encoded, "sha256").hex()}
+
+
+class DetailExpired(Exception):
+    """선택 활동이 현재 출발 기준으로 더 이상 가능하지 않습니다."""
+
+
+class DetailUnavailable(Exception):
+    """서버에 상세 요청을 검증할 설정이 없습니다."""
+
+
+def verified_detail_summary(context):
+    """서명 확인 전에는 앱이 돌려준 요약을 파싱하거나 내용에 의존하지 않습니다."""
+    key = detail_signing_key()
+    if key is None:
+        raise DetailUnavailable()
+    if not isinstance(context, dict) or set(context) != {"summary", "signature"}:
+        raise ValueError("detailContext")
+    text, signature = context["summary"], context["signature"]
+    if not isinstance(text, str) or len(text) > DETAIL_SUMMARY_MAX_BYTES or not (
+        isinstance(signature, str) and re.fullmatch("[0-9a-f]{64}", signature)
+    ):
+        raise ValueError("detailContext")
+    encoded = text.encode("utf-8")
+    if len(encoded) > DETAIL_SUMMARY_MAX_BYTES or not hmac.compare_digest(
+        hmac.digest(key, encoded, "sha256").hex(), signature
+    ):
+        raise ValueError("detailContext")
+    summary = json.loads(text)
+    if not isinstance(summary, dict) or summary.get("version") != 1:
+        raise ValueError("detailContext")
+    candidates = summary.get("candidates")
+    if not isinstance(candidates, list) or not 1 <= len(candidates) <= MAX_RANKED_ACTIVITIES:
+        raise ValueError("candidates")
+    if not isinstance(summary.get("searchID"), str) or not summary["searchID"]:
+        raise ValueError("searchID")
+    seen = set()
+    for rank, item in enumerate(candidates, 1):
+        if not isinstance(item, dict) or item.get("rank") != rank or not all(
+            isinstance(item.get(field), str) and item[field]
+            for field in ("placeID", "activityID", "latestArrivalAt")
+        ):
+            raise ValueError("candidate")
+        if item["placeID"] in seen or not all(
+            type(item.get(field)) is int and 0 <= item[field] <= 180 * 60
+            for field in ("walkingDurationSeconds", "estimatedDurationSeconds")
+        ) or not item["estimatedDurationSeconds"]:
+            raise ValueError("candidate")
+        seen.add(item["placeID"])
+    return summary
+
+
+def detail_timestamp(value):
+    """잘못된 시각과 시간대가 없는 시각을 요청 오류로 구분합니다."""
+    if not isinstance(value, str):
+        raise ValueError("timestamp")
+    timestamp = datetime.fromisoformat(value)
+    if timestamp.tzinfo is None:
+        raise ValueError("timestamp")
+    return timestamp
+
+
+def detail_activity_possible(activity, departure, deadline):
+    """검색 당시의 도보 시간과 입장 구간만으로 정각을 포함해 다시 판정합니다."""
+    arrival = departure + timedelta(seconds=activity["walkingDurationSeconds"])
+    end = arrival + timedelta(seconds=activity["estimatedDurationSeconds"])
+    earliest = activity.get("earliestArrivalAt")
+    return (
+        end <= deadline
+        and arrival <= detail_timestamp(activity["latestArrivalAt"])
+        and (earliest is None or arrival >= detail_timestamp(earliest))
+    )
+
+
+def verify_detail_request(request, now):
+    """상세 생성 전후에 호출합니다. 잘못된 요청은 ValueError, 만료는 DetailExpired입니다."""
+    allowed = {"detailContext", "placeID", "activityID", "hiddenPlaceIDs", "allowPersonalization"}
+    if not isinstance(request, dict) or request.keys() - allowed:
+        raise ValueError("detailRequest")
+    summary = verified_detail_summary(request.get("detailContext"))
+    place_id, activity_id = request.get("placeID"), request.get("activityID")
+    consent = request.get("allowPersonalization", False)
+    if not isinstance(place_id, str) or not isinstance(activity_id, str) or type(consent) is not bool:
+        raise ValueError("detailRequest")
+    hidden = set(preference_list(request, "hiddenPlaceIDs"))
+    candidates = {item["placeID"]: item for item in summary["candidates"]}
+    if not hidden.issubset(candidates) or place_id in hidden or place_id not in candidates:
+        raise ValueError("placeID")
+    selected = candidates[place_id]
+    if selected["activityID"] != activity_id:
+        raise ValueError("activityID")
+
+    deadline = detail_timestamp(summary.get("deadline"))
+    if now >= deadline or not detail_activity_possible(selected, now, deadline):
+        raise DetailExpired()
+    if not consent:
+        summary.pop("preferredActivityTypes", None)
+    # 자기 자신과 숨김·만료 후보는 비교에서만 제외하며 원래 순위를 유지합니다.
+    summary["selected"] = selected
+    summary["candidates"] = [
+        item for key, item in candidates.items()
+        if key != place_id and key not in hidden and detail_activity_possible(item, now, deadline)
+    ]
+    return summary
+
+
 def ranked_activity_result(search, candidates, choices, is_raining, calculated_at):
     """최종 검증을 통과한 선택이 없을 때만 남은 활동을 조건 기준으로 다시 정렬합니다."""
     valid = recheck_activities(candidates, calculated_at, search.deadline)
@@ -1132,6 +1292,9 @@ def ranked_activity_result(search, candidates, choices, is_raining, calculated_a
         result["places"].append({
             **public, "distanceMeters": round(candidate.distance), "recommendation": recommendation,
         })
+    detail = issue_detail_context(search, ranked, is_raining)
+    if detail is not None:
+        result["detailContext"] = detail
     return result
 
 
