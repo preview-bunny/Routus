@@ -121,6 +121,35 @@ extension RecommendationCriteria {
     favorites: CoreDataFavoritesStore,
     at date: Date = Date()
   ) throws -> PlaceSearchRequest? {
+    return try self.activityRequest(
+      center: center,
+      deadline: deadline,
+      includedIDs: includedIDs,
+      excludedIDs: excludedIDs,
+      at: date,
+      preferredTypes: { try store.preferredTypes(from: favorites, at: date) }
+    )
+  }
+
+  /// 유효한 요청에만 전송 시점의 취향을 반영한다.
+  ///
+  /// - Parameters:
+  ///   - center: 선택한 지역 또는 현재 위치다.
+  ///   - deadline: 최초 제출 때 확정한 마감 시각이다.
+  ///   - includedIDs: 저장 장소 검색의 전체 대상이며 전체 검색은 nil이다.
+  ///   - excludedIDs: 이번 탐색에서 제외할 장소 ID다.
+  ///   - date: 유효성을 확인할 현재 시각이다.
+  ///   - preferredTypes: 동의한 유형만 반환하는 조회 함수다.
+  /// - Returns: 기한과 대상이 유효할 때의 추천 요청이다.
+  /// - Throws: 취향 조회 함수의 오류를 전달한다.
+  func activityRequest(
+    center: Coordinate,
+    deadline: Date,
+    includedIDs: [String]?,
+    excludedIDs: [String],
+    at date: Date,
+    preferredTypes: () throws -> [String]?
+  ) rethrows -> PlaceSearchRequest? {
     guard let time = self.time, !time.isOpenEnded, (5...180).contains(time.minutes),
       time.minutes.isMultiple(of: 5), deadline > date, includedIDs?.isEmpty != true
     else { return nil }
@@ -130,7 +159,7 @@ extension RecommendationCriteria {
       deadline: deadline,
       activityTypes: self.activities.isEmpty ? nil : self.activities.map(\.serverCode).sorted(),
       preferIndoor: self.preferIndoor,
-      preferredActivityTypes: try store.preferredTypes(from: favorites, at: date),
+      preferredActivityTypes: try preferredTypes(),
       includedPlaceIDs: includedIDs.map { Set($0).sorted() },
       excludedPlaceIDs: excludedIDs.isEmpty ? nil : Set(excludedIDs).sorted()
     )

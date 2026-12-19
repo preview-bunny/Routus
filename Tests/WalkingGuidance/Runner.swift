@@ -97,6 +97,8 @@ struct Runner {
       ("추천 10곳 순위와 다음 요청의 마감 유지", Checks.checkActivityNetworkOrder),
       ("신규 추천 HTTP 오류와 응답 검증", Checks.checkActivityNetworkFailures),
       ("전송 중인 추천 요청 취소", Checks.checkActivityNetworkCancellation),
+      ("지도 추천 제출과 저장 장소 범위", Checks.checkActivitySubmission),
+      ("추천 재시도와 동의 철회", Checks.checkActivityRetry),
       ("공통 추천 응답 10종과 고정 시각", Checks.checkRecommendationCases),
       ("신규 추천 필수값과 시간 합계", Checks.checkRecommendationValidation),
       ("이전 즐겨찾기와 조건 기준 추천 복원", Checks.checkRecommendationStorage),

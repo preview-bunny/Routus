@@ -63,6 +63,9 @@ final class AppCoordinator {
       .viewControllers.first as? FavoritesViewController else { return }
     favorites.viewModel = FavoritesViewModel(store: self.dependencies.favoritesStore)
     favorites.coordinator = coordinator
+    favorites.onRequestSavedPlaces = { [weak coordinator] ids in
+      coordinator?.openSavedRecommendations(ids)
+    }
   }
 
   /// 마이페이지에 위치 권한 조회와 탭 언어 갱신을 연결한다.
