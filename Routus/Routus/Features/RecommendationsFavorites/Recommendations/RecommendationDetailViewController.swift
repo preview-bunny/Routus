@@ -48,7 +48,7 @@ final class RecommendationDetailViewController: UIViewController {
   private var displayedAlternativeID: String?
 
   /// 장소의 대표 사진을 표시한다.
-  @IBOutlet private weak var photoView: UIImageView!
+  @IBOutlet private weak var photoView: PlaceDetailPhotoView!
   /// 추천 코멘트에 포함된 활동 이름을 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
   /// 추천한 장소의 이름을 상세 제목으로 표시한다.
@@ -102,8 +102,6 @@ final class RecommendationDetailViewController: UIViewController {
   var onPreviewWalkingRoute: ((Place) -> Void)?
   /// 미리보기 경로의 출발 좌표다.
   var previewRouteOrigin: Coordinate?
-  /// 대표 사진을 불러오는 작업이다.
-  private var photoTask: Task<Void, Never>?
   /// 도보 경로 응답을 기다리는 작업이다.
   private var routeTask: Task<Void, Never>?
   /// 추천 상세의 카카오 지도 표시를 맡는다.
@@ -150,7 +148,11 @@ final class RecommendationDetailViewController: UIViewController {
     if let origin = self.previewRouteOrigin {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
     }
-    self.loadPhoto(for: viewModel.place)
+    self.photoView.configure(
+      name: viewModel.place.name,
+      category: viewModel.place.category,
+      url: viewModel.place.details?.imageURL
+    )
   }
 
   /// 예상 일정 요약을 눌러 이동 내역과 잔액을 펼치거나 접는다.
@@ -332,7 +334,7 @@ final class RecommendationDetailViewController: UIViewController {
     super.viewDidDisappear(animated)
     if self.viewModel != nil { self.mapDisplay.setActive(false) }
     if self.isMovingFromParent || self.isBeingDismissed {
-      self.photoTask?.cancel()
+      self.photoView.cancelLoading()
       self.routeTask?.cancel()
     }
   }
@@ -487,21 +489,6 @@ final class RecommendationDetailViewController: UIViewController {
     )
     self.mapDisplay.apply(MapContent(markers: [marker]))
     self.mapContainerView.accessibilityLabel = "\(place.name) 위치"
-  }
-
-  /// 임시 사진을 먼저 표시하고 대표 사진을 받으면 교체한다.
-  ///
-  /// - Parameter place: 사진을 표시할 장소다.
-  private func loadPhoto(for place: Place) {
-    self.photoView.image = PlacePhoto.bundled(
-      category: place.category,
-      url: place.details?.imageURL
-    )
-    guard let url = place.details?.imageURL else { return }
-    self.photoTask = Task { [weak self] in
-      guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
-      self?.photoView.image = image
-    }
   }
 }
 

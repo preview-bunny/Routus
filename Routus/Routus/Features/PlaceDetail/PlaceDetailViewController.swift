@@ -14,7 +14,7 @@ final class PlaceDetailViewController: UIViewController {
   /// 상세 내용을 세로로 스크롤하는 뷰입니다.
   @IBOutlet private weak var scrollView: UIScrollView!
   /// 대표 사진이나 방문 목적별 기본 이미지를 표시합니다.
-  @IBOutlet private weak var heroImageView: UIImageView!
+  @IBOutlet private weak var heroImageView: PlaceDetailPhotoView!
   /// 사진 위 버튼이 잘 보이도록 그라데이션을 담는 뷰입니다.
   @IBOutlet private weak var heroFadeView: UIView!
 
@@ -67,8 +67,6 @@ final class PlaceDetailViewController: UIViewController {
   /// 선택한 목적지까지 도보 길찾기를 요청하는 함수입니다.
   private var onStartWalkingRoute: ((PlaceDetail) -> Void)?
 
-  /// 장소가 바뀌면 취소할 대표 사진 다운로드 작업입니다.
-  private var photoTask: Task<Void, Never>?
   /// 이전 지도 응답이 새 장소를 덮어쓰지 않도록 취소할 수 있는 조회 작업입니다.
   private var mapTask: Task<Void, Never>?
   /// 주소 검색과 미니 지도 조회에 공통 카카오 REST API 키를 사용하는 서비스입니다.
@@ -135,6 +133,16 @@ final class PlaceDetailViewController: UIViewController {
     if !(self.navigationController?.topViewController is WalkingDirectionsViewController),
       let wasNavigationBarHidden = self.wasNavigationBarHidden {
       self.navigationController?.setNavigationBarHidden(wasNavigationBarHidden, animated: animated)
+    }
+  }
+
+  /// 길찾기 전환 중에는 유지하고 상세 화면이 닫힐 때 사진 요청을 취소한다.
+  ///
+  /// - Parameter animated: 화면을 닫을 때 애니메이션을 사용했는지 나타낸다.
+  override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    if self.isMovingFromParent || self.isBeingDismissed {
+      self.heroImageView.cancelLoading()
     }
   }
 
@@ -236,7 +244,12 @@ final class PlaceDetailViewController: UIViewController {
     self.openingHoursLabel.accessibilityLabel = "영업시간, \(openingHours)"
     self.ratingLabel.accessibilityLabel = "평점, \(viewModel.ratingText)"
     self.renderFavorite(isSaved: viewModel.isFavorite)
-    self.renderPhoto(for: place)
+    self.heroImageView.configure(
+      name: place.name,
+      category: place.category,
+      url: place.details?.imageURL,
+      defaultAsset: place.purpose?.imageAssetName ?? "PlaceDetailRest"
+    )
     self.renderMap(for: viewModel)
   }
 
@@ -253,32 +266,6 @@ final class PlaceDetailViewController: UIViewController {
       UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
     self.favoriteButton.configuration?.image = image
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
-  }
-
-  /// 기본 이미지를 먼저 표시하고 대표 사진을 받으면 교체합니다.
-  ///
-  /// - Parameter place: 방문 목적과 대표 사진 주소를 제공하는 장소입니다.
-  private func renderPhoto(for place: PlaceDetail) {
-    self.photoTask?.cancel()
-
-    /// 사진이 없거나 불러오지 못한 경우 사용할 기본 이미지 이름입니다.
-    let assetName = place.purpose?.imageAssetName ?? "PlaceDetailRest"
-    self.heroImageView.image = PlacePhoto.bundled(
-      category: place.category,
-      url: place.details?.imageURL,
-      defaultAsset: assetName
-    )
-    self.heroImageView.accessibilityLabel = "\(place.name) 임시 사진"
-
-    /// 대표 사진을 내려받을 주소입니다.
-    guard let url = place.details?.imageURL else { return }
-    self.photoTask = Task { [weak self] in
-      guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
-      self?.heroImageView.image = image
-      if url.scheme != "routus-sample" {
-        self?.heroImageView.accessibilityLabel = "\(place.name) 대표 사진"
-      }
-    }
   }
 
   /// 이전 지도 요청을 취소하고 좌표 또는 주소로 미니 지도를 표시합니다.

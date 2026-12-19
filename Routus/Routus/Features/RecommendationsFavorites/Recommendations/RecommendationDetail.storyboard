@@ -23,16 +23,31 @@
                                     <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-hero">
                                         <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="217.0000"/>
                                         <subviews>
-                                            <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="place-photo">
+                                            <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="place-photo" customClass="PlaceDetailPhotoView" customModule="Routus" customModuleProvider="target">
                                                 <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="310.3333"/>
                                                 <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" secondItem="place-photo" secondAttribute="width" multiplier="0.79" id="recommendation-photo-full-height"/>
                                                 </constraints>
+                                            <connections>
+                                                <outlet property="statusButton" destination="photo-status" id="photo-status-outlet"/>
+                                            </connections>
                                             </imageView>
+                                            <button hidden="YES" opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="photo-status">
+                                                <rect key="frame" x="111" y="157" width="171" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="photo-status-height"/>
+                                                </constraints>
+                                                <connections>
+                                                    <action selector="loadPhoto" destination="place-photo" eventType="touchUpInside" id="photo-retry"/>
+                                                </connections>
+                                            </button>
                                         </subviews>
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <constraints>
+                                            <constraint firstItem="photo-status" firstAttribute="centerX" secondItem="detail-hero" secondAttribute="centerX" id="photo-status-center"/>
+                                            <constraint firstItem="photo-status" firstAttribute="bottom" secondItem="detail-hero" secondAttribute="bottom" constant="-12" id="photo-status-bottom"/>
+                                            <constraint firstItem="photo-status" firstAttribute="width" relation="lessThanOrEqual" secondItem="detail-hero" secondAttribute="width" constant="-32" id="photo-status-width"/>
                                             <constraint firstAttribute="height" secondItem="detail-hero" secondAttribute="width" multiplier="0.64" priority="745" id="rts-066-id"/>
                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" secondItem="detail-hero" secondAttribute="width" multiplier="0.54" id="recommendation-hero-minimum-height"/>
                                             <constraint firstItem="place-photo" firstAttribute="top" secondItem="detail-hero" secondAttribute="top" id="rts-067-id"/>
