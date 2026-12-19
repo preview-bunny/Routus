@@ -194,7 +194,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
   ///
   /// - Parameter place: 예시 장소다.
   /// - Returns: 기기 취향 계산을 검수할 수 있는 예시 장소다.
-  private static func sampleActivity(_ place: Place) -> Place {
+  nonisolated private static func sampleActivity(_ place: Place) -> Place {
     guard var activity = place.recommendation, activity.activityType == nil,
       let group = PlaceCategoryGroup(category: place.category) else { return place }
     activity.activityID = "preview-" + place.id

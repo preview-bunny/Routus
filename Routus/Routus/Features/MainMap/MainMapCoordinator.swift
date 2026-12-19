@@ -46,7 +46,11 @@ final class MainMapCoordinator: NSObject {
   /// 제출한 검색어가 지역 이름인지 확인하는 작업이다.
   private var keywordLookupTask: Task<Void, Never>?
   /// 추천 입력에서 지도로 돌아온 뒤 전송할 요청을 만든다.
-  private var searchAfterReturn: ((Coordinate) -> PlaceSearchRequest)?
+  private var searchAfterReturn: ActivitySearchInput?
+  /// 추천 입력 화면으로 전달할 저장 장소 범위다.
+  private var savedScope: [String]?
+  /// 위치 확인 실패 후 직접 지역 선택으로 이어갈 조건이다.
+  private var locatingActivity: ActivitySearchInput?
   /// 지도, 검색 입력, 검색 시트 사이의 현재 표시 단계다.
   private var searchSurface = SearchSurface.map
   /// UIKit이 현재 표시 중인 검색 컨트롤러나 시트다.
@@ -89,6 +93,14 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter viewController: 연결할 메인 지도 화면.
   func start(with viewController: MainMapViewController) {
+    self.viewModel.preferredTypes = { [weak self] date in
+      guard let favorites = self?.dependencies.favoritesStore as? CoreDataFavoritesStore,
+        let store = try? FileActivityStore.shared.get() else { return nil }
+      return try? store.preferredTypes(from: favorites, at: date)
+    }
+    self.viewModel.onActivitySearchExpired = { [weak self] ids in
+      self?.showConditions(includedIDs: ids)
+    }
     self.mainMapViewController = viewController
     viewController.viewModel = self.viewModel
     viewController.coordinator = self
@@ -336,6 +348,7 @@ final class MainMapCoordinator: NSObject {
     search.onClose = { [weak self, weak search] in
       guard let self, let search, self.searchModal === search,
         self.searchSurface == .input else { return }
+      self.locatingActivity = nil
       self.dismissSearchModal {}
     }
   }
@@ -356,9 +369,26 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
-  /// 추천 조건을 열기 전에 표시 중인 검색 결과 시트를 닫는다.
+  /// 저장 탭의 필터와 관계없이 전달된 저장 장소 전체에서 추천을 시작한다.
+  ///
+  /// - Parameter ids: 저장한 장소 ID 목록이다.
+  func openSavedRecommendations(_ ids: [String]) {
+    guard !ids.isEmpty, !self.viewModel.isRouteActive else { return }
+    self.onShowHome?()
+    self.showConditions(includedIDs: ids)
+  }
+
+  /// 조건을 수정할 때는 현재 탐색의 저장 장소 범위를 유지한다.
   func openRecommendationConditions() {
+    self.showConditions(includedIDs: self.viewModel.currentActivitySearch?.includedIDs)
+  }
+
+  /// 추천 조건을 열기 전에 표시 중인 검색 결과 시트를 닫는다.
+  ///
+  /// - Parameter includedIDs: 저장한 장소만 검색하는 경우의 대상이다.
+  private func showConditions(includedIDs: [String]?) {
     self.leaveResults { [weak self] map in
+      self?.savedScope = includedIDs
       self?.searchSurface = .pushed
       map.showRecommendationConditions()
     }
@@ -418,26 +448,21 @@ final class MainMapCoordinator: NSObject {
   /// - Parameter viewController: 시트 닫기 이후 세그웨이가 여는 추천 조건 화면.
   func prepareRecommendationConditions(_ viewController: QuickSearchConditionsViewController) {
     self.cancelPendingInput()
+    self.locatingActivity = nil
     viewController.viewModel = QuickSearchConditionsViewModel(
-      criteria: self.viewModel.recommendationCriteria
+      criteria: self.viewModel.recommendationCriteria,
+      supportsMinutePreferences: true
     )
     viewController.hidesBottomBarWhenPushed = true
     viewController.onSubmit = { [weak self, weak viewController] criteria in
       guard let self, let viewController, self.searchSurface == .pushed,
         self.navigationController.topViewController === viewController else { return }
-      self.viewModel.recommendationCriteria = criteria
+      guard let input = ActivitySearchInput.submitted(
+        criteria: criteria,
+        includedIDs: self.savedScope
+      ) else { return }
       self.resultsHeight = .medium
-      self.searchAfterReturn = { center in
-        /// 사용자가 거리 제한을 선택하지 않으면 기준점 반경 500m를 사용한다.
-        var filters = criteria.filters
-        filters.maxDistanceMeters = filters.maxDistanceMeters ?? SearchFilters.defaultRadiusMeters
-        return .conditions(
-          center: center,
-          keyword: nil,
-          filters: filters,
-          preferences: criteria.recommendationPreferences
-        )
-      }
+      self.searchAfterReturn = input
       self.navigationController.popToRootViewController(animated: true)
     }
   }
@@ -463,15 +488,21 @@ final class MainMapCoordinator: NSObject {
       regionSelection.onSelect = { [weak self, weak regionSelection] region in
         guard let self, let regionSelection, self.searchSurface == .region,
           self.searchModal === regionSelection else { return }
+        /// 이전 요청을 지우기 전에 최초 마감과 저장 범위를 보존한다.
+        let input = self.locatingActivity ?? self.viewModel.currentActivitySearch
         self.dismissSearchModal(beforeDismiss: {
           self.resetSearchForRegionChange()
         }, completion: { [weak self] in
-          self?.viewModel.selectRegion(region)
+          guard let self else { return }
+          self.locatingActivity = nil
+          self.searchSurface = .map
+          self.viewModel.selectRegion(region, resuming: input)
         })
       }
       regionSelection.onClose = { [weak self, weak regionSelection] in
         guard let self, let regionSelection, self.searchSurface == .region,
           self.searchModal === regionSelection else { return }
+        self.locatingActivity = nil
         self.dismissSearchModal {}
       }
       self.searchModal = regionSelection
@@ -567,6 +598,29 @@ final class MainMapCoordinator: NSObject {
       place: place,
       store: self.dependencies.favoritesStore
     )
+    self.connectRecommendationDetail(viewController, place: place)
+  }
+
+  /// 최초 상세와 절약 대안에 같은 탐색을 연결하고 지도 복귀 위치는 덮어쓰지 않는다.
+  ///
+  /// - Parameters:
+  ///   - viewController: 선택한 활동의 상세 화면이다.
+  ///   - place: 목록 또는 가격 비교에서 선택한 장소다.
+  private func connectRecommendationDetail(
+    _ viewController: RecommendationDetailViewController,
+    place: Place
+  ) {
+    viewController.viewModel?.context = self.viewModel.recommendationContext(for: place)
+    viewController.onOpenAlternative = { [weak self, weak viewController] alternative in
+      guard let self, let viewController,
+        self.navigationController.topViewController === viewController,
+        self.navigationController.transitionCoordinator == nil else { return }
+      /// 기존 상세와 같은 저장소를 쓰는 대안 화면이다.
+      let detail = RecommendationFavoritesScreens(store: self.dependencies.favoritesStore)
+        .recommendation(place: alternative)
+      self.connectRecommendationDetail(detail, place: alternative)
+      self.navigationController.pushViewController(detail, animated: true)
+    }
     viewController.walkingCoordinator = self
     viewController.originService = self.dependencies.locationService
     viewController.mapDisplay = self.dependencies.makeMapDisplay()
@@ -647,13 +701,23 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter makeRequest: 확인한 기준 좌표와 적용한 조건으로 검색 요청을 만드는 함수다.
   private func submitAtSearchCenter(_ makeRequest: @escaping (Coordinate) -> PlaceSearchRequest) {
+    self.locatingActivity = nil
+    self.resolveCenter { [weak self] in
+      self?.viewModel.submitSearchAtCenter(makeRequest)
+    }
+  }
+
+  /// 선택한 지역 또는 확인된 기기 위치가 있을 때만 검색을 진행한다.
+  ///
+  /// - Parameter submit: 기준점 확정 후 실행할 검색이다.
+  private func resolveCenter(_ submit: @escaping () -> Void) {
     if self.viewModel.region != nil {
-      self.viewModel.submitSearchAtCenter(makeRequest)
+      submit()
       return
     }
 
     self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.submitAtSearchCenter(makeRequest)
+      self?.resolveCenter(submit)
     }) { [weak self] coordinate in
       guard let self else { return }
       /// 지도를 기본 화면에서 현재 위치로 처음 옮겨야 하는지 나타낸다.
@@ -662,7 +726,7 @@ final class MainMapCoordinator: NSObject {
       if isFirstFix {
         self.viewModel.moveCamera(to: coordinate)
       }
-      self.viewModel.submitSearchAtCenter(makeRequest)
+      submit()
     }
   }
 
@@ -899,6 +963,7 @@ final class MainMapCoordinator: NSObject {
 
   /// 위치 확인을 취소하고 이전 지도 결과를 다시 표시한다.
   private func cancelPendingLocationSearch() {
+    self.locatingActivity = nil
     self.viewModel.endKeywordLookup()
     self.syncSearchResults()
   }
@@ -949,11 +1014,16 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     /// 조건을 제출한 경우 지도가 표시된 후 새 요청을 보낸다.
     let request = self.searchAfterReturn
     self.searchAfterReturn = nil
-    if let request {
-      self.viewModel.beginKeywordLookup()
-      self.submitAtSearchCenter(request)
-    }
     self.searchSurface = .map
+    if let request {
+      self.locatingActivity = request
+      self.viewModel.beginKeywordLookup()
+      self.resolveCenter { [weak self] in
+        guard let self, let center = self.viewModel.searchCenter else { return }
+        self.locatingActivity = nil
+        self.viewModel.submitActivitySearch(request, center: center)
+      }
+    }
     self.syncSearchResults()
   }
 }
