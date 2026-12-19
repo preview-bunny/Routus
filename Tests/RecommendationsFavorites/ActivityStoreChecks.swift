@@ -5,7 +5,7 @@ extension FavoritesChecks {
   /// 같은 활동을 다시 선택해도 별도로 관리할 실행을 만든다.
   ///
   /// - Returns: 새 실행 ID와 알림 요청 ID를 가진 활동이다.
-  private static func execution() -> ActivityExecution {
+  static func execution() -> ActivityExecution {
     /// 일정의 기준 시각이다.
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     /// 제자리 활동을 가정한 좌표다.

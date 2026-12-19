@@ -10,6 +10,7 @@ xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   Features/RecommendationsFavorites/Activity/*.swift \
   Features/RecommendationsFavorites/Data/SamplePlaceSearchService.swift \
   Features/RecommendationsFavorites/Resources/PlaceCategoryGroup.swift \
+  Features/RecommendationsFavorites/Recommendations/RecommendationDetailViewModel.swift \
   Features/RecommendationsFavorites/Recommendations/QuickSearchConditionsViewModel.swift \
   Features/RecommendationsFavorites/Data/{CoreDataFavoritesStore,FavoritesEditingStore}.swift \
   ../../Tests/RecommendationsFavorites/*.swift -o "$build/checks"

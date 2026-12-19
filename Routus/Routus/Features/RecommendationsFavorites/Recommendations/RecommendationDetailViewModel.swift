@@ -8,28 +8,122 @@ struct RecommendationDetailViewModel {
   /// 현재 장소의 저장 상태를 조회하고 변경하는 저장소다.
   let store: FavoritesEditingStore
 
-  /// 이 상세에 예시 추천을 표시하는지 나타낸다.
-  var showsExample: Bool { self.place.recommendation == nil }
-  /// 실제 응답을 우선하고 수신 전에는 화면에 예시만 표시한다.
-  private var displayRecommendation: Recommendation {
-    self.place.recommendation ?? SamplePlaceSearchService.exampleRecommendation(
-      for: self.place.category
+  /// 현재 탐색의 전체 후보와 일정 판정에 필요한 입력이다.
+  var context: Context?
+
+  /// 지도에서 전달한 순서와 시간 담당 서비스의 판정 결과를 사용한다.
+  struct Context {
+    /// 아직 목록에 펼치지 않은 장소를 포함하는 서버 순서의 후보들이다.
+    let candidates: [Place]
+    /// 1인 지출 상한이며 단위는 원이고 제한이 없으면 nil이다.
+    let budget: Int?
+    /// 해당 장소의 영업 여부를 일정과 대조했는지 나타낸다.
+    let hoursVerified: Bool
+    /// 샘플 전용 화면에서 가정한 도보 시간을 안내한다.
+    var previewNote: String? = nil
+    /// 장소와 출발 시각을 받아 현재 유효한 일정만 반환한다.
+    let schedule: (Place, Date) -> ActivityExecution.Schedule?
+  }
+
+  /// 화면에 표시할 활동명이며 이전 응답에 없으면 빈칸으로 둔다.
+  var title: String { self.place.recommendation?.activityName ?? "" }
+
+  /// 조건 기반 추천에서는 이유를 생략한다.
+  var reason: String {
+    self.place.recommendation?.reason?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+  }
+
+  /// 1인 비용을 무료와 미확인으로 구분한다.
+  var cost: String {
+    guard let price = self.place.recommendation?.estimatedCostKRWPerPerson, price >= 0 else {
+      return "가격 미확인"
+    }
+    return price == 0 ? "무료" : "\(price.formatted())원"
+  }
+
+  /// 비용과 상한이 모두 있을 때만 잔액이나 초과액을 표시한다.
+  var balance: String? {
+    guard let price = self.place.recommendation?.estimatedCostKRWPerPerson,
+      price >= 0, let budget = self.context?.budget else { return nil }
+    if price > budget { return "예산 \((price - budget).formatted())원 초과" }
+    return "남은 예산 \((budget - price).formatted())원"
+  }
+
+  /// 편도와 현장 시간을 합한 뒤 한 번만 분 단위로 올린다.
+  ///
+  /// - Parameter schedule: 현재 시각에 이용 가능한 일정이다.
+  /// - Returns: 예상 시간 내역 또는 기존 응답의 현장 시간이다.
+  func duration(for schedule: ActivityExecution.Schedule?) -> String? {
+    guard let schedule else {
+      return self.place.recommendation?.durationText.map { "현장 " + $0 }
+    }
+    /// 편도 도보와 현장 활동의 합계이며 단위는 초다.
+    let total = schedule.walkingSeconds + schedule.activitySeconds
+    return "약 \(Int(ceil(Double(total) / 60)))분"
+  }
+
+  /// 상세 화면에서 각 시각과 소요 내역을 별도 항목으로 표시한다.
+  struct Timeline {
+    /// 이동과 현장에 필요한 시간을 구분한 문구다.
+    let breakdown: String
+    /// 예상 출발 시각이다.
+    let departure: String
+    /// 예상 도착 시각이다.
+    let arrival: String
+    /// 활동 종료 예정 시각이다.
+    let end: String
+    /// 마감까지 남은 온전한 분을 안내한다.
+    let margin: String
+  }
+
+  /// 서울 시각 기준으로 예상 일정과 여유를 계산한다.
+  ///
+  /// - Parameter schedule: 시간 검증을 통과한 일정이다.
+  /// - Returns: 소요 내역과 세 시각 및 여유 문구다.
+  func timeline(for schedule: ActivityExecution.Schedule) -> Timeline {
+    /// 표시할 편도 도보 시간이며 단위는 분이다.
+    let walk = Int(ceil(Double(schedule.walkingSeconds) / 60))
+    /// 표시할 현장 활동 시간이며 단위는 분이다.
+    let stay = Int(ceil(Double(schedule.activitySeconds) / 60))
+    /// 서울 현지의 시각을 표시하는 형식이다.
+    let clock = DateFormatter()
+    clock.locale = Locale(identifier: "ko_KR")
+    clock.timeZone = TimeZone(identifier: "Asia/Seoul")
+    clock.dateFormat = "HH:mm"
+    /// 편도 도보를 마치는 시각이다.
+    let arrival = schedule.departureAt.addingTimeInterval(Double(schedule.walkingSeconds))
+    /// 마감까지 남은 여유 시간이며 단위는 분이다.
+    let spare = Int(schedule.deadline.timeIntervalSince(schedule.endAt) / 60)
+    return Timeline(
+      breakdown: "도보 \(walk)분 · 활동 \(stay)분",
+      departure: clock.string(from: schedule.departureAt),
+      arrival: clock.string(from: arrival),
+      end: clock.string(from: schedule.endAt),
+      margin: spare > 0 ? "\(spare)분 여유" : "여유 1분 미만"
     )
   }
 
-  /// 추천 활동명으로 표시할 제목이다.
-  var title: String { self.displayRecommendation.activityName }
-  /// AI 이유가 없으면 빈 문자열로 이유 카드를 숨긴다.
-  var reason: String { self.displayRecommendation.reason ?? "" }
-
-  /// 예상 소요 시간을 분 단위로 표시한 문구다.
-  var duration: String? {
-    self.displayRecommendation.durationText
-  }
-
-  /// 예상 비용을 원 단위로 표시한 1인 비용 문구다.
-  var cost: String? {
-    self.displayRecommendation.costText
+  /// 더 저렴한 유효 후보 중 첫 번째 최저가를 선택한다.
+  ///
+  /// - Parameter date: 후보의 유효성을 다시 확인할 시각이다.
+  /// - Returns: 대안 장소와 절약 금액(원)이며 비교할 수 없으면 nil이다.
+  func alternative(at date: Date) -> (place: Place, savings: Int)? {
+    guard let context = self.context,
+      let price = self.place.recommendation?.estimatedCostKRWPerPerson, price > 0
+    else { return nil }
+    /// 같은 가격이면 먼저 나온 장소를 유지한다.
+    var best: Place?
+    /// 현재 비교할 금액이며 단위는 원이다.
+    var lowest = price
+    for candidate in context.candidates {
+      guard candidate.id != self.place.id,
+        let cost = candidate.recommendation?.estimatedCostKRWPerPerson,
+        cost >= 0, cost < lowest, cost <= (context.budget ?? Int.max),
+        context.schedule(candidate, date) != nil else { continue }
+      best = candidate
+      lowest = cost
+    }
+    return best.map { ($0, price - lowest) }
   }
 
   /// 현재 장소가 저장되었는지 식별자로 조회한다.
