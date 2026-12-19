@@ -11,8 +11,15 @@ final class FavoriteToast {
   /// - Parameters:
   ///   - saved: 변경 후 장소가 즐겨찾기에 저장되어 있으면 참.
   ///   - view: 변경을 요청한 화면의 루트 뷰.
-  func show(saved: Bool, in view: UIView) {
+  ///   - feedbackView: 성공 시 진동을 전달할 뷰다. 생략하면 안내만 표시한다.
+  func show(saved: Bool, in view: UIView, feedbackView: UIView? = nil) {
     guard let window = view.window else { return }
+    if let feedbackView {
+      /// 저장은 가볍게, 해제는 부드럽게 구분해 한 번만 진동한다.
+      let feedback = UIImpactFeedbackGenerator(style: saved ? .light : .soft, view: feedbackView)
+      feedback.impactOccurred()
+    }
+
     window.subviews.compactMap { $0 as? Banner }.forEach { $0.removeFromSuperview() }
 
     /// 방금 완료된 동작을 설명하는 문구다.

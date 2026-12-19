@@ -393,7 +393,7 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 저장소에서 상태 전환이 성공하면 하트와 안내를 갱신합니다.
+  /// 즐겨찾기 변경에 성공하면 하트를 갱신하고 진동과 안내를 제공합니다.
   @IBAction private func saveFavorite() {
     /// 즐겨찾기에 저장할 장소입니다.
     guard let place = self.viewModel?.place else { return }
@@ -408,7 +408,7 @@ final class PlaceDetailViewController: UIViewController {
       let isSaved = try onToggleFavorite(place)
       self.viewModel?.isFavorite = isSaved
       self.renderFavorite(isSaved: isSaved)
-      self.favoriteToast.show(saved: isSaved, in: self.view)
+      self.favoriteToast.show(saved: isSaved, in: self.view, feedbackView: self.favoriteButton)
     } catch {
       self.showMessage("즐겨찾기를 변경하지 못했어요. 다시 시도해 주세요.")
     }
