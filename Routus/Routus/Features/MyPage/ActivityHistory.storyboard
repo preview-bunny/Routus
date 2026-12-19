@@ -59,7 +59,17 @@
                             <outlet property="delegate" destination="history" id="delegate"/>
                         </connections>
                     </tableView>
-                    <navigationItem key="navigationItem" title="내 활동 기록" id="navigation"/>
+                    <navigationItem key="navigationItem" title="내 활동 기록" id="navigation">
+                        <label key="titleView" opaque="NO" text="내 활동 기록" textAlignment="center" adjustsFontForContentSizeCategory="YES" id="history-title" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                            <rect key="frame" x="126" y="8" width="150" height="28"/>
+                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                            <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                            <color key="textColor" name="RoutusText"/>
+                            <accessibility key="accessibilityConfiguration">
+                                <accessibilityTraits key="traits" header="YES" staticText="YES"/>
+                            </accessibility>
+                        </label>
+                    </navigationItem>
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="responder" sceneMemberID="firstResponder"/>
             </objects>

@@ -121,6 +121,17 @@
                                             <constraint firstAttribute="trailing" secondItem="favorites-categories" secondAttribute="trailing" constant="17" id="rts-021-id"/>
                                         </constraints>
                                     </view>
+                                    <button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="saved-recommend" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                        <rect key="frame" x="0" y="0" width="390" height="44"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="saved-height"/>
+                                        </constraints>
+                                        <color key="tintColor" name="RoutusTint"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="저장한 곳에서 추천받기"/>
+                                        <connections>
+                                            <action selector="requestSavedPlaces" destination="screen-vc" eventType="touchUpInside" id="saved-action"/>
+                                        </connections>
+                                    </button>
                                     <view opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="favorites-table-area">
                                         <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
                                         <subviews>
@@ -301,6 +312,7 @@
                     <connections>
                         <outlet property="categoryView" destination="favorites-categories" id="rts-057-id"/>
                         <outlet property="deleteButton" destination="favorites-delete" id="rts-062-id"/>
+                        <outlet property="savedButton" destination="saved-recommend" id="saved-output"/>
                         <outlet property="editButton" destination="favorites-edit" id="rts-059-id"/>
                         <outlet property="editingBar" destination="favorites-editing-bar" id="rts-060-id"/>
                         <outlet property="selectionLabel" destination="favorites-count" id="rts-061-id"/>

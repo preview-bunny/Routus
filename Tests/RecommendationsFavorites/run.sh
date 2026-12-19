@@ -8,6 +8,7 @@ xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   Services/URLSessionPlaceSearchService.swift Shared/Extensions/GeoMath.swift Shared/PlaceSearchModels.swift \
   Shared/Models/PlaceModels.swift Shared/Services/ServiceProtocols.swift \
   Features/RecommendationsFavorites/Activity/*.swift \
+  Features/RecommendationsFavorites/Favorites/FavoritesViewModel.swift \
   Features/RecommendationsFavorites/Data/SamplePlaceSearchService.swift \
   Features/RecommendationsFavorites/Resources/PlaceCategoryGroup.swift \
   Features/RecommendationsFavorites/Recommendations/RecommendationDetailViewModel.swift \

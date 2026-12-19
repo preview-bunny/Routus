@@ -23,6 +23,8 @@ final class RecommendationFavoritesPreview: UITabBarController {
   /// 마지막으로 적용한 추천 조건이다.
   private var criteria = RecommendationCriteria()
 
+  /// 조건을 수정하는 동안에만 유지할 저장 장소 범위다.
+  private var savedScope: [String]?
   /// 샘플 검색을 제출한 순간에 정한 마감이다.
   private var previewDeadline: Date?
 
@@ -90,6 +92,30 @@ final class RecommendationFavoritesPreview: UITabBarController {
     /// 즐겨찾기 목록에서 추천 화면과 같은 저장소를 사용한다.
     let favorites = saved.viewControllers[0] as! FavoritesViewController
     favorites.viewModel = FavoritesViewModel(store: screens.store)
+    favorites.preparePreviewDetail = { detail, place in
+      detail.configure(
+        with: place,
+        isFavorite: true,
+        onToggleFavorite: { try screens.store.toggleFavorite($0) },
+        onStartWalkingRoute: { [weak detail] _ in
+          detail?.showRoutusMessage("길찾기는 실제 앱에서 이용할 수 있어요.")
+        }
+      )
+    }
+    favorites.onRequestSavedPlaces = { [weak self, weak saved] ids in
+      guard let self, let saved else { return }
+      /// 저장 당시 조건과 무관하게 새 조건을 받는다.
+      let input = screens.conditions(criteria: RecommendationCriteria()) {
+        [weak self, weak saved] criteria in
+        guard let self else { return }
+        saved?.popToRootViewController(animated: false)
+        self.navigation.popToRootViewController(animated: false)
+        self.selectedIndex = 0
+        self.criteria = criteria
+        self.runSampleSearch(criteria, includedIDs: ids)
+      }
+      saved.pushViewController(input, animated: true)
+    }
     self.navigation.tabBarItem.selectedImage = UIImage(systemName: "map.fill")
     saved.tabBarItem.selectedImage = UIImage(systemName: "heart.fill")
     self.viewControllers?[2].tabBarItem.selectedImage = UIImage(
@@ -119,7 +145,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
             filters: .init()
           )
           /// 초기 즐겨찾기 후보로 조회한 장소들이다.
-          let places = try await sample.search(request).places
+          let places = try await sample.search(request).places.map(Self.sampleActivity)
           /// 최초에 저장할 예시 장소의 식별자다.
           let placeIDs = ["sample-cafe-1", "sample-walk-2", "sample-gallery-1"]
           for id in placeIDs {
@@ -137,35 +163,76 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
   /// 이전 조건을 채운 입력 화면과 제출 동작을 준비한다.
   ///
+  /// - Parameter includedIDs: 저장한 곳에서 조건을 다시 입력할 때 유지할 범위다.
   /// - Returns: 복원할 입력 화면. 화면 생성기가 없으면 nil.
-  private func makeConditions() -> QuickSearchConditionsViewController? {
+  private func makeConditions(includedIDs: [String]?) -> QuickSearchConditionsViewController? {
     self.screens?.conditions(criteria: self.criteria) { [weak self] criteria in
       self?.criteria = criteria
       self?.navigation.popToRootViewController(animated: false)
-      self?.runSampleSearch(criteria)
+      self?.runSampleSearch(criteria, includedIDs: includedIDs)
     }
   }
 
   /// 지도에서 마지막 입력 조건을 다시 연다.
-  private func restoreConditions() {
+  ///
+  /// - Parameter includedIDs: 저장한 곳만 다시 검색할 때의 장소 ID다.
+  private func restoreConditions(includedIDs: [String]? = nil) {
     guard self.navigation.topViewController === self.browse else { return }
     if let sheet = self.resultSheet, self.browse.presentedViewController === sheet {
       guard !sheet.isBeingPresented, !sheet.isBeingDismissed,
         sheet.presentedViewController == nil else { return }
-      sheet.dismiss(animated: true) { [weak self] in self?.restoreConditions() }
+      sheet.dismiss(animated: true) { [weak self] in
+        self?.restoreConditions(includedIDs: includedIDs)
+      }
       return
     }
-    guard let controller = self.makeConditions() else { return }
+    guard let controller = self.makeConditions(includedIDs: includedIDs) else { return }
     self.navigation.pushViewController(controller, animated: true)
   }
 
-  /// 선택한 조건으로 샘플을 검색한 뒤 결과나 오류를 표시한다.
+  /// 샘플에만 누락된 활동 식별자와 유형을 부여한다.
   ///
-  /// - Parameter criteria: 적용할 추천 조건.
-  private func runSampleSearch(_ criteria: RecommendationCriteria) {
-    self.previewDeadline = criteria.time?.maximumSeconds.map {
-      Date().addingTimeInterval(Double($0))
+  /// - Parameter place: 예시 장소다.
+  /// - Returns: 기기 취향 계산을 검수할 수 있는 예시 장소다.
+  private static func sampleActivity(_ place: Place) -> Place {
+    guard var activity = place.recommendation, activity.activityType == nil,
+      let group = PlaceCategoryGroup(category: place.category) else { return place }
+    activity.activityID = "preview-" + place.id
+    switch group {
+    case .cafe, .book: activity.activityType = "rest"
+    case .food: activity.activityType = "food"
+    case .walk: activity.activityType = "walk"
+    case .gallery, .workshop: activity.activityType = "culture"
     }
+    return Place(
+      id: place.id,
+      name: place.name,
+      category: place.category,
+      coordinate: place.coordinate,
+      distanceMeters: place.distanceMeters,
+      details: place.details,
+      recommendation: activity
+    )
+  }
+
+  /// 신규 요청을 구성하고 미리보기 전체 샘플에만 저장 범위를 적용한다.
+  ///
+  /// - Parameters:
+  ///   - criteria: 이번에 제출한 조건이다.
+  ///   - includedIDs: 저장한 곳에서 시작한 경우 전체 저장 장소 ID다.
+  ///   - deadline: 전체 장소로 전환할 때 유지할 최초 마감이다.
+  private func runSampleSearch(
+    _ criteria: RecommendationCriteria,
+    includedIDs: [String]? = nil,
+    deadline: Date? = nil
+  ) {
+    guard let store = self.previewStore,
+      let favorites = self.screens?.store as? CoreDataFavoritesStore,
+      let seconds = criteria.time?.maximumSeconds else { return }
+    /// 재검색에서 사용자가 처음 정한 마감을 연장하지 않는다.
+    let end = deadline ?? Date().addingTimeInterval(Double(seconds))
+    self.savedScope = includedIDs
+    self.previewDeadline = end
     /// 검색이 끝날 때까지 표시하는 안내 창이다.
     let loading = UIAlertController(
       title: "추천을 불러오는 중이에요",
@@ -175,17 +242,25 @@ final class RecommendationFavoritesPreview: UITabBarController {
     self.browse.present(loading, animated: false)
     /// 입력 조건을 적용한 샘플 검색 서비스다.
     let service = SamplePlaceSearchService(criteria: criteria)
-    /// 검색 기준점과 적용할 필터를 담은 요청이다.
-    let request = PlaceSearchRequest.conditions(
-      center: SamplePlaceSearchService.center,
-      keyword: nil,
-      filters: criteria.filters
-    )
     Task { [weak self] in
       do {
-        /// 조건에 맞는 장소를 담은 검색 응답이다.
+        guard let request = try criteria.activityRequest(
+          center: SamplePlaceSearchService.center,
+          deadline: end,
+          includedIDs: includedIDs,
+          store: store,
+          favorites: favorites
+        ) else {
+          loading.dismiss(animated: false) { self?.showSearchMessage("추천 조건을 다시 확인해 주세요") }
+          return
+        }
+        /// 샘플 서비스는 페이지 제한 없이 조건에 맞는 전체 후보를 반환한다.
         let response = try await service.search(request)
-        loading.dismiss(animated: false) { self?.showResults(response.places) }
+        /// 실제 서버에서는 후보 수를 제한하기 전에 포함 범위를 적용한다.
+        let places = response.places.filter { includedIDs?.contains($0.id) ?? true }
+        loading.dismiss(animated: false) {
+          self?.showResults(places.map(Self.sampleActivity), savedOnly: includedIDs != nil)
+        }
       } catch {
         loading.dismiss(animated: false) {
           self?.showSearchMessage("추천 결과를 불러오지 못했어요")
@@ -196,12 +271,14 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
   /// 지도 마커를 갱신하고 추천 결과 시트를 표시한다.
   ///
-  /// - Parameter places: 검색 결과로 표시할 장소 목록.
-  private func showResults(_ places: [Place]) {
+  /// - Parameters:
+  ///   - places: 검색 결과로 표시할 장소 목록이다.
+  ///   - savedOnly: 저장 장소만 요청한 결과인지 나타낸다.
+  private func showResults(_ places: [Place], savedOnly: Bool = false) {
     self.resultSheet = nil
     self.browse.show(places)
     guard !places.isEmpty else {
-      self.showSearchMessage("조건에 맞는 장소가 없어요")
+      self.showSearchMessage("조건에 맞는 장소가 없어요", savedOnly: savedOnly)
       return
     }
     /// 추천 결과 시트를 정의한 스토리보드다.
@@ -212,9 +289,14 @@ final class RecommendationFavoritesPreview: UITabBarController {
     guard let screens = self.screens else { return }
     results.store = screens.store
     results.places = places
-    results.onSelectPlace = { [weak self] place in
-      guard let self, let sheet = self.resultSheet else { return }
-      self.openRecommendation(place, candidates: places, from: sheet)
+    results.onDismissPlace = { [weak self] place, remaining in
+      self?.browse.show(remaining)
+      if remaining.isEmpty { self?.resultSheet = nil }
+      try self?.previewStore?.dismissRecommendation(place)
+    }
+    results.onSelectPlace = { [weak self, weak results] place in
+      guard let self, let results, let sheet = self.resultSheet else { return }
+      self.openRecommendation(place, candidates: results.places, from: sheet)
     }
 
     /// 지도 위에서 결과 목록을 표시할 시트다.
@@ -256,15 +338,23 @@ final class RecommendationFavoritesPreview: UITabBarController {
 
   /// 검색 결과 안내와 조건 복귀 동작을 표시한다.
   ///
-  /// - Parameter title: 화면에 표시할 제목.
-  private func showSearchMessage(_ title: String) {
+  /// - Parameters:
+  ///   - title: 화면에 표시할 제목이다.
+  ///   - savedOnly: 저장 장소 검색에서 전체 범위로 전환할 수 있는지 나타낸다.
+  private func showSearchMessage(_ title: String, savedOnly: Bool = false) {
     /// 조건 입력으로 돌아가는 동작이 있는 안내 창이다.
     let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
     alert.addAction(
       UIAlertAction(title: "조건 다시 보기", style: .default) { [weak self] _ in
-        self?.restoreConditions()
+        self?.restoreConditions(includedIDs: self?.savedScope)
       }
     )
+    if savedOnly {
+      alert.addAction(UIAlertAction(title: "전체 장소에서 찾기", style: .default) { [weak self] _ in
+        guard let self else { return }
+        self.runSampleSearch(self.criteria, deadline: self.previewDeadline)
+      })
+    }
     self.browse.present(alert, animated: true)
   }
 
@@ -316,7 +406,8 @@ final class RecommendationFavoritesPreview: UITabBarController {
       self?.openRecommendation(alternative, candidates: candidates, from: controller)
     }
     if let store = self.previewStore, let context = controller.viewModel?.context {
-      controller.decisionCoordinator = ActivityDecisionCoordinator { [weak self] selected, now, plan in
+      controller.decisionCoordinator = ActivityDecisionCoordinator {
+        [weak self] selected, now, plan in
         /// 미리보기에서만 사용할 활동이며 서버 활동 ID를 대신한다.
         let draft = ActivityExecution(
           executionID: UUID(),
@@ -324,7 +415,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
           activityID: "preview-" + selected.id,
           placeName: selected.name,
           activityName: selected.recommendation?.activityName ?? selected.name,
-          activityType: "preview",
+          activityType: selected.recommendation?.activityType ?? "preview",
           destination: selected.coordinate,
           estimatedCostKRWPerPerson: selected.recommendation?.estimatedCostKRWPerPerson,
           decidedAt: now,

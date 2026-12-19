@@ -14,8 +14,9 @@ bash Tests/ActivityIntegration/run.sh
 ## ③의 저장소와 함께 검사
 
 현재 작업 트리에 ③의 FileActivityStore가 있으면 파일 연동 검사도 실행한다.
-병합 전에는 로컬에 있는 검토한 커밋을 명시한다. 지정한 버전의 저장소 Swift 파일 다섯 개를
-임시 폴더에서 함께 컴파일한다. 해당 커밋이 없으면 검사에 실패한다.
+다른 버전을 검사하려면 로컬에 있는 검토한 커밋을 명시한다. 지정한 버전의 저장소 파일을
+임시 폴더에서 컴파일한다. `ActivityPreferences.swift`가 있는 버전은 취향 계산에 필요한
+즐겨찾기·검색 조건 파일도 같은 커밋에서 가져온다. 해당 커밋이 없으면 검사에 실패한다.
 
 ```bash
 bash Tests/ActivityIntegration/run.sh --store-ref 80e00e0

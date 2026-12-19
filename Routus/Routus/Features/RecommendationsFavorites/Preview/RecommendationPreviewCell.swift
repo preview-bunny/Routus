@@ -16,6 +16,65 @@ final class RecommendationPreviewCell: UITableViewCell {
   /// 하트를 누르면 현재 장소의 저장 상태 변경을 요청한다.
   var onToggleFavorite: (() -> Void)?
 
+  /// 최초 안내 동안 사진과 하트를 함께 이동하는 행이다.
+  @IBOutlet private weak var resultRow: UIStackView!
+  /// 첫 안내에서만 실제 스와이프 동작과 같은 선택지를 노출한다.
+  @IBOutlet private weak var swipeHint: UIButton!
+  /// 셀 재사용 전에 복귀 예약을 취소할 수 있도록 보관한다.
+  private var hintTask: Task<Void, Never>?
+  /// 보조 기술과 안내 버튼에서 같은 장소를 숨긴다.
+  var onHide: (() -> Void)? {
+    didSet {
+      self.titleLabel.accessibilityCustomActions = self.onHide == nil ? nil : [
+        UIAccessibilityCustomAction(name: "관심 없음") { [weak self] _ in
+          guard let hide = self?.onHide else { return false }
+          hide()
+          return true
+        }
+      ]
+    }
+  }
+
+  /// 첫 번째 행을 잠시 밀어 숨김 동작을 보여주고 원래 자리로 돌린다.
+  func showSwipeHint() {
+    self.layoutIfNeeded()
+    /// 버튼 전체가 화면 밖에서 들어오도록 실제 너비로 계산한다.
+    let offset = self.swipeHint.bounds.width + 16
+    guard self.swipeHint.bounds.height <= self.contentView.bounds.height else { return }
+    self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
+    self.swipeHint.isHidden = false
+    UIView.animate(withDuration: 0.32, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+      self.resultRow.transform = CGAffineTransform(translationX: -offset, y: 0)
+      self.swipeHint.transform = .identity
+    }
+    self.hintTask = Task { [weak self] in
+      try? await Task.sleep(for: .milliseconds(1300))
+      guard !Task.isCancelled, let self else { return }
+      UIView.animate(withDuration: 0.3, delay: 0, options: [.allowUserInteraction]) {
+        self.resultRow.transform = .identity
+        self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
+      } completion: { [weak self] finished in
+        if finished { self?.resetSwipeHint() }
+      }
+    }
+  }
+
+  /// 스크롤과 실제 스와이프가 시작되면 안내가 조작을 방해하지 않게 정리한다.
+  func resetSwipeHint() {
+    self.hintTask?.cancel()
+    self.hintTask = nil
+    self.resultRow.layer.removeAllAnimations()
+    self.swipeHint.layer.removeAllAnimations()
+    self.resultRow.transform = .identity
+    self.swipeHint.isHidden = true
+    self.swipeHint.transform = .identity
+  }
+
+  /// 관심 없음 선택을 현재 장소에 연결된 동작으로 전달한다.
+  @IBAction private func hidePlace() {
+    self.onHide?()
+  }
+
   /// 즐겨찾기 변경 요청을 목록에 전달한다.
   ///
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
@@ -44,6 +103,8 @@ final class RecommendationPreviewCell: UITableViewCell {
   /// 기존 사진 요청을 취소하고 기본 이미지를 표시한다.
   override func prepareForReuse() {
     super.prepareForReuse()
+    self.resetSwipeHint()
+    self.onHide = nil
     self.photoTask?.cancel()
     self.photoView.image = PlacePhoto.placeholder
   }

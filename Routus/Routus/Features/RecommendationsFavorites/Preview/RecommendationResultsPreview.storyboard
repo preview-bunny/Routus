@@ -100,8 +100,25 @@
                                                     </subviews>
                                                     <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                 </stackView>
+                                                <button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="swipe-hint">
+                                                    <rect key="frame" x="289" y="12.5" width="88" height="56"/>
+                                                    <constraints>
+                                                        <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="56" id="hint-height"/>
+                                                        <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="88" id="hint-width"/>
+                                                    </constraints>
+                                                    <buttonConfiguration key="configuration" style="filled" image="recommendation-broken-heart" title="관심 없음" imagePlacement="top" imagePadding="3" cornerStyle="medium">
+                                                        <fontDescription key="titleFontDescription" style="UICTFontTextStyleFootnote"/>
+                                                        <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <color key="baseBackgroundColor" white="0.34" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </buttonConfiguration>
+                                                    <connections>
+                                                        <action selector="hidePlace" destination="result-cell" eventType="touchUpInside" id="hide-tap"/>
+                                                    </connections>
+                                                </button>
                                             </subviews>
                                             <constraints>
+                                                <constraint firstAttribute="trailing" secondItem="swipe-hint" secondAttribute="trailing" constant="16" id="hint-edge"/>
+                                                <constraint firstItem="swipe-hint" firstAttribute="centerY" secondItem="result-content" secondAttribute="centerY" id="hint-center"/>
                                                 <constraint firstItem="result-row" firstAttribute="top" secondItem="result-content" secondAttribute="top" constant="8" id="rts-007-id"/>
                                                 <constraint firstItem="result-row" firstAttribute="leading" secondItem="result-content" secondAttribute="leading" constant="18" id="rts-008-id"/>
                                                 <constraint firstAttribute="bottom" secondItem="result-row" secondAttribute="bottom" constant="8" id="rts-009-id"/>
@@ -111,6 +128,8 @@
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <connections>
                                             <outlet property="estimateLabel" destination="result-estimate" id="rts-014-id"/>
+                                            <outlet property="resultRow" destination="result-row" id="row-output"/>
+                                            <outlet property="swipeHint" destination="swipe-hint" id="hint-output"/>
                                             <outlet property="favoriteButton" destination="result-heart" id="heart-out"/>
                                             <outlet property="photoView" destination="result-photo" id="rts-011-id"/>
                                             <outlet property="placeLabel" destination="result-place" id="rts-013-id"/>
@@ -150,6 +169,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="recommendation-broken-heart" width="22" height="22"/>
         <image name="arrow.clockwise" catalog="system" width="107" height="128"/>
         <namedColor name="RoutusCanvas">
             <color red="0.98039215686274506" green="0.96862745098039216" blue="0.92549019607843142" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>

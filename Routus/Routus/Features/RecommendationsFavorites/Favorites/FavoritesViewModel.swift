@@ -8,6 +8,9 @@ struct FavoritesViewModel {
 
   /// 즐겨찾기를 읽고 저장하는 저장소다.
   let store: FavoritesStore
+  /// 카테고리로 좁히기 전 전체 저장 장소를 중복 없이 요청한다.
+  var savedPlaceIDs: [String] { Set(self.favorites.map(\.place.id)).sorted() }
+
   /// 저장소에서 읽은 전체 즐겨찾기다.
   private(set) var favorites: [FavoritePlace] = []
   /// 현재 필터이며 값이 없으면 전체 장소를 표시한다.
