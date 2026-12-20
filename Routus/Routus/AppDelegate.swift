@@ -108,11 +108,14 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
   /// - Parameters:
   ///   - center: 기기 알림 센터다.
   ///   - notification: 지금 전달되는 알림이다.
-  /// - Returns: 유효한 활동인 경우 배너와 소리를 사용한다.
+  /// - Returns: 현재 활동과 개발 빌드의 테스트 알림에 배너와 소리를 사용한다.
   func userNotificationCenter(
     _ center: UNUserNotificationCenter,
     willPresent notification: UNNotification
   ) async -> UNNotificationPresentationOptions {
+    #if DEBUG
+    if notification.request.identifier == DebugReminder.identifier { return [.banner, .sound] }
+    #endif
     guard let active = try? FileActivityStore.shared.get().activeExecution(),
       active.reminder.identifier == notification.request.identifier else { return [] }
     return [.banner, .sound]

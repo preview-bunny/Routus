@@ -24,11 +24,60 @@ extension IntegrationChecks {
     let missing = PlaceShareContent(name: place.name, address: "  ", coordinate: nil)
     self.record(missing.text == place.name, "미확인 위치 생략")
 
+    #if DEBUG
+    try await self.checkReminderMenu()
+    #endif
     try await self.checkPlace(place, store: store)
     try await self.checkSavedPlace(place, store: store)
     try await self.checkRecommendation(self.place(recommended: true), store: store)
     try await self.checkDecision(self.place(recommended: true), store: store)
   }
+
+  #if DEBUG
+  /// 실제 알림 권한 요청 없이 개발 메뉴의 진입과 예약 상태 표시를 확인한다.
+  ///
+  /// - Throws: 화면 전환이나 기기 조회가 제한 시간을 초과하면 실패한다.
+  private func checkReminderMenu() async throws {
+    self.write("마이페이지 · 테스트 메뉴 진입")
+    /// 실제 마이페이지의 설정 목록을 사용한다.
+    let page: MyPageViewController = UIStoryboard(name: "MyPage", bundle: nil)
+      .instantiateViewController(identifier: "MyPageViewController")
+    self.navigation.pushViewController(page, animated: false)
+    try await self.wait { page.viewIfLoaded?.window != nil }
+    self.write("마이페이지 · 테스트 버튼 확인")
+    /// 개발 빌드에 추가된 버튼을 찾는다.
+    let stack = page.value(forKey: "menuStack") as! UIStackView
+    guard let button = stack.arrangedSubviews.last as? UIButton,
+      button.accessibilityIdentifier == "debug.reminder" else {
+      self.record(false, "개발용 알림 테스트 버튼")
+      return
+    }
+    button.sendActions(for: .touchUpInside)
+    self.write("마이페이지 · 알림 메뉴 표시 대기")
+    try await self.wait { page.presentedViewController is UIAlertController }
+    /// 기기 알림 센터에서 읽은 상태와 테스트 선택지다.
+    let menu = page.presentedViewController as! UIAlertController
+    self.write("마이페이지 · 알림 권한 조회 대기")
+    for _ in 0..<100 {
+      if let message = menu.message, message.contains("알림 권한"),
+        message.contains("대기 중인 예약 없음") { break }
+      try await Task.sleep(for: .milliseconds(200))
+    }
+    self.write(menu.message ?? "알림 메뉴 설명 없음")
+    self.record(menu.message?.contains("대기 중인 예약 없음") == true, "빈 테스트 예약 목록")
+    self.record(menu.message?.contains("알림 권한") == true, "개발용 알림 권한 상태 조회")
+    self.record(
+      menu.actions.compactMap(\.title) == [
+        "10초 후 알림", "30초 후 알림", "테스트 예약 취소", "알림 설정 열기", "닫기"
+      ],
+      "개발용 알림 메뉴 연결"
+    )
+    try await self.wait { !menu.isBeingPresented }
+    page.dismiss(animated: false)
+    try await self.wait { page.presentedViewController == nil }
+    self.navigation.popViewController(animated: false)
+  }
+  #endif
 
   /// 소개글 펼침과 사진 재시도를 검증할 장소를 만든다.
   ///

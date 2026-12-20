@@ -64,6 +64,18 @@ extension TestCenter: ActivityNotificationCenter {
   }
 }
 
+#if DEBUG
+/// 테스트가 실제로 등록한 요청에서만 개발용 사본을 만든다.
+extension TestCenter: DebugReminderCenter {
+  /// 시각과 문구가 포함된 대기 요청을 반환한다.
+  ///
+  /// - Returns: 기기 대기열을 대신하는 메모리의 예약 목록이다.
+  func pendingRequests() async -> [UNNotificationRequest] {
+    Array(self.requests.values)
+  }
+}
+#endif
+
 /// 알림 서비스의 공통 계약을 고정한 서울 시각으로 검증한다.
 @main
 private enum Checks {
@@ -115,11 +127,21 @@ private enum Checks {
       self.reminder(.end),
       self.reminder(.end, offset: 120),
       self.reminder(.fiveBefore),
+      self.reminder(.tenBefore),
+      self.reminder(.custom, custom: self.end.addingTimeInterval(-20)),
       self.reminder(.custom, custom: self.end.addingTimeInterval(300))
     ]
-    /// 종료 전, 정각, 이후 본문을 구분한다.
-    var messages = Set<String>()
-    for reminder in reminders {
+    /// 잠금 화면에서 사용자에게 가장 먼저 보이는 제목이다.
+    let titles = [
+      "활동 종료 시간이에요",
+      "활동 종료 시간이에요",
+      "활동 종료 5분 전",
+      "활동 종료 10분 전",
+      "곧 활동이 끝나요",
+      "활동 종료 예정 시간이 지났어요"
+    ]
+    precondition(reminders.count == titles.count)
+    for (index, reminder) in reminders.enumerated() {
       /// 같은 실행에 새 예약을 저장한 결과다.
       let status = await service.schedule(reminder, executionID: self.id)
       precondition(status == .scheduled && center.requests.count == 1)
@@ -132,9 +154,10 @@ private enum Checks {
       }
       precondition(!trigger.repeats && trigger.dateComponents.date == reminder.fireAt)
       precondition(request.content.userInfo["executionID"] as? String == self.id.uuidString)
-      messages.insert(request.content.body)
+      precondition(request.content.title == titles[index])
+      precondition(request.content.body.contains(index == 1 ? "14:42" : "14:40"))
+      precondition(!request.content.body.contains("테스트"))
     }
-    precondition(messages.count == 3)
     /// 알림 해제로 같은 실행의 예약만 제거한다.
     let off = await service.schedule(self.reminder(.off), executionID: self.id)
     precondition(off == .off && center.requests.isEmpty && center.checks == reminders.count)
@@ -204,8 +227,84 @@ private enum Checks {
     precondition(center.requests.isEmpty)
   }
 
+  #if DEBUG
+  /// 실제 활동과 테스트의 교체와 취소가 서로에게 영향을 주지 않는지 확인한다.
+  static func checkDebugReminder() async {
+    /// 활동 예약과 개발용 예약이 공유하는 테스트 대기열이다.
+    let center = TestCenter()
+    /// 활동 알림을 먼저 등록한다.
+    let service = LocalActivityNotificationService(center: center, now: { center.now })
+    _ = await service.schedule(self.reminder(.fiveBefore), executionID: self.id)
+    /// 테스트 전후 동일한 예약이어야 하는 활동 알림이다.
+    let original = center.requests
+    guard original.count == 1, let source = original.values.first?.content else {
+      preconditionFailure("원본 활동 예약 누락")
+    }
+    /// 권한 거부와 실패를 순차적으로 재현한다.
+    let debug = DebugReminder(center: center)
+    /// 실행이 없거나 이전 활동의 예약만 있으면 가짜 알림을 만들지 않는다.
+    let empty = await debug.schedule(seconds: 10, executionID: nil)
+    /// 다른 활동의 실행 번호다.
+    let stale = await debug.schedule(seconds: 10, executionID: UUID())
+    precondition(empty == .off && stale == .off && center.requests == original)
+    center.allowed = false
+    /// 권한 거부 결과다.
+    let denied = await debug.schedule(seconds: 10, executionID: self.id)
+    precondition(denied == .denied && center.requests == original)
+    center.allowed = true
+    center.fails = true
+    /// 센터 등록 실패 결과다.
+    let failed = await debug.schedule(seconds: 30, executionID: self.id)
+    precondition(failed == .failed && center.requests == original)
+    center.fails = false
+    for seconds in [10, 30] {
+      /// 직전 테스트가 있다면 새 시간으로 교체해야 한다.
+      let result = await debug.schedule(seconds: seconds, executionID: self.id)
+      guard let request = center.requests[DebugReminder.identifier],
+        let trigger = request.trigger as? UNTimeIntervalNotificationTrigger else {
+        preconditionFailure("테스트 예약 누락")
+      }
+      precondition(result == .scheduled && center.requests.count == 2)
+      precondition(!trigger.repeats && trigger.timeInterval == Double(seconds))
+      precondition(request.content.userInfo[ActivityReminder.executionIDKey] == nil)
+      precondition(request.content.title == "(개발용) " + source.title)
+      precondition(request.content.body == source.body && request.content.body.contains("14:40"))
+      precondition(request.content.subtitle == source.subtitle)
+      /// 활동 복원 시 테스트 예약은 조회 대상에서 제외한다.
+      let pending = await service.pendingIdentifiers()
+      precondition(pending == Set(original.keys))
+    }
+    debug.cancel()
+    precondition(center.requests == original)
+    /// 앱 업데이트 전 예약처럼 현재 생성 규칙과 다른 문구도 그대로 복사한다.
+    let legacy = UNMutableNotificationContent()
+    legacy.title = "Routus 활동 알림"
+    legacy.body = "활동 종료 예정 시각이에요. 활동을 마쳤는지 확인해 주세요."
+    /// 내용이 바뀐 같은 실행의 새 원본이다.
+    let identifier = ActivityReminder.identifier(for: self.id)
+    center.requests[identifier] = UNNotificationRequest(
+      identifier: identifier,
+      content: legacy,
+      trigger: original[identifier]?.trigger
+    )
+    _ = await debug.schedule(seconds: 10, executionID: self.id)
+    /// 다시 예약한 직후 복제한 알림이다.
+    let copy = center.requests[DebugReminder.identifier]?.content
+    precondition(copy?.title == "(개발용) " + legacy.title && copy?.body == legacy.body)
+    center.remove(identifier)
+    debug.cancel()
+    /// 원본이 이미 전달되거나 취소된 경우다.
+    let missing = await debug.schedule(seconds: 10, executionID: self.id)
+    precondition(missing == .off && center.requests.isEmpty)
+    print("개발용 알림 통과 · 원문 복사, 원본 누락, 권한 거부, 등록 실패, 10초·30초 교체, 활동 예약 보호")
+  }
+  #endif
+
   /// 전체 검사를 실행한다.
   static func main() async {
+    #if DEBUG
+    await self.checkDebugReminder()
+    #endif
     self.checkModes()
     await self.checkRequests()
     await self.checkFailures()
