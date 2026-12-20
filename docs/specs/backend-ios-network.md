@@ -15,7 +15,8 @@
 - [RoutusAPI.baseURL](../../Routus/Routus/Services/URLSessionPlaceSearchService.swift)은 팀이 공유하는 API Gateway의 HTTPS 기본 주소다. 서버를 바꿀 때는 배포 단계까지 포함한 기본 주소만 변경한다. 인증 키나 검색 경로는 넣지 않는다.
 - [AppDependencies](../../Routus/Routus/App/AppDependencies.swift)는 별도 서비스를 주입하지 않으면 `URLSessionPlaceSearchService`를 만든다. 실행 환경 변수와 Info.plist의 주소는 읽지 않는다. 테스트와 미리보기에서는 모의 서비스를 주입할 수 있다.
 - 세 검색 모드는 기본 주소에 `/places/search`를 붙인다. 상세 설명은 같은 서버와 배포 단계의 `/recommendations/detail`을 사용한다. 잘못된 검색 주소는 전송 전에 차단한다.
-- 검색 0건과 서버 오류를 구분하고 카카오 장소 검색으로 전환하지 않는다. 지도 SDK 초기화, 지역 검색과 경로 조회는 기존 설정을 유지한다.
+- 검색 0건과 서버 오류를 구분하고 카카오 장소 검색으로 전환하지 않는다. 지도 SDK 초기화와 경로 조회는 기존 설정을 유지한다.
+- [지역 검색과 좌표 주소 조회](shared-contract.md#지역-검색과-좌표-주소-조회)는 `URLSessionRegionService`가 같은 공통 주소로 전송한다. 서버는 검색어와 좌표를 검증하고 기존 카카오 REST 키로 필요한 API만 호출한다. 앱 연결 전 [두 경로의 배포와 검증](backend-demo.md#지역-검색과-좌표-주소-조회-배포-및-검증)을 완료한다.
 - 저장소 루트에서 `bash Tests/WalkingGuidance/run.sh`를 실행한다. 모의 통신으로 검색 모드별 본문, 기본 서버와 상세 경로, 잘못된 주소, 실패 시 요청 횟수와 재시도 조건을 확인한다.
 
 ## 작업 단위 구현 계획
