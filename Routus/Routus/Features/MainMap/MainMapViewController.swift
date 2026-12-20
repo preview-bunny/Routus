@@ -33,15 +33,20 @@ final class MainMapViewController: UIViewController {
   /// AI 추천과 가까운 곳 카드를 담은 스택이다.
   @IBOutlet private weak var cardsStackView: UIStackView!
 
+  /// 결과 시트를 접은 뒤 같은 목록으로 복귀하는 버튼이다.
+  @IBOutlet private weak var reopenResultsButton: UIButton!
+
   // MARK: Outlets - 검색 상태 안내
 
-  /// 실패한 검색을 다시 시도하는 버튼.
-  /// 검색 상태를 설명하는 문구.
-  /// 검색 중일 때 도는 로딩 표시.
   /// 검색 중, 결과 없음, 실패를 알리는 배너.
   @IBOutlet private weak var statusBannerView: UIView!
+  /// 추천 대기 중 이전 지도로 돌아가는 버튼이다.
+  @IBOutlet private weak var waitCancelButton: UIButton!
+  /// 검색이 진행 중임을 표시한다.
   @IBOutlet private weak var statusSpinner: UIActivityIndicatorView!
+  /// 지도 위에 검색 상태와 대기 안내를 표시한다.
   @IBOutlet private weak var statusLabel: UILabel!
+  /// 실패하거나 도보 평가가 끝나지 않은 요청을 다시 시도한다.
   @IBOutlet private weak var statusRetryButton: UIButton!
 
   /// 0건 안내에서 장소 검색 화면을 여는 버튼이다.
@@ -144,6 +149,7 @@ final class MainMapViewController: UIViewController {
 
     self.mapDisplay.delegate = self
     self.mapDisplay.attach(to: self.mapContainerView)
+    self.mapDisplay.moveCamera(to: self.viewModel.camera, animated: false)
 
     self.viewModel.onChange = { [weak self] in
       self?.render()
@@ -231,12 +237,17 @@ final class MainMapViewController: UIViewController {
     }
   }
 
-  /// 검색창과 시트 사이에 버튼이 들어갈 공간이 없으면 검색창을 가리지 않는다.
+  /// 좁은 화면에서 지도 버튼이 검색창이나 추천 대기 배너를 가리지 않게 한다.
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     guard !self.viewModel.isRouteActive else { return }
-    self.mapControls.isHidden = !self.searchBarView.isHidden
-      && self.mapControls.frame.intersects(self.searchBarView.frame)
+    self.mapControls.isHidden = [self.searchBarView, self.statusBannerView]
+      .compactMap { $0 }
+      .contains { banner in
+        !banner.isHidden && self.mapControls.bounds.intersects(
+          self.mapControls.convert(banner.bounds, from: banner)
+        )
+      }
   }
 
   /// 화면이 사라지기 직전에 진행 중인 동작을 정리한다.
@@ -264,7 +275,10 @@ final class MainMapViewController: UIViewController {
     case let search as PlaceSearchViewController:
       self.coordinator?.preparePlaceSearch(search, selectingRegion: sender as? Bool == true)
     case let conditions as QuickSearchConditionsViewController:
-      self.coordinator?.prepareRecommendationConditions(conditions)
+      self.coordinator?.prepareRecommendationConditions(
+        conditions,
+        editing: sender as? Bool == true
+      )
     case let recommendation as RecommendationDetailViewController:
       guard let place = sender as? Place else { return }
       self.coordinator?.prepareRecommendationDetail(recommendation, place: place)
@@ -302,8 +316,10 @@ final class MainMapViewController: UIViewController {
   // MARK: Actions
 
   /// 스토리보드에서 추천 조건 화면으로 전환한다.
-  func showRecommendationConditions() {
-    self.performSegue(withIdentifier: "ShowRecommendationConditions", sender: nil)
+  ///
+  /// - Parameter editing: 기존 결과의 조건을 편집하는지 나타낸다.
+  func showRecommendationConditions(editing: Bool) {
+    self.performSegue(withIdentifier: "ShowRecommendationConditions", sender: editing)
   }
 
   /// 지도 검색창이나 0건 화면에서 검색 입력을 시작한다.
@@ -317,7 +333,7 @@ final class MainMapViewController: UIViewController {
   ///
   /// - Parameter sender: 추천 조건 버튼.
   @IBAction private func conditionsDidTap(_ sender: UIButton) {
-    self.coordinator?.openRecommendationConditions()
+    self.coordinator?.openRecommendationConditions(editing: sender === self.statusConditionsButton)
   }
 
   /// 현재 위치로 이동하고 탐색 화면에서만 검색 기준도 갱신한다.
@@ -345,6 +361,21 @@ final class MainMapViewController: UIViewController {
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func nearbyDidTap(_ sender: UIButton) {
     self.coordinator?.searchNearby()
+  }
+
+  /// 지도에 남아 있는 마커와 같은 결과 시트를 다시 연다.
+  ///
+  /// - Parameter sender: 접힌 결과 목록을 복원하는 버튼이다.
+  @IBAction private func reopenResultsDidTap(_ sender: UIButton) {
+    guard !self.viewModel.isSheetOpen else { return }
+    self.coordinator?.handleBlankMapTap()
+  }
+
+  /// 추천 대기 중 위치 확인과 요청을 모두 취소한다.
+  ///
+  /// - Parameter sender: 대기 배너의 복귀 버튼이다.
+  @IBAction private func cancelRecommendationDidTap(_ sender: UIButton) {
+    self.coordinator?.cancelRecommendation()
   }
 
   /// 실패한 검색을 같은 입력으로 다시 시도한다.
@@ -537,6 +568,7 @@ final class MainMapViewController: UIViewController {
       self.mapMessageLabel = nil
       self.mapContainerView.subviews.forEach { $0.removeFromSuperview() }
       self.mapDisplay.attach(to: self.mapContainerView)
+    self.mapDisplay.moveCamera(to: self.viewModel.camera, animated: false)
     }
 
     self.fittedRouteKey = "loaded-" + destination.id
@@ -640,6 +672,10 @@ final class MainMapViewController: UIViewController {
       keyword ?? "지금, 어디서 뭐 할까?"
     }
     self.cardsStackView.isHidden = !isChromeVisible || self.viewModel.isResultsSheetVisible
+      || self.viewModel.waitStage != nil
+
+    self.reopenResultsButton.isHidden = !isChromeVisible || self.viewModel.isSheetOpen
+      || self.viewModel.visiblePlaces.isEmpty
 
     /// 하단 카드가 없으면 안전 영역이나 결과 시트를 기준으로 정렬한다.
     let usesBottom = !isRouteActive && self.cardsStackView.isHidden
@@ -660,6 +696,7 @@ final class MainMapViewController: UIViewController {
       return
     }
     self.statusBannerView.isHidden = false
+    self.waitCancelButton.isHidden = true
     self.statusRetryButton.isHidden = true
     self.statusSearchButton.isHidden = true
     self.statusConditionsButton.isHidden = true
@@ -669,6 +706,20 @@ final class MainMapViewController: UIViewController {
     case .loading:
       self.statusSpinner.startAnimating()
       self.statusLabel.text = "검색 중이에요"
+    case let .recommendationWait(stage):
+      self.waitCancelButton.isHidden = false
+      self.waitCancelButton.setTitle(stage == .delayed ? "취소" : "뒤로", for: .normal)
+      switch stage {
+      case .submitted:
+        self.statusLabel.text = self.recommendationScope
+      case .searching:
+        self.statusSpinner.startAnimating()
+        self.statusLabel.text = self.recommendationScope + "\n활동을 찾고 있어요"
+      case .conversion:
+        self.statusLabel.text = self.recommendationScope + "\n하루 30분씩 30일이면 15시간이에요."
+      case .delayed:
+        self.statusLabel.text = self.recommendationScope + "\n추천에 시간이 조금 더 걸려요"
+      }
     case let .empty(mode):
       self.statusSearchButton.isHidden = mode == .conditions
       self.statusConditionsButton.isHidden = mode != .conditions
@@ -682,7 +733,11 @@ final class MainMapViewController: UIViewController {
         self.statusSearchButton.setTitle("장소 검색", for: .normal)
         self.statusLabel.text = "근처에 표시할 장소가 없어요."
       }
+    case .expiredRecommendation:
+      self.statusConditionsButton.isHidden = false
+      self.statusLabel.text = "추천 시간이 지났어요. 남은 시간을 다시 선택해 주세요."
     case .walkingEvaluationIncomplete:
+      self.statusRetryButton.isHidden = false
       self.statusConditionsButton.isHidden = false
       self.statusLabel.text = "확인한 장소 중에는 조건에 맞는 곳이 없어요."
     case let .walkingRouteUnavailable(hasPreviousResults):
@@ -700,6 +755,17 @@ final class MainMapViewController: UIViewController {
       self.lastAnnouncedBanner = banner
       UIAccessibility.post(notification: .announcement, argument: self.statusLabel.text)
     }
+  }
+
+  /// 대기 지도에 현재 요청의 기준 지역과 적용한 시간·예산을 표시한다.
+  private var recommendationScope: String {
+    /// 사용자가 제출한 기존 추천 조건이다.
+    let criteria = self.viewModel.recommendationCriteria
+    /// 선택한 분 단위 조건을 그대로 안내한다.
+    let time = criteria.time.map { "\($0.minutes)분" } ?? "시간 미지정"
+    /// 한 사람이 쓸 수 있는 금액 상한을 표시한다.
+    let budget = criteria.budget.map { "\($0.maximum.formatted())원 이하" } ?? "예산 제한 없음"
+    return [self.viewModel.region?.name ?? "내 위치", time, budget].joined(separator: " · ")
   }
 
   /// 안내 중 헤더 높이를 유지하면서 현재 보행 동작이나 경로 상태를 표시한다.

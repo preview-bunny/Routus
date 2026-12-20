@@ -82,6 +82,17 @@ final class MainMapViewModel {
 
   /// 진행 중인 검색 작업.
   private var searchTask: Task<Void, Never>?
+  /// 추천 대기 안내를 예약한 작업이다.
+  private var waitTask: Task<Void, Never>?
+  /// 추천 제출 후 표시 중인 안내 단계다.
+  private(set) var waitStage: RecommendationWaitStage?
+  /// 분 단위 상한이 있는 추천을 제출할 때 고정한 마감이다.
+  private(set) var recommendationDeadline: Date?
+  /// 마감에 도달하면 표시 중인 지도와 결과 시트를 갱신하는 작업이다.
+  private var deadlineTask: Task<Void, Never>?
+  /// 취소 시 복원할 지도, 추천 입력과 오류 문구다.
+  private var searchReturn: (map: MapBrowsingSnapshot, criteria: RecommendationCriteria,
+                             error: String?)?
   /// 진행 중인 경로 조회 작업.
   private var routeTask: Task<Void, Never>?
   /// 검색 요청을 구분하는 번호. 최신 요청만 반영하는 데 쓴다.
@@ -116,6 +127,8 @@ final class MainMapViewModel {
   /// 진행 중인 검색과 경로 작업을 취소한다.
   deinit {
     self.searchTask?.cancel()
+    self.waitTask?.cancel()
+    self.deadlineTask?.cancel()
     self.routeTask?.cancel()
   }
 
@@ -130,6 +143,7 @@ final class MainMapViewModel {
   var places: [Place] {
     /// 조회에서 받은 전체 장소다.
     let places = self.allPlaces
+    guard !self.hasExpiredRecommendation else { return [] }
     return self.showsRecommendationPages ? self.recommendationPage.places(in: places) : places
   }
 
@@ -234,7 +248,8 @@ final class MainMapViewModel {
 
   /// 지도 마커로 표시할 장소. 길찾기 중에는 일반 결과 마커를 숨긴다.
   var visiblePlaces: [Place] {
-    return self.isRouteActive || self.isResolvingKeyword ? [] : self.places
+    guard !self.isRouteActive, !self.isResolvingKeyword, self.waitStage == nil else { return [] }
+    return self.places
   }
 
   /// 실패 후 이전 검색 결과를 보여주는 중인지 여부.
@@ -273,6 +288,8 @@ final class MainMapViewModel {
     guard !self.isRouteActive else {
       return nil
     }
+    if self.hasExpiredRecommendation { return .expiredRecommendation }
+    if let stage = self.waitStage { return .recommendationWait(stage) }
     if self.isResolvingKeyword { return .loading }
     switch self.searchState {
     case .idle, .results:
@@ -296,7 +313,7 @@ final class MainMapViewModel {
 
   /// 결과 시트를 보여줄지 여부.
   var isResultsSheetVisible: Bool {
-    return !self.isRouteActive && !self.isResolvingKeyword
+    return self.waitStage == nil && !self.isRouteActive && !self.isResolvingKeyword
       && self.isSheetOpen && !self.places.isEmpty
   }
 
@@ -440,11 +457,98 @@ final class MainMapViewModel {
     self.notify()
   }
 
+  /// 현재 추천의 절대 마감이 지났는지 확인한다.
+  private var hasExpiredRecommendation: Bool {
+    self.recommendationDeadline.map { $0 <= Date() } ?? false
+  }
+
+  /// 지도에 적용할 마감을 저장하고 만료 시점의 화면 갱신을 예약한다.
+  ///
+  /// - Parameter deadline: 제출 시각 기준 마감이며 상한 없는 기존 요청은 nil이다.
+  private func setRecommendationDeadline(_ deadline: Date?) {
+    self.deadlineTask?.cancel()
+    self.deadlineTask = nil
+    self.recommendationDeadline = deadline
+    guard let deadline else { return }
+    self.deadlineTask = Task { [weak self] in
+      do {
+        try await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+      } catch {
+        return
+      }
+      guard let self, self.recommendationDeadline == deadline else { return }
+      self.cancelPlaceSearch()
+      self.searchReturn = nil
+      self.searchState = .empty(mode: .conditions)
+      self.lastSuccess = nil
+      self.selectedPlaceID = nil
+      self.isSheetOpen = false
+      self.notify()
+    }
+  }
+
+  /// 제출 시점의 지도를 보관하고 확정된 입력의 마감으로 대기 안내를 예약한다.
+  func beginRecommendationWait(for input: ActivitySearchInput) {
+    self.cancelPlaceSearch()
+    self.restoreAfterCancelledSearch()
+    self.saveSearchReturn()
+    self.setRecommendationDeadline(input.deadline)
+    self.recommendationCriteria = input.criteria
+    self.waitStage = .submitted
+    self.isChromeHidden = false
+    /// 이전 단계가 늦어져도 제출 이후의 절대 경과 시간을 사용한다.
+    let submitted = ContinuousClock.now
+    self.waitTask = Task { [weak self] in
+      /// 제출 후 경과할 초와 표시할 안내 단계다.
+      let stages: [(Int, RecommendationWaitStage)] = [
+        (1, .searching), (3, .conversion), (10, .delayed)
+      ]
+      for (seconds, stage) in stages {
+        do {
+          try await Task.sleep(
+            until: submitted.advanced(by: .seconds(seconds)),
+            clock: .continuous
+          )
+        } catch {
+          return
+        }
+        self?.waitStage = stage
+        self?.notify()
+      }
+    }
+    self.notify()
+  }
+
+  /// 사용자 취소 시 요청과 예약한 안내를 무효화하고 직전 화면을 복원한다.
+  func cancelRecommendationWait() {
+    guard self.waitStage != nil else { return }
+    self.cancelPlaceSearch()
+    self.restoreAfterCancelledSearch()
+    self.notify()
+  }
+
+  /// 다음 검색을 취소했을 때 복원할 현재 화면과 입력을 보관한다.
+  private func saveSearchReturn() {
+    self.searchReturn = (self.makeSnapshot(), self.recommendationCriteria, self.lastErrorMessage)
+  }
+
+  /// 예약된 안내를 해제하고 대기 화면을 닫는다.
+  private func stopWaitDisplay() {
+    self.waitTask?.cancel()
+    self.waitTask = nil
+    self.waitStage = nil
+  }
+
   /// 검색을 시작한다. 이전 검색이 진행 중이면 취소하고 최신 요청만 반영한다.
   ///
   /// - Parameter request: 검색 요청.
   func submitSearch(_ request: PlaceSearchRequest) {
-    self.cancelPlaceSearch()
+    if request.mode != .conditions {
+      self.cancelPlaceSearch()
+      self.restoreAfterCancelledSearch()
+      self.saveSearchReturn()
+      self.setRecommendationDeadline(nil)
+    }
     /// 이번 검색 요청의 번호.
     let generation = self.searchGeneration
 
@@ -479,6 +583,14 @@ final class MainMapViewModel {
 
   /// 취소된 요청의 로딩을 종료하고 직전 결과나 지도 기본 상태를 복원한다.
   private func restoreAfterCancelledSearch() {
+    if let saved = self.searchReturn {
+      self.stopWaitDisplay()
+      self.searchReturn = nil
+      self.restore(saved.map)
+      self.recommendationCriteria = saved.criteria
+      self.lastErrorMessage = saved.error
+      return
+    }
     guard case .loading = self.searchState else { return }
     if let lastSuccess = self.lastSuccess {
       self.lastRequest = lastSuccess.request
@@ -516,7 +628,6 @@ final class MainMapViewModel {
     excludedIDs: [String] = [],
     at date: Date = Date()
   ) {
-    self.recommendationCriteria = input.criteria
     guard let request = input.criteria.activityRequest(
       center: center,
       deadline: input.deadline,
@@ -525,9 +636,13 @@ final class MainMapViewModel {
       at: date,
       preferredTypes: { self.preferredTypes(date) }
     ) else {
+      self.cancelRecommendationWait()
       self.endKeywordLookup()
       self.onActivitySearchExpired?(input.includedIDs)
       return
+    }
+    if self.waitStage == nil || self.searchTask != nil {
+      self.beginRecommendationWait(for: input)
     }
     self.submitSearch(request)
   }
@@ -536,7 +651,16 @@ final class MainMapViewModel {
   ///
   /// - Parameter date: 재시도 시 마감과 취향 동의를 확인할 시각이다.
   func retrySearch(at date: Date = Date()) {
-    guard case let .failed(request, _, _) = self.searchState else { return }
+    let request: PlaceSearchRequest
+    switch self.searchState {
+    case let .failed(failedRequest, _, _):
+      request = failedRequest
+    case .walkingEvaluationIncomplete:
+      guard let previousRequest = self.lastRequest else { return }
+      request = previousRequest
+    default:
+      return
+    }
     if let input = self.currentActivitySearch,
       case let .conditions(center, _, _, preferences) = request {
       self.submitActivitySearch(
@@ -552,18 +676,8 @@ final class MainMapViewModel {
 
   /// 지역 선택을 확정하면 이전 장소 검색과 상세 복귀 상태를 초기화한다.
   func resetPlaceSearch() {
-    self.cancelPlaceSearch()
-    self.isResolvingKeyword = false
-    self.searchState = .idle
-    self.lastRequest = nil
-    self.lastSuccess = nil
-    self.lastErrorMessage = nil
+    self.clearSearchResults()
     self.recommendationCriteria = RecommendationCriteria()
-    self.recommendationPage = RecommendationResultsPage()
-    self.selectedPlaceID = nil
-    self.isSheetOpen = false
-    self.isChromeHidden = false
-    self.resultsScrollOffset = 0
     self.detailEntrySnapshot = nil
     self.pendingCameraTarget = nil
     self.notify()
@@ -571,6 +685,7 @@ final class MainMapViewModel {
 
   /// 이전 장소 검색을 취소하고 뒤늦게 도착하는 응답을 무효화한다.
   private func cancelPlaceSearch() {
+    self.stopWaitDisplay()
     self.searchGeneration += 1
     self.searchTask?.cancel()
     self.searchTask = nil
@@ -619,6 +734,13 @@ final class MainMapViewModel {
     self.notify()
   }
 
+  /// 상세 복귀 시 강조할 장소만 바꾸고 시트의 열림 상태를 보존한다.
+  ///
+  /// - Parameter place: 마커 또는 결과 목록에서 연 장소다.
+  func highlightForDetail(_ place: Place) {
+    self.selectedPlaceID = place.id
+  }
+
   /// 선택된 장소를 해제한다.
   func deselectPlace() {
     guard self.selectedPlaceID != nil else {
@@ -630,9 +752,7 @@ final class MainMapViewModel {
 
   /// 지도 빈 곳을 탭하면 결과 시트를 접거나 복원한다. 결과가 없으면 지도만 보기를 전환한다.
   func handleBlankMapTap() {
-    guard !self.isRouteActive else {
-      return
-    }
+    guard !self.isRouteActive, self.waitStage == nil else { return }
 
     guard !self.places.isEmpty else {
       self.isChromeHidden.toggle()
@@ -746,16 +866,16 @@ final class MainMapViewModel {
     self.recommendationCriteria = RecommendationCriteria()
     self.clearSearchResults()
     self.moveCamera(
-      to: self.userCoordinate ?? MapCamera.defaultCenter,
+      to: self.userCoordinate ?? MapCamera.default.center,
       zoomLevel: MapCamera.defaultZoomLevel
     )
   }
 
   /// 진행 중인 검색과 이전 응답을 무효화하고 마커와 목록을 함께 비운다.
   private func clearSearchResults() {
-    self.searchTask?.cancel()
-    self.searchTask = nil
-    self.searchGeneration += 1
+    self.cancelPlaceSearch()
+    self.searchReturn = nil
+    self.setRecommendationDeadline(nil)
     self.lastRequest = nil
     self.lastErrorMessage = nil
     self.searchState = .idle
@@ -915,6 +1035,8 @@ final class MainMapViewModel {
       return
     }
     self.searchTask = nil
+    self.stopWaitDisplay()
+    self.searchReturn = nil
     self.resultsScrollOffset = 0
     if response.places.isEmpty {
       self.searchState = request.mode == .conditions && response.walkingEvaluationIncomplete
@@ -941,6 +1063,8 @@ final class MainMapViewModel {
       return
     }
     self.searchTask = nil
+    self.stopWaitDisplay()
+    self.searchReturn = nil
     /// 같은 지역에서 직전에 성공한 결과.
     let previous: [Place]?
     if let success = self.lastSuccess, success.request.center == request.center {
@@ -1027,7 +1151,8 @@ final class MainMapViewModel {
       isChromeHidden: self.isChromeHidden,
       selectedPlaceID: self.selectedPlaceID,
       resultsScrollOffset: self.resultsScrollOffset,
-      recommendationPage: self.recommendationPage
+      recommendationPage: self.recommendationPage,
+      recommendationDeadline: self.recommendationDeadline
     )
   }
 
@@ -1049,6 +1174,7 @@ final class MainMapViewModel {
       self.selectedPlaceID = snapshot.selectedPlaceID
       self.resultsScrollOffset = snapshot.resultsScrollOffset
       self.recommendationPage = snapshot.recommendationPage
+      self.setRecommendationDeadline(snapshot.recommendationDeadline)
     }
 
     self.camera = snapshot.camera

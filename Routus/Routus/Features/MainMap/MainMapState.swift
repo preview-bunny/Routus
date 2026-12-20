@@ -6,10 +6,13 @@ import Foundation
 nonisolated struct MapCamera: Equatable, Sendable {
   /// 지도의 기본 확대 수준.
   static let defaultZoomLevel = 16
-  /// 첫 실행에서 위치를 확인하기 전에 보여줄 기본 지역(성수역).
+  /// 도보 미리보기와 기존 경로 조회에 사용하는 기본 기준점이다.
   static let defaultCenter = Coordinate(latitude: 37.5445, longitude: 127.0560)
   /// 위치를 확인하기 전에 쓰는 기본 지도 카메라.
-  static let `default` = MapCamera(center: defaultCenter, zoomLevel: defaultZoomLevel)
+  static let `default` = MapCamera(
+    center: Coordinate(latitude: 37.544628, longitude: 127.055983),
+    zoomLevel: defaultZoomLevel
+  )
 
   /// 카메라가 바라보는 지도 중심 좌표.
   var center: Coordinate
@@ -93,6 +96,8 @@ nonisolated struct MapBrowsingSnapshot: Equatable, Sendable {
   var resultsScrollOffset: Double
   /// 상세 진입 전의 추천 결과 묶음.
   var recommendationPage: RecommendationResultsPage
+  /// 현재 탐색에 고정된 마감 시각이다.
+  var recommendationDeadline: Date?
 }
 
 // MARK: - 화면 표시용 값
@@ -101,6 +106,10 @@ nonisolated struct MapBrowsingSnapshot: Equatable, Sendable {
 nonisolated enum StatusBanner: Equatable, Sendable {
   /// 검색 중임을 알리는 안내.
   case loading
+  /// 추천 제출 후 경과 시간에 따라 지도에 표시하는 안내다.
+  case recommendationWait(RecommendationWaitStage)
+  /// 고정한 마감이 지나 시간을 다시 입력해야 한다.
+  case expiredRecommendation
   /// 검색 결과가 없음을 알리는 안내.
   case empty(mode: PlaceSearchMode)
   /// 도보 평가를 완료한 후보에서 장소를 찾지 못했음을 알리는 안내다.
@@ -109,6 +118,18 @@ nonisolated enum StatusBanner: Equatable, Sendable {
   case walkingRouteUnavailable(hasPreviousResults: Bool)
   /// 검색 실패와 이전 결과 표시 여부를 알리는 안내.
   case failed(message: String, hasPreviousResults: Bool)
+}
+
+/// 추천 응답을 기다리는 동안 지도에 표시할 단계를 나타낸다.
+nonisolated enum RecommendationWaitStage: Equatable, Sendable {
+  /// 제출 즉시 돌아갈 수 있는 단계다.
+  case submitted
+  /// 1초부터 기준과 조건을 표시하는 단계다.
+  case searching
+  /// 3초부터 시간 환산 예시 한 장을 표시하는 단계다.
+  case conversion
+  /// 10초부터 지연 안내와 취소를 강조하는 단계다.
+  case delayed
 }
 
 /// 위치 확인과 화면 전환에 걸린 시간도 최초 입력한 시간에 포함한다.

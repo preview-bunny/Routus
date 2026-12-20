@@ -55,6 +55,8 @@ final class MainMapCoordinator: NSObject {
   private var searchSurface = SearchSurface.map
   /// UIKit이 현재 표시 중인 검색 컨트롤러나 시트다.
   private weak var searchModal: UIViewController?
+  /// 결과 시트가 나타나는 동안 처음 선택한 다음 화면 전환이다.
+  private var afterResultsPresentation: ((MainMapViewController) -> Void)?
   /// 화면 가장자리에 붙는 검색 결과 시트 전환이다.
   private let resultsTransition = BottomSheetTransition()
   /// 지역 선택이나 상세에서 돌아왔을 때 복원할 결과 시트 높이다.
@@ -165,7 +167,7 @@ final class MainMapCoordinator: NSObject {
     else { return }
     switch status {
     case .authorizedWhenInUse, .authorizedAlways:
-      self.refreshCurrentLocation(moveCamera: true, showsErrors: false)
+      self.refreshCurrentLocation(moveCamera: true, showsErrors: true)
     case .denied, .restricted:
       // 처음 요청에서 거부한 경우에도 지도 탐색은 계속할 수 있다.
       guard self.defaults.bool(forKey: Constant.hasSeenLocationIntroKey) else {
@@ -291,6 +293,11 @@ final class MainMapCoordinator: NSObject {
         guard let self, let map, self.visibleMap === map, !self.isPresentingModal else { return }
         next(map)
       }
+    case .transitioning:
+      guard self.searchModal is SearchResultsViewController,
+        self.searchModal?.isBeingPresented == true,
+        self.afterResultsPresentation == nil else { return }
+      self.afterResultsPresentation = next
     default:
       break
     }
@@ -380,17 +387,25 @@ final class MainMapCoordinator: NSObject {
 
   /// 조건을 수정할 때는 현재 탐색의 저장 장소 범위를 유지한다.
   func openRecommendationConditions() {
-    self.showConditions(includedIDs: self.viewModel.currentActivitySearch?.includedIDs)
+    self.openRecommendationConditions(editing: true)
+  }
+
+  /// 메인 진입은 기본 30분을 전달하고 조건 수정은 마지막 입력을 복원한다.
+  ///
+  /// - Parameter editing: 적용했던 조건을 다시 편집하는지 나타낸다.
+  func openRecommendationConditions(editing: Bool) {
+    self.showConditions(
+      includedIDs: editing ? self.viewModel.currentActivitySearch?.includedIDs : nil,
+      editing: editing
+    )
   }
 
   /// 추천 조건을 열기 전에 표시 중인 검색 결과 시트를 닫는다.
-  ///
-  /// - Parameter includedIDs: 저장한 장소만 검색하는 경우의 대상이다.
-  private func showConditions(includedIDs: [String]?) {
+  private func showConditions(includedIDs: [String]?, editing: Bool = true) {
     self.leaveResults { [weak self] map in
       self?.savedScope = includedIDs
       self?.searchSurface = .pushed
-      map.showRecommendationConditions()
+      map.showRecommendationConditions(editing: editing)
     }
   }
 
@@ -416,7 +431,12 @@ final class MainMapCoordinator: NSObject {
       map.present(results, animated: true) { [weak self, weak results] in
         guard let self, let results, self.searchModal === results else { return }
         self.searchSurface = .results
-        self.syncSearchResults()
+        if let next = self.afterResultsPresentation {
+          self.afterResultsPresentation = nil
+          self.leaveResults(then: next)
+        } else {
+          self.syncSearchResults()
+        }
       }
     case .results:
       if self.viewModel.isResultsSheetVisible {
@@ -431,7 +451,9 @@ final class MainMapCoordinator: NSObject {
 
   /// 사용자가 닫기를 누르면 결과는 유지하고 시트의 표시 상태를 내린다.
   func closeSearchResults() {
-    guard self.searchSurface == .results else { return }
+    guard self.searchModal is SearchResultsViewController,
+      self.searchSurface == .results || self.searchModal?.isBeingPresented == true else { return }
+    self.afterResultsPresentation = nil
     self.resultsHeight = .medium
     self.viewModel.closeSheet()
   }
@@ -445,12 +467,19 @@ final class MainMapCoordinator: NSObject {
 
   /// 적용했던 추천 조건과 해당 화면의 제출 동작을 연결한다.
   ///
-  /// - Parameter viewController: 시트 닫기 이후 세그웨이가 여는 추천 조건 화면.
-  func prepareRecommendationConditions(_ viewController: QuickSearchConditionsViewController) {
+  /// - Parameters:
+  ///   - viewController: 시트를 닫은 뒤 열리는 추천 조건 화면이다.
+  ///   - editing: 적용한 추천 조건을 다시 편집하는지 나타낸다.
+  func prepareRecommendationConditions(
+    _ viewController: QuickSearchConditionsViewController,
+    editing: Bool
+  ) {
     self.cancelPendingInput()
-    self.locatingActivity = nil
+    /// 새 탐색은 30분으로 시작하고 결과에서 다시 열면 적용한 조건을 사용한다.
+    let criteria = editing && self.viewModel.recommendationCriteria.time != nil
+      ? self.viewModel.recommendationCriteria : RecommendationCriteria()
     viewController.viewModel = QuickSearchConditionsViewModel(
-      criteria: self.viewModel.recommendationCriteria,
+      criteria: criteria,
       supportsMinutePreferences: true
     )
     viewController.hidesBottomBarWhenPushed = true
@@ -461,6 +490,7 @@ final class MainMapCoordinator: NSObject {
         criteria: criteria,
         includedIDs: self.savedScope
       ) else { return }
+      self.viewModel.beginRecommendationWait(for: input)
       self.resultsHeight = .medium
       self.searchAfterReturn = input
       self.navigationController.popToRootViewController(animated: true)
@@ -542,6 +572,7 @@ final class MainMapCoordinator: NSObject {
     guard self.keywordLookupTask == nil else { return }
     self.leaveResults { [weak self] map in
       self?.searchSurface = .pushed
+      self?.viewModel.highlightForDetail(place)
       if mode == .conditions && place.recommendation != nil {
         map.showRecommendationDetail(for: place)
       } else {
@@ -732,6 +763,8 @@ final class MainMapCoordinator: NSObject {
 
   /// 새 입력에 앞서 이전 검색의 지역 조회와 위치 확인을 정리한다.
   private func cancelPendingInput() {
+    self.locatingActivity = nil
+    self.viewModel.cancelRecommendationWait()
     self.cancelKeywordLookup()
     self.locationTask?.cancel()
     self.locationTask = nil
@@ -981,9 +1014,16 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
+  /// 위치 확인이나 검색 응답을 기다리는 추천을 취소하고 이전 지도로 복귀한다.
+  func cancelRecommendation() {
+    self.cancelPendingInput()
+    self.syncSearchResults()
+  }
+
   /// 위치 확인을 취소하고 이전 지도 결과를 다시 표시한다.
   private func cancelPendingLocationSearch() {
     self.locatingActivity = nil
+    self.viewModel.cancelRecommendationWait()
     self.viewModel.endKeywordLookup()
     self.syncSearchResults()
   }
@@ -1037,7 +1077,6 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     self.searchSurface = .map
     if let request {
       self.locatingActivity = request
-      self.viewModel.beginKeywordLookup()
       self.resolveCenter { [weak self] in
         guard let self, let center = self.viewModel.searchCenter else { return }
         self.locatingActivity = nil
