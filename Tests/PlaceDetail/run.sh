@@ -30,6 +30,11 @@ git ls-files -z -- docs/specs/recommendation-cases.json \
   Routus/Routus/{App,Features,Shared,Services,Resources,Assets.xcassets} \
   Routus/Routus/{AppDelegate.swift,Base.lproj,ko.lproj,Routus.xcdatamodeld} \
   ':!Routus/Routus/Services/Kakao/KakaoAPIKey.swift' | tar -cf - --null -T - | tar -x -C "$build"
+# 커밋 전 통합 검증에서도 화면과 연결된 신규 소스를 포함한다.
+for source in Features/MainMap/ActivityNavigationCoordinator.swift \
+  Features/WalkingDirections/ActivityNavigationModel.swift; do
+  cp "Routus/Routus/$source" "$app/$source"
+done
 cp "$tests"/*.swift "$app/"
 
 # 이미 설치된 의존성이 있으면 같은 버전을 재사용한다.

@@ -3,6 +3,9 @@ import UIKit
 /// 사용자가 결정한 장소와 시각을 스토리보드 설정 시트에 한 번 전달한다.
 @MainActor
 final class ActivityDecisionCoordinator {
+  /// 저장이 끝나면 설정 시트를 닫고 진행 카드로 돌아간다.
+  var onSaved: (() -> Void)?
+
   /// 선택 장소와 결정 시각, 검증한 일정으로 알림 설정을 구성한다.
   typealias Factory = (Place, Date, ActivityExecution.Schedule) throws -> ActivityDecisionViewModel
 
@@ -33,6 +36,7 @@ final class ActivityDecisionCoordinator {
   ///
   /// - Parameter screen: 종료 알림 설정 화면이다.
   func prepare(_ screen: ActivityDecisionViewController) {
+    screen.onSaved = self.onSaved
     screen.viewModel = self.pending
     self.pending = nil
     screen.sheetPresentationController?.prefersGrabberVisible = true

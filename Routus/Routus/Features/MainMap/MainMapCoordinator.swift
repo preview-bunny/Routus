@@ -28,6 +28,9 @@ final class MainMapCoordinator: NSObject {
 
   // MARK: Properties
 
+  /// 실제 저장소가 열릴 때에만 진행 활동을 지도와 연결한다.
+  private(set) var activities: ActivityNavigationCoordinator?
+
   /// 홈 탭으로 전환을 요청하는 동작.
   var onShowHome: (() -> Void)?
 
@@ -107,6 +110,35 @@ final class MainMapCoordinator: NSObject {
     viewController.viewModel = self.viewModel
     viewController.coordinator = self
     viewController.mapDisplay = self.dependencies.makeMapDisplay()
+    if let store = try? FileActivityStore.shared.get() {
+      self.activities = ActivityNavigationCoordinator(
+        map: viewController,
+        model: ActivityNavigationModel(
+          store: store,
+          notifications: LocalActivityNotificationService()
+        )
+      )
+      self.activities?.onRoute = { [weak self] entry in
+        guard let self, self.visibleMap != nil, !self.viewModel.isRouteActive else { return }
+        /// 복원한 실행의 좌표와 실제 위치로 도보 미리보기를 연다.
+        let editor: WalkingDirectionsViewController = UIStoryboard(
+          name: "WalkingDirections",
+          bundle: nil
+        ).instantiateViewController(identifier: "WalkingDirections")
+        self.searchSurface = .pushed
+        self.viewModel.prepareForDetailEntry()
+        self.configureWalkingDirections(editor, entry: entry, map: nil, from: nil)
+        self.navigationController.pushViewController(editor, animated: true)
+      }
+      (UIApplication.shared.delegate as? AppDelegate)?.activityMap = self
+      self.activities?.location = self.dependencies.locationService
+      self.activities?.onFindShorter = { [weak self] in
+        guard let self else { return }
+        self.viewModel.resetPlaceSearch()
+        self.navigationController.popToRootViewController(animated: false)
+        self.openRecommendationConditions(editing: false)
+      }
+    }
 
     self.navigationController.delegate = self
     self.navigationController.setNavigationBarHidden(true, animated: false)
@@ -115,6 +147,27 @@ final class MainMapCoordinator: NSObject {
 
     self.dependencies.locationService.onAuthorizationChange = { [weak self] status in
       self?.locationAuthorizationDidChange(to: status)
+    }
+  }
+
+  /// 종료 전에는 진행 카드를, 종료 후에는 직접 완료 확인을 연다.
+  func openPendingActivity() {
+    guard let app = UIApplication.shared.delegate as? AppDelegate,
+      let id = app.pendingActivityID else { return }
+    guard let active = self.activities?.model.store.activeExecution(),
+      active.executionID == id else {
+      app.pendingActivityID = nil
+      return
+    }
+    guard !self.viewModel.isRouteActive else { return }
+    self.onShowHome?()
+    guard let map = self.visibleMap, !self.isPresentingModal else { return }
+    app.pendingActivityID = nil
+    map.refreshActivity()
+    if active.schedule.endAt <= Date() {
+      self.activities?.showReview(active)
+    } else {
+      self.activities?.showMenu()
     }
   }
 
@@ -642,6 +695,20 @@ final class MainMapCoordinator: NSObject {
     place: Place
   ) {
     viewController.viewModel?.context = self.viewModel.recommendationContext(for: place)
+    if let activities = self.activities, viewController.viewModel?.context != nil {
+      viewController.activityValidator = ActivityRouteValidator(
+        locationService: self.dependencies.locationService,
+        walkingService: self.dependencies.walkingRouteService
+      )
+      viewController.decisionCoordinator = ActivityDecisionCoordinator { place, date, schedule in
+        try activities.model.decision(place: place, at: date, schedule: schedule)
+      }
+      viewController.decisionCoordinator?.onSaved = { [weak self] in
+        guard let self else { return }
+        self.viewModel.resetPlaceSearch()
+        self.navigationController.popToRootViewController(animated: true)
+      }
+    }
     viewController.onOpenAlternative = { [weak self, weak viewController] alternative in
       guard let self, let viewController,
         self.navigationController.topViewController === viewController,
@@ -909,6 +976,7 @@ final class MainMapCoordinator: NSObject {
   ) {
     /// 길안내를 열었던 탭의 내비게이션이다.
     let navigation = source ?? self.navigationController
+    viewController.activities = self.activities
     viewController.initialOrigin = entry.origin
     viewController.configure(
       dependencies: self.dependencies,

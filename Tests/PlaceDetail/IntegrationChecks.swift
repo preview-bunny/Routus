@@ -27,6 +27,7 @@ extension IntegrationChecks {
     try await self.checkPlace(place, store: store)
     try await self.checkSavedPlace(place, store: store)
     try await self.checkRecommendation(self.place(recommended: true), store: store)
+    try await self.checkDecision(self.place(recommended: true), store: store)
   }
 
   /// 소개글 펼침과 사진 재시도를 검증할 장소를 만든다.
@@ -50,12 +51,152 @@ extension IntegrationChecks {
         priceKRWPerPerson: 0
       ),
       recommendation: recommended ? Recommendation(
+        activityID: "test-art",
+        activityType: "art",
         activityName: "그림 감상",
         reason: "실내 전시",
+        walkingDurationSeconds: 300,
         estimatedDurationSeconds: 1800,
-        estimatedCostKRWPerPerson: 0
+        totalDurationSeconds: 2100,
+        estimatedCostKRWPerPerson: 0,
+        hoursVerified: false,
+        latestArrivalAt: Date().addingTimeInterval(1200)
       ) : nil
     )
+  }
+
+  /// 추천 상세에서 실제 버튼으로 설정 화면을 열고 취소와 저장을 분리한다.
+  ///
+  /// - Parameters:
+  ///   - place: 예상 도보 5분인 추천 장소다.
+  ///   - store: 시뮬레이터의 즐겨찾기 저장소다.
+  /// - Throws: 화면 전환 제한 시간이나 저장 오류를 전달한다.
+  private func checkDecision(_ place: Place, store: CoreDataFavoritesStore) async throws {
+    /// 알림 끄기를 선택하므로 시스템 권한 요청은 발생하지 않는다.
+    let model = ActivityNavigationModel(
+      store: try FileActivityStore.shared.get(),
+      notifications: LocalActivityNotificationService()
+    )
+    /// 실제 추천 상세와 알림 설정 스토리보드를 연결한다.
+    let screen: RecommendationDetailViewController = UIStoryboard(
+      name: "RecommendationDetail",
+      bundle: nil
+    ).instantiateViewController(identifier: "RecommendationDetail")
+    screen.makeMapDisplay = { DetailMap() }
+    screen.viewModel = RecommendationDetailViewModel(place: place, store: store)
+    screen.viewModel?.context = .init(candidates: [place], budget: nil, hoursVerified: false) {
+      item, date in
+      .init(
+        origin: item.coordinate,
+        isEstimated: true,
+        departureAt: date,
+        walkingSeconds: 300,
+        activitySeconds: 1800,
+        earliestArrivalAt: nil,
+        latestArrivalAt: date.addingTimeInterval(1200),
+        endAt: date.addingTimeInterval(2100),
+        deadline: date.addingTimeInterval(3600)
+      )
+    }
+    screen.activityValidator = .init(
+      locationService: DecisionLocation(),
+      walkingService: DecisionRoute()
+    )
+    screen.decisionCoordinator = ActivityDecisionCoordinator { item, date, plan in
+      try model.decision(place: item, at: date, schedule: plan)
+    }
+    self.navigation.pushViewController(screen, animated: false)
+    try await self.wait { screen.viewIfLoaded?.window != nil }
+    /// 활동이 있는 추천에서만 보여야 하는 버튼이다.
+    let button = screen.value(forKey: "decisionButton") as! UIButton
+    self.record(!button.isHidden && button.isEnabled, "활동 결정 버튼 노출")
+    for save in [false, true] {
+      button.sendActions(for: .touchUpInside)
+      try await self.wait {
+        screen.presentedViewController is ActivityDecisionViewController
+          && screen.presentedViewController?.isBeingPresented == false
+      }
+      /// 실제 화면 전환으로 생성된 알림 시트다.
+      let sheet = screen.presentedViewController as! ActivityDecisionViewController
+      self.record(sheet.viewModel?.draft.schedule.walkingSeconds == 420, "실제 경로 7분 반영")
+      if save {
+        /// 권한 요청 없이 저장할 수 있는 끄기 선택지다.
+        let choices = sheet.value(forKey: "buttons") as! [UIButton]
+        choices.first { $0.tag == ReminderChoice.allCases.firstIndex(of: .off) }?
+          .sendActions(for: .touchUpInside)
+      }
+      /// 첫 진입에서는 취소하고 다음 진입에서는 저장한다.
+      let action = sheet.value(forKey: save ? "saveButton" : "cancelButton") as! UIButton
+      action.sendActions(for: .touchUpInside)
+      try await self.wait { screen.presentedViewController == nil }
+      self.record(
+        model.store.activeExecution()?.reminder.status == (save ? "off" : nil),
+        save ? "알림 끄기로 저장" : "결정 취소 시 미저장"
+      )
+    }
+    self.close(screen)
+    try await self.wait { screen.viewIfLoaded?.window == nil }
+    try await self.checkProgressCard(place: place)
+  }
+
+  /// 저장된 활동이 지도와 도보 안내 전환에서 유지되는지 확인한다.
+  ///
+  /// - Parameter place: 저장한 활동 장소다.
+  /// - Throws: 지도 연결 또는 알림 복원 오류를 전달한다.
+  private func checkProgressCard(place: Place) async throws {
+    /// 홈 화면과 동일한 스토리보드를 사용한다.
+    let map: MainMapViewController = UIStoryboard(name: "MainMap", bundle: nil)
+      .instantiateViewController(identifier: "MainMapViewController")
+    /// 지도 SDK와 위치 센서를 사용하지 않는 홈 환경이다.
+    let coordinator = MainMapCoordinator(
+      navigationController: self.navigation,
+      dependencies: AppDependencies(
+        walkingRouteService: DecisionRoute(),
+        locationService: DecisionLocation(),
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    coordinator.start(with: map)
+    self.navigation.setViewControllers([map], animated: false)
+    try await self.wait { map.viewIfLoaded?.window != nil }
+    guard let active = coordinator.activities?.model.store.activeExecution(),
+      let app = UIApplication.shared.delegate as? AppDelegate else {
+      self.record(false, "저장한 활동 복원")
+      return
+    }
+    /// 진행 카드는 조작 가능한 크기와 접근성 설명을 제공한다.
+    let card = map.value(forKey: "activityCard") as! UIButton
+    for style in [UIUserInterfaceStyle.light, .dark] {
+      map.overrideUserInterfaceStyle = style
+      map.view.layoutIfNeeded()
+      self.record(
+        self.tappable(card, in: map.view) && card.accessibilityLabel?.contains("알림 꺼짐") == true,
+        "진행 카드 터치 및 알림 상태 읽기 · " + (style == .dark ? "다크" : "라이트")
+      )
+    }
+    app.pendingActivityID = UUID()
+    coordinator.openPendingActivity()
+    self.record(app.pendingActivityID == nil && map.presentedViewController == nil, "이전 알림 무시")
+    /// 진행 화면의 경로는 새로 요청하지 않고 같은 미리보기를 사용한다.
+    let route = try await DecisionRoute().route(
+      from: active.schedule.origin,
+      to: place.coordinate
+    )
+    map.viewModel.beginWalkingRoute(
+      origin: active.schedule.origin,
+      destination: place,
+      preview: route
+    )
+    self.record(card.isHidden, "도보 안내 중 진행 카드 숨김")
+    map.viewModel.endWalkingRoute()
+    self.record(
+      !card.isHidden && coordinator.activities?.model.store.activeExecution() == active,
+      "안내 종료 후 활동과 알림 유지"
+    )
+    app.pendingActivityID = active.executionID
+    coordinator.openPendingActivity()
+    self.record(map.presentedViewController is UIAlertController, "현재 활동 알림 진입")
+    map.dismiss(animated: false)
   }
 
   /// 일반 상세에서 지도와 사진을 동시에 재시도한 뒤 닫는다.

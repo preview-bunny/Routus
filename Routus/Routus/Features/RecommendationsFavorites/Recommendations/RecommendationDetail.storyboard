@@ -497,7 +497,7 @@
                                             <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         </buttonConfiguration>
                                         <connections>
-                                            <segue destination="decision-reference" kind="presentation" identifier="SetActivityReminder" modalPresentationStyle="pageSheet" id="visit-decide-segue"/>
+                                            <action selector="decideActivity" destination="screen-vc" eventType="touchUpInside" id="visit-decide-action"/>
                                         </connections>
                                     </button>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="walking-button" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
@@ -595,6 +595,7 @@
                         <outlet property="hoursRow" destination="recommendation-row-hours" id="recommendation-row-hours-out"/>
                         <outlet property="noticeLabel" destination="visit-note" id="visit-note-out"/>
                         <outlet property="alternativeButton" destination="visit-other" id="visit-other-out"/>
+                        <segue destination="decision-reference" kind="presentation" identifier="SetActivityReminder" modalPresentationStyle="pageSheet" id="visit-decide-segue"/>
                         <outlet property="decisionButton" destination="visit-decide" id="visit-decide-out"/>
                         <outlet property="priceRow" destination="recommendation-row-price" id="recommendation-row-price-out"/>
                         <outlet property="activityLabel" destination="activity-label" id="rts-115-id"/>

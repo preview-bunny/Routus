@@ -63,6 +63,20 @@ final class WalkingDirectionsViewModel {
     return address.flatMap { $0.isEmpty ? nil : $0 } ?? self.destination?.name ?? ""
   }
 
+  /// 미리보기와 출발 좌표가 다르면 안내 전에 새 도보 경로를 확보한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 실제 기기 위치다.
+  ///   - destination: 저장된 활동의 도착 좌표다.
+  /// - Returns: 시간 판정과 지도에 함께 사용할 경로다.
+  /// - Throws: 경로 요청이 실패하면 서비스 오류를 전달한다.
+  func activityRoute(
+    from origin: Coordinate,
+    to destination: Coordinate
+  ) async throws -> WalkingRoute {
+    try await self.walkingService.route(from: origin, to: destination)
+  }
+
   /// 현재 선택한 이동 수단의 경로만 요청한다.
   var routeService: RouteOptionsService {
     switch self.preview.mode {
