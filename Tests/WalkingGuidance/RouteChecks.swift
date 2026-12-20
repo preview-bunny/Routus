@@ -11,30 +11,62 @@ extension Checks {
   /// 출발지와 경도도 달라 좌표를 바꿔 전달하는 오류를 구별할 수 있는 도착지다.
   static let responseEnd = Coordinate(latitude: 37.002, longitude: 127.003)
 
-  /// 가상 응답을 실제 서비스에 전달해 경로를 읽는다.
+  /// 백엔드와 공유하는 정상 응답을 읽는다.
   ///
-  /// - Parameter json: 가상 서버가 돌려줄 응답이다.
-  /// - Returns: 앱이 해석한 도보 경로다.
-  /// - Throws: 조회 요청이나 응답을 처리할 수 없을 때 실패한다.
-  static func decode(_ json: String) async throws -> WalkingRoute {
-    /// 실제 통신을 대체한 도보 서비스다.
-    let service = KakaoWalkingRouteService(client: KakaoHTTPClient(body: Data(json.utf8)))
-    return try await service.route(from: self.start, to: self.responseEnd)
+  /// - Returns: 경로 응답 JSON이다.
+  /// - Throws: 예시 파일을 읽지 못하면 발생한다.
+  static func routeSample() throws -> String {
+    return try String(
+      contentsOfFile: "../../Tests/WalkingGuidance/walking-route.json",
+      encoding: .utf8
+    )
   }
 
-  /// 중복 경계와 불완전한 좌표를 포함한 구간을 합친다.
+  /// AWS 경로 요청을 가로채 입력값과 이동 수단을 확인한다.
   ///
-  /// - Throws: 좌표, 안내 순번, 거리 또는 시간이 다르면 실패한다.
+  /// - Parameters:
+  ///   - json: 서버 응답 예시다.
+  ///   - mode: 조회할 이동 수단이다.
+  ///   - status: 서버가 반환하는 상태 코드다.
+  /// - Returns: 앱에서 읽은 경로다.
+  /// - Throws: 요청 형식이 다르거나 응답을 처리할 수 없으면 발생한다.
+  static func decode(
+    _ json: String,
+    mode: URLSessionRouteService.Mode = .walking,
+    status: Int = 200
+  ) async throws -> WalkingRoute {
+    /// 외부 통신을 차단하는 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    ActivitySearchStub.exchange.withLock { $0 = .init(status: status, data: Data(json.utf8)) }
+    /// 실제 앱에서 사용할 경로 서비스다.
+    let service = URLSessionRouteService(mode: mode, session: session)
+    /// 지도에 전달할 경로다.
+    let route = try await service.route(from: self.start, to: self.responseEnd)
+    /// 전송한 요청과 본문이다.
+    let sent = ActivitySearchStub.exchange.withLock { $0 }
+    guard let request = sent.request, let data = sent.body,
+      let body = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+      throw Failure(description: "경로 요청 누락")
+    }
+    try check(sent.count == 1 && request.httpMethod == "POST", "단일 요청")
+    try check(request.url == RoutusAPI.baseURL?.appendingPathComponent("routes/search"), "AWS")
+    try check(request.value(forHTTPHeaderField: "Authorization") == nil, "인증 헤더")
+    try check(body.count == 3 && body["mode"] as? String == mode.rawValue, "이동 수단")
+    try check(body["origin"] as? [String: Double] == ["latitude": 37, "longitude": 127], "출발")
+    try check(
+      body["destination"] as? [String: Double] == ["latitude": 37.002, "longitude": 127.003],
+      "도착"
+    )
+    return route
+  }
+
+  /// 도보 경로의 좌표와 안내 순번을 확인한다.
+  ///
+  /// - Throws: 거리, 시간 또는 경로가 다르면 실패한다.
   static func checkResponse() async throws {
-    /// 두 구간으로 나뉜 가상 도보 응답이다.
-    let result = try await self.decode("""
-      {"status":"OK","route":{
-        "properties":{"totalDistance":240,"totalTime":180},
-        "legs":[{"steps":[{"path":{"points":[[127,37],[127,37.001]]}}]},
-                {"steps":[{"path":{"points":[[],[127,37.001],[127.003,37.002]]},
-                          "properties":{"guidance":"직진"}}]}]
-      }}
-      """)
+    /// 서버가 구간 경계를 합친 도보 경로다.
+    let result = try await self.decode(self.routeSample())
     /// 두 구간이 만나는 좌표다.
     let mid = Coordinate(latitude: 37.001, longitude: 127)
     try check(result.coordinates == [self.start, mid, self.responseEnd], "경위도 또는 중복 경계")
@@ -46,42 +78,100 @@ extension Checks {
   ///
   /// - Throws: 자전거 경로 요청이나 응답 변환이 잘못되면 실패한다.
   static func checkBicycleResponse() async throws {
-    /// 자전거 서비스가 반환하는 두 지점 간 이동 정보다.
-    let json = """
-      {"status":"OK","route":{
-        "properties":{"totalDistance":550,"totalTime":120},
-        "legs":[{"steps":[{"path":{"points":[[127,37],[127.003,37.002]]}}]}]
-      }}
-      """
-    /// 도보 요청과 혼동하면 실패하는 모의 클라이언트다.
-    let client = KakaoHTTPClient(body: Data(json.utf8), expectedPath: "/v2/routing/bicycle")
-    /// 자전거 전용 경로 조회 서비스다.
-    let service = KakaoWalkingRouteService(client: client, mode: .bicycle)
-    /// 지도에 그릴 자전거 미리보기다.
-    let route = try await service.route(from: self.start, to: self.responseEnd)
-    try check(route.coordinates == [self.start, self.responseEnd], "자전거 좌표 순서")
-    try check(route.distanceMeters == 550 && route.expectedTravelTimeSeconds == 120, "자전거 단위")
+    /// 같은 경로의 자전거 응답이다.
+    let json = try self.routeSample().replacingOccurrences(of: "walking", with: "bicycle")
+    /// 자전거 전용 서비스에서 읽은 경로다.
+    let route = try await self.decode(json, mode: .bicycle)
+    try check(route.coordinates.last == self.responseEnd, "자전거 좌표 순서")
+    try check(route.distanceMeters == 240 && route.expectedTravelTimeSeconds == 180, "자전거 단위")
   }
 
-  /// 실패 코드와 좌표 부족을 구분한다.
+  /// 서버의 실패 코드가 기존 안내에 대응하는지 확인한다.
   ///
   /// - Throws: 잘못된 응답을 허용하거나 오류 종류가 다르면 실패한다.
   static func checkInvalid() async throws {
-    /// 실패 응답별 기대 오류다.
-    let invalid: [(String, ServiceError)] = [
-      (#"{"status":"TOO_FAR_AWAY"}"#, .routeTooFar),
-      (#"{"status":"ERROR"}"#, .noRoute),
-      ("{}", .noRoute),
-      (#"{"route":{"legs":[{"steps":[{"path":{"points":[[127],[127,37]]}}]}]}}"#, .noRoute)
+    /// 서버 오류별 기존 앱의 오류 유형이다.
+    let cases: [(Int, String, ServiceError)] = [
+      (422, "route_too_far", .routeTooFar), (422, "no_route", .noRoute),
+      (429, "rate_limited", .rateLimited), (503, "service_disabled", .serviceDisabled),
+      (503, "unauthorized", .unauthorized), (502, "route_unavailable", .server(statusCode: 502))
     ]
-    for (json, expected) in invalid {
+    for (status, code, expected) in cases {
       do {
-        _ = try await self.decode(json)
-        throw Failure(description: "잘못된 경로 수락: \(json)")
+        _ = try await self.decode(#"{"error":{"code":"\#(code)"}}"#, status: status)
+        throw Failure(description: "오류 무시")
       } catch let error as ServiceError {
-        try check(error == expected, "기대 \(expected), 실제 \(error)")
+        try check(error == expected, "오류 변환")
       }
     }
+  }
+
+  /// 잘못된 좌표와 안내 순번 또는 이동 수단을 차단한다.
+  ///
+  /// - Throws: 잘못된 경로를 허용하면 실패한다.
+  static func checkRoutePayload() async throws {
+    /// 일부 필드를 바꿔 검사할 경로다.
+    let sample = try self.routeSample()
+    for (key, value) in [("walking", "bicycle"), ("127.003", "181"), ("240", "-1"),
+      (#"Index": 1"#, #"Index": 3"#), ("[127, 37]", "[127]")] {
+      do {
+        _ = try await self.decode(sample.replacingOccurrences(of: key, with: value))
+        throw Failure(description: "잘못된 경로 수락")
+      } catch ServiceError.decoding {}
+    }
+  }
+
+  /// 잘못된 입력은 요청 전에 거른다.
+  ///
+  /// - Throws: 잘못된 요청이 전송되면 실패한다.
+  static func checkRouteInput() async throws {
+    /// 모의 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    ActivitySearchStub.exchange.withLock { $0 = .init() }
+    /// 잘못된 좌표를 받을 서비스다.
+    let service = URLSessionRouteService(session: session)
+    for point in [self.start, Coordinate(latitude: 91, longitude: 0)] {
+      do {
+        _ = try await service.route(from: self.start, to: point)
+        throw Failure(description: "잘못된 출발지와 목적지 허용")
+      } catch ServiceError.noRoute {}
+    }
+    try check(ActivitySearchStub.exchange.withLock { $0.count } == 0, "잘못된 요청 전송")
+  }
+
+  /// 길찾기를 닫으면 보류 중인 응답도 취소한다.
+  ///
+  /// - Throws: 취소가 전파되지 않으면 실패한다.
+  static func checkRouteCancellation() async throws {
+    /// 테스트용 전송 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 응답을 보류할 서비스다.
+    let service = URLSessionRouteService(session: session)
+    /// 요청 도착을 알리는 신호다.
+    let (events, signal) = AsyncStream<Void>.makeStream()
+    ActivitySearchStub.exchange.withLock { $0 = .init(pending: signal) }
+    /// 전송 시작까지 기다리는 시간을 제한한다.
+    let timeout = Task {
+      try await Task.sleep(for: .seconds(3))
+      signal.finish()
+    }
+    /// 진행 중인 길찾기이다.
+    let task = Task { try await service.route(from: self.start, to: self.responseEnd) }
+    defer {
+      task.cancel()
+      timeout.cancel()
+      signal.finish()
+    }
+    /// 전송 시작을 기다리는 반복자다.
+    var iterator = events.makeAsyncIterator()
+    guard await iterator.next() != nil else { throw Failure(description: "전송 시간 초과") }
+    task.cancel()
+    do {
+      _ = try await task.value
+      throw Failure(description: "취소 누락")
+    } catch is CancellationError {}
   }
 
   /// 비동기 작업의 상태 변화를 제한 시간 내에 확인한다.

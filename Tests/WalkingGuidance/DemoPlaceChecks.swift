@@ -65,7 +65,7 @@ extension Checks {
         /// 요청 정보와 경로 원본이다.
         let sample = try JSONDecoder().decode(Sample.self, from: Data(contentsOf: url))
         try check(sample.place == place, "장소 순번 불일치 \(place.name)")
-        preview = try KakaoWalkingRouteService.walkingRoute(from: sample.response)
+        preview = try RecordedWalkingRoute.walkingRoute(from: sample.response)
         points = preview.coordinates
         if let output = ProcessInfo.processInfo.environment["ROUTUS_REPLAY_OUTPUT"] {
           try self.replayWalk(

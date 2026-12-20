@@ -15,12 +15,12 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Shared/Extensions/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
   Shared/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
   Shared/Services/ServiceProtocols.swift Services/URLSessionPlaceSearchService.swift \
-  Services/RoutusAPIClient.swift \
+  Services/RoutusAPIClient.swift Services/URLSessionRouteService.swift \
   Services/URLSessionRegionService.swift Services/URLSessionRecommendationDetailService.swift \
   Services/RecommendationDetailCache.swift \
   Services/RecommendationDetailBinding.swift Services/RecommendationDetailSession.swift \
   Services/Location/WalkingLocationTracker.swift \
-  Services/Kakao/{KakaoWalkingRouteService,KakaoDrivingRouteService}.swift \
+  Services/Kakao/KakaoDrivingRouteService.swift \
   Services/Kakao/KakaoTransitRouteService.swift \
   Features/MainMap/WalkingRoutePreview.swift Shared/Extensions/PlaceFormatters.swift \
   Features/WalkingDirections/RouteDirection+Presentation.swift \
