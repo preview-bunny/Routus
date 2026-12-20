@@ -85,10 +85,8 @@ nonisolated struct KakaoHTTPClient {
   ) async throws -> T {
     /// 항목 순서와 무관하게 비교할 요청 값이다.
     let items = queryItems.map { "\($0.name)=\($0.value ?? "")" }
-    /// 자동차는 두 좌표를 각각 경도와 위도가 담긴 한 항목으로 전송한다.
-    let expected = self.expectedPath == "/v1/directions"
-      ? ["destination=127.003,37.002", "origin=127.0,37.0", "summary=false"]
-      : ["end_x=127.003", "end_y=37.002", "start_x=127.0", "start_y=37.0"]
+    /// 대중교통 요청의 좌표를 확인한다.
+    let expected = ["end_x=127.003", "end_y=37.002", "start_x=127.0", "start_y=37.0"]
     guard path == self.expectedPath, items.sorted() == expected else {
       throw Failure(description: "조회 경로나 출발·도착 경위도가 다릅니다.")
     }

@@ -22,7 +22,7 @@ nonisolated struct KakaoHTTPClient: Sendable {
 
   // MARK: Request
 
-  /// 자동차 경로에만 카카오모빌리티 서버를 사용하고 나머지는 카카오맵으로 보낸다.
+  /// 카카오맵 REST API 요청에 검색 조건과 인증 헤더를 설정한다.
   ///
   /// - Parameters:
   ///   - path: 호출할 API 경로다.
@@ -34,9 +34,7 @@ nonisolated struct KakaoHTTPClient: Sendable {
     queryItems: [URLQueryItem],
     apiKey: String
   ) -> URLRequest? {
-    /// 서버 주소는 앱이 지원하는 두 호스트로 제한한다.
-    let base = path == "/v1/directions" ? "https://apis-navi.kakaomobility.com" : self.baseURL
-    guard path.hasPrefix("/"), var components = URLComponents(string: base + path) else {
+    guard path.hasPrefix("/"), var components = URLComponents(string: self.baseURL + path) else {
       return nil
     }
     components.queryItems = queryItems.isEmpty ? nil : queryItems

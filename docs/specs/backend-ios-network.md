@@ -15,10 +15,11 @@
 - [RoutusAPI.baseURL](../../Routus/Routus/Services/URLSessionPlaceSearchService.swift)은 팀이 공유하는 API Gateway의 HTTPS 기본 주소다. 서버를 바꿀 때는 배포 단계까지 포함한 기본 주소만 변경한다. 인증 키나 검색 경로는 넣지 않는다.
 - [AppDependencies](../../Routus/Routus/App/AppDependencies.swift)는 별도 서비스를 주입하지 않으면 `URLSessionPlaceSearchService`를 만든다. 실행 환경 변수와 Info.plist의 주소는 읽지 않는다. 테스트와 미리보기에서는 모의 서비스를 주입할 수 있다.
 - 세 검색 모드는 기본 주소에 `/places/search`를 붙인다. 상세 설명은 같은 서버와 배포 단계의 `/recommendations/detail`을 사용한다. 잘못된 검색 주소는 전송 전에 차단한다.
-- 검색 0건과 서버 오류를 구분하고 카카오 장소 검색으로 전환하지 않는다. 지도 SDK 초기화와 자동차·대중교통 경로 조회는 기존 설정을 유지한다.
-- [도보와 자전거 경로 조회](shared-contract.md#도보와-자전거-경로-조회)는 네트워크 담당의 `URLSessionRouteService`가 맡는다. 공통 `RoutusAPIClient`로 요청하며 카카오 REST 인증은 Lambda에서 처리한다. [경로 배포와 검증](backend-demo.md#도보와-자전거-경로-배포-및-검증)을 앱 적용 전에 완료한다.
-- 앱의 기본 서비스와 추천 상세 독립 미리보기 모두 기존 `WalkingRouteService`를 사용한다. ④의 경로 진행·재시도, ①의 지도 표시와 위치 추적, 자전거 미리보기 동작을 유지한다.
-- Lambda의 `request_kakao_route`만 추천과 길찾기에서 공유한다. 추천은 도보 시간만 최대 1초 동안 조회하고 성공한 시간만 같은 실행 환경에서 5분간 재사용한다. 길찾기는 좌표와 안내가 필요하므로 요청당 한 경로를 별도로 조회한다. 외부 통신 제한은 8초이며 추천 캐시를 읽거나 갱신하지 않는다.
+- 검색 0건과 서버 오류를 구분하고 카카오 장소 검색으로 전환하지 않는다. 지도 SDK 초기화와 대중교통 경로 조회는 기존 설정을 유지한다.
+- [이동 수단별 경로 조회](shared-contract.md#이동-수단별-경로-조회)는 네트워크 담당의 `URLSessionRouteService`가 맡는다. 공통 `RoutusAPIClient`로 요청하며 카카오 REST 인증은 Lambda에서 처리한다. [경로 배포와 검증](backend-demo.md#도보와-자전거-경로-배포-및-검증)을 앱 적용 전에 완료한다.
+- 앱의 기본 서비스와 추천 상세 독립 미리보기 모두 기존 `WalkingRouteService`를 사용한다. ④의 경로 진행·재시도, ①의 지도 표시와 위치 추적, 자전거·자동차 미리보기 동작을 유지한다.
+- 자동차는 같은 서비스에 `.driving`을 지정한다. Lambda에서 자동차 요청은 [카카오모빌리티 자동차 길찾기](https://developers.kakaomobility.com/guide/navi-api/directions)로 보내고 `parse_driving_route`로 변환한다. 앱은 `DrivingDetails`를 읽어 기존 요금과 구간 안내를 표시한다. [자동차 배포 및 검증](backend-demo.md#자동차-경로-배포-및-검증)을 참고한다.
+- Lambda는 추천과 길찾기에서 카카오 요청 함수를 공유한다. 추천은 도보 시간만 최대 1초 동안 조회하고 성공한 시간만 같은 실행 환경에서 5분간 재사용한다. 길찾기는 좌표와 안내가 필요하므로 요청당 한 경로를 별도로 조회한다. 외부 통신 제한은 8초이며 추천 캐시를 읽거나 갱신하지 않는다.
 - [지역 검색과 좌표 주소 조회](shared-contract.md#지역-검색과-좌표-주소-조회)는 `URLSessionRegionService`가 같은 공통 주소로 전송한다. 서버는 검색어와 좌표를 검증하고 기존 카카오 REST 키로 필요한 API만 호출한다. 앱 연결 전 [두 경로의 배포와 검증](backend-demo.md#지역-검색과-좌표-주소-조회-배포-및-검증)을 완료한다.
 - 저장소 루트에서 `bash Tests/WalkingGuidance/run.sh`를 실행한다. 모의 통신으로 검색 모드별 본문, 기본 서버와 상세 경로, 잘못된 주소, 실패 시 요청 횟수와 재시도 조건을 확인한다.
 

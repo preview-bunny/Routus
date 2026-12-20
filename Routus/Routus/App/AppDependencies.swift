@@ -41,7 +41,7 @@ final class AppDependencies {
     favoritesStore: FavoritesEditingStore? = nil,
     walkingRouteService: WalkingRouteService = URLSessionRouteService(),
     bicycleRouteService: WalkingRouteService = URLSessionRouteService(mode: .bicycle),
-    drivingRouteService: WalkingRouteService = KakaoDrivingRouteService(),
+    drivingRouteService: WalkingRouteService = URLSessionRouteService(mode: .driving),
     transitRouteService: RouteOptionsService = KakaoTransitRouteService(),
     regionSearchService: RegionSearchService = URLSessionRegionService(),
     locationService: (LocationService & LocationAuthorizing)? = nil,
