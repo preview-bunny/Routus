@@ -60,6 +60,23 @@ extension Checks {
     try check(preview.route?.transit?.steps[1].descriptionText == "3번 출구", "환승 도보")
     preview.chooseRoute(at: 99)
     try check(preview.selectedIndex == 1, "잘못된 순번 무시")
+    preview.chooseRoute(at: 0)
+    try check(preview.route == first, "지도 선택 경로 복원")
+    /// 전송한 요청과 본문이다.
+    let sent = ActivitySearchStub.exchange.withLock { $0 }
+    guard let request = sent.request, let data = sent.body,
+      let body = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+      throw Failure(description: "경로 요청 누락")
+    }
+    try check(sent.count == 1 && request.httpMethod == "POST", "단일 요청")
+    try check(request.url == RoutusAPI.baseURL?.appendingPathComponent("routes/search"), "AWS")
+    try check(request.value(forHTTPHeaderField: "Authorization") == nil, "인증 헤더")
+    try check(body.count == 3 && body["mode"] as? String == "transit", "이동 수단")
+    try check(body["origin"] as? [String: Double] == ["latitude": 37, "longitude": 127], "출발")
+    try check(
+      body["destination"] as? [String: Double] == ["latitude": 37.002, "longitude": 127.003],
+      "도착"
+    )
     preview.select(.walking)
     try check(preview.route == nil && preview.entry?.destination == end, "도보 전환")
   }
@@ -124,5 +141,85 @@ extension Checks {
     try check(path.connections.isEmpty && path.lines.count == 1, "같은 좌표에 점선 중복")
     path.points = [path.origin, last]
     try check(path.connections == [[last, end]], "후보 변경 후 이전 출발 점선 잔존")
+  }
+}
+
+/// 후보 단위 오류와 전송 전 입력 검증을 확인한다.
+extension Checks {
+  /// 잘못된 후보를 건너뛰고 남은 후보의 순서와 환승 상세를 확인한다.
+  ///
+  /// - Throws: 한 후보의 오류가 다른 후보나 선택 순번에 영향을 주면 실패한다.
+  static func checkTransitPartial() async throws {
+    /// 외부 통신을 차단하는 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 정상 후보 사이에 잘못된 후보들을 추가할 원본이다.
+    let data = Data(try self.transitSample().utf8)
+    guard let sample = try JSONSerialization.jsonObject(with: data) as? [String: [[String: Any]]],
+      let routes = sample["routes"], routes.count == 2 else {
+      throw Failure(description: "대중교통 예시 누락")
+    }
+    /// 유효 범위를 벗어난 좌표가 있는 후보는 전체를 제외한다.
+    var broken = routes[0]
+    broken["coordinates"] = [[127, 37], [127, 91], [128, 38]]
+    /// 구간의 필수 필드가 잘못된 후보도 다른 경로에 영향을 주지 않는다.
+    var missing = routes[1]
+    missing["transit"] = ["transfers": 1, "steps": [["kind": "BUS"]]]
+    /// 필드와 타입 오류가 섞인 응답이다.
+    let items: [Any] = [NSNull(), routes[1], broken, missing, false, routes[0]]
+    /// 정상 경로가 두 개 남아야 하는 모의 응답이다.
+    let json = try JSONSerialization.data(withJSONObject: ["routes": items])
+    /// 실제 서버 대신 응답 예시를 받는 서비스다.
+    let service = self.transitService(String(decoding: json, as: UTF8.self), session: session)
+    /// 앱에 전달할 최종 후보 목록이다.
+    let options = try await service.routes(from: self.start, to: self.responseEnd)
+    try check(options.count == 2, "일부 후보만 제외")
+    try check(TransitCategory.mixed.indices(in: options) == [0], "혼합 노선 순서")
+    try check(TransitCategory.subway.indices(in: options) == [1], "지하철 순서")
+    try check(options.first?.transit?.transfers == 1, "환승 횟수")
+    try check(
+      options.first?.transit?.steps.first?.descriptionText == "성수역 승차 → 건대입구역 하차\n다른 노선 · 2017",
+      "승하차와 대체 노선"
+    )
+  }
+
+  /// 0원과 잘못된 범위를 구별한다.
+  ///
+  /// - Throws: 잘못된 범위에서 경로가 사라지거나 무료 요금이 누락되면 실패한다.
+  static func checkTransitFare() async throws {
+    /// 요금 응답을 재현하는 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 첫 후보는 무료이며 두 번째 후보의 범위는 뒤집혀 있다.
+    let sample = try self.transitSample()
+      .replacingOccurrences(of: "1550", with: "0")
+      .replacingOccurrences(of: "2500", with: "1000")
+    /// 두 요금 형태를 반환하는 서비스다.
+    let service = self.transitService(sample, session: session)
+    /// 요금이 없어도 두 후보를 모두 표시한다.
+    let options = try await service.routes(from: self.start, to: self.responseEnd)
+    try check(options.count == 2, "요금 누락 시 후보 보존")
+    try check(options.first?.transit?.fare == 0...0, "무료 요금")
+    try check(options.last?.transit?.costSummary == "환승 1회 · 요금 정보 없음", "잘못된 범위")
+  }
+
+  /// 같은 좌표와 잘못된 좌표는 서버로 전송하지 않는다.
+  ///
+  /// - Throws: 요청이 발생하거나 경로 없음 이외의 오류가 나오면 실패한다.
+  static func checkTransitInput() async throws {
+    /// 실제 요청 횟수를 기록할 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 호출되지 않아야 하는 서비스다.
+    let service = self.transitService("{}", session: session)
+    for end in [self.start, Coordinate(latitude: 91, longitude: 127)] {
+      do {
+        _ = try await service.routes(from: self.start, to: end)
+        throw Failure(description: "잘못된 도착 좌표 허용")
+      } catch ServiceError.noRoute {
+        continue
+      }
+    }
+    try check(ActivitySearchStub.exchange.withLock { $0.count } == 0, "잘못된 요청 차단")
   }
 }
