@@ -81,7 +81,7 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
   /// - Throws: 취소, 잘못된 입력, 통신 실패 또는 경로 형식 오류가 발생하면 던진다.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
     try Task.checkCancellation()
-    guard self.isValid(origin), self.isValid(destination), origin != destination else {
+    guard origin.isRoutePoint, destination.isRoutePoint, origin != destination else {
       throw ServiceError.noRoute
     }
     /// 이동 수단과 두 지점만 전송한다.
@@ -105,7 +105,7 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
       guard pair.count == 2 else { throw ServiceError.decoding }
       /// 경도, 위도 배열을 지도 좌표로 옮긴다.
       let point = Coordinate(latitude: pair[1], longitude: pair[0])
-      guard self.isValid(point) else { throw ServiceError.decoding }
+      guard point.isRoutePoint else { throw ServiceError.decoding }
       return point
     }
     /// 좌표 순번이 중복되거나 범위를 벗어나면 안내를 시작하지 않는다.
@@ -125,12 +125,12 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
       driving: route.driving
     )
   }
+}
 
-  /// 위도와 경도의 허용 범위를 확인한다.
-  ///
-  /// - Parameter point: 검사할 좌표(도)다.
-  /// - Returns: 두 값이 모두 유효하면 참이다.
-  private func isValid(_ point: Coordinate) -> Bool {
-    return (-90...90).contains(point.latitude) && (-180...180).contains(point.longitude)
+/// 단일 경로와 대중교통 후보의 좌표 검증 기준을 공유한다.
+extension Coordinate {
+  /// 위도와 경도가 지도에 표시할 수 있는 범위인지 확인한다.
+  nonisolated var isRoutePoint: Bool {
+    return (-90...90).contains(self.latitude) && (-180...180).contains(self.longitude)
   }
 }

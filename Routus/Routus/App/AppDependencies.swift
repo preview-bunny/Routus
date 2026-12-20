@@ -42,7 +42,7 @@ final class AppDependencies {
     walkingRouteService: WalkingRouteService = URLSessionRouteService(),
     bicycleRouteService: WalkingRouteService = URLSessionRouteService(mode: .bicycle),
     drivingRouteService: WalkingRouteService = URLSessionRouteService(mode: .driving),
-    transitRouteService: RouteOptionsService = KakaoTransitRouteService(),
+    transitRouteService: RouteOptionsService = URLSessionTransitRouteService(),
     regionSearchService: RegionSearchService = URLSessionRegionService(),
     locationService: (LocationService & LocationAuthorizing)? = nil,
     recentSearchStore: RecentSearchStore = RecentSearchStore(),

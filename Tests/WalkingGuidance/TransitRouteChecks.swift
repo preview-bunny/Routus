@@ -2,36 +2,42 @@ import Foundation
 
 /// 대중교통 응답 변환과 추가 요청 없는 후보 전환을 확인한다.
 extension Checks {
-  /// 정해진 좌표와 카카오맵 대중교통 요청 경로를 검증한다.
+  /// 백엔드와 함께 검사하는 지하철 및 혼합 경로를 읽는다.
   ///
-  /// - Parameter json: 모의 응답 본문이다.
-  /// - Returns: 외부 호출 없이 사용할 서비스다.
-  private static func transitService(_ json: String) -> KakaoTransitRouteService {
-    /// 요청 경로와 좌표를 검증하는 클라이언트다.
-    let client = KakaoHTTPClient(body: Data(json.utf8), expectedPath: "/v2/routing/publictraffic")
-    return KakaoTransitRouteService(client: client)
+  /// - Returns: 요금과 환승이 포함된 서버 응답이다.
+  /// - Throws: 예시 파일을 읽을 수 없으면 실패한다.
+  private static func transitSample() throws -> String {
+    return try String(
+      contentsOfFile: "../../Tests/WalkingGuidance/transit-route.json",
+      encoding: .utf8
+    )
+  }
+
+  /// 공통 AWS 경로 요청에 모의 응답을 연결한다.
+  ///
+  /// - Parameters:
+  ///   - json: 응답 본문이다.
+  ///   - status: HTTP 상태 코드다.
+  ///   - session: 외부 통신을 차단하는 세션이다.
+  /// - Returns: 앱과 같은 대중교통 서비스다.
+  private static func transitService(
+    _ json: String,
+    status: Int = 200,
+    session: URLSession
+  ) -> URLSessionTransitRouteService {
+    ActivitySearchStub.exchange.withLock { $0 = .init(status: status, data: Data(json.utf8)) }
+    return URLSessionTransitRouteService(session: session)
   }
 
   /// 단일 요금과 범위 요금을 가진 경로를 교대로 표시한다.
   ///
   /// - Throws: 선택한 경로의 지도 좌표나 요금, 환승 단계가 일치하지 않으면 실패한다.
   static func checkTransitOptions() async throws {
-    /// 첫 경로는 지하철이고 두 번째 경로는 버스에서 지하철로 환승한다.
-    let service = self.transitService("""
-      {"status":"OK","routes":[
-        {"properties":{"totalTime":220,"totalDistance":600,"transfers":0,"fare":{"value":1550}},
-          "steps":[{"properties":{"type":"SUBWAY","time":120,"distance":500,
-          "vehicles":[{"name":"2호선"}]},"path":{"points":[[127,37],[127.003,37.002]]}}]},
-        {"properties":{"totalTime":520,"totalDistance":850,"transfers":1,
-          "fare":{"min":1500,"max":2500}},"steps":[
-          {"properties":{"type":"BUS","time":120,"distance":420,"vehicles":[{"name":"2016"}],
-            "stops":[{"name":"성수역"},{"name":"건대입구역"}]},
-            "path":{"points":[[127,37],[127.001,37]]}},
-          {"properties":{"type":"WALKING","time":80,"distance":90,"guidance":"3번 출구"},
-            "path":{"points":[[127.001,37],[127.002,37.001]]}},
-          {"properties":{"type":"SUBWAY","time":150,"distance":340,"vehicles":[{"name":"7호선"}]},
-            "path":{"points":[[127.002,37.001],[127.003,37.002]]}}]}]}
-      """)
+    /// 외부 통신을 차단하는 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 지하철과 혼합 경로를 함께 반환한다.
+    let service = self.transitService(try self.transitSample(), session: session)
     /// 선택 후에도 두 지점이 바뀌지 않는 미리보기다.
     let preview = WalkingRoutePreview()
     preview.select(.transit)
@@ -62,24 +68,25 @@ extension Checks {
   ///
   /// - Throws: 이용할 수 없는 경로가 표시되면 실패한다.
   static func checkTransitFailure() async throws {
-    /// 버스 이동인데 좌표가 누락된 응답이다.
-    let missing = """
-      {"status":"OK","routes":[
-        {"properties":{"totalTime":60,"totalDistance":500,"transfers":0},
-        "steps":[{"properties":{"type":"BUS","time":60,"distance":500}}]}]}
-      """
-    /// 빈 결과만 경로 없음으로 처리해야 한다.
-    let cases: [(String, ServiceError)] = [
-      (#"{"status":"NO_RESULTS","routes":[]}"#, .noRoute),
-      (#"{"status":"STARTNODES_NULL"}"#, .noRoute),
-      (#"{"status":"ENDNODES_NULL"}"#, .noRoute),
-      (#"{"status":"OK","routes":[]}"#, .noRoute),
-      (#"{"status":"INVALID_REQUEST"}"#, .decoding),
-      (missing, .decoding)
+    /// 오류 응답과 정상 빈 결과를 재현하는 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 경로 없음과 일시적인 조회 실패를 구분한다.
+    let cases: [(Int, String, ServiceError)] = [
+      (422, #"{"error":{"code":"no_route"}}"#, .noRoute),
+      (200, #"{"routes":[]}"#, .noRoute),
+      (200, #"{"routes":[null,{},false]}"#, .decoding),
+      (502, #"{"error":{"code":"invalid_route_response"}}"#, .decoding),
+      (503, #"{"error":{"code":"service_disabled"}}"#, .serviceDisabled),
+      (503, #"{"error":{"code":"unauthorized"}}"#, .unauthorized),
+      (429, "{}", .rateLimited),
+      (502, #"{"error":{"code":"route_unavailable"}}"#, .server(statusCode: 502))
     ]
-    for (json, expected) in cases {
+    for (status, json, expected) in cases {
+      /// 해당 상태 코드를 반환하는 서비스다.
+      let service = self.transitService(json, status: status, session: session)
       do {
-        _ = try await self.transitService(json).routes(from: self.start, to: self.responseEnd)
+        _ = try await service.routes(from: self.start, to: self.responseEnd)
         throw Failure(description: "대중교통 경로 없음 처리 실패")
       } catch let error as ServiceError {
         try check(error == expected, "대중교통 빈 결과와 오류 구분")

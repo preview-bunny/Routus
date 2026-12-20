@@ -99,7 +99,7 @@ nonisolated struct TransitDetails: Equatable, Sendable {
   let steps: [Step]
 
   /// 버스, 지하철 또는 도보로 이동하는 한 구간이다.
-  struct Step: Equatable, Sendable {
+  struct Step: Decodable, Equatable, Sendable {
     /// 이동 수단이다.
     let kind: Kind
     /// 승하차나 환승을 설명하는 원문이다.
@@ -115,7 +115,7 @@ nonisolated struct TransitDetails: Equatable, Sendable {
   }
 
   /// 대중교통 응답의 이동 수단 코드다.
-  enum Kind: String, Sendable {
+  enum Kind: String, Decodable, Sendable {
     /// 버스 탑승이다.
     case bus = "BUS"
     /// 지하철 탑승이다.
