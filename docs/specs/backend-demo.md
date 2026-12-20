@@ -42,7 +42,7 @@ python3 -m backend.validate_demo_data
    | `PLACES_S3_BUCKET` | 데모 버킷 이름 |
    | `PLACES_S3_KEY` | `demo/places.json`. 생략하면 같은 기본값을 사용한다. |
    | `GEMINI_API_KEY` | Google AI Studio에서 만든 Gemini API 키 |
-   | `KAKAO_REST_API_KEY` | 카카오 도보·자전거·로컬 API를 호출할 수 있는 앱의 REST API 키 |
+   | `KAKAO_REST_API_KEY` | 카카오 도보·자전거·자동차·로컬 API를 호출할 수 있는 앱의 REST API 키 |
    | `RECOMMENDATION_DETAIL_SIGNING_KEY` | 상세 요약 전용 비밀값. 기존 검색만 사용할 때는 생략할 수 있다. |
 
    상세 요약을 사용하려면 별도로 생성한 무작위 값 하나를 Lambda에 설정한다. 예를 들어 로컬 터미널에서 `python3 -c 'import secrets; print(secrets.token_hex(32))'`를 한 번 실행하고 출력된 64자리 값을 사용한다. 이 값을 앱, Git, PR, 캡처, 채팅에 남기지 않는다. 키를 교체하면 이전 검색의 요약은 검증할 수 없으므로 새로 검색한다.
@@ -87,9 +87,24 @@ routus_lookup routes/search '{"mode":"bicycle","origin":{"latitude":37.54444,"lo
 routus_lookup routes/search '{"mode":"walking","origin":{"latitude":91,"longitude":127},"destination":{"latitude":37,"longitude":127}}'
 ```
 
-4. 앞 두 응답은 HTTP 200, `routes` 한 건과 요청한 이동 수단을 확인한다. [좌표와 안내 순번 규칙](shared-contract.md#도보와-자전거-경로-조회)에 맞는지 확인한다. 마지막 요청은 외부 호출 없이 HTTP 400과 `invalid_request`가 나와야 한다.
+4. 앞 두 응답은 HTTP 200, `routes` 한 건과 요청한 이동 수단을 확인한다. [좌표와 안내 순번 규칙](shared-contract.md#이동-수단별-경로-조회)에 맞는지 확인한다. 마지막 요청은 외부 호출 없이 HTTP 400과 `invalid_request`가 나와야 한다.
 5. 시뮬레이터에서 출발지를 성수역으로 지정한 뒤 장소 상세의 길찾기를 연다. 도보와 자전거 미리보기에서 경로선·거리·시간이 바뀌는지, 도보 안내 시작과 종료, 네트워크 복구 후 재시도가 기존대로 동작하는지 확인한다.
 6. 로컬에서는 백엔드 테스트 환경에서 `python3 -m unittest backend.tests.test_routes -v`와 Mac의 `bash Tests/WalkingGuidance/run.sh`를 저장소 루트에서 실행한다. 두 검사는 같은 예시 응답을 사용하고 외부 API에 요청하지 않는다.
+
+### 자동차 경로 배포 및 검증
+
+1. 기존 `KAKAO_REST_API_KEY`로 카카오모빌리티 자동차 길찾기를 사용할 수 있는지 확인한다. Lambda에 최신 `backend/lambda_function.py`를 배포한다. 도보·자전거용 `POST /routes/search`가 이미 연결되어 있으면 API Gateway 경로를 추가할 필요가 없다. S3 데이터도 그대로 사용한다.
+2. 위 지역 검색 절에서 정의한 `routus_lookup`으로 성수역에서 뚝섬역까지 조회한다. 첫 요청은 실제 외부 API를 호출한다.
+
+```bash
+routus_lookup routes/search '{"mode":"driving","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+routus_lookup routes/search '{"mode":"driving","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54444,"longitude":127.05611}}'
+routus_lookup routes/search '{"mode":"invalid","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+```
+
+3. 첫 응답은 HTTP 200과 자동차 경로 한 건, 양수 거리, 예상 초, 두 점 이상의 경로선과 [자동차 안내 및 요금](shared-contract.md#자동차-미리보기)을 확인한다. 동일 위치는 422 `no_route`, 미지원 이동 수단은 400 `invalid_request`여야 한다. 정상 입력에서 503이면 인증과 서비스 사용 권한을 확인한다.
+4. 위 도보·자전거 요청도 다시 실행한다. 시뮬레이터에서 자동차 미리보기의 우회 경로, 거리·시간, 상세 요금과 구간별 안내를 확인한다. 네트워크 복구 후 같은 두 지점으로 재시도하고 도보 전환과 종료도 확인한다.
+5. 로컬에서는 백엔드 테스트 환경에서 `python3 -m unittest backend.tests.test_routes -v`와 `bash Tests/WalkingGuidance/run.sh`로 검증한다. 모의 응답 검사와 실제 AWS 배포 결과는 구분해 기록한다.
 
 ## 3. 터미널에서 AWS 응답 확인
 

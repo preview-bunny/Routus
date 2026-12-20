@@ -309,9 +309,9 @@ let detail = try await sample.detail(sample.request)
 - [④ 장소 상세·도보 길찾기 작업 스펙](place-detail-walking-route.md)
 - [병렬 작업과 검증](integration.md)
 
-## 도보와 자전거 경로 조회
+## 이동 수단별 경로 조회
 
-`POST /routes/search`에 JSON을 보낸다. `mode`는 도보 `walking` 또는 자전거 `bicycle`이다. 출발지와 목적지는 위도 -90~90도, 경도 -180~180도의 숫자를 각각 보낸다. 아래 좌표와 수치는 형식 설명용이다.
+`POST /routes/search`에 JSON을 보낸다. `mode`는 도보 `walking`, 자전거 `bicycle`, 자동차 `driving` 중 하나다. 출발지와 목적지는 위도 -90~90도, 경도 -180~180도의 숫자를 각각 보낸다. 아래 좌표와 수치는 형식 설명용이다.
 
 ```json
 {
@@ -337,7 +337,7 @@ HTTP 200이면 요청한 이동 수단의 경로 한 건을 반환한다. 거리
 }
 ```
 
-- `coordinates`는 **경도, 위도 순서**로 최소 두 점이다. Lambda가 [카카오맵 경로 응답](https://developers.kakao.com/docs/ko/kakaomap/rest-api)의 구간을 순서대로 연결하고 연속 중복 좌표만 합친다.
+- `coordinates`는 **경도, 위도 순서**로 최소 두 점이다. 도보와 자전거의 경우 Lambda가 [카카오맵 경로 응답](https://developers.kakao.com/docs/ko/kakaomap/rest-api)의 구간을 순서대로 연결하고 연속 중복 좌표만 합친다.
 - `guidance`는 구간 첫 좌표의 안내다. `coordinateIndex`는 합친 배열에서 0부터 센 위치다. 같은 위치에 안내가 겹치면 뒤쪽 구간의 안내를 사용한다. 안내가 없으면 빈 배열이다.
 - iOS는 이동 수단, 좌표와 안내 순번을 검증해 `WalkingRoute`로 변환한다. 응답을 해석하지 못하면 기존 오류 흐름을 사용한다.
 
@@ -347,8 +347,41 @@ HTTP 200이면 요청한 이동 수단의 경로 한 건을 반환한다. 거리
 | 405 | `method_not_allowed` | Lambda에 POST 이외의 요청 전달 |
 | 422 | `no_route` / `route_too_far` | 동일 지점 또는 경로 없음 / 거리 초과 |
 | 429 | `rate_limited` | 호출 한도 초과 |
-| 502 | `route_unavailable` | 외부 통신 실패, 시간 초과 또는 응답 형식 오류 |
+| 502 | `route_unavailable` | 외부 통신 실패, 시간 초과 또는 도보·자전거 응답 형식 오류 |
+| 502 | `invalid_route_response` | 자동차 응답 형식 오류. 앱은 `ServiceError.decoding`으로 처리 |
 | 503 | `unauthorized` / `service_disabled` | 서버 인증 또는 사용 권한 확인 필요 |
+
+### 자동차 미리보기
+
+위 요청의 `mode`를 `driving`으로 바꾼다. 아래는 [자동차 공통 검사 예시](../../Tests/WalkingGuidance/driving-route.json)다.
+
+```json
+{
+  "routes": [
+    {
+      "mode": "driving",
+      "distanceMeters": 550,
+      "expectedTravelTimeSeconds": 120,
+      "coordinates": [[127, 37.0001], [127, 37.003], [127.003, 37.0021]],
+      "guidance": [],
+      "driving": {
+        "toll": 0,
+        "taxi": 4500,
+        "guides": [
+          {"distance": 315, "guidance": "우회전"},
+          {"distance": 235, "guidance": "목적지"}
+        ]
+      }
+    }
+  ]
+}
+```
+
+- Lambda는 `origin`과 `destination`을 각각 경도, 위도 순서로 전달하고 `summary=false`로 상세 도로 정보를 요청한다. `result_code`가 0인 첫 경로를 사용한다.
+- `sections[].roads[].vertexes`의 경도와 위도를 두 개씩 묶는다. 연속 중복만 제거하고 우회 도로와 다시 방문한 지점을 유지한다. 좌표가 홀수 개이거나 허용 범위를 벗어나면 `invalid_route_response`를 반환한다.
+- 성공한 경로가 없거나 도로가 없거나 유효한 점이 두 개 미만이면 `no_route`를 반환한다. 직선으로 대체하지 않는다.
+- 자동차는 `guidance`를 빈 배열로 보내고 `driving.guides`에 구간별 거리(미터)와 안내 문구를 도로 순서대로 제공한다. 안내가 없으면 빈 배열이다. 도보와 자전거에는 `driving` 필드가 없다.
+- `driving.toll`은 통행료, `driving.taxi`는 예상 택시비이며 단위는 원이다. 제공되지 않은 값은 생략한다. 앱에서 통행료 0원과 정보 누락을 구분한다.
 
 ## 지역 검색과 좌표 주소 조회
 
