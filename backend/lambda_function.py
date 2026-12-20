@@ -1593,6 +1593,28 @@ def request_activity_detail(summary, context):
     return validated_detail(gemini_json_object(payload), summary)
 
 
+def diversify_top_three(ranked, search, is_raining):
+    """첫 세 곳이 같은 카테고리면 기존 목록에서 한 곳만 3위로 올립니다."""
+    if len(ranked) < 4 or len({item.place["category"] for item, _ in ranked[:3]}) != 1:
+        return
+
+    third, activity = ranked[2]
+    keep_indoor = (is_raining or search.prefer_indoor) and is_indoor(third.place)
+    alternatives = (
+        index for index, (candidate, _) in enumerate(ranked[3:], 3)
+        if candidate.place["category"] != third.place["category"]
+        and (not keep_indoor or is_indoor(candidate.place))
+    )
+
+    def priority(index):
+        kind = ranked[index][1]["activityType"]
+        return kind != activity["activityType"], kind not in search.activity_types
+
+    alternative = min(alternatives, key=priority, default=None)
+    if alternative is not None:
+        ranked.insert(2, ranked.pop(alternative))
+
+
 def ranked_activity_result(search, candidates, choices, is_raining, calculated_at):
     """최종 검증을 통과한 선택이 없을 때만 남은 활동을 조건 기준으로 다시 정렬합니다."""
     valid = recheck_activities(candidates, calculated_at, search.deadline)
@@ -1612,6 +1634,7 @@ def ranked_activity_result(search, candidates, choices, is_raining, calculated_a
         ranked = fallback_choices(search, valid, is_raining)
         result["recommendationStatus"] = "unavailable"
 
+    diversify_top_three(ranked, search, is_raining)
     for rank, (candidate, activity) in enumerate(ranked, 1):
         place = candidate.place
         public = {key: place[key] for key in (

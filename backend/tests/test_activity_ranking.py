@@ -150,6 +150,50 @@ class FinalSelectionTests(unittest.TestCase):
         self.assertNotIn("a", [p["id"] for p in result["places"]])
 
 
+class TopThreeTests(unittest.TestCase):
+    def ordered_ids(self, others, *, rain=False, indoor=False, fallback=False, selected=("rest",)):
+        places = [venue(key, indoorOutdoor="indoor") for key in "abc"] + others
+        search, matches = evaluated(places, activityTypes=list(selected), preferIndoor=indoor)
+        choices = {} if fallback else {
+            p["id"]: (p["id"] + ":" + p["activities"][0]["type"] + ":0", "추천")
+            for p in places
+        }
+        result = api.ranked_activity_result(search, matches, choices, rain, NOW)
+        if fallback:
+            self.assertEqual(result["recommendationStatus"], "unavailable")
+            self.assertTrue(all("reason" not in p["recommendation"] for p in result["places"]))
+        return [p["id"] for p in result["places"]]
+
+    def test_same_activity_beats_an_earlier_alternative(self):
+        book = venue("d", category="서점")
+        book["activities"][0]["type"] = "solo"
+        alternatives = [book, venue("e", category="공원"), venue("f", category="전시장")]
+        self.assertEqual(self.ordered_ids(alternatives), list("abecdf"))
+
+    def test_other_selected_activity_beats_unselected(self):
+        book = venue("d", category="서점")
+        book["activities"][0]["type"] = "solo"
+        gallery = venue("e", category="전시장")
+        gallery["activities"][0]["type"] = "culture"
+        self.assertEqual(self.ordered_ids([book, gallery], selected=("rest", "culture")), list("abecd"))
+
+    def test_no_suitable_alternative_keeps_order(self):
+        park = venue("d", category="공원", indoorOutdoor="outdoor")
+        self.assertEqual(self.ordered_ids([park], rain=True), list("abcd"))
+        self.assertEqual(self.ordered_ids([park], indoor=True), list("abcd"))
+        self.assertEqual(self.ordered_ids([venue("d")]), list("abcd"))
+        self.assertEqual(self.ordered_ids([]), list("abc"))
+
+    def test_fallback_also_balances_categories(self):
+        self.assertEqual(self.ordered_ids([venue("d", category="공원")], fallback=True), list("abdc"))
+
+    def test_existing_diversity_is_preserved(self):
+        search, matches = evaluated([venue("a"), venue("b", category="서점"), venue("c"), venue("d")])
+        choices = api.valid_activity_choices([selection(k) for k in "abcd"], matches)
+        result = api.ranked_activity_result(search, matches, choices, False, NOW)
+        self.assertEqual([p["id"] for p in result["places"]], list("abcd"))
+
+
 class ActivityHandlerTests(unittest.TestCase):
     def setUp(self):
         stack = ExitStack()
@@ -178,6 +222,27 @@ class ActivityHandlerTests(unittest.TestCase):
         stream = io.StringIO(json.dumps(data))
         stream.status = 200
         return stream
+
+    def test_promotes_bookstore_without_extra_calls_and_signs_final_order(self):
+        book = venue("d", category="서점")
+        book["activities"][0]["type"] = "solo"
+        places = [venue("a"), venue("b"), venue("c"), book]
+        places[0]["latitude"] += 0.001
+        entries = [selection(k, reason=k) for k in "abcd"]
+        entries[-1]["activityID"] = "d:solo:0"
+        self.send.side_effect = [
+            self.upstream({"status": "OK", "route": {"properties": {"totalTime": 120}}}),
+            self.upstream(payload(entries)),
+        ]
+        with patch.object(api, "detail_signing_key", return_value=b"x" * 32):
+            result = self.invoke(places, request(activityTypes=["rest"]))
+        self.assertEqual(self.send.call_count, 2)
+        self.weather.assert_called_once()
+        summary = json.loads(result["detailContext"]["summary"])
+        expected = list(enumerate("abdc", 1))
+        self.assertEqual([(p["rank"], p["placeID"]) for p in summary["candidates"]], expected)
+        self.assertEqual([(p["recommendation"]["rank"], p["id"]) for p in result["places"]], expected)
+        self.assertEqual([p["recommendation"]["reason"] for p in result["places"]], list("abdc"))
 
     def test_saved_contract_through_handler(self):
         root = Path(__file__).resolve().parents[2]
