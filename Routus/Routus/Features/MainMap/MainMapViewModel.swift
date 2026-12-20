@@ -107,10 +107,13 @@ final class MainMapViewModel {
     session: RecommendationDetailSession?
   )? {
     willSet {
+      self.showDetailExplanation(nil)
       self.lastSuccess?.session?.reset()
       self.hiddenDetailPlaceIDs = []
     }
   }
+  /// 내비게이션 전환이 끝난 뒤에만 선택된 설명을 교체한다.
+  private var activeExplanation: RecommendationDetailBinding?
   /// 검색 당시의 동의와 별개로 현재 기기의 취향 반영 설정을 확인한다.
   var allowsDetailPersonalization: () -> Bool = { false }
   /// 이번 검색에서 비교와 선택에서 제외할 장소다.
@@ -193,7 +196,8 @@ final class MainMapViewModel {
     return RecommendationDetailViewModel.Context(
       candidates: success.response.places,
       budget: filters.maxBudgetKRWPerPerson,
-      hoursVerified: place.recommendation?.hoursVerified == true
+      hoursVerified: place.recommendation?.hoursVerified == true,
+      explanation: success.session.map { RecommendationDetailBinding(session: $0, place: place) }
     ) { candidate, departure in
       guard let activity = candidate.recommendation,
         let walk = activity.walkingDurationSeconds, walk >= 0,
@@ -1085,6 +1089,19 @@ final class MainMapViewModel {
       deadline: deadline,
       allowPersonalization: self.allowsDetailPersonalization()
     )
+  }
+
+  /// 표시가 끝난 상세의 요청을 정리하고 새 선택에만 설명을 전달한다.
+  ///
+  /// - Parameter explanation: 보이는 추천 상세의 연결이며 일반 상세나 지도에서는 nil이다.
+  func showDetailExplanation(_ explanation: RecommendationDetailBinding?) {
+    if self.activeExplanation !== explanation {
+      self.activeExplanation?.deactivate()
+      self.activeExplanation = explanation
+    }
+    guard let explanation else { return }
+    self.updateDetailPreferences()
+    explanation.activate()
   }
 
   /// 결과 목록의 숨김 변경과 기기 동의 변경을 같은 검색에 반영한다.

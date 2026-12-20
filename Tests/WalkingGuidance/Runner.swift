@@ -122,6 +122,8 @@ struct Runner {
       ("상세 선택 전환과 늦은 응답", Checks.checkDetailSessionSwitch),
       ("추천 세션 생성·검색 취소·교체·종료", Checks.checkMapDetailLifetime),
       ("주변·이전 형식·빈 결과의 상세 세션 제외", Checks.checkMapDetailScope),
+      ("추천 상세와 절약 대안의 설명 전환 및 복원", Checks.checkDetailNavigation),
+      ("상세 화면의 숨김 유지와 재시도", Checks.checkBoundDetailRetry),
       ("검색 요약 전달과 이전 목록 호환", Checks.checkDetailContext),
       ("공통 추천 응답 10종과 고정 시각", Checks.checkRecommendationCases),
       ("신규 추천 필수값과 시간 합계", Checks.checkRecommendationValidation),

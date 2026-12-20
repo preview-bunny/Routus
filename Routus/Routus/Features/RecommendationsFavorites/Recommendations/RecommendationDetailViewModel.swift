@@ -11,6 +11,9 @@ struct RecommendationDetailViewModel {
   /// 현재 탐색의 전체 후보와 일정 판정에 필요한 입력이다.
   var context: Context?
 
+  /// 설명 상태와 재시도를 제공한다. 일반 상세와 이전 검색 응답에서는 nil이다.
+  var explanation: RecommendationDetailBinding? { self.context?.explanation }
+
   /// 지도에서 전달한 순서와 시간 담당 서비스의 판정 결과를 사용한다.
   struct Context {
     /// 아직 목록에 펼치지 않은 장소를 포함하는 서버 순서의 후보들이다.
@@ -21,6 +24,8 @@ struct RecommendationDetailViewModel {
     let hoursVerified: Bool
     /// 샘플 전용 화면에서 가정한 도보 시간을 안내한다.
     var previewNote: String? = nil
+    /// 같은 검색에서 선택한 활동 하나의 설명만 표시한다.
+    var explanation: RecommendationDetailBinding? = nil
     /// 장소와 출발 시각을 받아 현재 유효한 일정만 반환한다.
     let schedule: (Place, Date) -> ActivityExecution.Schedule?
   }

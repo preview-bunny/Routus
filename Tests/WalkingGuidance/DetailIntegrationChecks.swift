@@ -105,3 +105,79 @@ extension Checks {
     try check(fixture.probe.requests.isEmpty, "선택 전 상세 요청")
   }
 }
+
+/// 상세와 절약 대안의 화면 전환을 실제 검색 세션으로 재현한다.
+extension Checks {
+  /// 준비만으로 조회하지 않으며 대안에서 복귀할 때 원래 설명을 즉시 복원한다.
+  ///
+  /// - Throws: 다른 활동의 설명을 전달하거나 복귀 시 재전송하면 실패한다.
+  static func checkDetailNavigation() async throws {
+    /// 서버에 접근하지 않는 지도 검색이다.
+    let fixture = try DetailIntegrationFixture()
+    try await fixture.submit()
+    /// 최초 상세에서 지도로 복귀할 때 사용할 탐색 상태다.
+    let map = fixture.map
+    map.prepareForDetailEntry()
+    /// 지도에서 상세 화면으로 전달하는 첫 장소다.
+    let place = fixture.probe.place("A")
+    /// 즐겨찾기 저장소는 이번 검사 동안에만 유지한다.
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    /// 실제 화면이 사용하는 상세 모델이다.
+    let model = RecommendationDetailViewModel(
+      place: place,
+      store: try CoreDataFavoritesStore(storeURL: folder.appendingPathComponent("test.sqlite")),
+      context: map.recommendationContext(for: place)
+    )
+    guard let first = model.explanation,
+      let other = map.recommendationContext(for: fixture.probe.place("C"))?.explanation else {
+      throw Failure(description: "지도와 상세 연결 누락")
+    }
+    /// 뒤에 남은 첫 화면으로 다른 장소의 설명이 전달되지 않아야 한다.
+    var delivered: [String] = []
+    first.onChange = { state in
+      if case let .loaded(detail) = state { delivered.append(detail.placeID) }
+    }
+    try check(first.state == .basic && fixture.probe.requests.isEmpty, "화면 준비 중 전송")
+    map.showDetailExplanation(first)
+    try check(first.state == .loading, "최초 로딩 누락")
+    try await self.wait("첫 설명 누락") { delivered == ["A"] }
+    map.showDetailExplanation(other)
+    try await self.wait("대안 누락") { other.state != .loading }
+    guard case let .loaded(detail) = other.state else { throw Failure(description: "대안 실패") }
+    try check(first.state == .basic && detail.placeID == "C", "대안과 최초 선택 혼동")
+    map.showDetailExplanation(first)
+    try check(delivered == ["A", "A"], "뒤로 가기 시 캐시 복원 실패")
+    try check(fixture.probe.requests.map(\.placeID) == ["A", "C"], "복귀 시 추가 전송")
+    map.showDetailExplanation(nil)
+    map.restoreAfterDetail()
+    try check(first.state == .basic && map.isResultsSheetVisible, "지도 복귀 오류")
+  }
+
+  /// 숨긴 비교 대상을 유지하고 현재 화면에서만 재시도를 허용한다.
+  ///
+  /// - Throws: 숨김이 유실되거나 요청이 중복되면 실패한다.
+  static func checkBoundDetailRetry() async throws {
+    /// 첫 요청에서 실패를 재현할 모의 서비스다.
+    let fixture = try DetailIntegrationFixture()
+    try await fixture.submit()
+    /// 네 번째 장소를 숨긴 검색이다.
+    let map = fixture.map
+    map.updateDetailPreferences(hiddenPlaceIDs: ["D"])
+    guard let binding = map.recommendationContext(for: fixture.probe.place("A"))?.explanation
+    else { throw Failure(description: "상세 연결 누락") }
+    fixture.probe.fail = true
+    map.showDetailExplanation(binding)
+    try await self.wait("실패 누락") { binding.state == .retryable }
+    fixture.probe.fail = false
+    binding.retry()
+    try await self.wait("재시도 미완료") { binding.state != .loading }
+    guard case let .loaded(detail) = binding.state else { throw Failure(description: "복구 실패") }
+    try check(detail.comparisons.map(\.placeID) == ["B"], "숨긴 장소 재노출")
+    try check(fixture.probe.requests.allSatisfy { $0.hiddenPlaceIDs == ["D"] }, "숨김 전송 누락")
+    try check(fixture.search.count == 1 && fixture.probe.requests.count == 2, "목록 재조회")
+    map.showDetailExplanation(nil)
+    binding.retry()
+    try check(binding.state == .basic && fixture.probe.requests.count == 2, "이탈 후 재시도")
+  }
+}
