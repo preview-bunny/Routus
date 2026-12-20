@@ -155,29 +155,33 @@ extension IntegrationChecks {
     /// 영역과 제목의 숨김을 함께 확인한다.
     let taste = screen.value(forKey: "tasteLabel") as! UILabel
     /// 표시된 비교 후보 이름과 설명이다.
-    let comparison = screen.value(forKey: "comparisonLabel") as! UILabel
+    let comparison = screen.value(forKey: "comparisonStack") as! UIStackView
     /// 서버에서 받은 순서와 시간을 확인한다.
-    let steps = screen.value(forKey: "stepsLabel") as! UILabel
+    let steps = screen.value(forKey: "stepsStack") as! UIStackView
     /// 핵심 단어 목록이다.
-    let keywords = screen.value(forKey: "keywordsLabel") as! UILabel
+    let keywords = screen.value(forKey: "keywordsStack") as! UIStackView
+    screen.view.layoutIfNeeded()
+    /// 순서가 바뀌거나 활동 시간이 본문에 섞이면 실패한다.
+    let rows = steps.arrangedSubviews.compactMap { $0 as? UIStackView }
+    /// 비교 후보별 이름과 설명을 화면 순서로 확인한다.
+    let content = self.labels(in: comparison).joined(separator: " ")
     self.record(
-      [steps, keywords, comparison, taste].allSatisfy {
-        !$0.isOpaque && ($0.backgroundColor?.cgColor.alpha ?? 0) == 0
+      rows.count == detail.steps.count && zip(rows, detail.steps).allSatisfy { row, step in
+        self.labels(in: row) == ["\(step.minutes)분", step.text]
       },
-      "\(id) 설명 배경 투명"
+      "\(id) 타임라인 순서와 소요 시간"
     )
     self.record(
       reason.text == detail.reason && taste.superview?.isHidden == (detail.personalization == nil)
         && comparison.superview?.isHidden == detail.comparisons.isEmpty
-        && detail.steps.allSatisfy { steps.text?.contains("\($0.minutes)분 · \($0.text)") == true }
-        && detail.keywords.allSatisfy { keywords.text?.contains("#" + $0) == true },
-      "\(id) 설명·활동·취향·비교·키워드"
+        && self.labels(in: keywords) == detail.keywords.map { "#" + $0 },
+      "\(id) 설명·취향·비교·키워드"
     )
     for item in detail.comparisons {
       /// 목록에 있는 비교 후보의 실제 장소명이다.
       let name = response.places.first { $0.id == item.placeID }?.name ?? "누락"
       self.record(
-        [name, item.advantage, item.tradeoff].allSatisfy { comparison.text?.contains($0) == true },
+        [name, item.advantage, item.tradeoff].allSatisfy { content.contains($0) },
         "\(id) 비교 대상과 장단점"
       )
     }
@@ -185,10 +189,31 @@ extension IntegrationChecks {
       try self.capture(screen, id: id)
       if id == "normal" {
         screen.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
-        keywords.text = String(repeating: "#긴키워드와여러줄표시확인 ", count: 15)
+        /// 긴 태그와 다수의 태그가 함께 있을 때도 줄을 바꾼다.
+        let long = RecommendationDetail(
+          placeID: detail.placeID,
+          activityID: detail.activityID,
+          reason: detail.reason,
+          steps: detail.steps,
+          personalization: detail.personalization,
+          comparisons: detail.comparisons,
+          keywords: ["긴키워드와여러줄표시확인", "산책", "무료", "휴식", "실내", "전시"]
+        )
+        try await Task.sleep(for: .milliseconds(100))
+        binding.onChange?(.loaded(long))
         try await Task.sleep(for: .milliseconds(100))
         try self.capture(screen, id: "large")
-        self.record(keywords.bounds.height > 100, "큰 글자 긴 키워드 줄바꿈")
+        /// 짧은 단어가 한 글자씩 세로로 꺾이지 않는지 검사한다.
+        let pills = keywords.arrangedSubviews.compactMap { $0 as? UIStackView }
+          .flatMap { $0.arrangedSubviews }
+        self.record(
+          keywords.bounds.height > 100 && pills.count == long.keywords.count
+            && pills.dropFirst().allSatisfy { pill in
+              guard let label = pill.subviews.first as? UILabel else { return false }
+              return label.bounds.height <= label.font.lineHeight + 2
+            },
+          "큰 글자 긴 키워드 줄바꿈과 짧은 태그 한 줄 표시"
+        )
       }
       binding.deactivate()
       binding.activate()
@@ -204,6 +229,15 @@ extension IntegrationChecks {
     }
   }
 
+  /// 스택의 본문과 태그를 읽는 순서로 수집한다.
+  ///
+  /// - Parameter view: 각 영역을 구성하는 뷰다.
+  /// - Returns: 실제 레이블에 표시하는 문구다.
+  private func labels(in view: UIView) -> [String] {
+    if let label = view as? UILabel { return [label.text ?? ""] }
+    return view.subviews.flatMap { self.labels(in: $0) }
+  }
+
   /// 시뮬레이터에서 설명 끝까지 스크롤할 수 있는지 검증하고 화면을 기록한다.
   ///
   /// - Parameters:
@@ -217,8 +251,8 @@ extension IntegrationChecks {
     }
     self.record(scroll.contentSize.height > scroll.bounds.height, "\(id) 세로 스크롤")
     /// 상세 설명이 보이는 위치로 이동한다.
-    let reason = screen.value(forKey: "reasonCard") as! UIView
-    scroll.contentOffset.y = max(0, reason.convert(reason.bounds, to: scroll).minY - 110)
+    let reason = screen.value(forKey: "noticeLabel") as! UIView
+    scroll.contentOffset.y = max(0, reason.convert(reason.bounds, to: scroll).minY - 145)
     if id == "large" {
       scroll.contentOffset.y = scroll.contentSize.height - scroll.bounds.height
     }
