@@ -68,10 +68,15 @@ final class AppCoordinator {
     }
   }
 
-  /// 마이페이지에 위치 권한 조회와 탭 언어 갱신을 연결한다.
+  /// 마이페이지에 위치 권한 조회, 탭 언어 갱신과 첫 활동 추천을 연결한다.
   private func installMyPageSettings() {
     guard let myPage = self.navigationController(for: .my)?
       .viewControllers.first as? MyPageViewController else { return }
+    myPage.onFindFirstActivity = { [weak self] in
+      guard let coordinator = self?.mainMapCoordinator else { return }
+      coordinator.onShowHome?()
+      coordinator.openRecommendationConditions(editing: false)
+    }
     myPage.locationAuthorization = self.dependencies.locationService
     myPage.onLanguageChange = { [weak self] in self?.updateTabBarTitles() }
   }
