@@ -6,6 +6,7 @@ trap 'rm -rf "$build"' EXIT
 
 xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   Services/URLSessionPlaceSearchService.swift Shared/Extensions/GeoMath.swift Shared/PlaceSearchModels.swift \
+  Shared/Models/RecommendationDetail.swift Services/URLSessionRecommendationDetailService.swift \
   Shared/Models/PlaceModels.swift Shared/Services/ServiceProtocols.swift \
   Features/RecommendationsFavorites/Activity/*.swift \
   Features/RecommendationsFavorites/Favorites/FavoritesViewModel.swift \
