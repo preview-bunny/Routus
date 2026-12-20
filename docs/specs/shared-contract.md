@@ -309,6 +309,47 @@ let detail = try await sample.detail(sample.request)
 - [④ 장소 상세·도보 길찾기 작업 스펙](place-detail-walking-route.md)
 - [병렬 작업과 검증](integration.md)
 
+## 도보와 자전거 경로 조회
+
+`POST /routes/search`에 JSON을 보낸다. `mode`는 도보 `walking` 또는 자전거 `bicycle`이다. 출발지와 목적지는 위도 -90~90도, 경도 -180~180도의 숫자를 각각 보낸다. 아래 좌표와 수치는 형식 설명용이다.
+
+```json
+{
+  "mode": "walking",
+  "origin": {"latitude": 37, "longitude": 127},
+  "destination": {"latitude": 37.002, "longitude": 127.003}
+}
+```
+
+HTTP 200이면 요청한 이동 수단의 경로 한 건을 반환한다. 거리 단위는 미터, 시간 단위는 초다.
+
+```json
+{
+  "routes": [
+    {
+      "mode": "walking",
+      "distanceMeters": 240,
+      "expectedTravelTimeSeconds": 180,
+      "coordinates": [[127, 37], [127, 37.001], [127.003, 37.002]],
+      "guidance": [{"coordinateIndex": 1, "text": "직진"}]
+    }
+  ]
+}
+```
+
+- `coordinates`는 **경도, 위도 순서**로 최소 두 점이다. Lambda가 [카카오맵 경로 응답](https://developers.kakao.com/docs/ko/kakaomap/rest-api)의 구간을 순서대로 연결하고 연속 중복 좌표만 합친다.
+- `guidance`는 구간 첫 좌표의 안내다. `coordinateIndex`는 합친 배열에서 0부터 센 위치다. 같은 위치에 안내가 겹치면 뒤쪽 구간의 안내를 사용한다. 안내가 없으면 빈 배열이다.
+- iOS는 이동 수단, 좌표와 안내 순번을 검증해 `WalkingRoute`로 변환한다. 응답을 해석하지 못하면 기존 오류 흐름을 사용한다.
+
+| HTTP | 오류 코드 | 의미 |
+| --- | --- | --- |
+| 400 | `invalid_request` | 이동 수단이나 좌표 형식 오류 |
+| 405 | `method_not_allowed` | Lambda에 POST 이외의 요청 전달 |
+| 422 | `no_route` / `route_too_far` | 동일 지점 또는 경로 없음 / 거리 초과 |
+| 429 | `rate_limited` | 호출 한도 초과 |
+| 502 | `route_unavailable` | 외부 통신 실패, 시간 초과 또는 응답 형식 오류 |
+| 503 | `unauthorized` / `service_disabled` | 서버 인증 또는 사용 권한 확인 필요 |
+
 ## 지역 검색과 좌표 주소 조회
 
 두 경로는 장소 검색과 같은 API Gateway에 JSON을 POST한다. 앱은 검색어나 좌표만 보내고 Lambda가 [카카오 로컬 API](https://developers.kakao.com/docs/ko/local/dev-guide)를 호출한다. S3 데이터, 날씨, 도보 경로 및 Gemini는 조회하지 않는다. 아래 응답의 ID와 좌표는 형식 설명용 예시다.
