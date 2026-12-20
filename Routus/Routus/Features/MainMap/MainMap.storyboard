@@ -116,6 +116,15 @@
 <buttonConfiguration key="configuration" style="tinted" title="목록 보기" cornerStyle="capsule"><color key="baseForegroundColor" name="BrandGreen"/><color key="baseBackgroundColor" name="CardPaper"/></buttonConfiguration>
 <connections><action selector="reopenResultsDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="ReopenResultsAction"/></connections>
 </button>
+<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="ActivityCard">
+<rect key="frame" x="16" y="116" width="361" height="60"/>
+<constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="ActivityHeight"/></constraints>
+<buttonConfiguration key="configuration" style="filled" title="진행 중인 활동" cornerStyle="large">
+<color key="baseForegroundColor" systemColor="labelColor"/>
+<color key="baseBackgroundColor" systemColor="systemBackgroundColor"/>
+</buttonConfiguration>
+<connections><action selector="manageActivity" destination="odH-Xx-7Cj" eventType="touchUpInside" id="ActivityAction"/></connections>
+</button>
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QfG-RJ-kwm">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
@@ -532,6 +541,9 @@
 <constraint firstItem="zYX-7e-e5U" firstAttribute="top" secondItem="3dj-t4-n3G" secondAttribute="top" constant="8" id="yoO-mr-ZMq"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="kfN-li-ML9"/>
 <constraint firstItem="zYX-7e-e5U" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="th1-jr-3b5"/>
+<constraint firstItem="ActivityCard" firstAttribute="top" secondItem="zYX-7e-e5U" secondAttribute="bottom" constant="8" id="ActivityTop"/>
+<constraint firstItem="ActivityCard" firstAttribute="leading" secondItem="zYX-7e-e5U" secondAttribute="leading" id="ActivityLeading"/>
+<constraint firstItem="ActivityCard" firstAttribute="trailing" secondItem="zYX-7e-e5U" secondAttribute="trailing" id="ActivityTrailing"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="top" secondItem="zYX-7e-e5U" secondAttribute="bottom" constant="8" id="Z4V-Ot-nWx"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="YTb-EQ-gIN"/>
 <constraint firstItem="QfG-RJ-kwm" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="2i6-cp-nWq"/>
@@ -565,6 +577,7 @@
 <outlet property="statusSearchButton" destination="EmptyKeywordButton" id="EmptyKeywordButtonOutlet"/>
 <outlet property="statusConditionsButton" destination="EmptyConditionsButton" id="EmptyConditionsButtonOutlet"/>
 <outlet property="searchBarPrompt" destination="7Ji-m2-P8k" id="MapSearchPromptOutlet"/>
+<outlet property="activityCard" destination="ActivityCard" id="ActivityCardOutlet"/>
 <outlet property="searchBarView" destination="zYX-7e-e5U" id="6AK-st-Mo6"/>
 <outlet property="guidanceControlsBottom" destination="map-controls-bottom" id="out-guidance-bottom"/>
 <outlet property="browseControlsBottom" destination="browse-controls-bottom" id="out-browse-bottom"/>

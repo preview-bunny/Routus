@@ -24,16 +24,68 @@ extension IntegrationChecks {
     let missing = PlaceShareContent(name: place.name, address: "  ", coordinate: nil)
     self.record(missing.text == place.name, "미확인 위치 생략")
 
+    #if DEBUG
+    try await self.checkReminderMenu()
+    #endif
     try await self.checkPlace(place, store: store)
     try await self.checkSavedPlace(place, store: store)
     try await self.checkRecommendation(self.place(recommended: true), store: store)
+    try await self.checkDecision(self.place(recommended: true, price: 9_000), store: store)
   }
+
+  #if DEBUG
+  /// 실제 알림 권한 요청 없이 개발 메뉴의 진입과 예약 상태 표시를 확인한다.
+  ///
+  /// - Throws: 화면 전환이나 기기 조회가 제한 시간을 초과하면 실패한다.
+  private func checkReminderMenu() async throws {
+    self.write("마이페이지 · 테스트 메뉴 진입")
+    /// 실제 마이페이지의 설정 목록을 사용한다.
+    let page: MyPageViewController = UIStoryboard(name: "MyPage", bundle: nil)
+      .instantiateViewController(identifier: "MyPageViewController")
+    self.navigation.pushViewController(page, animated: false)
+    try await self.wait { page.viewIfLoaded?.window != nil }
+    self.write("마이페이지 · 테스트 버튼 확인")
+    /// 개발 빌드에 추가된 버튼을 찾는다.
+    let stack = page.value(forKey: "menuStack") as! UIStackView
+    guard let button = stack.arrangedSubviews.last as? UIButton,
+      button.accessibilityIdentifier == "debug.reminder" else {
+      self.record(false, "개발용 알림 테스트 버튼")
+      return
+    }
+    button.sendActions(for: .touchUpInside)
+    self.write("마이페이지 · 알림 메뉴 표시 대기")
+    try await self.wait { page.presentedViewController is UIAlertController }
+    /// 기기 알림 센터에서 읽은 상태와 테스트 선택지다.
+    let menu = page.presentedViewController as! UIAlertController
+    self.write("마이페이지 · 알림 권한 조회 대기")
+    for _ in 0..<100 {
+      if let message = menu.message, message.contains("알림 권한"),
+        message.contains("대기 중인 예약 없음") { break }
+      try await Task.sleep(for: .milliseconds(200))
+    }
+    self.write(menu.message ?? "알림 메뉴 설명 없음")
+    self.record(menu.message?.contains("대기 중인 예약 없음") == true, "빈 테스트 예약 목록")
+    self.record(menu.message?.contains("알림 권한") == true, "개발용 알림 권한 상태 조회")
+    self.record(
+      menu.actions.compactMap(\.title) == [
+        "10초 후 알림", "30초 후 알림", "테스트 예약 취소", "알림 설정 열기", "닫기"
+      ],
+      "개발용 알림 메뉴 연결"
+    )
+    try await self.wait { !menu.isBeingPresented }
+    page.dismiss(animated: false)
+    try await self.wait { page.presentedViewController == nil }
+    self.navigation.popViewController(animated: false)
+  }
+  #endif
 
   /// 소개글 펼침과 사진 재시도를 검증할 장소를 만든다.
   ///
-  /// - Parameter recommended: 추천 활동이 포함되면 참이다.
+  /// - Parameters:
+  ///   - recommended: 추천 활동이 포함되면 참이다.
+  ///   - price: 장소와 추천 활동의 1인 비용(원)이다.
   /// - Returns: 실제 사용자 정보가 없는 테스트 장소다.
-  private func place(recommended: Bool) -> Place {
+  private func place(recommended: Bool, price: Int = 0) -> Place {
     return Place(
       id: "test-place",
       name: "온기 전시실",
@@ -47,15 +99,277 @@ extension IntegrationChecks {
         rating: nil,
         reviewCount: nil,
         openingHoursText: nil,
-        priceKRWPerPerson: 0
+        priceKRWPerPerson: price
       ),
       recommendation: recommended ? Recommendation(
+        activityID: "test-art",
+        activityType: "art",
         activityName: "그림 감상",
         reason: "실내 전시",
+        walkingDurationSeconds: 300,
         estimatedDurationSeconds: 1800,
-        estimatedCostKRWPerPerson: 0
+        totalDurationSeconds: 2100,
+        estimatedCostKRWPerPerson: price,
+        hoursVerified: false,
+        latestArrivalAt: Date().addingTimeInterval(1200)
       ) : nil
     )
+  }
+
+  /// 추천 상세에서 실제 버튼으로 설정 화면을 열고 취소와 저장을 분리한다.
+  ///
+  /// - Parameters:
+  ///   - place: 예상 도보 5분인 추천 장소다.
+  ///   - store: 시뮬레이터의 즐겨찾기 저장소다.
+  /// - Throws: 화면 전환 제한 시간이나 저장 오류를 전달한다.
+  private func checkDecision(_ place: Place, store: CoreDataFavoritesStore) async throws {
+    /// 알림 끄기를 선택하므로 시스템 권한 요청은 발생하지 않는다.
+    let model = ActivityNavigationModel(
+      store: try FileActivityStore.shared.get(),
+      notifications: LocalActivityNotificationService()
+    )
+    /// 실제 추천 상세와 알림 설정 스토리보드를 연결한다.
+    let screen: RecommendationDetailViewController = UIStoryboard(
+      name: "RecommendationDetail",
+      bundle: nil
+    ).instantiateViewController(identifier: "RecommendationDetail")
+    screen.makeMapDisplay = { DetailMap() }
+    screen.viewModel = RecommendationDetailViewModel(place: place, store: store)
+    /// 같은 탐색에서 선택 가능한 무료 대안이다.
+    let free = Place(
+      id: "free",
+      name: "온기 정원길",
+      category: "공원",
+      coordinate: place.coordinate,
+      distanceMeters: 100,
+      details: nil,
+      recommendation: Recommendation(
+        activityName: "산책",
+        reason: nil,
+        estimatedDurationSeconds: 1800,
+        estimatedCostKRWPerPerson: 0
+      )
+    )
+    /// 버튼을 눌렀을 때 전달되는 대안의 식별자다.
+    var openedID: String?
+    screen.onOpenAlternative = { openedID = $0.id }
+    screen.viewModel?.context = .init(
+      candidates: [place, free],
+      budget: nil,
+      hoursVerified: false
+    ) {
+      item, date in
+      .init(
+        origin: item.coordinate,
+        isEstimated: true,
+        departureAt: date,
+        walkingSeconds: 300,
+        activitySeconds: 1800,
+        earliestArrivalAt: nil,
+        latestArrivalAt: date.addingTimeInterval(1200),
+        endAt: date.addingTimeInterval(2100),
+        deadline: date.addingTimeInterval(3600)
+      )
+    }
+    screen.activityValidator = .init(
+      locationService: DecisionLocation(),
+      walkingService: DecisionRoute()
+    )
+    screen.decisionCoordinator = ActivityDecisionCoordinator { item, date, plan in
+      try model.decision(place: item, at: date, schedule: plan)
+    }
+    self.navigation.pushViewController(screen, animated: false)
+    try await self.wait { screen.viewIfLoaded?.window != nil }
+    /// 절약 금액과 대안 가격이 구분되고 전체 버튼이 대안으로 연결되는지 확인한다.
+    let alternative = screen.value(forKey: "alternativeButton") as! UIButton
+    self.record(
+      !alternative.isHidden && alternative.configuration?.title == "9,000원 절약할 수 있어요"
+        && alternative.configuration?.subtitle == "온기 정원길 · 무료",
+      "절약 금액과 무료 대안 구분"
+    )
+    alternative.sendActions(for: .touchUpInside)
+    self.record(openedID == free.id, "절약 버튼으로 대안 상세 선택")
+    /// 활동이 있는 추천에서만 보여야 하는 버튼이다.
+    let button = screen.value(forKey: "decisionButton") as! UIButton
+    self.record(!button.isHidden && button.isEnabled, "활동 결정 버튼 노출")
+    for save in [false, true] {
+      button.sendActions(for: .touchUpInside)
+      try await self.wait {
+        screen.presentedViewController is ActivityDecisionViewController
+          && screen.presentedViewController?.isBeingPresented == false
+      }
+      /// 실제 화면 전환으로 생성된 알림 시트다.
+      let sheet = screen.presentedViewController as! ActivityDecisionViewController
+      self.record(sheet.viewModel?.draft.schedule.walkingSeconds == 420, "실제 경로 7분 반영")
+      if save {
+        /// 권한 요청 없이 저장할 수 있는 끄기 선택지다.
+        let choices = sheet.value(forKey: "buttons") as! [UIButton]
+        choices.first { $0.tag == ReminderChoice.allCases.firstIndex(of: .off) }?
+          .sendActions(for: .touchUpInside)
+      }
+      /// 첫 진입에서는 취소하고 다음 진입에서는 저장한다.
+      let action = sheet.value(forKey: save ? "saveButton" : "cancelButton") as! UIButton
+      action.sendActions(for: .touchUpInside)
+      try await self.wait { screen.presentedViewController == nil }
+      self.record(
+        model.store.activeExecution()?.reminder.status == (save ? "off" : nil),
+        save ? "알림 끄기로 저장" : "결정 취소 시 미저장"
+      )
+    }
+    self.close(screen)
+    try await self.wait { screen.viewIfLoaded?.window == nil }
+    try await self.checkProgressCard(place: place)
+  }
+
+  /// 저장된 활동이 지도와 도보 안내 전환에서 유지되는지 확인한다.
+  ///
+  /// - Parameter place: 저장한 활동 장소다.
+  /// - Throws: 지도 연결 또는 알림 복원 오류를 전달한다.
+  private func checkProgressCard(place: Place) async throws {
+    /// 홈 화면과 동일한 스토리보드를 사용한다.
+    let map: MainMapViewController = UIStoryboard(name: "MainMap", bundle: nil)
+      .instantiateViewController(identifier: "MainMapViewController")
+    /// 지도 SDK와 위치 센서를 사용하지 않는 홈 환경이다.
+    let coordinator = MainMapCoordinator(
+      navigationController: self.navigation,
+      dependencies: AppDependencies(
+        walkingRouteService: DecisionRoute(),
+        locationService: DecisionLocation(),
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    coordinator.start(with: map)
+    self.navigation.setViewControllers([map], animated: false)
+    try await self.wait { map.viewIfLoaded?.window != nil }
+    guard let active = coordinator.activities?.model.store.activeExecution(),
+      let app = UIApplication.shared.delegate as? AppDelegate else {
+      self.record(false, "저장한 활동 복원")
+      return
+    }
+    /// 진행 카드는 조작 가능한 크기와 접근성 설명을 제공한다.
+    let card = map.value(forKey: "activityCard") as! UIButton
+    for style in [UIUserInterfaceStyle.light, .dark] {
+      map.overrideUserInterfaceStyle = style
+      map.view.layoutIfNeeded()
+      self.record(
+        self.tappable(card, in: map.view) && card.accessibilityLabel?.contains("알림 꺼짐") == true,
+        "진행 카드 터치 및 알림 상태 읽기 · " + (style == .dark ? "다크" : "라이트")
+      )
+    }
+    app.pendingActivityID = UUID()
+    coordinator.openPendingActivity()
+    self.record(app.pendingActivityID == nil && map.presentedViewController == nil, "이전 알림 무시")
+    /// 진행 화면의 경로는 새로 요청하지 않고 같은 미리보기를 사용한다.
+    let route = try await DecisionRoute().route(
+      from: active.schedule.origin,
+      to: place.coordinate
+    )
+    map.viewModel.beginWalkingRoute(
+      origin: active.schedule.origin,
+      destination: place,
+      preview: route
+    )
+    self.record(card.isHidden, "도보 안내 중 진행 카드 숨김")
+    map.viewModel.endWalkingRoute()
+    self.record(
+      !card.isHidden && coordinator.activities?.model.store.activeExecution() == active,
+      "안내 종료 후 활동과 알림 유지"
+    )
+    app.pendingActivityID = active.executionID
+    coordinator.openPendingActivity()
+    self.record(map.presentedViewController is UIAlertController, "현재 활동 알림 진입")
+    try await self.wait { map.presentedViewController?.isBeingPresented == false }
+    map.dismiss(animated: false)
+    try await self.wait { map.presentedViewController == nil }
+    coordinator.activities?.showReview(active)
+    try await self.wait { map.presentedViewController?.isBeingPresented == false }
+    guard let review = map.presentedViewController as? ActivityReviewViewController else {
+      self.record(false, "활동 완료 시트 열기")
+      return
+    }
+    try await self.checkReview(review)
+    /// 실제 활동 기록과 카드 해제를 함께 확인한다.
+    let completion = coordinator.activities?.model.store.records().first?.completion
+    self.record(
+      card.isHidden && completion?.actualMinutes == 37 && completion?.actualCostKRW == 0
+        && completion?.rating == .good,
+      "직접 수정한 시간과 무료 지출 저장 후 진행 카드 해제"
+    )
+  }
+
+  /// 완료 화면에서 빠른 선택과 직접 입력, 평가와 선택 지출을 확인한다.
+  ///
+  /// - Parameter screen: 진행 카드와 연결된 완료 화면이다.
+  /// - Throws: 저장 후 시트가 닫히지 않으면 검사 오류를 전달한다.
+  private func checkReview(_ screen: ActivityReviewViewController) async throws {
+    /// 미리 선택하지 않는 실제 활동 시간이다.
+    let minutes = screen.value(forKey: "minutesField") as! UITextField
+    /// 빈 값도 허용하는 지출이다.
+    let cost = screen.value(forKey: "costField") as! UITextField
+    /// 자주 사용하는 분 단위 시간 목록이다.
+    let choices = screen.value(forKey: "durationStack") as! UIStackView
+    /// 직접 입력으로 변경하기 전에 선택할 시간이다.
+    let halfHour = choices.viewWithTag(30) as! UIButton
+    /// 사용자가 직접 선택할 평가다.
+    let good = screen.value(forKey: "goodButton") as! UIButton
+    /// 필수 값이 모두 입력된 경우에만 동작한다.
+    let save = screen.value(forKey: "saveButton") as! UIButton
+    self.record(!save.isEnabled && minutes.text == "" && cost.text == "", "실제 값 자동 입력 방지")
+    self.record(choices.arrangedSubviews.map(\.tag) == [20, 30, 40], "예상 30분 앞뒤 선택지")
+    halfHour.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "30" && !save.isEnabled, "30분 선택 후 평가 대기")
+    good.sendActions(for: .touchUpInside)
+    /// 알림을 끈 활동에는 저장 위치만 안내한다.
+    let hint = screen.value(forKey: "hintLabel") as! UILabel
+    self.record(hint.text?.contains("마이페이지") == true, "종료 알림이 없을 때 저장 위치 안내")
+    self.record(save.isEnabled && good.accessibilityTraits.contains(.selected), "지출 생략 가능")
+    /// 5분씩 조절한 뒤 원래 선택으로 복귀한다.
+    let more = screen.value(forKey: "moreButton") as! UIButton
+    /// 선택한 시간에서 5분을 뺀다.
+    let less = screen.value(forKey: "lessButton") as! UIButton
+    more.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "35", "5분 늘리기")
+    less.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "30", "5분 줄이기")
+    /// 빠른 입력은 기존 직접 입력에 원 단위로 더한다.
+    let amounts = screen.value(forKey: "amountStack") as! UIStackView
+    /// 직접 읽을 수 있는 만·천 단위 표기다.
+    let help = screen.value(forKey: "costHelp") as! UILabel
+    cost.text = "1500"
+    cost.sendActions(for: .editingChanged)
+    for amount in [10_000, 1_000] {
+      /// 더할 금액에 맞는 버튼이다.
+      let button = amounts.viewWithTag(amount) as! UIButton
+      button.sendActions(for: .touchUpInside)
+    }
+    self.record(
+      cost.text == "12,500" && help.text == "1만 2천 500원" && save.isEnabled,
+      "직접 입력과 천·만 단위 합산"
+    )
+    screen.traitOverrides.preferredContentSizeCategory = .accessibilityLarge
+    screen.view.layoutIfNeeded()
+    self.record(choices.axis == .vertical, "큰 글씨에서 시간 버튼 세로 정렬")
+    screen.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+    minutes.text = "181"
+    minutes.sendActions(for: .editingChanged)
+    self.record(!save.isEnabled && !halfHour.accessibilityTraits.contains(.selected), "시간 초과 차단")
+    minutes.text = "37"
+    minutes.sendActions(for: .editingChanged)
+    cost.text = "-1"
+    cost.sendActions(for: .editingChanged)
+    self.record(!save.isEnabled, "음수 지출 저장 방지")
+    /// 미입력과 무료를 구분한다.
+    let clear = screen.value(forKey: "clearCostButton") as! UIButton
+    clear.sendActions(for: .touchUpInside)
+    self.record(cost.text == "" && save.isEnabled, "지출 지우기")
+    /// 0원 기록은 사용자가 직접 무료를 선택한다.
+    let free = amounts.arrangedSubviews[0] as! UIButton
+    free.sendActions(for: .touchUpInside)
+    self.record(cost.text == "0" && free.accessibilityTraits.contains(.selected), "무료 선택")
+    screen.view.layoutIfNeeded()
+    self.record(self.tappable(save, in: screen.view), "무료 활동 저장 가능")
+    save.sendActions(for: .touchUpInside)
+    try await self.wait { screen.presentingViewController == nil }
   }
 
   /// 일반 상세에서 지도와 사진을 동시에 재시도한 뒤 닫는다.

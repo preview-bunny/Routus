@@ -162,7 +162,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.costLabel.text = viewModel.cost
     self.balanceLabel.text = viewModel.balance
     self.costRow.isHidden = viewModel.place.recommendation == nil
-    self.alternativeButton.configuration?.titleLineBreakMode = .byWordWrapping
+    self.configureAlternativeButton()
     self.decisionButton.isHidden = self.decisionCoordinator == nil || viewModel.context == nil
       || viewModel.place.recommendation == nil
     if !self.decisionButton.isHidden {
@@ -207,7 +207,10 @@ final class RecommendationDetailViewController: UIViewController {
     }
     self.reasonLabel.isHidden = self.reasonLabel.text?.isEmpty != false
     self.populateSections(text)
-    if state == .expired { self.renderPlan(at: Date()) }
+    if state == .expired {
+      self.stopDecision()
+      self.renderPlan(at: Date())
+    }
   }
 
   /// 화면 회전과 분할 화면에 맞춰 키워드의 줄을 다시 나눈다.
@@ -245,6 +248,29 @@ final class RecommendationDetailViewController: UIViewController {
       .isAccessibilityCategory ? .vertical : .horizontal
   }
 
+  /// 절약 금액과 대안 장소를 한 버튼에 표시하고 이동 방향을 안내한다.
+  private func configureAlternativeButton() {
+    self.alternativeButton.configuration?.titleLineBreakMode = .byWordWrapping
+    self.alternativeButton.configuration?.subtitleLineBreakMode = .byWordWrapping
+    self.alternativeButton.configuration?.background.backgroundColor =
+      UIColor.routusTint.withAlphaComponent(0.10)
+    self.alternativeButton.accessibilityHint = "더 저렴한 활동의 상세 화면을 열어요."
+
+    /// 오른쪽 화살표는 별도의 터치 영역이나 음성 탐색 항목을 만들지 않는다.
+    let arrow = UIImageView(image: UIImage(systemName: "chevron.forward"))
+    arrow.tintColor = .routusTint
+    arrow.isAccessibilityElement = false
+    arrow.translatesAutoresizingMaskIntoConstraints = false
+    self.alternativeButton.addSubview(arrow)
+    NSLayoutConstraint.activate([
+      arrow.trailingAnchor.constraint(
+        equalTo: self.alternativeButton.trailingAnchor,
+        constant: -14
+      ),
+      arrow.centerYAnchor.constraint(equalTo: self.alternativeButton.centerYAnchor)
+    ])
+  }
+
   /// 화면 진입과 복귀 시 현재 출발 가능한 일정과 대안을 다시 확인한다.
   ///
   /// - Parameter date: 일정과 대안을 비교할 공통 기준 시각이다.
@@ -275,7 +301,7 @@ final class RecommendationDetailViewController: UIViewController {
       self.scheduleButton.configuration?.titleLineBreakMode = .byWordWrapping
     }
     self.updateScheduleVisibility()
-    self.decisionButton.isEnabled = schedule != nil
+    self.decisionButton.isEnabled = schedule != nil && self.decisionTask == nil
     /// 확인되지 않은 정보와 미리보기 전용 예시를 구분한다.
     var notes = [String]()
     if schedule != nil {
@@ -296,8 +322,15 @@ final class RecommendationDetailViewController: UIViewController {
     self.displayedAlternativeID = other?.place.id
     self.alternativeButton.isHidden = other == nil || self.onOpenAlternative == nil
     if let other {
-      self.alternativeButton.configuration?.title =
-        "\(other.place.name) 보기 · \(other.savings.formatted())원 절약"
+      /// 현재 활동과 같은 1인 예상 비용 표기 규칙을 사용한다.
+      let cost = RecommendationDetailViewModel.cost(for: other.place)
+      /// 대안 선택 시의 예상 차액과 해당 장소의 비용을 구분한다.
+      let title = "\(other.savings.formatted())원 절약할 수 있어요"
+      /// 긴 장소명도 줄바꿈으로 모두 보여 준다.
+      let subtitle = "\(other.place.name) · \(cost)"
+      self.alternativeButton.configuration?.title = title
+      self.alternativeButton.configuration?.subtitle = subtitle
+      self.alternativeButton.accessibilityLabel = "\(title). \(other.place.name), 1인 예상 비용 \(cost)"
     }
   }
 
@@ -314,32 +347,124 @@ final class RecommendationDetailViewController: UIViewController {
     self.onOpenAlternative?(other.place)
   }
 
-  /// 버튼 세그웨이가 시작되기 직전에 일정과 저장소를 확인한다.
-  ///
-  /// - Parameters:
-  ///   - identifier: 스토리보드 전환 식별자다.
-  ///   - sender: 화면 전환을 요청한 버튼이다.
-  /// - Returns: 설정을 시작할 수 있으면 참이다.
-  override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
-    guard identifier == "SetActivityReminder" else {
-      return super.shouldPerformSegue(withIdentifier: identifier, sender: sender)
-    }
-    /// 결정 시각은 한 번만 읽어 저장 전까지 유지한다.
+  /// 실제 앱에서만 사용하며 독립 미리보기에서는 기존 예시 일정을 사용한다.
+  var activityValidator: ActivityRouteValidator?
+  /// 중복 결정과 상세 이탈 후 설정 화면 전환을 막는다.
+  private var decisionTask: Task<Void, Never>?
+
+  /// 버튼을 누른 시각을 고정하고 검증이 끝난 뒤 설정으로 이동한다.
+  @IBAction private func decideActivity() {
+    guard self.decisionTask == nil, let model = self.viewModel else { return }
+    /// 결정 후 경로 응답을 기다린 시간은 저장 직전에 별도로 검증한다.
     let now = Date()
-    self.viewModel?.explanation?.refresh()
-    guard let model = self.viewModel, model.explanation?.state != .expired,
-      let coordinator = self.decisionCoordinator,
+    model.explanation?.refresh()
+    guard model.explanation?.state != .expired,
       let schedule = model.context?.schedule(model.place, now) else {
       self.refreshPlan(at: now)
       self.showRoutusMessage("시간이 부족해요. 더 짧은 활동을 찾아보세요.")
-      return false
+      return
     }
+    guard let validator = self.activityValidator else {
+      self.openReminder(schedule)
+      return
+    }
+    self.decisionButton.isEnabled = false
+    self.decisionButton.configuration?.showsActivityIndicator = true
+    self.decisionTask = Task { [weak self] in
+      do {
+        /// 위치 확인 실패와 추천 자체의 만료를 구분한다.
+        let result = try await validator.validate(
+          place: model.place,
+          searchCenter: schedule.origin,
+          deadline: schedule.deadline
+        )
+        try Task.checkCancellation()
+        guard let self, self.viewIfLoaded?.window != nil else { return }
+        self.stopDecision()
+        switch result {
+        case .verified(let plan):
+          self.confirmPlan(plan, at: now)
+        case .requiresConfirmation(let failure, let estimate):
+          self.offerEstimate(estimate, failure: failure, at: now)
+        case .requiresNewRecommendation:
+          self.showRoutusMessage("활동 정보를 확인할 수 없어요. 다시 추천받아 주세요.")
+        }
+      } catch {
+        guard !Task.isCancelled else { return }
+        self?.stopDecision()
+        self?.showRoutusMessage("도보 시간을 확인하지 못했어요. 다시 시도해 주세요.")
+      }
+    }
+  }
+
+  /// 경로 확인을 중단하고 만료되지 않은 경우에만 결정 버튼을 복원한다.
+  private func stopDecision() {
+    self.decisionTask?.cancel()
+    self.decisionTask = nil
+    self.decisionButton.configuration?.showsActivityIndicator = false
+    self.decisionButton.isEnabled = self.viewModel?.explanation?.state != .expired
+  }
+
+  /// 실제 위치나 경로가 없을 때만 검색 기준점 사용을 제안한다.
+  ///
+  /// - Parameters:
+  ///   - plan: 추천에 포함된 예상 도보 일정이다.
+  ///   - failure: 위치 확인 또는 도보 조회 실패 원인이다.
+  ///   - date: 최초 결정 시각이다.
+  private func offerEstimate(
+    _ plan: ActivityRoutePlan,
+    failure: ActivityRouteValidation.Failure,
+    at date: Date
+  ) {
+    /// 실패한 단계에 따라 재시도 이유를 설명한다.
+    let title: String = switch failure {
+    case .location: "현재 위치를 확인하지 못했어요."
+    case .route: "도보 경로를 확인하지 못했어요."
+    }
+    /// 추정 사용을 직접 선택해야만 설정 단계로 넘어간다.
+    let alert = UIAlertController(
+      title: title,
+      message: "검색 기준점에서 예상한 도보 시간으로 저장할 수 있어요.",
+      preferredStyle: .alert
+    )
+    alert.addAction(UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
+      self?.decideActivity()
+    })
+    alert.addAction(UIAlertAction(title: "예상 시간 사용", style: .default) { [weak self] _ in
+      self?.confirmPlan(plan, at: date)
+    })
+    alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+    self.present(alert, animated: true)
+  }
+
+  /// 입장 범위와 마감을 모두 충족한 일정만 전달한다.
+  ///
+  /// - Parameters:
+  ///   - plan: 확인한 출발지와 도보 시간이다.
+  ///   - date: 결정 버튼을 누른 시각이다.
+  private func confirmPlan(_ plan: ActivityRoutePlan, at date: Date) {
+    /// 입장 가능 여부와 종료 예정 시각을 같은 기준으로 계산한다.
+    let timing = plan.timing(departureAt: date)
+    guard timing.isFeasible, plan.timing(departureAt: Date()).isFeasible else {
+      self.showRoutusMessage("방문 가능 시간에 맞지 않아요. 조건을 바꾸거나 짧은 활동을 찾아보세요.")
+      return
+    }
+    self.openReminder(.init(origin: plan.origin, estimated: plan.isEstimated, timing: timing))
+  }
+
+  /// 경로 조회나 예상 시간 선택 중 만료된 활동은 제외하고 설정 화면을 한 번만 연다.
+  ///
+  /// - Parameter schedule: 저장 직전까지 유지할 일정이다.
+  private func openReminder(_ schedule: ActivityExecution.Schedule) {
+    guard let model = self.viewModel, let coordinator = self.decisionCoordinator,
+      self.presentedViewController == nil else { return }
+    model.explanation?.refresh()
+    guard model.explanation?.state != .expired else { return }
     do {
-      try coordinator.start(place: model.place, at: now, schedule: schedule)
-      return true
+      try coordinator.start(place: model.place, at: schedule.departureAt, schedule: schedule)
+      self.performSegue(withIdentifier: "SetActivityReminder", sender: self)
     } catch {
       self.showRoutusMessage("진행 중인 활동을 확인하지 못했어요.")
-      return false
     }
   }
 
@@ -403,6 +528,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
+    self.stopDecision()
     self.cancelWalkingOrigin()
     if self.navigationController?.topViewController !== self,
       !(self.navigationController?.topViewController is WalkingDirectionsViewController) {

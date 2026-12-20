@@ -32,3 +32,5 @@ run_checks() {
 
 run_checks 5 "${app_flags[@]}"
 run_checks 6
+run_checks 5 -D DEBUG "${app_flags[@]}"
+run_checks 6 -D DEBUG

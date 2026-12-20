@@ -26,6 +26,8 @@ final class MyPageViewController: UIViewController {
   /// 기존 계정 정보 메뉴의 버튼이다.
   @IBOutlet private weak var accountButton: UIButton!
 
+  /// 설정 카드와 추가 메뉴를 배치하는 스토리보드의 세로 목록이다.
+  @IBOutlet private weak var menuStack: UIStackView!
   /// 설정 목록의 제목이다.
   @IBOutlet private weak var settingsHeading: UILabel!
   /// 테마 항목의 이름이다.
@@ -69,6 +71,9 @@ final class MyPageViewController: UIViewController {
   /// 목록의 표시 상태를 적용하고 설정 앱에서 돌아오는 일을 감지한다.
   override func viewDidLoad() {
     super.viewDidLoad()
+    #if DEBUG
+    self.installReminderTest()
+    #endif
     self.render()
     NotificationCenter.default.addObserver(
       self,
@@ -354,3 +359,130 @@ final class MyPageViewController: UIViewController {
     })
   }
 }
+
+#if DEBUG
+/// 진행 중인 활동의 알림을 마이페이지에서 미리 받아 본다.
+extension MyPageViewController {
+  /// 개발 빌드에서만 설정 카드 아래에 테스트 버튼을 배치한다.
+  private func installReminderTest() {
+    /// 기존 목록의 너비와 앱의 색상 설정을 따르는 진입 버튼이다.
+    var style = UIButton.Configuration.tinted()
+    style.title = "개발용 알림 테스트"
+    style.image = UIImage(systemName: "bell.badge")
+    style.imagePadding = 8
+    style.baseForegroundColor = .routusAccent
+    style.contentInsets = .init(top: 14, leading: 12, bottom: 14, trailing: 12)
+    /// 실제 예약은 메뉴에서 시간을 선택했을 때만 요청한다.
+    let button = UIButton(configuration: style)
+    button.accessibilityIdentifier = "debug.reminder"
+    button.addTarget(self, action: #selector(self.showReminderTest(_:)), for: .touchUpInside)
+    self.menuStack.addArrangedSubview(button)
+  }
+
+  /// 메뉴를 즉시 표시하고 기기 상태를 비동기로 갱신한다.
+  ///
+  /// - Parameter button: 등록 중 중복 입력을 막을 진입 버튼이다.
+  @objc private func showReminderTest(_ button: UIButton) {
+    guard button.isEnabled, self.presentedViewController == nil else { return }
+    /// 같은 테스트를 다시 선택하면 기존 테스트 알림만 교체한다.
+    let menu = UIAlertController(
+      title: "개발용 알림 테스트",
+      message: "기기 알림 상태를 확인하고 있어요.",
+      preferredStyle: .alert
+    )
+    for seconds in [10, 30] {
+      menu.addAction(UIAlertAction(title: "\(seconds)초 후 알림", style: .default) {
+        [weak self] _ in
+        self?.scheduleTest(seconds: seconds, button: button)
+      })
+    }
+    menu.addAction(UIAlertAction(title: "테스트 예약 취소", style: .destructive) { _ in
+      DebugReminder().cancel()
+    })
+    menu.addAction(UIAlertAction(title: "알림 설정 열기", style: .default) { _ in
+      /// iOS의 앱별 알림 설정으로 연결한다.
+      let path = UIApplication.openNotificationSettingsURLString
+      guard let url = URL(string: path) else { return }
+      UIApplication.shared.open(url)
+    })
+    menu.addAction(UIAlertAction(title: "닫기", style: .cancel))
+    self.present(menu, animated: true) { [weak menu] in
+      guard let menu else { return }
+      Self.refreshReminderMenu(menu)
+    }
+  }
+
+  /// 한쪽 응답이 늦더라도 다른 쪽 결과는 바로 표시한다.
+  ///
+  /// - Parameter menu: 권한과 예약을 표시할 메뉴다.
+  private static func refreshReminderMenu(_ menu: UIAlertController) {
+    /// 현재 알림 권한에 대한 설명이다.
+    var permission: String?
+    /// 실제로 대기 중인 알림 목록이다.
+    var pending: String?
+    /// 기기 응답이 오지 않으면 메뉴를 다시 열 수 있도록 안내한다.
+    var timedOut = false
+
+    /// 두 조회 결과를 한 화면에 표시한다.
+    func render() {
+      /// 기다리는 중과 조회 실패를 구분한다.
+      let loading = timedOut ? "응답 지연 · 다시 열어 주세요" : "조회 중"
+      menu.message = [
+        permission ?? "권한 " + loading,
+        pending ?? "예약 " + loading,
+        "활동 알림을 복사해요. 원래 예약은 유지돼요."
+      ].joined(separator: "\n")
+    }
+
+    render()
+    Task {
+      permission = await DebugReminder.permissionText()
+      render()
+    }
+    Task {
+      pending = await DebugReminder.pendingText()
+      render()
+    }
+    Task {
+      try? await Task.sleep(for: .seconds(5))
+      guard permission == nil || pending == nil else { return }
+      timedOut = true
+      render()
+    }
+  }
+
+  /// 권한 요청 중 중복 예약을 막고 성공과 실패를 구분한다.
+  ///
+  /// - Parameters:
+  ///   - seconds: 권한 확인 이후 기다릴 초 단위 시간이다.
+  ///   - button: 처리 결과를 표시할 테스트 버튼이다.
+  private func scheduleTest(seconds: Int, button: UIButton) {
+    button.isEnabled = false
+    Task { [weak self] in
+      defer { button.isEnabled = true }
+      /// 실제 시스템에 등록을 요청한 결과다.
+      let result = await DebugReminder().schedule(
+        seconds: seconds,
+        executionID: self?.activityStore?.activeExecution()?.executionID
+      )
+      guard let self, self.viewIfLoaded?.window != nil else { return }
+      switch result {
+      case .scheduled:
+        self.showRoutusMessage(
+          "테스트 알림을 예약했어요.",
+          message: "\(seconds)초 뒤 원래 알림 제목 앞에 (개발용)이 붙어서 도착해요."
+        )
+      case .off:
+        self.showRoutusMessage(
+          "복사할 활동 알림이 없어요.",
+          message: "추천 활동을 결정하고 종료 알림을 먼저 예약해 주세요."
+        )
+      case .denied:
+        self.showRoutusMessage("알림 권한이 꺼져 있어요.", message: "알림 설정에서 허용해 주세요.")
+      default:
+        self.showRoutusMessage("테스트 알림을 예약하지 못했어요.")
+      }
+    }
+  }
+}
+#endif

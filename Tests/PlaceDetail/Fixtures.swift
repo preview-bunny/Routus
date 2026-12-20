@@ -1,3 +1,4 @@
+import CoreLocation
 import UIKit
 
 /// 임시 앱 전용 값이다. 실제 키 파일은 테스트 빌드에 포함하지 않는다.
@@ -93,4 +94,47 @@ final class DetailMap: MapDisplaying {
   ///
   /// - Parameter viewport: 표시할 경로 영역이다.
   func fit(_ viewport: WalkingViewport) {}
+}
+
+/// 현재 위치와 경로를 고정해 네트워크나 센서 없이 활동 결정을 검증한다.
+final class DecisionLocation: LocationService {
+  /// 테스트용 기기 위치를 제공한다.
+  ///
+  /// - Returns: 추천 목적지와 구별되는 기기 출발 좌표다.
+  /// - Throws: 실제 센서 대신 고정 위치를 사용하므로 실패하지 않는다.
+  func currentCoordinate() async throws -> Coordinate {
+    Coordinate(latitude: 37.541, longitude: 127.05)
+  }
+}
+
+/// 검색 예상 시간과 다른 도보 시간을 반환한다.
+nonisolated struct DecisionRoute: WalkingRouteService {
+  /// 조회된 실제 도보 시간이 일정에 반영되는지 검사할 경로를 만든다.
+  ///
+  /// - Parameters:
+  ///   - origin: 테스트 기기 위치다.
+  ///   - destination: 선택한 장소다.
+  /// - Returns: 7분짜리 테스트 경로다.
+  /// - Throws: 테스트 경로는 항상 성공한다.
+  func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
+    WalkingRoute(
+      coordinates: [origin, destination],
+      distanceMeters: 450,
+      expectedTravelTimeSeconds: 420
+    )
+  }
+}
+
+/// 시뮬레이터에서는 실제 위치 권한을 요청하지 않는다.
+extension DecisionLocation: LocationAuthorizing {
+  /// 기기 권한을 이미 허용한 탐색 상태다.
+  var authorizationStatus: CLAuthorizationStatus { .authorizedWhenInUse }
+  /// 테스트 중 권한은 변하지 않는다.
+  var onAuthorizationChange: ((CLAuthorizationStatus) -> Void)? {
+    get { nil }
+    set {}
+  }
+
+  /// 시스템 위치 권한 창을 생략한다.
+  func requestWhenInUseAuthorizationIfNeeded() {}
 }

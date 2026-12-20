@@ -141,6 +141,9 @@ enum IntegrationChecks {
     /// 앱의 실제 저장 파일과 분리된 임시 경로다.
     let folder = URL(fileURLWithPath: CommandLine.arguments[1])
     try await self.checkStore(folder: folder, place: place, center: center, start: start)
+    #if ACTIVITY_NAVIGATION
+    try await self.checkNavigation(folder: folder, place: place, center: center, start: start)
+    #endif
     #endif
   }
 }

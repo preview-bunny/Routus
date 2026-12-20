@@ -91,7 +91,32 @@ final class ActivityRouteRescheduler {
     guard !plan.isEstimated, let route = plan.route,
           plan.destination == previous.destination else { return .needsRoute }
 
-    /// 새 검색 응답으로 기존 활동 시간이나 원래의 마감 시각을 덮어쓰지 않는다.
+    // 기존 활동 시간과 원래 마감 시각은 그대로 유지한다.
+    return self.review(
+      previous: previous,
+      origin: plan.origin,
+      route: route,
+      departureAt: departureAt
+    )
+  }
+
+  /// 미리보기와 동일한 도보 경로로 일정 변경을 검토한다.
+  ///
+  /// - Parameters:
+  ///   - previous: 저장된 실행과 알림 정보다.
+  ///   - origin: 확인된 현재 위치다.
+  ///   - route: 도착지를 대조한 실제 도보 경로다.
+  ///   - departureAt: 안내를 시작하려는 시각이다.
+  /// - Returns: 확인이 필요한 변경안 또는 차단 사유다.
+  func review(
+    previous: Schedule,
+    origin: Coordinate,
+    route: WalkingRoute,
+    departureAt: Date
+  ) -> Review {
+    guard route.expectedTravelTimeSeconds > 0, route.coordinates.count >= 2,
+      route.driving == nil, route.transit == nil else { return .needsRoute }
+    /// 현재 위치에서 다시 계산한 도착과 종료 시각이다.
     let timing = self.timing(
       basedOn: previous.timing,
       departureAt: departureAt,
@@ -111,7 +136,7 @@ final class ActivityRouteRescheduler {
     let updated = Schedule(
       requestID: UUID(),
       destination: previous.destination,
-      origin: plan.origin,
+      origin: origin,
       isEstimated: false,
       timing: timing,
       reminder: reminder
@@ -124,6 +149,7 @@ final class ActivityRouteRescheduler {
   /// - Parameters:
   ///   - proposal: 사용자가 확인한 변경 전후 일정이다.
   ///   - approved: 종료 시각이 바뀐 경우 사용자가 동의했는지 나타낸다.
+  ///   - alreadyElapsed: 앞선 일정 변경에서 이미 지난 알림을 해제했는지 나타낸다.
   ///   - current: 저장소에서 최신 실행과 요청 ID를 포함한 일정을 읽는다.
   ///   - save: 새 일정과 요청 ID를 함께 저장하고 재확인 표시를 해제한다.
   /// - Returns: 최신 요청에 한해서만 지도에 반영할 경로와 예약 결과를 제공한다.
@@ -131,6 +157,7 @@ final class ActivityRouteRescheduler {
   func apply(
     _ proposal: Proposal,
     approved: Bool,
+    alreadyElapsed: Bool = false,
     current: () throws -> Schedule?,
     save: (Schedule) throws -> Void
   ) async throws -> Outcome {
@@ -159,7 +186,7 @@ final class ActivityRouteRescheduler {
     let reminder = updated.reminder
     /// 새 예약을 요청하기 직전에 원래 시각의 경과 여부를 검사한다.
     let status: ReminderStatus
-    if proposal.previous.reminder.blockingStatus(at: self.now()) == .elapsed {
+    if alreadyElapsed || proposal.previous.reminder.blockingStatus(at: self.now()) == .elapsed {
       await self.notifications.cancel(executionID: reminder.executionID)
       status = .elapsed
     } else {

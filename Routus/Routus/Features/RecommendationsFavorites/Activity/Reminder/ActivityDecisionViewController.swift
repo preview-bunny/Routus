@@ -2,6 +2,11 @@ import UIKit
 
 /// 활동 결정을 확인하고 종료 알림을 한 번 설정하는 시트다.
 final class ActivityDecisionViewController: UIViewController {
+  /// 저장 전 취소는 상세에 남고 저장 후에는 진행 카드를 연다.
+  private func closeSheet() {
+    self.dismiss(animated: true, completion: self.viewModel?.saved == nil ? nil : self.onSaved)
+  }
+
   /// 장소와 선택한 활동을 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
   /// 종료 기준 선택지 위에 활동 종료 예정 시각을 표시한다.
@@ -21,6 +26,8 @@ final class ActivityDecisionViewController: UIViewController {
 
   /// 전환 준비 단계에서 주입한 임시 결정이다.
   var viewModel: ActivityDecisionViewModel?
+  /// 저장된 활동이 있을 때만 지도 복귀를 요청한다.
+  var onSaved: (() -> Void)?
   /// 서울 기준으로 자정 이후에는 날짜를 함께 표시한다.
   private let clock = DateFormatter()
 
@@ -126,7 +133,7 @@ final class ActivityDecisionViewController: UIViewController {
 
   /// 저장하지 않고 시트를 닫는다.
   @IBAction private func cancel() {
-    self.dismiss(animated: true)
+    self.closeSheet()
   }
 
   /// 기존 활동을 교체하거나 추정 기준을 사용할 때만 다시 확인한다.
@@ -176,7 +183,7 @@ final class ActivityDecisionViewController: UIViewController {
         case "failed": self.render()
         case "denied": self.finish("활동은 저장했어요. 알림 권한이 꺼져 있어요.")
         case "elapsed": self.finish("활동은 저장했어요. 알림 시각이 지났어요.")
-        default: self.dismiss(animated: true)
+        default: self.closeSheet()
         }
       } catch ActivityDecisionViewModel.Issue.expired {
         self.finish("지금은 시간이 부족해요. 더 짧은 활동을 선택해 주세요.")
@@ -199,7 +206,7 @@ final class ActivityDecisionViewController: UIViewController {
     /// 확인 후 닫을 안내 창이다.
     let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "확인", style: .default) { [weak self] _ in
-      self?.dismiss(animated: true)
+      self?.closeSheet()
     })
     self.present(alert, animated: true)
   }

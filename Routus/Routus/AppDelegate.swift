@@ -5,12 +5,18 @@
 //  Created by Yang on 12/9/26.
 //
 
-import UIKit
 import CoreData
+import UIKit
+import UserNotifications
 
 /// 앱 실행과 화면 세션, Core Data 저장을 관리한다.
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
+  /// 지도 준비를 기다리는 알림의 실행 ID다.
+  var pendingActivityID: UUID?
+  /// 알림을 눌렀을 때 현재 진행 상태를 다시 확인할 지도다.
+  weak var activityMap: MainMapCoordinator?
+
   /// 앱 실행 준비를 마친다.
   ///
   /// - Parameters:
@@ -21,6 +27,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    UNUserNotificationCenter.current().delegate = self
     return true
   }
 
@@ -91,5 +98,46 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         fatalError("Unresolved error \(nserror), \(nserror.userInfo)")
       }
     }
+  }
+}
+
+/// 활동 알림을 누른 경우에만 실행 ID를 지도에 전달한다.
+extension AppDelegate: UNUserNotificationCenterDelegate {
+  /// 앱이 열려 있을 때 현재 실행의 알림만 한 번 표시한다.
+  ///
+  /// - Parameters:
+  ///   - center: 기기 알림 센터다.
+  ///   - notification: 지금 전달되는 알림이다.
+  /// - Returns: 현재 활동과 개발 빌드의 테스트 알림에 배너와 소리를 사용한다.
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification
+  ) async -> UNNotificationPresentationOptions {
+    #if DEBUG
+    if notification.request.identifier == DebugReminder.identifier { return [.banner, .sound] }
+    #endif
+    guard let active = try? FileActivityStore.shared.get().activeExecution(),
+      active.reminder.identifier == notification.request.identifier else { return [] }
+    return [.banner, .sound]
+  }
+
+  /// 앱이 닫혀 있었다면 지도가 연결될 때까지 실행 ID만 보관한다.
+  ///
+  /// - Parameters:
+  ///   - center: 기기 알림 센터다.
+  ///   - response: 알림을 연 사용자의 응답이다.
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    didReceive response: UNNotificationResponse
+  ) async {
+    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+      let raw = response.notification.request.content.userInfo[ActivityReminder.executionIDKey]
+        as? String,
+      let id = UUID(uuidString: raw),
+      response.notification.request.identifier == ActivityReminder.identifier(for: id) else {
+      return
+    }
+    self.pendingActivityID = id
+    self.activityMap?.openPendingActivity()
   }
 }
