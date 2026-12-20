@@ -42,7 +42,7 @@ python3 -m backend.validate_demo_data
    | `PLACES_S3_BUCKET` | 데모 버킷 이름 |
    | `PLACES_S3_KEY` | `demo/places.json`. 생략하면 같은 기본값을 사용한다. |
    | `GEMINI_API_KEY` | Google AI Studio에서 만든 Gemini API 키 |
-   | `KAKAO_REST_API_KEY` | 카카오 도보·로컬 API를 호출할 수 있는 앱의 REST API 키 |
+   | `KAKAO_REST_API_KEY` | 카카오 도보·자전거·로컬 API를 호출할 수 있는 앱의 REST API 키 |
    | `RECOMMENDATION_DETAIL_SIGNING_KEY` | 상세 요약 전용 비밀값. 기존 검색만 사용할 때는 생략할 수 있다. |
 
    상세 요약을 사용하려면 별도로 생성한 무작위 값 하나를 Lambda에 설정한다. 예를 들어 로컬 터미널에서 `python3 -c 'import secrets; print(secrets.token_hex(32))'`를 한 번 실행하고 출력된 64자리 값을 사용한다. 이 값을 앱, Git, PR, 캡처, 채팅에 남기지 않는다. 키를 교체하면 이전 검색의 요약은 검증할 수 없으므로 새로 검색한다.
@@ -74,6 +74,22 @@ routus_lookup locations/address '{"latitude":91,"longitude":127,"kind":"region"}
 5. 시뮬레이터에서 성수역 GPX를 적용하고 지역 직접 선택으로 강남역을 찾는다. 강남역 선택 후 장소 검색 기준이 바뀌는지, 내 위치로 복귀하는지 확인한다. 위치 권한을 거부한 상태에서도 지역 직접 선택을 확인한다.
 6. 길찾기의 현재 위치와 선택한 장소의 주소를 확인한다. 주소 보완 실패 시 기존 선택 좌표가 바뀌지 않아야 한다. 미니 지도는 유효한 좌표가 있으면 주소 조회를 생략한다.
 7. 로컬 검사는 저장소 루트에서 백엔드 테스트 환경으로 `python3 -m unittest backend.tests.test_local_lookup -v`, Mac에서 `bash Tests/WalkingGuidance/run.sh`를 실행한다. 두 검사 모두 모의 응답을 사용한다.
+
+### 도보와 자전거 경로 배포 및 검증
+
+1. Lambda의 기존 `KAKAO_REST_API_KEY`에 도보와 자전거 길찾기 사용 권한이 있는지 확인한다. 앱에 별도 인증 헤더를 추가하지 않는다.
+2. 기존 검색 Lambda에 최신 `backend/lambda_function.py`를 반영해 배포한다. API Gateway의 같은 HTTP API에서 **Routes → Create**로 `POST /routes/search`를 추가하고 해당 Lambda를 연결한다. 자동 배포가 꺼져 있으면 사용 중인 스테이지에 배포한다.
+3. 위 지역 검색 절의 `routus_base`와 `routus_lookup`을 먼저 정의한다. 아래는 성수역에서 뚝섬역까지 실제 경로를 조회한다. 정상 요청 두 건은 외부 API 사용량에 포함된다.
+
+```bash
+routus_lookup routes/search '{"mode":"walking","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+routus_lookup routes/search '{"mode":"bicycle","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+routus_lookup routes/search '{"mode":"walking","origin":{"latitude":91,"longitude":127},"destination":{"latitude":37,"longitude":127}}'
+```
+
+4. 앞 두 응답은 HTTP 200, `routes` 한 건과 요청한 이동 수단을 확인한다. [좌표와 안내 순번 규칙](shared-contract.md#도보와-자전거-경로-조회)에 맞는지 확인한다. 마지막 요청은 외부 호출 없이 HTTP 400과 `invalid_request`가 나와야 한다.
+5. 시뮬레이터에서 출발지를 성수역으로 지정한 뒤 장소 상세의 길찾기를 연다. 도보와 자전거 미리보기에서 경로선·거리·시간이 바뀌는지, 도보 안내 시작과 종료, 네트워크 복구 후 재시도가 기존대로 동작하는지 확인한다.
+6. 로컬에서는 백엔드 테스트 환경에서 `python3 -m unittest backend.tests.test_routes -v`와 Mac의 `bash Tests/WalkingGuidance/run.sh`를 저장소 루트에서 실행한다. 두 검사는 같은 예시 응답을 사용하고 외부 API에 요청하지 않는다.
 
 ## 3. 터미널에서 AWS 응답 확인
 

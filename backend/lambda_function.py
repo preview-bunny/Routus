@@ -42,7 +42,11 @@ SUGGESTED_SEARCH_TAGS = {
     "실내놀거리": "indoor_activity",
 }
 MAX_RECOMMENDATION_CANDIDATES = 20
-WALKING_ROUTE_URL = "https://dapi.kakao.com/v2/routing/walk"
+ROUTE_TIMEOUT_SECONDS = 8
+ROUTE_URLS = {
+    "walking": "https://dapi.kakao.com/v2/routing/walk",
+    "bicycle": "https://dapi.kakao.com/v2/routing/bicycle",
+}
 WALKING_ROUTE_LIMIT = 24
 WALKING_CANDIDATE_TARGET = 12
 SELECTED_ACTIVITY_TARGET = 8
@@ -713,6 +717,17 @@ def walking_priority(search, candidate, is_raining):
     return WalkingPriority(candidate, band, outdoor, selected, min(map(order, options)))
 
 
+def request_kakao_route(mode, origin, destination, api_key, timeout):
+    """위도·경도 쌍을 카카오 요청으로 변환하고 호출자가 정한 제한 시간으로 조회한다."""
+    query = urlencode({
+        "start_y": origin[0], "start_x": origin[1],
+        "end_y": destination[0], "end_x": destination[1],
+    })
+    request = Request(f"{ROUTE_URLS[mode]}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
+    with urlopen(request, timeout=timeout) as upstream:
+        return json.load(upstream)
+
+
 def walking_time_seconds(origin, place, api_key, deadline):
     """도보 시간(초)과 후보별 조회 상태를 반환합니다."""
     destination = place["latitude"], place["longitude"]
@@ -726,14 +741,8 @@ def walking_time_seconds(origin, place, api_key, deadline):
     timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
     if timeout <= 0:
         return None, "not_evaluated"
-    query = urlencode({
-        "start_y": origin[0], "start_x": origin[1],
-        "end_y": destination[0], "end_x": destination[1],
-    })
-    request = Request(f"{WALKING_ROUTE_URL}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
     try:
-        with urlopen(request, timeout=timeout) as upstream:
-            data = json.load(upstream)
+        data = request_kakao_route("walking", origin, destination, api_key, timeout)
         if data.get("status") != "OK":
             return None, "failed"
         seconds = data["route"]["properties"]["totalTime"]
@@ -1832,6 +1841,112 @@ def activity_detail_response(event, context):
     return response(200, detail)
 
 
+def kakao_error_code(error, fallback):
+    """인증 정보나 위치가 포함될 수 있는 원문 대신 앱이 처리할 코드만 전달한다."""
+    try:
+        with closing(error):
+            detail = json.loads(error.read(4096))
+    except (ValueError, OSError, HTTPException):
+        detail = {}
+    if error.code == 429 or (isinstance(detail, dict) and detail.get("code") == -10):
+        return "rate_limited"
+    if error.code in (401, 403):
+        return "service_disabled" if error.code == 403 and "disabled" in str(detail).lower() else "unauthorized"
+    return fallback
+
+
+def route_point(value):
+    if not isinstance(value, dict):
+        raise ValueError
+    latitude, longitude = value.get("latitude"), value.get("longitude")
+    if not is_valid_coordinate(latitude, longitude):
+        raise ValueError
+    return latitude, longitude
+
+
+def parse_route(mode, data):
+    """구간별 첫 좌표의 안내를 유지하고 연속해서 중복된 좌표만 합친다."""
+    route = data["route"]
+    properties = route["properties"]
+    distance, seconds = properties["totalDistance"], properties["totalTime"]
+    if any(type(value) is not int or value < 0 for value in (distance, seconds)):
+        raise ValueError
+    coordinates = []
+    guidance = {}
+    for leg in route["legs"]:
+        for step in leg.get("steps") or []:
+            first = True
+            for pair in (step.get("path") or {}).get("points") or []:
+                if not isinstance(pair, list) or len(pair) < 2:
+                    continue
+                x, y = pair[:2]
+                if not is_valid_coordinate(y, x):
+                    raise ValueError
+                if not coordinates or coordinates[-1] != [x, y]:
+                    coordinates.append([x, y])
+                if first:
+                    text = (step.get("properties") or {}).get("guidance")
+                    if isinstance(text, str) and text:
+                        guidance[len(coordinates) - 1] = text
+                    first = False
+    if len(coordinates) < 2:
+        return None
+    return {
+        "mode": mode,
+        "distanceMeters": distance,
+        "expectedTravelTimeSeconds": seconds,
+        "coordinates": coordinates,
+        "guidance": [{"coordinateIndex": index, "text": text} for index, text in guidance.items()],
+    }
+
+
+def route_error(code):
+    status, message = {
+        "invalid_request": (400, "이동 수단과 출발지, 도착지를 확인해 주세요."),
+        "no_route": (422, "두 지점을 잇는 경로를 찾지 못했어요."),
+        "route_too_far": (422, "출발지와 도착지가 너무 멀어요."),
+        "rate_limited": (429, "잠시 후 다시 시도해 주세요."),
+        "unauthorized": (503, "경로 조회 설정을 확인해 주세요."),
+        "service_disabled": (503, "경로 조회 설정을 확인해 주세요."),
+        "route_unavailable": (502, "경로를 불러오지 못했어요."),
+    }[code]
+    return response(status, {"error": {"code": code, "message": message}})
+
+
+def route_response(event):
+    """추천용 시간 캐시와 분리해 지도에 필요한 경로 한 건을 조회한다."""
+    try:
+        body = json.loads(event["body"])
+        mode = body["mode"]
+        if mode not in ROUTE_URLS:
+            raise ValueError
+        origin = route_point(body["origin"])
+        destination = route_point(body["destination"])
+    except (ValueError, KeyError, TypeError):
+        return route_error("invalid_request")
+
+    if origin == destination:
+        return route_error("no_route")
+    key = os.getenv("KAKAO_REST_API_KEY", "").strip()
+    if not key:
+        return route_error("unauthorized")
+    try:
+        data = request_kakao_route(mode, origin, destination, key, ROUTE_TIMEOUT_SECONDS)
+        status = data.get("status")
+        if status == "TOO_FAR_AWAY":
+            return route_error("route_too_far")
+        if status not in (None, "OK"):
+            return route_error("no_route")
+        route = parse_route(mode, data)
+    except HTTPError as error:
+        return route_error(kakao_error_code(error, "route_unavailable"))
+    except (OSError, HTTPException, AttributeError, ValueError, KeyError, TypeError):
+        return route_error("route_unavailable")
+    if route is None:
+        return route_error("no_route")
+    return response(200, {"routes": [route]})
+
+
 class LocalLookupError(Exception):
     """카카오의 응답 본문이나 사용자 검색어를 노출하지 않는 조회 오류."""
 
@@ -1849,17 +1964,7 @@ def local_documents(path, parameters, key):
         with urlopen(request, timeout=3) as upstream:
             documents = json.load(upstream)["documents"]
     except HTTPError as error:
-        try:
-            with closing(error):
-                detail = json.loads(error.read(4096))
-        except (ValueError, OSError, HTTPException):
-            detail = {}
-        if error.code == 429 or (isinstance(detail, dict) and detail.get("code") == -10):
-            raise LocalLookupError("rate_limited") from None
-        if error.code in (401, 403):
-            disabled = error.code == 403 and "disabled" in str(detail).lower()
-            raise LocalLookupError("service_disabled" if disabled else "unauthorized") from None
-        raise LocalLookupError() from None
+        raise LocalLookupError(kakao_error_code(error, "local_unavailable")) from None
     except (OSError, HTTPException, ValueError, KeyError, TypeError):
         raise LocalLookupError() from None
     if not isinstance(documents, list) or not all(isinstance(row, dict) for row in documents):
@@ -2006,14 +2111,17 @@ def lambda_handler(event, context):
     path = event.get("rawPath") or event.get("path") or http.get("path")
     method = http.get("method") or event.get("httpMethod")
     route_method, _, route_path = (route or "").partition(" ")
-    endpoint = route_path if route_path in LOCAL_ROUTES else path
-    if endpoint in LOCAL_ROUTES or route_path == "/recommendations/detail" or path == "/recommendations/detail":
+    extra_routes = (*LOCAL_ROUTES, "/routes/search", "/recommendations/detail")
+    endpoint = route_path if route_path in extra_routes else path
+    if endpoint in extra_routes:
         if (method and method != "POST") or route_method not in ("", "POST", "$default", "ANY"):
             return response(405, {"error": {
                 "code": "method_not_allowed", "message": "POST 요청만 지원해요.",
             }})
         if endpoint in LOCAL_ROUTES:
             return local_response(event, LOCAL_ROUTES[endpoint])
+        if endpoint == "/routes/search":
+            return route_response(event)
         return activity_detail_response(event, context)
 
     requested_at = datetime.now(SEOUL_TIME_ZONE)

@@ -12,7 +12,7 @@
 | [① 메인 지도·앱 통합](main-map-integration.md) | `AppDelegate.swift`, `SceneDelegate.swift`, `MainMap.storyboard`, `MainMapViewController`, `MainMapViewModel`, `MainMapCoordinator`, `MainMapState`, 지도·탭·대기 화면과 Xcode 프로젝트 설정 | 메인 연결과 요청 번호·마감·진행 카드, 알림 진입을 관리한다. |
 | [② 검색·지역·결과](search-region-results.md) | `PlaceSearch`, `RegionSelection`, `SearchResults`, `PlaceResultCell.swift`, 추천 폴더의 `RecommendationResultsPage.swift`, 신규 `MonthlySummary` 화면 | 공개된 결과·ID와 선택을 ①에 전달한다. ③이 제공하는 월간 집계를 표시한다. |
 | [③ 추천·즐겨찾기·활동 기록](recommendations-favorites.md) | `QuickSearchConditions`, `RecommendationDetail`, `Favorites`, `MyPage` 화면 묶음, `CoreDataFavoritesStore.swift`, 신규 `ActivityStore`·`ActivityReview`와 취향 계산 | 조건·진행 정보를 ①에, 통계 데이터를 ②에 제공한다. ④의 시간을 검증하고 기기 저장과 선택 UI를 담당한다. |
-| [④ 상세·도보·알림](place-detail-walking-route.md) | `PlaceDetail`, `KakaoWalkingRouteService.swift`, 경로 상태 로직, 신규 `ActivityTiming`·`ActivityNotificationService` | 도보·종료 판정과 예약 결과를 제공한다. 지도 표시는 ①, 추천 상세와 영구 저장은 ③이 맡는다. |
+| [④ 상세·도보·알림](place-detail-walking-route.md) | `PlaceDetail`, `WalkingRouteService` 사용부, 경로 상태 로직, 신규 `ActivityTiming`·`ActivityNotificationService` | 도보·종료 판정과 예약 결과를 제공한다. 지도 표시는 ①, 추천 상세와 영구 저장은 ③이 맡는다. |
 
 ## 첫 통합 순서
 

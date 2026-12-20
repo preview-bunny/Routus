@@ -68,7 +68,7 @@ nonisolated struct KakaoHTTPClient {
   /// 실제 서버에 전송하지 않고 읽을 응답이다.
   var body = Data()
   /// 이동 수단에 맞게 요청해야 하는 경로다.
-  var expectedPath = "/v2/routing/walk"
+  var expectedPath = ""
 
   /// 요청 경로와 좌표 순서를 확인한 뒤 준비된 데이터를 읽는다.
   ///
