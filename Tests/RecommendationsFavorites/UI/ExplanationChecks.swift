@@ -55,6 +55,9 @@ extension IntegrationChecks {
     ] {
       try await self.check(id, store: store)
     }
+    try await self.checkResultsFeedback(store: store)
+    try await self.checkSavedReturn()
+    try await self.checkMonthlyHistory()
   }
 
   /// 테스트용 검색 한 건을 열고 로딩과 최종 표시 상태를 확인한다.
@@ -223,10 +226,91 @@ extension IntegrationChecks {
         allowPersonalization: true
       )
       self.record(comparison.superview?.isHidden == true, "숨긴 비교 접기")
+      if id == "normal" {
+        try self.checkFavorite(screen: screen, place: place, store: store)
+      }
       session.update(hiddenPlaceIDs: [], allowPersonalization: false)
+      self.record(
+        binding.state == .loading && taste.superview?.isHidden == true
+          && reason.text == screen.viewModel?.reason,
+        "동의 철회 즉시 이전 설명 제거"
+      )
       try await self.wait { binding.state != .loading }
-      self.record(taste.superview?.isHidden == true && reason.text == detail.reason, "동의 철회")
+      guard case .loaded(let anonymous) = binding.state else {
+        self.record(false, "철회 후 일반 설명 응답 누락")
+        return
+      }
+      self.record(
+        anonymous.personalization == nil && taste.superview?.isHidden == true
+          && reason.text == anonymous.reason && service.count == 2,
+        "동의 철회 후 일반 설명만 표시"
+      )
+      binding.deactivate()
+      binding.activate()
+      self.record(
+        binding.state == .loaded(anonymous) && service.count == 2
+          && taste.superview?.isHidden == true,
+        "재진입해도 철회 이전 취향 문구 미노출"
+      )
+      session.reset()
+      self.record(
+        binding.state == .basic && reason.text == screen.viewModel?.reason
+          && steps.arrangedSubviews.isEmpty && comparison.arrangedSubviews.isEmpty
+          && keywords.arrangedSubviews.isEmpty,
+        "검색 종료 시 생성 설명과 비교·태그 초기화"
+      )
+      guard let next = RecommendationDetailSession(
+        service: service,
+        response: response,
+        deadline: now.addingTimeInterval(3600),
+        now: { now }
+      ) else { throw CocoaError(.fileReadCorruptFile) }
+      next.open(place)
+      self.record(next.state == .loading, "같은 장소도 신규 검색에서는 다시 조회")
+      try await self.wait { next.state != .loading }
+      self.record(next.state == .loaded(anonymous) && service.count == 3, "신규 검색 상세 1회")
+      next.reset()
     }
+  }
+
+  /// 생성 설명을 표시한 상태에서 저장·해제하고 안내와 저장 내용을 검사한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 실제 하트 버튼이 연결된 상세 화면이다.
+  ///   - place: 검색 당시의 원본 장소와 추천 활동이다.
+  ///   - store: 시뮬레이터에 격리된 저장소다.
+  /// - Throws: 저장소를 읽거나 창을 찾지 못하면 실패한다.
+  private func checkFavorite(
+    screen: RecommendationDetailViewController,
+    place: Place,
+    store: CoreDataFavoritesStore
+  ) throws {
+    guard let window = screen.view.window,
+      let button = screen.value(forKey: "favoriteButton") as? UIButton
+    else { throw CocoaError(.fileReadUnknown) }
+    button.sendActions(for: .touchUpInside)
+    /// 원본의 짧은 추천 이유를 생성된 설명으로 덮어쓰지 않아야 한다.
+    let saved = try store.loadFavorites()
+    self.record(
+      saved == [FavoritePlace(place: place, recommendation: place.recommendation)],
+      "상세 설명을 열어도 즐겨찾기에는 원본 장소·활동만 저장"
+    )
+    self.record(
+      button.accessibilityLabel == "즐겨찾기 취소"
+        && self.labels(in: window).contains("즐겨찾기에 추가했어요"),
+      "추가 안내와 하트 접근성 이름"
+    )
+    button.sendActions(for: .touchUpInside)
+    /// 연속 입력 직후 창에 남은 안내 문구다.
+    let messages = self.labels(in: window)
+    /// 취소 결과를 다시 읽는다.
+    let remaining = try store.loadFavorites()
+    self.record(
+      remaining.isEmpty && button.accessibilityLabel == "즐겨찾기에 저장"
+        && !messages.contains("즐겨찾기에 추가했어요")
+        && messages.filter { $0 == "즐겨찾기를 취소했어요" }.count == 1,
+      "연속 취소 시 저장 해제와 최신 안내 한 개 유지"
+    )
   }
 
   /// 스택의 본문과 태그를 읽는 순서로 수집한다.
