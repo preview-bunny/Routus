@@ -16,6 +16,7 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Shared/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
   Shared/Services/ServiceProtocols.swift Services/URLSessionPlaceSearchService.swift \
   Services/RoutusAPIClient.swift Services/URLSessionRouteService.swift \
+  Services/PlaceMapLocationResolver.swift \
   Services/URLSessionRegionService.swift Services/URLSessionRecommendationDetailService.swift \
   Services/RecommendationDetailCache.swift \
   Services/RecommendationDetailBinding.swift Services/RecommendationDetailSession.swift \

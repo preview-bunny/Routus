@@ -167,3 +167,57 @@ extension Checks {
     } catch is CancellationError {}
   }
 }
+
+/// 일반 상세의 SDK 지도에 전달할 위치 선택 규칙을 확인한다.
+extension Checks {
+  /// 원본 좌표와 빈 입력에서는 주소를 요청하지 않는다.
+  ///
+  /// - Throws: 불필요한 요청이 발생하거나 위치가 바뀌면 실패한다.
+  static func checkMapLocationInput() async throws {
+    /// 외부 통신을 차단할 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    ActivitySearchStub.exchange.withLock { $0 = .init(data: Data()) }
+    /// 요청 횟수를 기록하는 위치 결정 서비스다.
+    let resolver = PlaceMapLocationResolver(regions: URLSessionRegionService(session: session))
+    /// 장소에 좌표와 주소가 함께 제공된 경우다.
+    let point = try await resolver.resolve(coordinate: self.start, address: "성수동")
+    try check(point?.center == self.start && point?.isApproximate == false, "좌표 우선")
+    /// 위치 정보가 없는 경우다.
+    let empty = try await resolver.resolve(coordinate: nil, address: "  ")
+    try check(empty == nil && ActivitySearchStub.exchange.withLock { $0.count } == 0, "조회 생략")
+  }
+
+  /// 주소 응답에 따라 지도 중심과 실제 목적지를 구분한다.
+  ///
+  /// - Throws: 주소 조회 또는 좌표 검증이 잘못되면 실패한다.
+  static func checkMapLocationFallback() async throws {
+    /// 모의 주소 응답을 반환하는 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 주소 검색을 포함한 실제 위치 결정 서비스다.
+    let resolver = PlaceMapLocationResolver(regions: URLSessionRegionService(session: session))
+    for specific in [false, true] {
+      /// 주소 유형만 바꿔 같은 좌표를 반환한다.
+      let json = """
+        {"center":{"latitude":37.5,"longitude":127},"hasSpecificAddress":\(specific)}
+        """
+      ActivitySearchStub.exchange.withLock { $0 = .init(data: Data(json.utf8)) }
+      /// 유효하지 않은 위도 대신 주소로 찾은 위치다.
+      let result = try await resolver.resolve(
+        coordinate: Coordinate(latitude: 91, longitude: 127),
+        address: " 성수동 "
+      )
+      /// 앞뒤 공백을 제거한 주소 요청이다.
+      let body = try self.regionBody("/regions/search")
+      try check(body["query"] as? String == "성수동" && body["mode"] as? String == "exact", "주소")
+      try check(result?.center.latitude == 37.5 && result?.isApproximate == !specific, "정확도")
+    }
+    /// 주소에 일치하는 위치가 없는 응답이다.
+    let missing = #"{"center":null,"hasSpecificAddress":false}"#
+    ActivitySearchStub.exchange.withLock { $0 = .init(data: Data(missing.utf8)) }
+    /// 위치를 찾지 못하면 임의의 기본 지도를 만들지 않는다.
+    let result = try await resolver.resolve(coordinate: nil, address: "검색 결과 없음")
+    try check(result == nil, "주소 결과 없음")
+  }
+}
