@@ -5,7 +5,7 @@ extension Checks {
   /// 지정한 응답을 돌려주며 요청을 기록하는 임시 세션을 만든다.
   ///
   /// - Returns: 검사 종료 시 폐기할 세션이다.
-  private static func makeSearchSession() -> URLSession {
+  static func makeSearchSession() -> URLSession {
     /// 모든 호스트의 요청을 가로채는 검사 전용 설정이다.
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [ActivitySearchStub.self]

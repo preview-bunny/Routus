@@ -36,7 +36,7 @@ enum PlaceSearchError: Error {
 }
 
 /// 앱이 사용하는 API Gateway의 공통 주소다.
-enum RoutusAPI {
+nonisolated enum RoutusAPI {
   /// 배포 환경이 바뀌면 이 주소에서 검색과 상세 요청의 기준을 함께 변경한다.
   static let baseURL = URL(string: "https://7hdugz4nfe.execute-api.ap-southeast-2.amazonaws.com")
 }
