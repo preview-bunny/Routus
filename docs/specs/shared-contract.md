@@ -308,3 +308,140 @@ let detail = try await sample.detail(sample.request)
 - [③ 추천·즐겨찾기 작업 스펙](recommendations-favorites.md)
 - [④ 장소 상세·도보 길찾기 작업 스펙](place-detail-walking-route.md)
 - [병렬 작업과 검증](integration.md)
+
+## 이동 수단별 경로 조회
+
+`POST /routes/search`에 JSON을 보낸다. `mode`는 도보 `walking`, 자전거 `bicycle`, 자동차 `driving`, 대중교통 `transit` 중 하나다. 출발지와 목적지는 위도 -90~90도, 경도 -180~180도의 숫자를 각각 보낸다. 아래 좌표와 수치는 형식 설명용이다.
+
+```json
+{
+  "mode": "walking",
+  "origin": {"latitude": 37, "longitude": 127},
+  "destination": {"latitude": 37.002, "longitude": 127.003}
+}
+```
+
+HTTP 200이면 `routes` 배열에 도보·자전거·자동차는 한 건, 대중교통은 한 건 이상의 유효 후보를 반환한다. 거리 단위는 미터, 시간 단위는 초다.
+
+```json
+{
+  "routes": [
+    {
+      "mode": "walking",
+      "distanceMeters": 240,
+      "expectedTravelTimeSeconds": 180,
+      "coordinates": [[127, 37], [127, 37.001], [127.003, 37.002]],
+      "guidance": [{"coordinateIndex": 1, "text": "직진"}]
+    }
+  ]
+}
+```
+
+- `coordinates`는 **경도, 위도 순서**로 최소 두 점이다. 도보와 자전거의 경우 Lambda가 [카카오맵 경로 응답](https://developers.kakao.com/docs/ko/kakaomap/rest-api)의 구간을 순서대로 연결하고 연속 중복 좌표만 합친다.
+- `guidance`는 구간 첫 좌표의 안내다. `coordinateIndex`는 합친 배열에서 0부터 센 위치다. 같은 위치에 안내가 겹치면 뒤쪽 구간의 안내를 사용한다. 안내가 없으면 빈 배열이다.
+- iOS는 이동 수단, 좌표와 안내 순번을 검증해 `WalkingRoute`로 변환한다. 응답을 해석하지 못하면 기존 오류 흐름을 사용한다.
+
+| HTTP | 오류 코드 | 의미 |
+| --- | --- | --- |
+| 400 | `invalid_request` | 이동 수단이나 좌표 형식 오류 |
+| 405 | `method_not_allowed` | Lambda에 POST 이외의 요청 전달 |
+| 422 | `no_route` / `route_too_far` | 동일 지점 또는 경로 없음 / 거리 초과 |
+| 429 | `rate_limited` | 호출 한도 초과 |
+| 502 | `route_unavailable` | 외부 통신 실패, 시간 초과 또는 도보·자전거 응답 형식 오류 |
+| 502 | `invalid_route_response` | 자동차·대중교통 응답 형식 오류. 앱은 `ServiceError.decoding`으로 처리 |
+| 503 | `unauthorized` / `service_disabled` | 서버 인증 또는 사용 권한 확인 필요 |
+
+### 자동차 미리보기
+
+위 요청의 `mode`를 `driving`으로 바꾼다. 아래는 [자동차 공통 검사 예시](../../Tests/WalkingGuidance/driving-route.json)다.
+
+```json
+{
+  "routes": [
+    {
+      "mode": "driving",
+      "distanceMeters": 550,
+      "expectedTravelTimeSeconds": 120,
+      "coordinates": [[127, 37.0001], [127, 37.003], [127.003, 37.0021]],
+      "guidance": [],
+      "driving": {
+        "toll": 0,
+        "taxi": 4500,
+        "guides": [
+          {"distance": 315, "guidance": "우회전"},
+          {"distance": 235, "guidance": "목적지"}
+        ]
+      }
+    }
+  ]
+}
+```
+
+- Lambda는 `origin`과 `destination`을 각각 경도, 위도 순서로 전달하고 `summary=false`로 상세 도로 정보를 요청한다. `result_code`가 0인 첫 경로를 사용한다.
+- `sections[].roads[].vertexes`의 경도와 위도를 두 개씩 묶는다. 연속 중복만 제거하고 우회 도로와 다시 방문한 지점을 유지한다. 좌표가 홀수 개이거나 허용 범위를 벗어나면 `invalid_route_response`를 반환한다.
+- 성공한 경로가 없거나 도로가 없거나 유효한 점이 두 개 미만이면 `no_route`를 반환한다. 직선으로 대체하지 않는다.
+- 자동차는 `guidance`를 빈 배열로 보내고 `driving.guides`에 구간별 거리(미터)와 안내 문구를 도로 순서대로 제공한다. 안내가 없으면 빈 배열이다. 도보와 자전거에는 `driving` 필드가 없다.
+- `driving.toll`은 통행료, `driving.taxi`는 예상 택시비이며 단위는 원이다. 제공되지 않은 값은 생략한다. 앱에서 통행료 0원과 정보 누락을 구분한다.
+
+### 대중교통 미리보기
+
+위 요청의 `mode`를 `transit`으로 바꾼다. [지하철과 혼합 경로 응답 예시](../../Tests/WalkingGuidance/transit-route.json)는 Lambda와 iOS 검사에서 함께 사용한다.
+
+- 각 후보의 `distanceMeters`와 `expectedTravelTimeSeconds`는 제공자의 전체 거리와 시간이다. `coordinates`는 각 구간을 이어 붙이고 연속 중복만 제거한다. `guidance`는 빈 배열이며 자동차 정보는 보내지 않는다.
+- `transit.transfers`는 제공자가 계산한 환승 횟수다. `transit.fare`는 원 단위의 `min`, `max`다. 단일 요금은 두 값이 같고 0원도 표시한다. 단일 요금과 범위가 모두 유효하지 않으면 요금을 생략한다.
+- `transit.steps`는 순서대로 이동하는 구간이다. 각 구간은 `kind`(BUS, SUBWAY, WALKING), `distance`(미터), `time`(초), `guidance`(문구), `stops`(정류장 이름 배열), `vehicles`(노선명 배열)를 포함한다. 문구와 이름이 없으면 빈 문자열과 빈 배열을 사용한다.
+- Lambda는 모든 구간의 좌표를 검사한다. 중간 구간이 누락되면 해당 후보를 통째로 제외한다. 전체 좌표가 두 점 미만이거나 도보만 있는 후보도 제외한다. 서버와 앱 모두 남은 후보의 상대 순서를 보존한다.
+- 카카오가 경로 없음 상태 또는 정상 빈 배열을 반환하면 422 `no_route`다. 응답 구조가 잘못되거나 모든 후보가 손상되면 502 `invalid_route_response`다.
+
+## 지역 검색과 좌표 주소 조회
+
+두 경로는 장소 검색과 같은 API Gateway에 JSON을 POST한다. 앱은 검색어나 좌표만 보내고 Lambda가 [카카오 로컬 API](https://developers.kakao.com/docs/ko/local/dev-guide)를 호출한다. S3 데이터, 날씨, 도보 경로 및 Gemini는 조회하지 않는다. 아래 응답의 ID와 좌표는 형식 설명용 예시다.
+
+### POST /regions/search
+
+지역 직접 선택과 길찾기에서는 `{"query":"성수역"}`을 보낸다. 앞뒤 공백을 제거한 1~200자 문자열을 허용한다. 앱은 공백뿐인 입력을 전송하지 않는다.
+
+```json
+{
+  "regions": [
+    {
+      "id": "station-123",
+      "name": "성수역",
+      "center": {"latitude": 37.54444, "longitude": 127.05611},
+      "subtitle": "서울 성동구 성수동2가"
+    }
+  ]
+}
+```
+
+- 기본 모드 `regions`는 카카오 지하철역 키워드 검색(`SW8`)과 주소 검색을 동시에 최대 10개씩 요청한다. 역을 먼저 배치하고 동일 ID는 첫 항목만 유지한다.
+- 역 ID는 `station-{카카오 ID}`, 주소 ID는 `address-{원본 경도 문자열}-{원본 위도 문자열}`이다. 주소는 마지막 단어를 이름으로, 앞부분을 보조 설명으로 쓴다. 보조 설명은 없으면 null이다.
+- 한쪽만 실패하면 성공한 쪽의 목록을 유지한다. 정상 0건은 HTTP 200과 `{"regions":[]}`이다. 양쪽 모두 실패하면 오류로 처리한다.
+- 상세 미니 지도에서 장소 좌표를 쓸 수 없을 때만 `{"mode":"exact","query":"서울 성동구 성수동2가"}`를 보낸다. 역 조회 없이 주소 한 건을 정확 일치로 검색한다. 응답 예시는 `{"center":{"latitude":37.54,"longitude":127.05},"hasSpecificAddress":false}`다. 도로명·지번 상세 주소일 때만 true다. 찾지 못하면 center는 null이다.
+
+### POST /locations/address
+
+```json
+{"kind":"region","latitude":37.54444,"longitude":127.05611}
+```
+
+위도는 -90~90, 경도는 -180~180의 숫자다. 카카오에 전달할 때 x는 경도, y는 위도다. 한 요청에 필요한 변환 한 번만 수행한다.
+
+| kind | 사용 위치 | 표시 규칙 |
+| --- | --- | --- |
+| `region` | 현재 위치 출발지 | 법정동을 우선하고 없으면 첫 유효 지역을 쓴다. 서울특별시는 서울로 줄인다. |
+| `street` | 주소가 없는 장소 | 첫 결과의 도로명을 우선하고 비어 있으면 지번을 쓴다. |
+
+성공 예시는 `{"address":"서울 성동구 성수동2가"}`다. 정상적으로 조회했지만 주소가 없으면 `{"address":null}`이다. 도로명 보완에 실패해도 선택한 장소와 좌표를 유지한다.
+
+### 공통 오류
+
+오류 본문은 `{"error":{"code":"invalid_request","message":"조회 조건을 확인해 주세요."}}` 형태다.
+
+| HTTP | 코드 | 처리 |
+| --- | --- | --- |
+| 400 | `invalid_request` | 검색어, 모드, 주소 종류와 좌표 형식을 확인한다. |
+| 405 | `method_not_allowed` | Lambda에 전달된 요청 메서드를 확인한다. |
+| 429 | `rate_limited` | 카카오 호출 한도를 확인한다. |
+| 502 | `local_unavailable`, `unauthorized`, `service_disabled` | 카카오 응답, 인증 또는 서비스 활성화 상태를 확인한다. |
+| 503 | `unauthorized` | Lambda의 카카오 REST 키 설정을 확인한다. |

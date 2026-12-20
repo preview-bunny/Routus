@@ -27,7 +27,7 @@ nonisolated final class WalkingSearchStub: URLProtocol, @unchecked Sendable {
 
     /// 모의 HTTP 상태와 응답 본문이다.
     let fixture: (status: Int, body: String)
-    switch url.lastPathComponent {
+    switch url.pathComponents.dropLast(2).last {
     case "incomplete":
       fixture = (200, #"{"places":[],"searchStatus":"walking_evaluation_incomplete"}"#)
     case "unavailable":
@@ -83,7 +83,7 @@ extension Checks {
       ("other-503", .failed(message: "검색 결과를 불러오지 못했어요", hasPreviousResults: false))
     ]
     for (path, banner) in cases {
-      guard let endpoint = URL(string: "https://routus.test/\(path)") else {
+      guard let endpoint = URL(string: "https://routus.test/\(path)/places/search") else {
         throw Failure(description: "검증 주소를 만들 수 없음")
       }
       /// 실제 응답 변환과 화면 상태 변경을 확인할 지도 모델이다.

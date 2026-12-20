@@ -42,7 +42,13 @@ SUGGESTED_SEARCH_TAGS = {
     "실내놀거리": "indoor_activity",
 }
 MAX_RECOMMENDATION_CANDIDATES = 20
-WALKING_ROUTE_URL = "https://dapi.kakao.com/v2/routing/walk"
+ROUTE_TIMEOUT_SECONDS = 8
+ROUTE_URLS = {
+    "transit": "https://dapi.kakao.com/v2/routing/publictraffic",
+    "driving": "https://apis-navi.kakaomobility.com/v1/directions",
+    "walking": "https://dapi.kakao.com/v2/routing/walk",
+    "bicycle": "https://dapi.kakao.com/v2/routing/bicycle",
+}
 WALKING_ROUTE_LIMIT = 24
 WALKING_CANDIDATE_TARGET = 12
 SELECTED_ACTIVITY_TARGET = 8
@@ -713,6 +719,28 @@ def walking_priority(search, candidate, is_raining):
     return WalkingPriority(candidate, band, outdoor, selected, min(map(order, options)))
 
 
+def route_parameters(mode, origin, destination):
+    """앱의 위도·경도 쌍을 이동 수단별 카카오 요청 형식으로 변환한다."""
+    if mode == "driving":
+        return {
+            "origin": f"{origin[1]},{origin[0]}",
+            "destination": f"{destination[1]},{destination[0]}",
+            "summary": "false",
+        }
+    return {
+        "start_y": origin[0], "start_x": origin[1],
+        "end_y": destination[0], "end_x": destination[1],
+    }
+
+
+def request_kakao_route(mode, origin, destination, api_key, timeout):
+    """지정된 경로 서버에 호출자가 정한 제한 시간으로 요청한다."""
+    query = urlencode(route_parameters(mode, origin, destination))
+    request = Request(f"{ROUTE_URLS[mode]}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
+    with urlopen(request, timeout=timeout) as upstream:
+        return json.load(upstream)
+
+
 def walking_time_seconds(origin, place, api_key, deadline):
     """도보 시간(초)과 후보별 조회 상태를 반환합니다."""
     destination = place["latitude"], place["longitude"]
@@ -726,14 +754,8 @@ def walking_time_seconds(origin, place, api_key, deadline):
     timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
     if timeout <= 0:
         return None, "not_evaluated"
-    query = urlencode({
-        "start_y": origin[0], "start_x": origin[1],
-        "end_y": destination[0], "end_x": destination[1],
-    })
-    request = Request(f"{WALKING_ROUTE_URL}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
     try:
-        with urlopen(request, timeout=timeout) as upstream:
-            data = json.load(upstream)
+        data = request_kakao_route("walking", origin, destination, api_key, timeout)
         if data.get("status") != "OK":
             return None, "failed"
         seconds = data["route"]["properties"]["totalTime"]
@@ -1832,6 +1854,441 @@ def activity_detail_response(event, context):
     return response(200, detail)
 
 
+def kakao_error_code(error, fallback):
+    """인증 정보나 위치가 포함될 수 있는 원문 대신 앱이 처리할 코드만 전달한다."""
+    try:
+        with closing(error):
+            detail = json.loads(error.read(4096))
+    except (ValueError, OSError, HTTPException):
+        detail = {}
+    if error.code == 429 or (isinstance(detail, dict) and detail.get("code") == -10):
+        return "rate_limited"
+    if error.code in (401, 403):
+        return "service_disabled" if error.code == 403 and "disabled" in str(detail).lower() else "unauthorized"
+    return fallback
+
+
+def route_point(value):
+    if not isinstance(value, dict):
+        raise ValueError
+    latitude, longitude = value.get("latitude"), value.get("longitude")
+    if not is_valid_coordinate(latitude, longitude):
+        raise ValueError
+    return latitude, longitude
+
+
+def parse_route(mode, data):
+    """구간별 첫 좌표의 안내를 유지하고 연속해서 중복된 좌표만 합친다."""
+    route = data["route"]
+    properties = route["properties"]
+    distance, seconds = properties["totalDistance"], properties["totalTime"]
+    if any(type(value) is not int or value < 0 for value in (distance, seconds)):
+        raise ValueError
+    coordinates = []
+    guidance = {}
+    for leg in route["legs"]:
+        for step in leg.get("steps") or []:
+            first = True
+            for pair in (step.get("path") or {}).get("points") or []:
+                if not isinstance(pair, list) or len(pair) < 2:
+                    continue
+                x, y = pair[:2]
+                if not is_valid_coordinate(y, x):
+                    raise ValueError
+                if not coordinates or coordinates[-1] != [x, y]:
+                    coordinates.append([x, y])
+                if first:
+                    text = (step.get("properties") or {}).get("guidance")
+                    if isinstance(text, str) and text:
+                        guidance[len(coordinates) - 1] = text
+                    first = False
+    if len(coordinates) < 2:
+        return None
+    return {
+        "mode": mode,
+        "distanceMeters": distance,
+        "expectedTravelTimeSeconds": seconds,
+        "coordinates": coordinates,
+        "guidance": [{"coordinateIndex": index, "text": text} for index, text in guidance.items()],
+    }
+
+
+def driving_points(roads, coordinates):
+    """도로의 경도·위도 배열에서 연속 중복만 제거하고 우회 경로를 보존한다."""
+    if not isinstance(roads, list):
+        raise ValueError
+    for road in roads:
+        values = road["vertexes"]
+        if not isinstance(values, list) or not values or len(values) % 2:
+            raise ValueError
+        for index in range(0, len(values), 2):
+            x, y = values[index:index + 2]
+            if not is_valid_coordinate(y, x):
+                raise ValueError
+            if not coordinates or coordinates[-1] != [x, y]:
+                coordinates.append([x, y])
+
+
+def parse_driving_route(data):
+    """첫 탐색 성공 경로의 도로와 운전 안내, 제공된 요금만 앱에 전달한다."""
+    routes = data["routes"]
+    if not isinstance(routes, list):
+        raise ValueError
+    for route in routes:
+        if type(route["result_code"]) is not int:
+            raise ValueError
+        if route["result_code"] == 0:
+            break
+    else:
+        return None
+
+    summary, sections = route.get("summary"), route.get("sections")
+    if summary is None or sections is None:
+        return None
+    distance, seconds = summary["distance"], summary["duration"]
+    if type(distance) is not int or type(seconds) is not int or not isinstance(sections, list):
+        raise ValueError
+    if distance <= 0 or seconds < 0:
+        return None
+
+    guides, coordinates = [], []
+    for section in sections:
+        roads = section.get("roads")
+        if roads is None or roads == []:
+            return None
+        driving_points(roads, coordinates)
+        steps = section.get("guides")
+        if steps is None:
+            continue
+        if not isinstance(steps, list):
+            raise ValueError
+        for step in steps:
+            meters, text = step["distance"], step["guidance"]
+            if type(meters) is not int or meters < 0 or not isinstance(text, str):
+                raise ValueError
+            guides.append({"distance": meters, "guidance": text})
+    if len(coordinates) < 2:
+        return None
+
+    driving = {"guides": guides}
+    fare = summary.get("fare")
+    if fare is not None:
+        for name in ("toll", "taxi"):
+            amount = fare.get(name)
+            if amount is not None:
+                if type(amount) is not int:
+                    raise ValueError
+                driving[name] = amount
+    return {
+        "mode": "driving",
+        "distanceMeters": distance,
+        "expectedTravelTimeSeconds": seconds,
+        "coordinates": coordinates,
+        "guidance": [],
+        "driving": driving,
+    }
+
+
+def transit_fare(fare):
+    """무료와 요금 미제공을 구분하고 단일 요금을 우선한다."""
+    if not isinstance(fare, dict):
+        return None
+    value = fare.get("value")
+    if type(value) is int and value >= 0:
+        return {"min": value, "max": value}
+    low, high = fare.get("min"), fare.get("max")
+    if type(low) is int and type(high) is int and 0 <= low <= high:
+        return {"min": low, "max": high}
+    return None
+
+
+def transit_names(items):
+    if items is None:
+        return []
+    if not isinstance(items, list) or any(
+        not isinstance(item, dict) or not isinstance(item.get("name"), str) for item in items
+    ):
+        raise ValueError
+    return [item["name"] for item in items]
+
+
+def transit_step(step, coordinates):
+    """환승 도보를 포함해 모든 구간을 연결하고 연속 중복 좌표만 제거한다."""
+    info = step["properties"]
+    kind, distance, seconds = info["type"], info["distance"], info["time"]
+    guidance = info.get("guidance")
+    if kind not in ("BUS", "SUBWAY", "WALKING"):
+        raise ValueError
+    if guidance is not None and not isinstance(guidance, str):
+        raise ValueError
+    if any(type(n) is not int or n < 0 for n in (distance, seconds)):
+        raise ValueError
+    points = step["path"]["points"]
+    if not isinstance(points, list) or not points:
+        raise ValueError
+    for pair in points:
+        if not isinstance(pair, list) or len(pair) < 2 or not is_valid_coordinate(pair[1], pair[0]):
+            raise ValueError
+        if not coordinates or coordinates[-1] != pair[:2]:
+            coordinates.append(pair[:2])
+    return {
+        "kind": kind, "distance": distance, "time": seconds, "guidance": guidance or "",
+        "stops": transit_names(info.get("stops")), "vehicles": transit_names(info.get("vehicles")),
+    }
+
+
+def transit_option(route):
+    summary = route["properties"]
+    distance, seconds, transfers = summary["totalDistance"], summary["totalTime"], summary["transfers"]
+    if any(type(n) is not int or n <= 0 for n in (distance, seconds)):
+        raise ValueError
+    if type(transfers) is not int or transfers < 0 or not isinstance(route["steps"], list):
+        raise ValueError
+    coordinates = []
+    steps = [transit_step(step, coordinates) for step in route["steps"]]
+    if len(coordinates) < 2 or all(step["kind"] == "WALKING" for step in steps):
+        raise ValueError
+    transit = {"transfers": transfers, "steps": steps}
+    fare = transit_fare(summary.get("fare"))
+    if fare is not None:
+        transit["fare"] = fare
+    return {
+        "mode": "transit", "distanceMeters": distance, "expectedTravelTimeSeconds": seconds,
+        "coordinates": coordinates, "guidance": [], "transit": transit,
+    }
+
+
+def parse_transit_routes(data):
+    """실제 빈 결과와 모든 후보의 변환 실패를 구분한다."""
+    if data["status"] in ("NO_RESULTS", "STARTNODES_NULL", "ENDNODES_NULL", "EQUAL_POINTS"):
+        return []
+    if data["status"] != "OK" or not isinstance(data["routes"], list):
+        raise ValueError
+    options = []
+    for route in data["routes"]:
+        try:
+            options.append(transit_option(route))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            # 구간 하나만 생략하면 떨어진 승하차 지점이 직선으로 연결된다.
+            continue
+    if data["routes"] and not options:
+        raise ValueError
+    return options
+
+
+def route_error(code):
+    status, message = {
+        "invalid_request": (400, "이동 수단과 출발지, 도착지를 확인해 주세요."),
+        "no_route": (422, "두 지점을 잇는 경로를 찾지 못했어요."),
+        "route_too_far": (422, "출발지와 도착지가 너무 멀어요."),
+        "rate_limited": (429, "잠시 후 다시 시도해 주세요."),
+        "unauthorized": (503, "경로 조회 설정을 확인해 주세요."),
+        "service_disabled": (503, "경로 조회 설정을 확인해 주세요."),
+        "invalid_route_response": (502, "경로 응답을 해석하지 못했어요."),
+        "route_unavailable": (502, "경로를 불러오지 못했어요."),
+    }[code]
+    return response(status, {"error": {"code": code, "message": message}})
+
+
+def route_response(event):
+    """추천용 시간 캐시와 분리해 지도에 필요한 경로 후보을 조회한다."""
+    try:
+        body = json.loads(event["body"])
+        mode = body["mode"]
+        if mode not in ROUTE_URLS:
+            raise ValueError
+        origin = route_point(body["origin"])
+        destination = route_point(body["destination"])
+    except (ValueError, KeyError, TypeError):
+        return route_error("invalid_request")
+
+    if origin == destination:
+        return route_error("no_route")
+    key = os.getenv("KAKAO_REST_API_KEY", "").strip()
+    if not key:
+        return route_error("unauthorized")
+    try:
+        data = request_kakao_route(mode, origin, destination, key, ROUTE_TIMEOUT_SECONDS)
+        if mode == "transit":
+            routes = parse_transit_routes(data)
+        elif mode == "driving":
+            route = parse_driving_route(data)
+            routes = [route] if route else []
+        else:
+            status = data.get("status")
+            if status == "TOO_FAR_AWAY":
+                return route_error("route_too_far")
+            if status not in (None, "OK"):
+                return route_error("no_route")
+            route = parse_route(mode, data)
+            routes = [route] if route else []
+    except HTTPError as error:
+        return route_error(kakao_error_code(error, "route_unavailable"))
+    except (OSError, HTTPException):
+        return route_error("route_unavailable")
+    except (AttributeError, ValueError, KeyError, TypeError):
+        return route_error("invalid_route_response" if mode in ("driving", "transit") else "route_unavailable")
+    if not routes:
+        return route_error("no_route")
+    return response(200, {"routes": routes})
+
+
+class LocalLookupError(Exception):
+    """카카오의 응답 본문이나 사용자 검색어를 노출하지 않는 조회 오류."""
+
+    def __init__(self, code="local_unavailable"):
+        self.code = code
+        super().__init__(code)
+
+
+def local_documents(path, parameters, key):
+    request = Request(
+        f"https://dapi.kakao.com/v2/local/{path}.json?{urlencode(parameters)}",
+        headers={"Authorization": f"KakaoAK {key}"},
+    )
+    try:
+        with urlopen(request, timeout=3) as upstream:
+            documents = json.load(upstream)["documents"]
+    except HTTPError as error:
+        raise LocalLookupError(kakao_error_code(error, "local_unavailable")) from None
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        raise LocalLookupError() from None
+    if not isinstance(documents, list) or not all(isinstance(row, dict) for row in documents):
+        raise LocalLookupError()
+    return documents
+
+
+def local_text(value):
+    return value.strip() if isinstance(value, str) else ""
+
+
+def local_center(row):
+    try:
+        latitude = float(local_text(row.get("y")))
+        longitude = float(local_text(row.get("x")))
+    except ValueError:
+        return None
+    if is_valid_coordinate(latitude, longitude):
+        return {"latitude": latitude, "longitude": longitude}
+    return None
+
+
+def region_candidates(query, stations, key):
+    parameters = {"query": query, "size": 10}
+    if stations:
+        parameters["category_group_code"] = "SW8"
+    path = "search/keyword" if stations else "search/address"
+    regions = []
+    for row in local_documents(path, parameters, key):
+        center = local_center(row)
+        if center is None:
+            continue
+        address = local_text(row.get("address_name"))
+        if stations:
+            station_id = local_text(row.get("id"))
+            name = local_text(row.get("place_name"))
+            if not station_id or not name:
+                continue
+            identifier = f"station-{station_id}"
+            subtitle = address
+        else:
+            if not address:
+                continue
+            *parents, name = address.split()
+            identifier = f"address-{row['x']}-{row['y']}"
+            subtitle = " ".join(parents)
+        regions.append({
+            "id": identifier, "name": name, "subtitle": subtitle or None,
+            "center": center,
+        })
+    return regions
+
+
+def search_regions(body, key):
+    query = local_text(body.get("query"))
+    if not query or len(query) > 200:
+        raise ValueError
+    mode = body.get("mode", "regions")
+    if mode == "exact":
+        rows = local_documents("search/address", {
+            "query": query, "analyze_type": "exact", "size": 1,
+        }, key)
+        center = local_center(rows[0]) if rows else None
+        return {
+            "center": center,
+            "hasSpecificAddress": bool(center and rows[0].get("address_type") in ("ROAD_ADDR", "REGION_ADDR")),
+        }
+    if mode != "regions":
+        raise ValueError
+    # 두 조회는 병렬로 실행하되 완료 순서와 관계없이 역을 먼저 표시한다.
+    regions = {}
+    errors = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(region_candidates, query, stations, key) for stations in (True, False)]
+        for future in futures:
+            try:
+                for region in future.result():
+                    regions.setdefault(region["id"], region)
+            except LocalLookupError as error:
+                errors.append(error)
+    if len(errors) == 2:
+        raise errors[0]
+    return {"regions": list(regions.values())}
+
+
+def lookup_address(body, key):
+    latitude, longitude = body.get("latitude"), body.get("longitude")
+    kind = body.get("kind")
+    if kind not in ("region", "street") or not is_valid_coordinate(latitude, longitude):
+        raise ValueError
+    path = "geo/coord2regioncode" if kind == "region" else "geo/coord2address"
+    rows = local_documents(path, {"x": longitude, "y": latitude}, key)
+    address = None
+    if kind == "region":
+        for row in rows:
+            parts = local_text(row.get("address_name")).split()
+            if not parts:
+                continue
+            if parts[0] == "서울특별시":
+                parts[0] = "서울"
+            legal = row.get("region_type") == "B"
+            if not address or legal:
+                address = " ".join(parts)
+            if legal:
+                break
+    elif rows:
+        for field in ("road_address", "address"):
+            entry = rows[0].get(field)
+            if isinstance(entry, dict):
+                address = local_text(entry.get("address_name")) or None
+                if address:
+                    break
+    return {"address": address}
+
+
+LOCAL_ROUTES = {
+    "/regions/search": search_regions,
+    "/locations/address": lookup_address,
+}
+
+
+def local_response(event, lookup):
+    key = os.getenv("KAKAO_REST_API_KEY", "").strip()
+    if not key:
+        return response(503, {"error": {"code": "unauthorized", "message": "지역 조회 설정을 확인해 주세요."}})
+    try:
+        body = json.loads(event["body"])
+        if not isinstance(body, dict):
+            raise ValueError
+        return response(200, lookup(body, key))
+    except (KeyError, ValueError, TypeError):
+        return response(400, {"error": {"code": "invalid_request", "message": "조회 조건을 확인해 주세요."}})
+    except LocalLookupError as error:
+        return response(429 if error.code == "rate_limited" else 502, {
+            "error": {"code": error.code, "message": "지역 정보를 불러오지 못했어요."},
+        })
+
+
 def lambda_handler(event, context):
     # API Gateway HTTP API와 REST API, 경로 없이 본문만 보내는 기존 검색 테스트를 지원합니다.
     gateway = event.get("requestContext") or {}
@@ -1840,11 +2297,17 @@ def lambda_handler(event, context):
     path = event.get("rawPath") or event.get("path") or http.get("path")
     method = http.get("method") or event.get("httpMethod")
     route_method, _, route_path = (route or "").partition(" ")
-    if route_path == "/recommendations/detail" or path == "/recommendations/detail":
+    extra_routes = (*LOCAL_ROUTES, "/routes/search", "/recommendations/detail")
+    endpoint = route_path if route_path in extra_routes else path
+    if endpoint in extra_routes:
         if (method and method != "POST") or route_method not in ("", "POST", "$default", "ANY"):
             return response(405, {"error": {
                 "code": "method_not_allowed", "message": "POST 요청만 지원해요.",
             }})
+        if endpoint in LOCAL_ROUTES:
+            return local_response(event, LOCAL_ROUTES[endpoint])
+        if endpoint == "/routes/search":
+            return route_response(event)
         return activity_detail_response(event, context)
 
     requested_at = datetime.now(SEOUL_TIME_ZONE)

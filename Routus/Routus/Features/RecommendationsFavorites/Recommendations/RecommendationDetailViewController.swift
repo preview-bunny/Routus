@@ -134,8 +134,8 @@ final class RecommendationDetailViewController: UIViewController {
   private var isWaitingForMap = false
   /// 재시도할 때 경로를 다시 요청하지 않고 마지막으로 표시한 좌표를 복원한다.
   private var previewPoints: [Coordinate]?
-  /// 독립 미리보기에서 사용할 카카오 도보 경로 서비스다.
-  private let previewRouteService: WalkingRouteService = KakaoWalkingRouteService()
+  /// 독립 미리보기에서 사용할 AWS 도보 경로 서비스다.
+  private let previewRouteService: WalkingRouteService = URLSessionRouteService()
 
   /// 즐겨찾기 변경 결과를 표시하는 안내다.
   private let favoriteToast = FavoriteToast()

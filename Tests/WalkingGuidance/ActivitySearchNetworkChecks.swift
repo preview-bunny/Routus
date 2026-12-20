@@ -9,6 +9,10 @@ nonisolated final class ActivitySearchStub: URLProtocol, @unchecked Sendable {
     var status = 200
     /// 기본 응답은 조건에 맞는 장소가 없는 경우다.
     var data = Data(#"{"places":[]}"#.utf8)
+    /// 자동 대체 호출 여부를 확인하는 전송 횟수다.
+    var count = 0
+    /// HTTP 응답 전에 발생하는 연결 오류다.
+    var connectionError: URLError.Code?
     /// 서비스가 보낸 HTTP 요청이다.
     var request: URLRequest?
     /// 스트림에서 읽어 둔 원본 JSON이다.
@@ -61,10 +65,12 @@ nonisolated final class ActivitySearchStub: URLProtocol, @unchecked Sendable {
       let body = try self.readBody()
       /// 이번 요청에 대응하는 모의 응답이다.
       let fixture = Self.exchange.withLock { state in
+        state.count += 1
         state.request = self.request
         state.body = body
         return state
       }
+      if let code = fixture.connectionError { throw URLError(code) }
       if let pending = fixture.pending {
         pending.yield()
         return

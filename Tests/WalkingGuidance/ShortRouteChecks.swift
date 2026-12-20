@@ -245,7 +245,7 @@ extension Checks {
       ]}]}}
       """
     /// 중복된 단계 경계만 합친 서버 경로다.
-    let route = try KakaoWalkingRouteService.walkingRoute(
+    let route = try RecordedWalkingRoute.walkingRoute(
       from: JSONDecoder().decode(KakaoWalkingRouteResponse.self, from: Data(json.utf8))
     )
 

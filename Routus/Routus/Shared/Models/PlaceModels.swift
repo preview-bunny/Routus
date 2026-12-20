@@ -1,7 +1,7 @@
 import Foundation
 
 /// 검색 기준 지역. 수동 지역 선택과 기준 위치 상태에 사용한다.
-nonisolated struct SearchRegion: Equatable, Hashable, Sendable {
+nonisolated struct SearchRegion: Decodable, Equatable, Hashable, Sendable {
   /// 지역을 구분하는 ID.
   let id: String
   /// 지역 이름.
@@ -72,7 +72,7 @@ nonisolated struct FavoritePlace: Equatable, Sendable {
 }
 
 /// 자동차 경로 상세에 표시할 요금과 운전 안내다.
-nonisolated struct DrivingDetails: Equatable, Sendable {
+nonisolated struct DrivingDetails: Decodable, Equatable, Sendable {
   /// 통행료(원)다. 누락된 요금과 무료 구간을 구분한다.
   let toll: Int?
   /// 일반 택시 예상 요금(원)이다.
@@ -99,7 +99,7 @@ nonisolated struct TransitDetails: Equatable, Sendable {
   let steps: [Step]
 
   /// 버스, 지하철 또는 도보로 이동하는 한 구간이다.
-  struct Step: Equatable, Sendable {
+  struct Step: Decodable, Equatable, Sendable {
     /// 이동 수단이다.
     let kind: Kind
     /// 승하차나 환승을 설명하는 원문이다.
@@ -115,7 +115,7 @@ nonisolated struct TransitDetails: Equatable, Sendable {
   }
 
   /// 대중교통 응답의 이동 수단 코드다.
-  enum Kind: String, Sendable {
+  enum Kind: String, Decodable, Sendable {
     /// 버스 탑승이다.
     case bus = "BUS"
     /// 지하철 탑승이다.

@@ -22,7 +22,7 @@ final class WalkingDirectionsViewModel {
   static let currentLocation = "현재 위치"
 
   /// 기기 좌표의 주소를 조회하는 서비스입니다.
-  private let addressService = KakaoLocationAddressService()
+  private let addressService = URLSessionRegionService()
   /// 사용자가 직접 입력한 주소와 구별할 기기 위치의 표시 주소입니다.
   private var locationAddress: String?
 
@@ -178,33 +178,29 @@ final class WalkingDirectionsViewModel {
     /// 일반 검색에 없는 도로명 주소와 역 후보를 확인한다.
     let regions = try await self.regions.searchRegions(matching: query)
     try Task.checkCancellation()
-    if !regions.isEmpty {
-      return regions.map { region in
-        /// 역은 주소를 별도로 표시하고 일반 주소는 전체 이름을 사용한다.
-        let station = region.id.hasPrefix("station-")
-        /// 동 또는 지번 앞에 상위 주소를 붙인다.
-        let address = [region.subtitle, region.name].compactMap { $0 }.joined(separator: " ")
-        return Place(
-          id: region.id,
-          name: station ? region.name : address,
-          category: station ? "지하철역" : "주소",
-          coordinate: region.center,
-          distanceMeters: nil,
-          details: PlaceDetails(
-            address: station ? region.subtitle : address,
-            summary: nil,
-            imageURL: nil,
-            rating: nil,
-            reviewCount: nil,
-            openingHoursText: nil,
-            priceKRWPerPerson: nil
-          ),
-          recommendation: nil
-        )
-      }
+    return regions.map { region in
+      /// 역은 주소를 별도로 표시하고 일반 주소는 전체 이름을 사용한다.
+      let station = region.id.hasPrefix("station-")
+      /// 동 또는 지번 앞에 상위 주소를 붙인다.
+      let address = [region.subtitle, region.name].compactMap { $0 }.joined(separator: " ")
+      return Place(
+        id: region.id,
+        name: station ? region.name : address,
+        category: station ? "지하철역" : "주소",
+        coordinate: region.center,
+        distanceMeters: nil,
+        details: PlaceDetails(
+          address: station ? region.subtitle : address,
+          summary: nil,
+          imageURL: nil,
+          rating: nil,
+          reviewCount: nil,
+          openingHoursText: nil,
+          priceKRWPerPerson: nil
+        ),
+        recommendation: nil
+      )
     }
-    guard self.places is URLSessionPlaceSearchService else { return [] }
-    return try await KakaoPlaceSearchService().search(request).places
   }
 
   // MARK: - 최초 경로 확인

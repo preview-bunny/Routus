@@ -1,0 +1,38 @@
+{
+  "routes": [
+    {
+      "mode": "transit",
+      "distanceMeters": 600,
+      "expectedTravelTimeSeconds": 220,
+      "coordinates": [[127, 37], [127.003, 37.002]],
+      "guidance": [],
+      "transit": {
+        "transfers": 0,
+        "fare": {"min": 1550, "max": 1550},
+        "steps": [
+          {"kind": "SUBWAY", "time": 220, "distance": 600, "guidance": "",
+           "vehicles": ["2호선"], "stops": []}
+        ]
+      }
+    },
+    {
+      "mode": "transit",
+      "distanceMeters": 850,
+      "expectedTravelTimeSeconds": 520,
+      "coordinates": [[127, 37], [127.001, 37], [127.002, 37.001], [127.003, 37.002]],
+      "guidance": [],
+      "transit": {
+        "transfers": 1,
+        "fare": {"min": 1500, "max": 2500},
+        "steps": [
+          {"kind": "BUS", "time": 120, "distance": 420, "guidance": "",
+           "vehicles": ["2016", "2017"], "stops": ["성수역", "건대입구역"]},
+          {"kind": "WALKING", "time": 80, "distance": 90, "guidance": "3번 출구",
+           "vehicles": [], "stops": []},
+          {"kind": "SUBWAY", "time": 320, "distance": 340, "guidance": "",
+           "vehicles": ["7호선"], "stops": []}
+        ]
+      }
+    }
+  ]
+}

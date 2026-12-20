@@ -1,0 +1,11 @@
+{
+  "routes": [
+    {
+      "mode": "walking",
+      "distanceMeters": 240,
+      "expectedTravelTimeSeconds": 180,
+      "coordinates": [[127, 37], [127, 37.001], [127.003, 37.002]],
+      "guidance": [{"coordinateIndex": 1, "text": "직진"}]
+    }
+  ]
+}

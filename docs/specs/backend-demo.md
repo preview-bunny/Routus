@@ -42,12 +42,84 @@ python3 -m backend.validate_demo_data
    | `PLACES_S3_BUCKET` | 데모 버킷 이름 |
    | `PLACES_S3_KEY` | `demo/places.json`. 생략하면 같은 기본값을 사용한다. |
    | `GEMINI_API_KEY` | Google AI Studio에서 만든 Gemini API 키 |
-   | `KAKAO_REST_API_KEY` | 카카오 도보 API를 호출할 수 있는 앱의 REST API 키 |
+   | `KAKAO_REST_API_KEY` | 카카오 도보·자전거·자동차·로컬 API를 호출할 수 있는 앱의 REST API 키 |
    | `RECOMMENDATION_DETAIL_SIGNING_KEY` | 상세 요약 전용 비밀값. 기존 검색만 사용할 때는 생략할 수 있다. |
 
    상세 요약을 사용하려면 별도로 생성한 무작위 값 하나를 Lambda에 설정한다. 예를 들어 로컬 터미널에서 `python3 -c 'import secrets; print(secrets.token_hex(32))'`를 한 번 실행하고 출력된 64자리 값을 사용한다. 이 값을 앱, Git, PR, 캡처, 채팅에 남기지 않는다. 키를 교체하면 이전 검색의 요약은 검증할 수 없으므로 새로 검색한다.
 
 3. **코드** 탭에서 [Lambda 코드](../../backend/lambda_function.py)를 반영하고 **Deploy**를 누른다. API Gateway의 HTTP API에서 `POST /places/search`가 해당 함수에 연결돼 있는지 확인한다. `$default` 스테이지를 사용하면 호출 주소에 스테이지 이름 없이 `/places/search`를 붙인다.
+
+### 지역 검색과 좌표 주소 조회 배포 및 검증
+
+1. 기존 Lambda의 `KAKAO_REST_API_KEY`가 카카오 로컬 API에도 사용 가능한지 확인한다. 앱에 키를 추가할 필요는 없다.
+2. 최신 Lambda 코드를 배포한 뒤 기존 HTTP API의 **Routes**에 `POST /regions/search`와 `POST /locations/address`를 추가한다. 두 경로 모두 기존 장소 검색 Lambda에 연결한다. 자동 배포가 꺼져 있으면 앱이 사용하는 스테이지에 배포한다.
+3. 아래 기본 주소는 기존 검색 URL에서 `/places/search`를 뺀 값이다. 별도 스테이지 이름이 있다면 주소 끝에 유지한다. 각 명령은 실제 카카오 API 사용량에 포함된다.
+
+```bash
+routus_base='https://7hdugz4nfe.execute-api.ap-southeast-2.amazonaws.com'
+routus_lookup() {
+  curl -sS --max-time 15 -w '\nHTTP %{http_code}\n' \
+    -H 'Content-Type: application/json' --data-raw "$2" "$routus_base/$1"
+}
+
+routus_lookup regions/search '{"query":"성수역"}'
+routus_lookup regions/search '{"query":"강남역"}'
+routus_lookup regions/search '{"query":"서울 성동구 성수동2가","mode":"exact"}'
+routus_lookup locations/address '{"latitude":37.54444,"longitude":127.05611,"kind":"region"}'
+routus_lookup locations/address '{"latitude":37.54444,"longitude":127.05611,"kind":"street"}'
+routus_lookup locations/address '{"latitude":91,"longitude":127,"kind":"region"}'
+```
+
+4. 역 검색에서 `regions`의 역 우선 순서와 좌표를 확인한다. 정확 일치 검색은 `center`와 `hasSpecificAddress`를 반환한다. 좌표 조회는 `address`를 반환하며 주소가 없는 지점은 null일 수 있다. 마지막 잘못된 위도 요청은 HTTP 400을 기대한다. [응답 및 오류 기준](shared-contract.md#지역-검색과-좌표-주소-조회)을 참고한다.
+5. 시뮬레이터에서 성수역 GPX를 적용하고 지역 직접 선택으로 강남역을 찾는다. 강남역 선택 후 장소 검색 기준이 바뀌는지, 내 위치로 복귀하는지 확인한다. 위치 권한을 거부한 상태에서도 지역 직접 선택을 확인한다.
+6. 길찾기의 현재 위치와 선택한 장소의 주소를 확인한다. 주소 보완 실패 시 기존 선택 좌표가 바뀌지 않아야 한다. 미니 지도는 유효한 좌표가 있으면 주소 조회를 생략한다.
+7. 로컬 검사는 저장소 루트에서 백엔드 테스트 환경으로 `python3 -m unittest backend.tests.test_local_lookup -v`, Mac에서 `bash Tests/WalkingGuidance/run.sh`를 실행한다. 두 검사 모두 모의 응답을 사용한다.
+
+### 도보와 자전거 경로 배포 및 검증
+
+1. Lambda의 기존 `KAKAO_REST_API_KEY`에 도보와 자전거 길찾기 사용 권한이 있는지 확인한다. 앱에 별도 인증 헤더를 추가하지 않는다.
+2. 기존 검색 Lambda에 최신 `backend/lambda_function.py`를 반영해 배포한다. API Gateway의 같은 HTTP API에서 **Routes → Create**로 `POST /routes/search`를 추가하고 해당 Lambda를 연결한다. 자동 배포가 꺼져 있으면 사용 중인 스테이지에 배포한다.
+3. 위 지역 검색 절의 `routus_base`와 `routus_lookup`을 먼저 정의한다. 아래는 성수역에서 뚝섬역까지 실제 경로를 조회한다. 정상 요청 두 건은 외부 API 사용량에 포함된다.
+
+```bash
+routus_lookup routes/search '{"mode":"walking","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+routus_lookup routes/search '{"mode":"bicycle","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+routus_lookup routes/search '{"mode":"walking","origin":{"latitude":91,"longitude":127},"destination":{"latitude":37,"longitude":127}}'
+```
+
+4. 앞 두 응답은 HTTP 200, `routes` 한 건과 요청한 이동 수단을 확인한다. [좌표와 안내 순번 규칙](shared-contract.md#이동-수단별-경로-조회)에 맞는지 확인한다. 마지막 요청은 외부 호출 없이 HTTP 400과 `invalid_request`가 나와야 한다.
+5. 시뮬레이터에서 출발지를 성수역으로 지정한 뒤 장소 상세의 길찾기를 연다. 도보와 자전거 미리보기에서 경로선·거리·시간이 바뀌는지, 도보 안내 시작과 종료, 네트워크 복구 후 재시도가 기존대로 동작하는지 확인한다.
+6. 로컬에서는 백엔드 테스트 환경에서 `python3 -m unittest backend.tests.test_routes -v`와 Mac의 `bash Tests/WalkingGuidance/run.sh`를 저장소 루트에서 실행한다. 두 검사는 같은 예시 응답을 사용하고 외부 API에 요청하지 않는다.
+
+### 자동차 경로 배포 및 검증
+
+1. 기존 `KAKAO_REST_API_KEY`로 카카오모빌리티 자동차 길찾기를 사용할 수 있는지 확인한다. Lambda에 최신 `backend/lambda_function.py`를 배포한다. 도보·자전거용 `POST /routes/search`가 이미 연결되어 있으면 API Gateway 경로를 추가할 필요가 없다. S3 데이터도 그대로 사용한다.
+2. 위 지역 검색 절에서 정의한 `routus_lookup`으로 성수역에서 뚝섬역까지 조회한다. 첫 요청은 실제 외부 API를 호출한다.
+
+```bash
+routus_lookup routes/search '{"mode":"driving","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+routus_lookup routes/search '{"mode":"driving","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54444,"longitude":127.05611}}'
+routus_lookup routes/search '{"mode":"invalid","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54724,"longitude":127.04739}}'
+```
+
+3. 첫 응답은 HTTP 200과 자동차 경로 한 건, 양수 거리, 예상 초, 두 점 이상의 경로선과 [자동차 안내 및 요금](shared-contract.md#자동차-미리보기)을 확인한다. 동일 위치는 422 `no_route`, 미지원 이동 수단은 400 `invalid_request`여야 한다. 정상 입력에서 503이면 인증과 서비스 사용 권한을 확인한다.
+4. 위 도보·자전거 요청도 다시 실행한다. 시뮬레이터에서 자동차 미리보기의 우회 경로, 거리·시간, 상세 요금과 구간별 안내를 확인한다. 네트워크 복구 후 같은 두 지점으로 재시도하고 도보 전환과 종료도 확인한다.
+5. 로컬에서는 백엔드 테스트 환경에서 `python3 -m unittest backend.tests.test_routes -v`와 `bash Tests/WalkingGuidance/run.sh`로 검증한다. 모의 응답 검사와 실제 AWS 배포 결과는 구분해 기록한다.
+
+### 대중교통 경로 배포 및 검증
+
+1. Lambda의 기존 카카오 REST 키로 대중교통 길찾기를 사용할 수 있는지 확인한다. 최신 `backend/lambda_function.py`를 배포한다. 기존 `POST /routes/search`를 사용하며 새 API Gateway 경로나 S3 변경은 없다.
+2. 위에서 정의한 함수로 성수역에서 강남역까지 조회하고 동일 지점과 잘못된 위도도 확인한다.
+
+```bash
+routus_lookup routes/search '{"mode":"transit","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.49795,"longitude":127.02762}}'
+routus_lookup routes/search '{"mode":"transit","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54444,"longitude":127.05611}}'
+routus_lookup routes/search '{"mode":"transit","origin":{"latitude":91,"longitude":127},"destination":{"latitude":37.49795,"longitude":127.02762}}'
+```
+
+3. 정상 탐색 시 HTTP 200과 [후보별 좌표·환승·요금](shared-contract.md#대중교통-미리보기)을 확인한다. 실제 후보 수와 노선은 조회 시각에 따라 달라진다. 동일 지점은 422 `no_route`, 잘못된 위도는 400 `invalid_request`다.
+4. 시뮬레이터에서 탭과 후보를 바꾸며 노선, 환승 도보, 요금과 지도 경로가 일치하는지 확인한다. 같은 결과에서 후보를 바꿔도 추가 요청이 없어야 한다. 네트워크 복구 후 재시도와 도보 전환도 확인한다.
+5. 일부 후보 오류는 로컬에서 `python3 -m unittest backend.tests.test_routes.TransitTests -v`와 `bash Tests/WalkingGuidance/run.sh`로 재현한다. 실제 AWS 응답과 구분해 기록한다.
 
 ## 3. 터미널에서 AWS 응답 확인
 
@@ -183,9 +255,11 @@ fields @timestamp, @logStream, lambdaRequestID, elapsedMs, candidateCountOut,
 
 ## 5. iOS 시뮬레이터에서 확인
 
-1. Xcode에서 **Product → Scheme → Edit Scheme → Run → Arguments**를 연다. **Environment Variables**의 `ROUTUS_PLACE_SEARCH_ENDPOINT`에 API Gateway의 전체 HTTPS `/places/search` 주소를 넣는다.
-2. 직접 선택에서 성수역을 지정하고 30분·5천 원으로 제출한다. 목록과 마커·상세의 시간·금액·활동 ID가 일치해야 한다. 더보기에서 신규 호출이 없어야 한다.
-3. 정상 0건과 미완료 0건, 경로 실패, AI 실패와 일부 미확인 중첩을 구분한다. 마감이 지나면 재시도 대신 시간 재설정을 연다. 실기기 권한·예약·완료 검증은 [통합 검증표](integration.md#통합-검증표)를 사용한다.
+1. 기존 카카오 지도 설정을 유지하고 Xcode에서 Routus를 실행한다. 검색 주소는 [앱 공통 설정](backend-ios-network.md#앱-공통-검색-서버)을 사용한다. 이전 Scheme의 `ROUTUS_PLACE_SEARCH_ENDPOINT`는 앱이 읽지 않으므로 비활성화해도 된다.
+2. 지역 직접 선택에서 강남역을 선택하고 ‘카페’와 ‘가까운 곳’을 각각 확인한다. Xcode 디버거에서 장소 검색 요청이 모두 같은 AWS 서버의 `POST /places/search`로 전송되는지 확인한다. 검색 결과가 없을 때는 카카오 장소를 섞지 않는다.
+3. 직접 선택에서 성수역을 지정하고 30분·5천 원으로 제출한다. 목록과 마커·상세의 시간·금액·활동 ID가 일치해야 한다. 더보기에서 신규 호출이 없어야 한다.
+4. 상세 설명을 지원하는 추천 결과가 있으면 해당 장소를 연다. 상세 요청 시 검색과 같은 서버의 `POST /recommendations/detail`로 전송되는지 확인한다.
+5. 정상 0건과 미완료 0건, 경로 실패, AI 실패와 일부 미확인 중첩을 구분한다. 마감이 지나면 재시도 대신 시간 재설정을 연다. 실기기 권한·예약·완료 검증은 [통합 검증표](integration.md#통합-검증표)를 사용한다.
 
 ## 6. AWS 없이 백엔드 자동 테스트 실행
 
