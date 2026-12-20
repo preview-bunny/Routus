@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="monthly">
+  <device id="retina6_12" orientation="portrait" appearance="light"/>
+  <dependencies>
+    <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705"/>
+    <capability name="Named colors" minToolsVersion="9.0"/>
+  </dependencies>
+  <scenes>
+    <scene sceneID="monthly-scene">
+      <objects>
+        <tableViewController storyboardIdentifier="MonthlySummary" hidesBottomBarWhenPushed="YES" id="monthly" customClass="MonthlySummaryViewController" customModule="Routus" sceneMemberID="viewController">
+          <tableView key="view" clipsSubviews="YES" allowsSelection="NO" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" rowHeight="-1" estimatedRowHeight="60" id="table">
+            <rect key="frame" x="0" y="0" width="393" height="852"/>
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+            <color key="backgroundColor" name="RoutusCanvas"/>
+            <prototypes>
+              <tableViewCell contentMode="scaleToFill" selectionStyle="none" reuseIdentifier="Overview" id="Overview" customClass="MonthlyOverviewCell" customModule="Routus">
+                <tableViewCellContentView key="contentView" opaque="NO" tableViewCell="Overview" id="OverviewContent">
+                  <subviews>
+                    <stackView axis="vertical" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="OverviewStack">
+                      <subviews>
+                        <stackView alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="month-line">
+                          <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="999" image="calendar" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="calendar">
+                              <color key="tintColor" name="RoutusTint"/>
+                              <accessibility key="accessibilityConfiguration" isElement="NO"/>
+                            </imageView>
+                            <label opaque="NO" text="2026년 12월" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="month" customClass="RoutusLabel" customModule="Routus">
+                              <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                              <color key="textColor" name="RoutusTint"/>
+                            </label>
+                          </subviews>
+                        </stackView>
+                        <label opaque="NO" text="활동 8회 완료" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="headline" customClass="RoutusLabel" customModule="Routus">
+                          <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1"/>
+                          <color key="textColor" name="RoutusText"/>
+                        </label>
+                        <label opaque="NO" text="현장 활동 160분 · 평균 20분" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail" customClass="RoutusLabel" customModule="Routus">
+                          <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                          <color key="textColor" name="RoutusSecondaryText"/>
+                        </label>
+                        <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="find" customClass="RoutusButton" customModule="Routus">
+                          <constraints>
+                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" priority="999" id="find-height"/>
+                          </constraints>
+                          <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                          <state key="normal" title="첫 활동 찾기"/>
+                          <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule" title="첫 활동 찾기">
+                            <color key="baseForegroundColor" name="RoutusCanvas"/>
+                            <color key="baseBackgroundColor" name="RoutusTint"/>
+                          </buttonConfiguration>
+                          <connections>
+                            <action selector="findFirstActivity:" destination="monthly" eventType="touchUpInside" id="find-action"/>
+                          </connections>
+                        </button>
+                      </subviews>
+                    </stackView>
+                  </subviews>
+                  <constraints>
+                    <constraint firstItem="OverviewStack" firstAttribute="leading" secondItem="OverviewContent" secondAttribute="leading" constant="20" id="Overview-leading"/>
+                    <constraint firstItem="OverviewStack" firstAttribute="trailing" secondItem="OverviewContent" secondAttribute="trailing" constant="-20" id="Overview-trailing"/>
+                    <constraint firstItem="OverviewStack" firstAttribute="top" secondItem="OverviewContent" secondAttribute="top" constant="22" id="Overview-top"/>
+                    <constraint firstItem="OverviewStack" firstAttribute="bottom" secondItem="OverviewContent" secondAttribute="bottom" constant="-22" id="Overview-bottom"/>
+                  </constraints>
+                </tableViewCellContentView>
+                <color key="backgroundColor" name="CardLightGreen"/>
+                <accessibility key="accessibilityConfiguration" isElement="NO"/>
+                <connections>
+                  <outlet property="monthLabel" destination="month" id="monthLabel-out"/>
+                  <outlet property="headlineLabel" destination="headline" id="headlineLabel-out"/>
+                  <outlet property="detailLabel" destination="detail" id="detailLabel-out"/>
+                  <outlet property="findButton" destination="find" id="findButton-out"/>
+                </connections>
+              </tableViewCell>
+              <tableViewCell contentMode="scaleToFill" selectionStyle="none" reuseIdentifier="Metric" id="Metric" customClass="MonthlyMetricCell" customModule="Routus">
+                <tableViewCellContentView key="contentView" opaque="NO" tableViewCell="Metric" id="MetricContent">
+                  <subviews>
+                    <stackView alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="MetricStack">
+                      <subviews>
+                        <label opaque="NO" text="첫 방문 장소" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="name" customClass="RoutusLabel" customModule="Routus" horizontalCompressionResistancePriority="749">
+                          <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                          <color key="textColor" name="RoutusText"/>
+                        </label>
+                        <label opaque="NO" text="5곳" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="value" customClass="RoutusLabel" customModule="Routus" textAlignment="right" horizontalHuggingPriority="252">
+                          <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                          <color key="textColor" name="RoutusTint"/>
+                        </label>
+                      </subviews>
+                    </stackView>
+                  </subviews>
+                  <constraints>
+                    <constraint firstItem="MetricStack" firstAttribute="leading" secondItem="MetricContent" secondAttribute="leading" constant="16" id="Metric-leading"/>
+                    <constraint firstItem="MetricStack" firstAttribute="trailing" secondItem="MetricContent" secondAttribute="trailing" constant="-16" id="Metric-trailing"/>
+                    <constraint firstItem="MetricStack" firstAttribute="top" secondItem="MetricContent" secondAttribute="top" constant="14" id="Metric-top"/>
+                    <constraint firstItem="MetricStack" firstAttribute="bottom" secondItem="MetricContent" secondAttribute="bottom" constant="-14" id="Metric-bottom"/>
+                  </constraints>
+                </tableViewCellContentView>
+                <color key="backgroundColor" name="RoutusCard"/>
+                <accessibility key="accessibilityConfiguration" isElement="YES"/>
+                <connections>
+                  <outlet property="nameLabel" destination="name" id="nameLabel-out"/>
+                  <outlet property="valueLabel" destination="value" id="valueLabel-out"/>
+                </connections>
+              </tableViewCell>
+            </prototypes>
+            <connections>
+              <outlet property="dataSource" destination="monthly" id="source"/>
+              <outlet property="delegate" destination="monthly" id="delegate"/>
+            </connections>
+          </tableView>
+          <navigationItem key="navigationItem" title="월간 요약" id="navigation">
+            <label key="titleView" opaque="NO" text="월간 요약" textAlignment="center" adjustsFontForContentSizeCategory="YES" id="monthly-title" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+              <rect key="frame" x="126" y="8" width="150" height="28"/>
+              <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+              <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+              <color key="textColor" name="RoutusText"/>
+              <accessibility key="accessibilityConfiguration">
+                <accessibilityTraits key="traits" header="YES" staticText="YES"/>
+              </accessibility>
+            </label>
+          </navigationItem>
+        </tableViewController>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="responder" sceneMemberID="firstResponder"/>
+      </objects>
+    </scene>
+  </scenes>
+  <resources>
+    <image name="calendar" catalog="system" width="128" height="112"/>
+    <namedColor name="RoutusCard">
+      <color red="1" green="0.99215686274509807" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+    </namedColor>
+    <namedColor name="RoutusCanvas">
+      <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+    </namedColor>
+    <namedColor name="RoutusText">
+      <color red="0.14901960784313725" green="0.16078431372549021" blue="0.11372549019607843" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+    </namedColor>
+    <namedColor name="RoutusSecondaryText">
+      <color red="0.37254901960784315" green="0.38039215686274508" blue="0.31764705882352939" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+    </namedColor>
+    <namedColor name="RoutusTint">
+      <color red="0.22745098039215686" green="0.396078431372549" blue="0.094117647058823528" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+    </namedColor>
+    <namedColor name="CardLightGreen">
+      <color red="0.9098039" green="0.9372549" blue="0.7960784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+    </namedColor>
+  </resources>
+</document>
