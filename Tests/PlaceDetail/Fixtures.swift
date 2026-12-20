@@ -5,8 +5,6 @@ import UIKit
 nonisolated enum KakaoAPIKey {
   /// 실제 지도 엔진을 시작하지 않는다.
   static let nativeAppKey = ""
-  /// 정적 지도 요청은 아래 모의 응답으로만 전달한다.
-  static let restAPIKey = "offline-test"
 }
 
 /// 첫 요청은 실패시키고 재시도는 화면이 닫힐 때까지 보류한다.
@@ -32,7 +30,7 @@ final class DetailProtocol: URLProtocol {
     return request
   }
 
-  /// 사진과 지도 요청의 재시도 여부를 경로별로 기록한다.
+  /// 사진 요청의 재시도 여부를 경로별로 기록한다.
   override func startLoading() {
     Task { @MainActor in
       /// 실제 API 주소나 사용자 검색어를 기록하지 않는다.
@@ -53,7 +51,7 @@ final class DetailProtocol: URLProtocol {
   }
 }
 
-/// 추천 지도에서 오류와 무응답을 직접 재현하는 지도 대역이다.
+/// 두 상세 화면의 오류와 무응답을 직접 재현하는 지도 대역이다.
 final class DetailMap: MapDisplaying {
   /// 지도 이벤트를 받을 상세 화면이다.
   weak var delegate: MapDisplayingDelegate?
@@ -83,12 +81,17 @@ final class DetailMap: MapDisplaying {
     self.active = isActive
   }
 
-  /// 카메라 이동은 생략한다.
+  /// 일반 상세의 장소 중심을 검사할 카메라다.
+  private(set) var camera: MapCamera?
+
+  /// 마지막 위치를 기록한다.
   ///
   /// - Parameters:
   ///   - camera: 목표 위치다.
   ///   - animated: 애니메이션 여부다.
-  func moveCamera(to camera: MapCamera, animated: Bool) {}
+  func moveCamera(to camera: MapCamera, animated: Bool) {
+    self.camera = camera
+  }
 
   /// 경로 맞춤은 생략한다.
   ///
