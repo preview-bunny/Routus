@@ -97,3 +97,47 @@ class RegionTests(LookupTests):
         with patch.dict(api.os.environ, KAKAO_REST_API_KEY=""):
             self.call({"query": "성수"}, status=503)
         self.network.assert_not_called()
+
+
+class AddressTests(LookupTests):
+    def lookup(self, kind, rows):
+        self.network.return_value = upstream(rows)
+        result = self.call({"kind": kind, "latitude": 37.54, "longitude": 127.05},
+                           "/locations/address", httpMethod="POST")
+        request = self.network.call_args.args[0]
+        url = urlsplit(request.full_url)
+        api_name = "coord2regioncode" if kind == "region" else "coord2address"
+        self.assertEqual(url.path, f"/v2/local/geo/{api_name}.json")
+        self.assertEqual(parse_qs(url.query), {"x": ["127.05"], "y": ["37.54"]})
+        return result["address"]
+
+    def test_legal_district_first(self):
+        rows = [{"region_type": "H", "address_name": "서울특별시 성동구 성수2가3동"},
+                {"region_type": "B", "address_name": " 서울특별시  성동구 성수동2가 "}]
+        self.assertEqual(self.lookup("region", rows), "서울 성동구 성수동2가")
+        self.network.assert_called_once()
+        self.assertEqual(self.lookup("region", rows[:1]), "서울 성동구 성수2가3동")
+
+    def test_street_precedes_lot_number(self):
+        row = {"road_address": {"address_name": " 강남대로 1 "}, "address": {"address_name": "역삼동 1"}}
+        self.assertEqual(self.lookup("street", [row]), "강남대로 1")
+        self.network.assert_called_once()
+        for road in (None, {"address_name": "  "}):
+            self.assertEqual(self.lookup("street", [dict(row, road_address=road)]), "역삼동 1")
+
+    def test_missing_address(self):
+        for kind in ("region", "street"):
+            self.assertIsNone(self.lookup(kind, []))
+
+    def test_invalid_coordinates_or_kind(self):
+        for values in ({"kind": "other"}, {"latitude": True}, {"longitude": 181},
+                       {"latitude": -91}, {"latitude": None}, {"longitude": "127"}):
+            self.call(dict({"kind": "street", "latitude": 37, "longitude": 127}, **values),
+                      "/locations/address", 400)
+        self.call({}, "/locations/address", 405, routeKey="GET /locations/address")
+        self.network.assert_not_called()
+
+    def test_upstream_timeout(self):
+        self.network.side_effect = TimeoutError
+        self.call({"kind": "street", "latitude": 37, "longitude": 127}, "/locations/address", 502)
+        self.network.assert_called_once()

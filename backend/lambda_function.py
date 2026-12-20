@@ -1926,7 +1926,40 @@ def search_regions(body, key):
     return {"regions": list(regions.values())}
 
 
-LOCAL_ROUTES = {"/regions/search": search_regions}
+def lookup_address(body, key):
+    latitude, longitude = body.get("latitude"), body.get("longitude")
+    kind = body.get("kind")
+    if kind not in ("region", "street") or not is_valid_coordinate(latitude, longitude):
+        raise ValueError
+    path = "geo/coord2regioncode" if kind == "region" else "geo/coord2address"
+    rows = local_documents(path, {"x": longitude, "y": latitude}, key)
+    address = None
+    if kind == "region":
+        for row in rows:
+            parts = local_text(row.get("address_name")).split()
+            if not parts:
+                continue
+            if parts[0] == "서울특별시":
+                parts[0] = "서울"
+            legal = row.get("region_type") == "B"
+            if not address or legal:
+                address = " ".join(parts)
+            if legal:
+                break
+    elif rows:
+        for field in ("road_address", "address"):
+            entry = rows[0].get(field)
+            if isinstance(entry, dict):
+                address = local_text(entry.get("address_name")) or None
+                if address:
+                    break
+    return {"address": address}
+
+
+LOCAL_ROUTES = {
+    "/regions/search": search_regions,
+    "/locations/address": lookup_address,
+}
 
 
 def local_response(event, lookup):
