@@ -95,8 +95,8 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter viewController: 연결할 메인 지도 화면.
   func start(with viewController: MainMapViewController) {
-    self.viewModel.allowsDetailPersonalization = {
-      (try? FileActivityStore.shared.get().usesPreferences) == true
+    if let store = try? FileActivityStore.shared.get() {
+      self.viewModel.observeDetailPreferences(in: store)
     }
     self.viewModel.preferredTypes = { [weak self] date in
       guard let favorites = self?.dependencies.favoritesStore as? CoreDataFavoritesStore,

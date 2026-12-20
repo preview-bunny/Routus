@@ -124,6 +124,7 @@ struct Runner {
       ("주변·이전 형식·빈 결과의 상세 세션 제외", Checks.checkMapDetailScope),
       ("추천 상세와 절약 대안의 설명 전환 및 복원", Checks.checkDetailNavigation),
       ("상세 화면의 숨김 유지와 재시도", Checks.checkBoundDetailRetry),
+      ("활동 저장소 동의 철회와 기록 삭제 반영", Checks.checkDetailStoreConsent),
       ("검색 요약 전달과 이전 목록 호환", Checks.checkDetailContext),
       ("공통 추천 응답 10종과 고정 시각", Checks.checkRecommendationCases),
       ("신규 추천 필수값과 시간 합계", Checks.checkRecommendationValidation),

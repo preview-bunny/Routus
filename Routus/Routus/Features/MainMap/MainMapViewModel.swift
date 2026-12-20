@@ -114,8 +114,10 @@ final class MainMapViewModel {
   }
   /// 내비게이션 전환이 끝난 뒤에만 선택된 설명을 교체한다.
   private var activeExplanation: RecommendationDetailBinding?
-  /// 검색 당시의 동의와 별개로 현재 기기의 취향 반영 설정을 확인한다.
-  var allowsDetailPersonalization: () -> Bool = { false }
+  /// 기기에서 실제로 저장된 취향 반영 동의와 변경 알림을 제공한다.
+  private var detailPreferences: FileActivityStore?
+  /// 현재 지도에 연결한 저장소의 동의 변경만 관찰한다.
+  private var preferenceObserver: NSObjectProtocol?
   /// 이번 검색에서 비교와 선택에서 제외할 장소다.
   private var hiddenDetailPlaceIDs: Set<String> = []
   /// 취소된 검색과 단순 복귀에는 마지막으로 성공한 세션을 유지한다.
@@ -141,6 +143,7 @@ final class MainMapViewModel {
 
   /// 진행 중인 검색과 경로 작업을 취소한다.
   deinit {
+    if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
     self.searchTask?.cancel()
     self.waitTask?.cancel()
     self.deadlineTask?.cancel()
@@ -1087,7 +1090,7 @@ final class MainMapViewModel {
       service: self.placeSearchService.recommendationDetailService,
       response: response,
       deadline: deadline,
-      allowPersonalization: self.allowsDetailPersonalization()
+      allowPersonalization: self.detailPreferences?.usesPreferences == true
     )
   }
 
@@ -1104,6 +1107,24 @@ final class MainMapViewModel {
     explanation.activate()
   }
 
+  /// 다른 탭에서 동의를 철회하거나 기록을 삭제하면 현재 설명도 즉시 갱신한다.
+  ///
+  /// - Parameter store: 마이페이지와 공유하는 활동 저장소다.
+  func observeDetailPreferences(in store: FileActivityStore) {
+    if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
+    self.detailPreferences = store
+    self.preferenceObserver = NotificationCenter.default.addObserver(
+      forName: FileActivityStore.preferencesDidChange,
+      object: nil,
+      queue: nil
+    ) { [weak self, weak store] notification in
+      guard let store, notification.object as? FileActivityStore === store else { return }
+      // 저장소가 메인 액터에서 동기적으로 발행하므로 철회 직후 캐시 사용을 차단한다.
+      MainActor.assumeIsolated { self?.updateDetailPreferences() }
+    }
+    self.updateDetailPreferences()
+  }
+
   /// 결과 목록의 숨김 변경과 기기 동의 변경을 같은 검색에 반영한다.
   ///
   /// - Parameter hiddenPlaceIDs: 현재 검색에서 숨긴 전체 ID다. 생략하면 이전 값을 유지한다.
@@ -1112,7 +1133,7 @@ final class MainMapViewModel {
     if let hiddenPlaceIDs { self.hiddenDetailPlaceIDs = hiddenPlaceIDs }
     session.update(
       hiddenPlaceIDs: self.hiddenDetailPlaceIDs,
-      allowPersonalization: self.allowsDetailPersonalization()
+      allowPersonalization: self.detailPreferences?.usesPreferences == true
     )
   }
 

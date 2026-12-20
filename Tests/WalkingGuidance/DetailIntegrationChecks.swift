@@ -181,3 +181,46 @@ extension Checks {
     try check(binding.state == .basic && fixture.probe.requests.count == 2, "이탈 후 재시도")
   }
 }
+
+/// 마이페이지와 동일한 활동 저장소의 동의 변경을 확인한다.
+extension Checks {
+  /// 동의 철회와 전체 기록 삭제 모두 표시 중인 설명과 이전 캐시를 제거해야 한다.
+  ///
+  /// - Throws: 이전 동의가 재사용되거나 숨김 정보가 유실되면 실패한다.
+  static func checkDetailStoreConsent() async throws {
+    /// 실제 사용자 기록과 격리된 활동 저장 경로다.
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    /// 데이터 저장이 완료된 동의만 검색에 적용한다.
+    let store = try FileActivityStore(fileURL: folder.appendingPathComponent("activity.json"))
+    try store.setPreferencesEnabled(true)
+    /// 실제 지도와 저장소를 연결하고 외부 통신만 대체한다.
+    let fixture = try DetailIntegrationFixture()
+    /// 최초 동의를 읽고 이후 변경을 받을 지도다.
+    let map = fixture.map
+    map.observeDetailPreferences(in: store)
+    try await fixture.submit()
+    map.updateDetailPreferences(hiddenPlaceIDs: ["D"])
+    guard let binding = map.recommendationContext(for: fixture.probe.place("A"))?.explanation
+    else { throw Failure(description: "동의 검사 연결 실패") }
+    map.showDetailExplanation(binding)
+    try await self.wait("동의 설명 누락") { binding.state != .loading }
+    guard case let .loaded(first) = binding.state, first.personalization != nil else {
+      throw Failure(description: "초기 동의 미반영")
+    }
+    try store.setPreferencesEnabled(false)
+    try check(binding.state == .loading, "철회 직후 이전 설명 노출")
+    try await self.wait("미동의 설명 누락") { binding.state != .loading }
+    guard case let .loaded(second) = binding.state, second.personalization == nil else {
+      throw Failure(description: "미동의 설명에 개인화 포함")
+    }
+    try store.setPreferencesEnabled(true)
+    try await self.wait("재동의 미반영") { binding.state != .loading }
+    try store.clearHistory()
+    try check(binding.state == .loading, "기록 삭제 후 이전 설명 노출")
+    try await self.wait("기록 삭제 후 설명 미갱신") { binding.state != .loading }
+    try check(fixture.probe.requests.map(\.allowPersonalization) == [true, false, true, false],
+              "동의 변경 전달 오류")
+    try check(fixture.probe.requests.allSatisfy { $0.hiddenPlaceIDs == ["D"] }, "동의 변경 중 숨김 유실")
+  }
+}
