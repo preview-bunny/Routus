@@ -83,13 +83,8 @@ private enum ActivityAlert {
   /// - Parameters:
   ///   - endAt: 활동 종료 예정 시각이다.
   ///   - fireAt: 알림을 전달할 시각이다.
-  ///   - testSeconds: 개발용 테스트의 대기 시간(초)이며 실제 활동이면 nil이다.
   /// - Returns: 실행 식별자를 넣기 전의 알림 내용이다.
-  static func content(
-    endAt: Date,
-    fireAt: Date,
-    testSeconds: Int? = nil
-  ) -> UNMutableNotificationContent {
+  static func content(endAt: Date, fireAt: Date) -> UNMutableNotificationContent {
     /// 진행 카드와 같은 서울 시각을 표시한다.
     let clock = DateFormatter()
     clock.locale = Locale(identifier: "ko_KR")
@@ -115,12 +110,6 @@ private enum ActivityAlert {
       content.title = remaining == 0 ? "활동 종료 시간이에요" : "활동 종료 예정 시간이 지났어요"
       content.body = "종료 예정 \(time) · 활동을 마쳤다면 완료를 기록해 주세요."
     }
-    #if DEBUG
-    if let testSeconds {
-      content.title = "(개발용) " + content.title
-      content.body = "종료 예정 \(time) · \(testSeconds)초 테스트 알림이에요."
-    }
-    #endif
     return content
   }
 }
@@ -262,34 +251,62 @@ extension LocalActivityNotificationService: ActivityNotificationService {
 }
 
 #if DEBUG
-/// 실제 활동과 별도 식별자로 기기 알림 전달만 검증한다.
+/// 개발 빌드에서만 실제 예약의 원문을 확인한다.
+@MainActor
+protocol DebugReminderCenter: ActivityNotificationCenter {
+  /// 기기에서 아직 전달하지 않은 알림을 읽는다.
+  ///
+  /// - Returns: 현재 대기 중인 요청 전체다.
+  func pendingRequests() async -> [UNNotificationRequest]
+}
+
+/// 이미 예약한 문구를 그대로 사용하기 위해 iOS의 요청을 읽는다.
+extension SystemActivityNotificationCenter: DebugReminderCenter {
+  /// 기기 대기열에 남아 있는 원본 요청을 조회한다.
+  ///
+  /// - Returns: 활동 및 개발용 알림 요청이다.
+  func pendingRequests() async -> [UNNotificationRequest] {
+    await self.center.pendingNotificationRequests()
+  }
+}
+
+/// 진행 활동의 실제 알림을 별도 식별자로 복사해 전달한다.
 @MainActor
 struct DebugReminder {
   /// 테스트를 다시 예약하면 이전 테스트 한 건만 교체한다.
   static let identifier = "routus.debug.reminder"
   /// 실제 앱과 같은 권한 처리 및 알림 등록 경로를 사용한다.
-  private let center: any ActivityNotificationCenter
+  private let center: any DebugReminderCenter
 
   /// 기기 센터 또는 검증용 대역을 연결한다.
   ///
   /// - Parameter center: 지정하지 않으면 iOS 알림 센터를 사용한다.
-  init(center: (any ActivityNotificationCenter)? = nil) {
+  init(center: (any DebugReminderCenter)? = nil) {
     self.center = center ?? SystemActivityNotificationCenter()
   }
 
-  /// 권한 확인을 마친 뒤부터 지정한 초를 센다.
+  /// 현재 활동의 대기 예약을 복사하고 표시 문구는 제목 앞에만 표식을 붙인다.
   ///
-  /// - Parameter seconds: 10초 또는 30초의 대기 시간이다.
-  /// - Returns: 권한 거부와 기기 등록 실패를 구분한 결과다.
-  func schedule(seconds: Int) async -> ReminderStatus {
+  /// - Parameters:
+  ///   - seconds: 10초 또는 30초의 대기 시간이다.
+  ///   - executionID: 현재 진행 중인 활동의 실행 ID다.
+  /// - Returns: 원본이 없으면 꺼짐, 그 외에는 테스트 예약 처리 결과다.
+  func schedule(seconds: Int, executionID: UUID?) async -> ReminderStatus {
     guard seconds == 10 || seconds == 30 else { return .failed }
+    guard let executionID else { return .off }
     do {
       guard try await self.center.authorize() else { return .denied }
-      /// 실제 활동을 조회하지 않고 예약 시각에 끝나는 가상 활동을 사용한다.
-      let fireAt = Date().addingTimeInterval(TimeInterval(seconds))
-      /// 제목 앞에서 테스트임을 구분하고 실제 활동 완료를 요청하지 않는다.
-      let content = ActivityAlert.content(endAt: fireAt, fireAt: fireAt, testSeconds: seconds)
-      content.userInfo = ["debugFireAt": fireAt.timeIntervalSince1970]
+      /// 이전 활동이나 기존 테스트 예약을 복사하지 않는다.
+      let identifier = ActivityReminder.identifier(for: executionID)
+      guard let original = await self.center.pendingRequests().first(where: {
+        $0.identifier == identifier
+      }) else { return .off }
+      guard let content = original.content.mutableCopy() as? UNMutableNotificationContent else {
+        return .failed
+      }
+      content.title = "(개발용) " + original.content.title
+      // 테스트를 눌러도 실제 활동의 완료 화면을 열지 않도록 전달 정보만 분리한다.
+      content.userInfo = ["debugFireAt": Date().timeIntervalSince1970 + Double(seconds)]
       /// 반복 없이 한 번만 전달하는 요청이다.
       let trigger = UNTimeIntervalNotificationTrigger(
         timeInterval: TimeInterval(seconds),

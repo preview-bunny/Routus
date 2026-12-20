@@ -64,6 +64,18 @@ extension TestCenter: ActivityNotificationCenter {
   }
 }
 
+#if DEBUG
+/// 테스트가 실제로 등록한 요청에서만 개발용 사본을 만든다.
+extension TestCenter: DebugReminderCenter {
+  /// 시각과 문구가 포함된 대기 요청을 반환한다.
+  ///
+  /// - Returns: 기기 대기열을 대신하는 메모리의 예약 목록이다.
+  func pendingRequests() async -> [UNNotificationRequest] {
+    Array(self.requests.values)
+  }
+}
+#endif
+
 /// 알림 서비스의 공통 계약을 고정한 서울 시각으로 검증한다.
 @main
 private enum Checks {
@@ -222,25 +234,32 @@ private enum Checks {
     let center = TestCenter()
     /// 활동 알림을 먼저 등록한다.
     let service = LocalActivityNotificationService(center: center, now: { center.now })
-    _ = await service.schedule(self.reminder(.end), executionID: self.id)
+    _ = await service.schedule(self.reminder(.fiveBefore), executionID: self.id)
     /// 테스트 전후 동일한 예약이어야 하는 활동 알림이다.
     let original = center.requests
-    precondition(original.count == 1)
+    guard original.count == 1, let source = original.values.first?.content else {
+      preconditionFailure("원본 활동 예약 누락")
+    }
     /// 권한 거부와 실패를 순차적으로 재현한다.
     let debug = DebugReminder(center: center)
+    /// 실행이 없거나 이전 활동의 예약만 있으면 가짜 알림을 만들지 않는다.
+    let empty = await debug.schedule(seconds: 10, executionID: nil)
+    /// 다른 활동의 실행 번호다.
+    let stale = await debug.schedule(seconds: 10, executionID: UUID())
+    precondition(empty == .off && stale == .off && center.requests == original)
     center.allowed = false
     /// 권한 거부 결과다.
-    let denied = await debug.schedule(seconds: 10)
+    let denied = await debug.schedule(seconds: 10, executionID: self.id)
     precondition(denied == .denied && center.requests == original)
     center.allowed = true
     center.fails = true
     /// 센터 등록 실패 결과다.
-    let failed = await debug.schedule(seconds: 30)
+    let failed = await debug.schedule(seconds: 30, executionID: self.id)
     precondition(failed == .failed && center.requests == original)
     center.fails = false
     for seconds in [10, 30] {
       /// 직전 테스트가 있다면 새 시간으로 교체해야 한다.
-      let result = await debug.schedule(seconds: seconds)
+      let result = await debug.schedule(seconds: seconds, executionID: self.id)
       guard let request = center.requests[DebugReminder.identifier],
         let trigger = request.trigger as? UNTimeIntervalNotificationTrigger else {
         preconditionFailure("테스트 예약 누락")
@@ -248,16 +267,36 @@ private enum Checks {
       precondition(result == .scheduled && center.requests.count == 2)
       precondition(!trigger.repeats && trigger.timeInterval == Double(seconds))
       precondition(request.content.userInfo[ActivityReminder.executionIDKey] == nil)
-      precondition(request.content.title == "(개발용) 활동 종료 시간이에요")
-      precondition(request.content.body.contains("\(seconds)초 테스트"))
-      precondition(!request.content.body.contains("완료"))
+      precondition(request.content.title == "(개발용) " + source.title)
+      precondition(request.content.body == source.body && request.content.body.contains("14:40"))
+      precondition(request.content.subtitle == source.subtitle)
       /// 활동 복원 시 테스트 예약은 조회 대상에서 제외한다.
       let pending = await service.pendingIdentifiers()
       precondition(pending == Set(original.keys))
     }
     debug.cancel()
     precondition(center.requests == original)
-    print("개발용 알림 통과 · 권한 거부, 등록 실패, 10초·30초 교체, 활동 예약 보호")
+    /// 앱 업데이트 전 예약처럼 현재 생성 규칙과 다른 문구도 그대로 복사한다.
+    let legacy = UNMutableNotificationContent()
+    legacy.title = "Routus 활동 알림"
+    legacy.body = "활동 종료 예정 시각이에요. 활동을 마쳤는지 확인해 주세요."
+    /// 내용이 바뀐 같은 실행의 새 원본이다.
+    let identifier = ActivityReminder.identifier(for: self.id)
+    center.requests[identifier] = UNNotificationRequest(
+      identifier: identifier,
+      content: legacy,
+      trigger: original[identifier]?.trigger
+    )
+    _ = await debug.schedule(seconds: 10, executionID: self.id)
+    /// 다시 예약한 직후 복제한 알림이다.
+    let copy = center.requests[DebugReminder.identifier]?.content
+    precondition(copy?.title == "(개발용) " + legacy.title && copy?.body == legacy.body)
+    center.remove(identifier)
+    debug.cancel()
+    /// 원본이 이미 전달되거나 취소된 경우다.
+    let missing = await debug.schedule(seconds: 10, executionID: self.id)
+    precondition(missing == .off && center.requests.isEmpty)
+    print("개발용 알림 통과 · 원문 복사, 원본 누락, 권한 거부, 등록 실패, 10초·30초 교체, 활동 예약 보호")
   }
   #endif
 

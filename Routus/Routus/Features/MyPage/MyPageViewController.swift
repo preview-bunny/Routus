@@ -361,7 +361,7 @@ final class MyPageViewController: UIViewController {
 }
 
 #if DEBUG
-/// 실제 활동을 만들지 않고 마이페이지에서 시스템 알림을 검증한다.
+/// 진행 중인 활동의 알림을 마이페이지에서 미리 받아 본다.
 extension MyPageViewController {
   /// 개발 빌드에서만 설정 카드 아래에 테스트 버튼을 배치한다.
   private func installReminderTest() {
@@ -430,7 +430,7 @@ extension MyPageViewController {
       menu.message = [
         permission ?? "권한 " + loading,
         pending ?? "예약 " + loading,
-        "새 예약은 이전 테스트만 교체해요."
+        "활동 알림을 복사해요. 원래 예약은 유지돼요."
       ].joined(separator: "\n")
     }
 
@@ -461,13 +461,21 @@ extension MyPageViewController {
     Task { [weak self] in
       defer { button.isEnabled = true }
       /// 실제 시스템에 등록을 요청한 결과다.
-      let result = await DebugReminder().schedule(seconds: seconds)
+      let result = await DebugReminder().schedule(
+        seconds: seconds,
+        executionID: self?.activityStore?.activeExecution()?.executionID
+      )
       guard let self, self.viewIfLoaded?.window != nil else { return }
       switch result {
       case .scheduled:
         self.showRoutusMessage(
           "테스트 알림을 예약했어요.",
-          message: "\(seconds)초 뒤 한 번 울려요. 홈 화면에서도 확인할 수 있어요."
+          message: "\(seconds)초 뒤 원래 알림 제목 앞에 (개발용)이 붙어서 도착해요."
+        )
+      case .off:
+        self.showRoutusMessage(
+          "복사할 활동 알림이 없어요.",
+          message: "추천 활동을 결정하고 종료 알림을 먼저 예약해 주세요."
         )
       case .denied:
         self.showRoutusMessage("알림 권한이 꺼져 있어요.", message: "알림 설정에서 허용해 주세요.")
