@@ -1,18 +1,16 @@
 import Foundation
 
-/// 카카오모빌리티 도로 형식과 요금 처리를 실제 키 없이 검증한다.
+/// AWS 경로 응답과 자동차 표시 동작을 외부 호출 없이 검증한다.
 extension Checks {
-  /// 모의 응답을 자동차 서비스의 요청과 변환 과정에 전달한다.
+  /// Lambda 검사에서도 사용하는 자동차 응답 예시를 읽는다.
   ///
-  /// - Parameter json: 자동차 조회 결과 본문이다.
-  /// - Returns: 경로 미리보기에 전달할 결과다.
-  /// - Throws: 요청 값 또는 응답이 유효하지 않으면 오류를 전달한다.
-  private static func drivingRoute(_ json: String) async throws -> WalkingRoute {
-    /// 요청 주소와 좌표 순서를 검증하는 클라이언트다.
-    let client = KakaoHTTPClient(body: Data(json.utf8), expectedPath: "/v1/directions")
-    /// 실제 앱과 같은 자동차 조회 서비스다.
-    let service = KakaoDrivingRouteService(client: client)
-    return try await service.route(from: self.start, to: self.responseEnd)
+  /// - Returns: 요금과 운전 안내가 포함된 JSON이다.
+  /// - Throws: 파일을 읽을 수 없을 때 실패한다.
+  private static func drivingSample() throws -> String {
+    return try String(
+      contentsOfFile: "../../Tests/WalkingGuidance/driving-route.json",
+      encoding: .utf8
+    )
   }
 
   /// 지명이나 거리가 포함된 운전 안내도 실제 방향에 맞는 아이콘을 사용한다.
@@ -64,16 +62,7 @@ extension Checks {
   /// - Throws: 운행 경로 또는 요금이 기대값과 다르면 실패한다.
   static func checkDrivingResponse() async throws {
     /// 출발 및 도착 핀에서 조금 떨어진 두 도로의 응답이다.
-    let route = try await self.drivingRoute("""
-      {"routes":[{"result_code":0,"summary":{"duration":120,"distance":550,
-        "fare":{"taxi":4500,"toll":0}},"sections":[
-        {
-          "roads":[
-            {"vertexes":[127,37.0001,127,37.003]},
-            {"vertexes":[127,37.003,127.003,37.0021]}
-          ],
-          "guides":[{"distance":315,"guidance":"우회전"}]}]}]}
-      """)
+    let route = try await self.decode(self.drivingSample(), mode: .driving)
     try check(route.distanceMeters == 550 && route.expectedTravelTimeSeconds == 120, "단위")
     try check(route.driving?.toll == 0 && route.driving?.taxi == 4500, "요금")
     try check(route.driving?.guides.first?.guidance == "우회전", "운전 안내")
@@ -116,19 +105,22 @@ extension Checks {
   ///
   /// - Throws: 잘못된 결과를 수락하거나 오류 종류가 다르면 실패한다.
   static func checkDrivingFailure() async throws {
-    /// 위도 없이 경도만 있는 도로 응답이다.
-    let invalid = """
-      {"routes":[{"result_code":0,"summary":{"duration":120,"distance":550},
-        "sections":[{"roads":[{"vertexes":[127,37,127.1]}]}]}]}
-      """
-    /// 경로 미제공과 좌표 오류를 구분한다.
-    let cases: [(String, ServiceError)] = [
-      (#"{"routes":[{"result_code":104}]}"#, .noRoute),
-      (invalid, .decoding)
+    /// 경로 미제공과 응답 해석 오류를 구분한다.
+    let cases: [(Int, String, ServiceError)] = [
+      (422, "no_route", .noRoute),
+      (502, "invalid_route_response", .decoding),
+      (502, "route_unavailable", .server(statusCode: 502)),
+      (503, "unauthorized", .unauthorized),
+      (503, "service_disabled", .serviceDisabled),
+      (429, "rate_limited", .rateLimited)
     ]
-    for (json, expected) in cases {
+    for (status, code, expected) in cases {
       do {
-        _ = try await self.drivingRoute(json)
+        _ = try await self.decode(
+          #"{"error":{"code":"\#(code)"}}"#,
+          mode: .driving,
+          status: status
+        )
         throw Failure(description: "잘못된 자동차 경로 수락")
       } catch let error as ServiceError {
         try check(error == expected, "자동차 오류 구분")

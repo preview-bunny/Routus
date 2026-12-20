@@ -67,6 +67,7 @@ nonisolated struct RoutusAPIClient: Sendable {
     if http.statusCode == 429 { throw ServiceError.rateLimited }
     guard http.statusCode == 200 else {
       switch try? decoder.decode(Failure.self, from: result.0).error.code {
+      case "invalid_route_response": throw ServiceError.decoding
       case "no_route": throw ServiceError.noRoute
       case "route_too_far": throw ServiceError.routeTooFar
       case "unauthorized": throw ServiceError.unauthorized

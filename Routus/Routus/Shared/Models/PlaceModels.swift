@@ -72,7 +72,7 @@ nonisolated struct FavoritePlace: Equatable, Sendable {
 }
 
 /// 자동차 경로 상세에 표시할 요금과 운전 안내다.
-nonisolated struct DrivingDetails: Equatable, Sendable {
+nonisolated struct DrivingDetails: Decodable, Equatable, Sendable {
   /// 통행료(원)다. 누락된 요금과 무료 구간을 구분한다.
   let toll: Int?
   /// 일반 택시 예상 요금(원)이다.

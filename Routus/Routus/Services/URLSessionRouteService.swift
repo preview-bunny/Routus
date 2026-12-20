@@ -1,6 +1,6 @@
 import Foundation
 
-/// AWS에서 조회한 도보와 자전거 경로를 기존 지도 모델로 변환한다.
+/// AWS에서 조회한 도보·자전거·자동차 경로를 기존 지도 모델로 변환한다.
 nonisolated struct URLSessionRouteService: WalkingRouteService {
   /// 앱이 요청할 수 있는 이동 수단이다.
   enum Mode: String, Codable, Sendable {
@@ -8,6 +8,8 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
     case walking
     /// 자전거 미리보기에 사용한다.
     case bicycle
+    /// 자동차 경로와 요금 미리보기에 사용한다.
+    case driving
   }
 
   /// 경로 조회에 필요한 최소 입력이다.
@@ -46,6 +48,8 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
     let coordinates: [[Double]]
     /// 좌표별 안내 목록이다.
     let guidance: [Guidance]
+    /// 자동차 경로에서만 제공하는 요금과 운전 안내다.
+    let driving: DrivingDetails?
   }
 
   /// 이 서비스가 조회할 이동 수단이다.
@@ -88,8 +92,16 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
       route.mode == self.mode, route.distanceMeters >= 0, route.expectedTravelTimeSeconds >= 0,
       route.coordinates.count >= 2 else { throw ServiceError.decoding }
 
+    if self.mode == .driving {
+      guard let details = route.driving, route.distanceMeters > 0, route.guidance.isEmpty,
+        details.guides.allSatisfy({ $0.distance >= 0 }) else { throw ServiceError.decoding }
+    } else if route.driving != nil {
+      throw ServiceError.decoding
+    }
+
     /// 서버 순번과 일치하도록 잘못된 좌표가 있으면 변환을 중단한다.
     let points = try route.coordinates.map { pair in
+      try Task.checkCancellation()
       guard pair.count == 2 else { throw ServiceError.decoding }
       /// 경도, 위도 배열을 지도 좌표로 옮긴다.
       let point = Coordinate(latitude: pair[1], longitude: pair[0])
@@ -109,7 +121,8 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
       coordinates: points,
       distanceMeters: route.distanceMeters,
       expectedTravelTimeSeconds: route.expectedTravelTimeSeconds,
-      guidanceByIndex: guidance
+      guidanceByIndex: guidance,
+      driving: route.driving
     )
   }
 
