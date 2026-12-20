@@ -22,7 +22,7 @@ final class WalkingDirectionsViewModel {
   static let currentLocation = "현재 위치"
 
   /// 기기 좌표의 주소를 조회하는 서비스입니다.
-  private let addressService = KakaoLocationAddressService()
+  private let addressService = URLSessionRegionService()
   /// 사용자가 직접 입력한 주소와 구별할 기기 위치의 표시 주소입니다.
   private var locationAddress: String?
 

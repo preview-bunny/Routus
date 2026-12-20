@@ -43,7 +43,7 @@ final class AppDependencies {
     bicycleRouteService: WalkingRouteService = KakaoWalkingRouteService(mode: .bicycle),
     drivingRouteService: WalkingRouteService = KakaoDrivingRouteService(),
     transitRouteService: RouteOptionsService = KakaoTransitRouteService(),
-    regionSearchService: RegionSearchService = KakaoRegionSearchService(),
+    regionSearchService: RegionSearchService = URLSessionRegionService(),
     locationService: (LocationService & LocationAuthorizing)? = nil,
     recentSearchStore: RecentSearchStore = RecentSearchStore(),
     mapDisplayFactory: (() -> MapDisplaying)? = nil

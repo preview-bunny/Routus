@@ -42,12 +42,38 @@ python3 -m backend.validate_demo_data
    | `PLACES_S3_BUCKET` | 데모 버킷 이름 |
    | `PLACES_S3_KEY` | `demo/places.json`. 생략하면 같은 기본값을 사용한다. |
    | `GEMINI_API_KEY` | Google AI Studio에서 만든 Gemini API 키 |
-   | `KAKAO_REST_API_KEY` | 카카오 도보 API를 호출할 수 있는 앱의 REST API 키 |
+   | `KAKAO_REST_API_KEY` | 카카오 도보·로컬 API를 호출할 수 있는 앱의 REST API 키 |
    | `RECOMMENDATION_DETAIL_SIGNING_KEY` | 상세 요약 전용 비밀값. 기존 검색만 사용할 때는 생략할 수 있다. |
 
    상세 요약을 사용하려면 별도로 생성한 무작위 값 하나를 Lambda에 설정한다. 예를 들어 로컬 터미널에서 `python3 -c 'import secrets; print(secrets.token_hex(32))'`를 한 번 실행하고 출력된 64자리 값을 사용한다. 이 값을 앱, Git, PR, 캡처, 채팅에 남기지 않는다. 키를 교체하면 이전 검색의 요약은 검증할 수 없으므로 새로 검색한다.
 
 3. **코드** 탭에서 [Lambda 코드](../../backend/lambda_function.py)를 반영하고 **Deploy**를 누른다. API Gateway의 HTTP API에서 `POST /places/search`가 해당 함수에 연결돼 있는지 확인한다. `$default` 스테이지를 사용하면 호출 주소에 스테이지 이름 없이 `/places/search`를 붙인다.
+
+### 지역 검색과 좌표 주소 조회 배포 및 검증
+
+1. 기존 Lambda의 `KAKAO_REST_API_KEY`가 카카오 로컬 API에도 사용 가능한지 확인한다. 앱에 키를 추가할 필요는 없다.
+2. 최신 Lambda 코드를 배포한 뒤 기존 HTTP API의 **Routes**에 `POST /regions/search`와 `POST /locations/address`를 추가한다. 두 경로 모두 기존 장소 검색 Lambda에 연결한다. 자동 배포가 꺼져 있으면 앱이 사용하는 스테이지에 배포한다.
+3. 아래 기본 주소는 기존 검색 URL에서 `/places/search`를 뺀 값이다. 별도 스테이지 이름이 있다면 주소 끝에 유지한다. 각 명령은 실제 카카오 API 사용량에 포함된다.
+
+```bash
+routus_base='https://7hdugz4nfe.execute-api.ap-southeast-2.amazonaws.com'
+routus_lookup() {
+  curl -sS --max-time 15 -w '\nHTTP %{http_code}\n' \
+    -H 'Content-Type: application/json' --data-raw "$2" "$routus_base/$1"
+}
+
+routus_lookup regions/search '{"query":"성수역"}'
+routus_lookup regions/search '{"query":"강남역"}'
+routus_lookup regions/search '{"query":"서울 성동구 성수동2가","mode":"exact"}'
+routus_lookup locations/address '{"latitude":37.54444,"longitude":127.05611,"kind":"region"}'
+routus_lookup locations/address '{"latitude":37.54444,"longitude":127.05611,"kind":"street"}'
+routus_lookup locations/address '{"latitude":91,"longitude":127,"kind":"region"}'
+```
+
+4. 역 검색에서 `regions`의 역 우선 순서와 좌표를 확인한다. 정확 일치 검색은 `center`와 `hasSpecificAddress`를 반환한다. 좌표 조회는 `address`를 반환하며 주소가 없는 지점은 null일 수 있다. 마지막 잘못된 위도 요청은 HTTP 400을 기대한다. [응답 및 오류 기준](shared-contract.md#지역-검색과-좌표-주소-조회)을 참고한다.
+5. 시뮬레이터에서 성수역 GPX를 적용하고 지역 직접 선택으로 강남역을 찾는다. 강남역 선택 후 장소 검색 기준이 바뀌는지, 내 위치로 복귀하는지 확인한다. 위치 권한을 거부한 상태에서도 지역 직접 선택을 확인한다.
+6. 길찾기의 현재 위치와 선택한 장소의 주소를 확인한다. 주소 보완 실패 시 기존 선택 좌표가 바뀌지 않아야 한다. 미니 지도는 유효한 좌표가 있으면 주소 조회를 생략한다.
+7. 로컬 검사는 저장소 루트에서 백엔드 테스트 환경으로 `python3 -m unittest backend.tests.test_local_lookup -v`, Mac에서 `bash Tests/WalkingGuidance/run.sh`를 실행한다. 두 검사 모두 모의 응답을 사용한다.
 
 ## 3. 터미널에서 AWS 응답 확인
 

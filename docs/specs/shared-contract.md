@@ -308,3 +308,56 @@ let detail = try await sample.detail(sample.request)
 - [③ 추천·즐겨찾기 작업 스펙](recommendations-favorites.md)
 - [④ 장소 상세·도보 길찾기 작업 스펙](place-detail-walking-route.md)
 - [병렬 작업과 검증](integration.md)
+
+## 지역 검색과 좌표 주소 조회
+
+두 경로는 장소 검색과 같은 API Gateway에 JSON을 POST한다. 앱은 검색어나 좌표만 보내고 Lambda가 [카카오 로컬 API](https://developers.kakao.com/docs/ko/local/dev-guide)를 호출한다. S3 데이터, 날씨, 도보 경로 및 Gemini는 조회하지 않는다. 아래 응답의 ID와 좌표는 형식 설명용 예시다.
+
+### POST /regions/search
+
+지역 직접 선택과 길찾기에서는 `{"query":"성수역"}`을 보낸다. 앞뒤 공백을 제거한 1~200자 문자열을 허용한다. 앱은 공백뿐인 입력을 전송하지 않는다.
+
+```json
+{
+  "regions": [
+    {
+      "id": "station-123",
+      "name": "성수역",
+      "center": {"latitude": 37.54444, "longitude": 127.05611},
+      "subtitle": "서울 성동구 성수동2가"
+    }
+  ]
+}
+```
+
+- 기본 모드 `regions`는 카카오 지하철역 키워드 검색(`SW8`)과 주소 검색을 동시에 최대 10개씩 요청한다. 역을 먼저 배치하고 동일 ID는 첫 항목만 유지한다.
+- 역 ID는 `station-{카카오 ID}`, 주소 ID는 `address-{원본 경도 문자열}-{원본 위도 문자열}`이다. 주소는 마지막 단어를 이름으로, 앞부분을 보조 설명으로 쓴다. 보조 설명은 없으면 null이다.
+- 한쪽만 실패하면 성공한 쪽의 목록을 유지한다. 정상 0건은 HTTP 200과 `{"regions":[]}`이다. 양쪽 모두 실패하면 오류로 처리한다.
+- 상세 미니 지도에서 장소 좌표를 쓸 수 없을 때만 `{"mode":"exact","query":"서울 성동구 성수동2가"}`를 보낸다. 역 조회 없이 주소 한 건을 정확 일치로 검색한다. 응답 예시는 `{"center":{"latitude":37.54,"longitude":127.05},"hasSpecificAddress":false}`다. 도로명·지번 상세 주소일 때만 true다. 찾지 못하면 center는 null이다.
+
+### POST /locations/address
+
+```json
+{"kind":"region","latitude":37.54444,"longitude":127.05611}
+```
+
+위도는 -90~90, 경도는 -180~180의 숫자다. 카카오에 전달할 때 x는 경도, y는 위도다. 한 요청에 필요한 변환 한 번만 수행한다.
+
+| kind | 사용 위치 | 표시 규칙 |
+| --- | --- | --- |
+| `region` | 현재 위치 출발지 | 법정동을 우선하고 없으면 첫 유효 지역을 쓴다. 서울특별시는 서울로 줄인다. |
+| `street` | 주소가 없는 장소 | 첫 결과의 도로명을 우선하고 비어 있으면 지번을 쓴다. |
+
+성공 예시는 `{"address":"서울 성동구 성수동2가"}`다. 정상적으로 조회했지만 주소가 없으면 `{"address":null}`이다. 도로명 보완에 실패해도 선택한 장소와 좌표를 유지한다.
+
+### 공통 오류
+
+오류 본문은 `{"error":{"code":"invalid_request","message":"조회 조건을 확인해 주세요."}}` 형태다.
+
+| HTTP | 코드 | 처리 |
+| --- | --- | --- |
+| 400 | `invalid_request` | 검색어, 모드, 주소 종류와 좌표 형식을 확인한다. |
+| 405 | `method_not_allowed` | Lambda에 전달된 요청 메서드를 확인한다. |
+| 429 | `rate_limited` | 카카오 호출 한도를 확인한다. |
+| 502 | `local_unavailable`, `unauthorized`, `service_disabled` | 카카오 응답, 인증 또는 서비스 활성화 상태를 확인한다. |
+| 503 | `unauthorized` | Lambda의 카카오 REST 키 설정을 확인한다. |

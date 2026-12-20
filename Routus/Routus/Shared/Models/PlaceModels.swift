@@ -1,7 +1,7 @@
 import Foundation
 
 /// 검색 기준 지역. 수동 지역 선택과 기준 위치 상태에 사용한다.
-nonisolated struct SearchRegion: Equatable, Hashable, Sendable {
+nonisolated struct SearchRegion: Decodable, Equatable, Hashable, Sendable {
   /// 지역을 구분하는 ID.
   let id: String
   /// 지역 이름.
