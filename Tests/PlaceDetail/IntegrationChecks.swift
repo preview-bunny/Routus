@@ -196,7 +196,9 @@ extension IntegrationChecks {
     app.pendingActivityID = active.executionID
     coordinator.openPendingActivity()
     self.record(map.presentedViewController is UIAlertController, "현재 활동 알림 진입")
+    try await self.wait { map.presentedViewController?.isBeingPresented == false }
     map.dismiss(animated: false)
+    try await self.wait { map.presentedViewController == nil }
   }
 
   /// 일반 상세에서 지도와 사진을 동시에 재시도한 뒤 닫는다.
