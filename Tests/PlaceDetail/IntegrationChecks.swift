@@ -233,6 +233,7 @@ extension IntegrationChecks {
     /// 필수 값이 모두 입력된 경우에만 동작한다.
     let save = screen.value(forKey: "saveButton") as! UIButton
     self.record(!save.isEnabled && minutes.text == "" && cost.text == "", "실제 값 자동 입력 방지")
+    self.record(choices.arrangedSubviews.map(\.tag) == [20, 30, 40], "예상 30분 앞뒤 선택지")
     halfHour.sendActions(for: .touchUpInside)
     self.record(minutes.text == "30" && !save.isEnabled, "30분 선택 후 평가 대기")
     good.sendActions(for: .touchUpInside)
@@ -240,6 +241,29 @@ extension IntegrationChecks {
     let hint = screen.value(forKey: "hintLabel") as! UILabel
     self.record(hint.text?.contains("마이페이지") == true, "종료 알림이 없을 때 저장 위치 안내")
     self.record(save.isEnabled && good.accessibilityTraits.contains(.selected), "지출 생략 가능")
+    /// 5분씩 조절한 뒤 원래 선택으로 복귀한다.
+    let more = screen.value(forKey: "moreButton") as! UIButton
+    /// 선택한 시간에서 5분을 뺀다.
+    let less = screen.value(forKey: "lessButton") as! UIButton
+    more.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "35", "5분 늘리기")
+    less.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "30", "5분 줄이기")
+    /// 빠른 입력은 기존 직접 입력에 원 단위로 더한다.
+    let amounts = screen.value(forKey: "amountStack") as! UIStackView
+    /// 직접 읽을 수 있는 만·천 단위 표기다.
+    let help = screen.value(forKey: "costHelp") as! UILabel
+    cost.text = "1500"
+    cost.sendActions(for: .editingChanged)
+    for amount in [10_000, 1_000] {
+      /// 더할 금액에 맞는 버튼이다.
+      let button = amounts.viewWithTag(amount) as! UIButton
+      button.sendActions(for: .touchUpInside)
+    }
+    self.record(
+      cost.text == "12,500" && help.text == "1만 2천 500원" && save.isEnabled,
+      "직접 입력과 천·만 단위 합산"
+    )
     screen.traitOverrides.preferredContentSizeCategory = .accessibilityLarge
     screen.view.layoutIfNeeded()
     self.record(choices.axis == .vertical, "큰 글씨에서 시간 버튼 세로 정렬")
@@ -252,8 +276,14 @@ extension IntegrationChecks {
     cost.text = "-1"
     cost.sendActions(for: .editingChanged)
     self.record(!save.isEnabled, "음수 지출 저장 방지")
-    cost.text = "0"
-    cost.sendActions(for: .editingChanged)
+    /// 미입력과 무료를 구분한다.
+    let clear = screen.value(forKey: "clearCostButton") as! UIButton
+    clear.sendActions(for: .touchUpInside)
+    self.record(cost.text == "" && save.isEnabled, "지출 지우기")
+    /// 0원 기록은 사용자가 직접 무료를 선택한다.
+    let free = amounts.arrangedSubviews[0] as! UIButton
+    free.sendActions(for: .touchUpInside)
+    self.record(cost.text == "0" && free.accessibilityTraits.contains(.selected), "무료 선택")
     screen.view.layoutIfNeeded()
     self.record(self.tappable(save, in: screen.view), "무료 활동 저장 가능")
     save.sendActions(for: .touchUpInside)

@@ -10,6 +10,18 @@ final class ActivityReviewViewController: UIViewController {
   @IBOutlet private weak var scrollView: UIScrollView!
   /// 자주 사용하는 활동 시간 선택지다.
   @IBOutlet private weak var durationStack: UIStackView!
+  /// 예상 현장 시간과 입력 기준을 알려 준다.
+  @IBOutlet private weak var timeHelp: UILabel!
+  /// 활동 시간을 5분 줄인다.
+  @IBOutlet private weak var lessButton: UIButton!
+  /// 활동 시간을 5분 늘린다.
+  @IBOutlet private weak var moreButton: UIButton!
+  /// 무료 및 자주 쓰는 지출 금액을 제공한다.
+  @IBOutlet private weak var amountStack: UIStackView!
+  /// 지출을 입력하지 않은 상태로 되돌린다.
+  @IBOutlet private weak var clearCostButton: UIButton!
+  /// 입력된 원 단위 금액을 읽기 쉽게 안내한다.
+  @IBOutlet private weak var costHelp: UILabel!
   /// 큰 글씨에서는 평가를 세로로 배치한다.
   @IBOutlet private weak var ratingStack: UIStackView!
   /// 저장에 필요한 다음 입력 또는 저장 결과를 안내한다.
@@ -35,6 +47,7 @@ final class ActivityReviewViewController: UIViewController {
       self.saveButton.isEnabled = false
       return
     }
+    self.configureChoices(model)
     self.activityLabel.text = model.execution.activityName
     self.placeLabel.text = model.execution.placeName
     self.saveButton.configuration?.titleLineBreakMode = .byWordWrapping
@@ -79,6 +92,103 @@ final class ActivityReviewViewController: UIViewController {
     self.costField.inputAccessoryView = toolbar
   }
 
+  /// 일정을 기준으로 빠른 입력 버튼을 준비하며 실제 값은 비워 둔다.
+  ///
+  /// - Parameter model: 진행 중인 활동과 예상 시간을 가진 상태다.
+  private func configureChoices(_ model: ActivityReviewViewModel) {
+    /// 현장 시간만 반영한 분 단위 선택지다.
+    let values = ActivityReviewViewModel.durations(for: model.plannedMinutes)
+    for (view, value) in zip(self.durationStack.arrangedSubviews, values) {
+      guard let button = view as? UIButton else { continue }
+      button.tag = value
+      button.configuration?.title = "\(value)분"
+    }
+    if let planned = model.plannedMinutes {
+      self.timeHelp.text = "예상 \(planned)분 · 이동 시간을 제외하고 입력해 주세요."
+    }
+    self.lessButton.accessibilityLabel = "5분 줄이기"
+    self.moreButton.accessibilityLabel = "5분 늘리기"
+    self.clearCostButton.accessibilityLabel = "지출 금액 지우기"
+    for button in [self.lessButton, self.moreButton, self.clearCostButton].compactMap({ $0 }) {
+      self.style(button, selected: false)
+    }
+    self.costField.addTarget(self, action: #selector(self.editCost), for: .editingDidBegin)
+    self.costField.addTarget(self, action: #selector(self.formatCost), for: .editingDidEnd)
+  }
+
+  /// 직접 수정할 때는 숫자 사이의 쉼표가 삭제를 방해하지 않게 한다.
+  @objc private func editCost() {
+    if let amount = ActivityReviewViewModel.amount(from: self.costField.text ?? "") {
+      self.costField.text = String(amount)
+    }
+    self.refreshForm()
+  }
+
+  /// 입력을 마치면 금액을 천 단위로 나눈다.
+  @objc private func formatCost() {
+    if let amount = ActivityReviewViewModel.amount(from: self.costField.text ?? "") {
+      self.costField.text = ActivityReviewViewModel.grouped(amount)
+    }
+    self.refreshForm()
+  }
+
+  /// 사용자가 선택한 시간에서만 5분씩 조절한다.
+  ///
+  /// - Parameter sender: 태그가 증감할 분 수인 버튼이다.
+  @IBAction private func adjustMinutes(_ sender: UIButton) {
+    guard let minutes = Int(self.minutesField.text ?? ""), (1...180).contains(minutes) else {
+      return
+    }
+    self.endInput()
+    self.minutesField.text = String(min(180, max(1, minutes + sender.tag)))
+    self.refreshForm()
+  }
+
+  /// 무료, 미입력과 금액 누적을 구분하고 원 단위 잔액도 유지한다.
+  ///
+  /// - Parameter sender: 지우기는 음수, 무료는 0, 나머지는 더할 원 단위 금액이다.
+  @IBAction private func changeCost(_ sender: UIButton) {
+    self.endInput()
+    if sender.tag < 0 {
+      self.costField.text = ""
+    } else if sender.tag == 0 {
+      self.costField.text = "0"
+    } else {
+      /// 지출을 처음 추가할 때만 0원부터 시작한다.
+      let text = self.costField.text ?? ""
+      guard let value = ActivityReviewViewModel.amount(from: text.isEmpty ? "0" : text),
+        value <= Int.max - sender.tag else { return }
+      self.costField.text = ActivityReviewViewModel.grouped(value + sender.tag)
+    }
+    self.refreshForm()
+    UIAccessibility.post(notification: .announcement, argument: self.costHelp.text)
+  }
+
+  /// 빠른 입력과 직접 입력을 같은 금액으로 표시한다.
+  private func refreshCost() {
+    /// 저장 규칙에 맞게 앞뒤 공백을 제거한다.
+    let text = (self.costField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    /// 잘못 입력한 금액은 더하기 버튼으로 덮어쓰지 않는다.
+    let value = ActivityReviewViewModel.amount(from: text)
+    self.clearCostButton.isEnabled = !text.isEmpty
+    for case let button as UIButton in self.amountStack.arrangedSubviews {
+      self.style(button, selected: button.tag == 0 && value == 0)
+      if button.tag > 0 {
+        button.accessibilityLabel = "\(button.tag)원 더하기"
+        button.isEnabled = text.isEmpty || (value.map { $0 <= Int.max - button.tag } ?? false)
+      }
+    }
+    if let value {
+      /// 숫자로 입력 중에도 한글 단위로 금액을 확인할 수 있다.
+      let description = ActivityReviewViewModel.amountDescription(value)
+      self.costHelp.text = self.costField.isFirstResponder && value >= 1_000
+        ? ActivityReviewViewModel.grouped(value) + "원 · " + description
+        : description
+    } else {
+      self.costHelp.text = text.isEmpty ? "비워 두면 지출을 기록하지 않아요." : "원 단위 숫자를 입력해 주세요."
+    }
+  }
+
   /// 현재 입력을 유지한 채 키보드만 닫는다.
   @objc private func endInput() {
     self.view.endEditing(true)
@@ -88,6 +198,7 @@ final class ActivityReviewViewController: UIViewController {
   private func updateLayout() {
     /// 큰 글씨를 사용하는지 확인한다.
     let large = self.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+    self.amountStack.axis = large ? .vertical : .horizontal
     self.durationStack.axis = large ? .vertical : .horizontal
     self.ratingStack.axis = large ? .vertical : .horizontal
   }
@@ -152,6 +263,11 @@ final class ActivityReviewViewController: UIViewController {
     guard let model = self.viewModel else { return }
     /// 빈 값과 잘못 입력한 값을 구분한다.
     let minutes = (self.minutesField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    /// 선택한 시간의 범위 안에서만 증감할 수 있다.
+    let current = Int(minutes) ?? 0
+    self.lessButton.isEnabled = (2...180).contains(current)
+    self.moreButton.isEnabled = (1..<180).contains(current)
+    self.refreshCost()
     for case let button as UIButton in self.durationStack.arrangedSubviews {
       self.style(button, selected: Int(minutes) == button.tag)
     }
