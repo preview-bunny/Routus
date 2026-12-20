@@ -614,6 +614,7 @@
 <outlet property="pageTitle" destination="my-pageTitle" id="outlet-pageTitle"/>
 <outlet property="nickname" destination="my-nickname" id="outlet-nickname"/>
 <outlet property="profileNote" destination="my-profileNote" id="outlet-profileNote"/>
+<outlet property="menuStack" destination="my-list-stack" id="outlet-menuStack"/>
 <outlet property="settingsHeading" destination="my-settingsHeading" id="outlet-settingsHeading"/>
 <outlet property="activityTitle" destination="activity-label" id="outlet-activityTitle"/>
 <outlet property="activityOverview" destination="activity-overview" id="overview-output"/>

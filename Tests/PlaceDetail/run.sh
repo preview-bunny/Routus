@@ -51,6 +51,8 @@ xcodebuild -quiet -project "$build/Routus/Routus.xcodeproj" -scheme Routus \
 device=$(xcrun simctl create "Routus-Detail-$$" "${DEVICE_TYPE:-iPhone 17}" \
   ${IOS_RUNTIME:+"$IOS_RUNTIME"})
 xcrun simctl boot "$device"
+# 첫 부팅에서 알림 센터 등 시스템 서비스가 준비된 후 앱을 시작한다.
+xcrun simctl bootstatus "$device" -b
 bundle="$build/derived/Build/Products/Debug-iphonesimulator/Routus.app"
 identifier=$(plutil -extract CFBundleIdentifier raw -o - "$bundle/Info.plist")
 xcrun simctl install "$device" "$bundle"
