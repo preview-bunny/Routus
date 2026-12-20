@@ -131,3 +131,38 @@ nonisolated enum RecommendationWaitStage: Equatable, Sendable {
   /// 10초부터 지연 안내와 취소를 강조하는 단계다.
   case delayed
 }
+
+/// 위치 확인과 화면 전환에 걸린 시간도 최초 입력한 시간에 포함한다.
+struct ActivitySearchInput {
+  /// 사용자가 확정한 추천 조건이다.
+  let criteria: RecommendationCriteria
+  /// 재시도하거나 지역을 변경해도 연장하지 않는 시각이다.
+  let deadline: Date
+  /// 저장한 장소에서 시작한 경우에만 대상 ID를 유지한다.
+  let includedIDs: [String]?
+
+  /// 조건을 새로 제출할 때 한 번만 마감 시각을 계산한다.
+  ///
+  /// - Parameters:
+  ///   - criteria: 입력 화면에서 확정한 조건이다.
+  ///   - includedIDs: 저장한 장소 전체 또는 일반 검색의 nil이다.
+  ///   - date: 제출 버튼을 누른 시각이다.
+  /// - Returns: 남은 시간과 대상이 있는 경우의 검색 입력이다.
+  static func submitted(
+    criteria: RecommendationCriteria,
+    includedIDs: [String]?,
+    at date: Date = Date()
+  ) -> Self? {
+    guard let seconds = criteria.time?.maximumSeconds, includedIDs?.isEmpty != true else {
+      return nil
+    }
+    /// 이전 검색과 동일하게 별도 반경이 없으면 기본 반경을 적용한다.
+    var normalized = criteria
+    normalized.maxDistanceMeters = criteria.maxDistanceMeters ?? SearchFilters.defaultRadiusMeters
+    return Self(
+      criteria: normalized,
+      deadline: date.addingTimeInterval(TimeInterval(seconds)),
+      includedIDs: includedIDs
+    )
+  }
+}

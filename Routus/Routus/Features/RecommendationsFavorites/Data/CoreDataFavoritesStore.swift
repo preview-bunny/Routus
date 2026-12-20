@@ -93,6 +93,26 @@ final class CoreDataFavoritesStore {
   }
 }
 
+/// 활동 저장 시각은 공통 장소 모델 밖에서만 사용한다.
+extension CoreDataFavoritesStore {
+  /// 현재 남은 추천 활동의 유형과 마지막 저장 시각을 조회한다.
+  ///
+  /// - Returns: 유형을 확인할 수 있는 장소당 한 건의 신호다.
+  /// - Throws: 저장된 활동을 조회하거나 해석하지 못하면 발생한다.
+  func savedActivityTypes() throws -> [(String, Date)] {
+    /// 일반 장소만 저장한 항목은 제외한다.
+    let request = NSFetchRequest<NSManagedObject>(entityName: Record.name)
+    request.predicate = NSPredicate(format: "%K != nil", Record.recommendationData)
+    return try self.context.fetch(request).compactMap { record in
+      guard let data = record.value(forKey: Record.recommendationData) as? Data,
+        let date = record.value(forKey: Record.updatedAt) as? Date,
+        let type = try JSONDecoder().decode(Recommendation.self, from: data).activityType
+      else { return nil }
+      return (type, date)
+    }
+  }
+}
+
 // MARK: - FavoritesEditingStore
 
 /// 저장한 즐겨찾기의 삭제 기능을 제공한다.
@@ -161,7 +181,7 @@ extension CoreDataFavoritesStore: FavoritesStore {
 
   /// 같은 식별자의 레코드를 갱신하거나 새로 만든다.
   ///
-  /// 이미 추천 활동이 있는 레코드는 먼저 저장한 활동을 유지한다.
+  /// 새 추천을 저장하면 활동을 교체하고 일반 장소만 저장하면 이전 활동을 유지한다.
   ///
   /// - Parameters:
   ///   - place: 화면에 표시하거나 저장할 장소.
@@ -185,11 +205,13 @@ extension CoreDataFavoritesStore: FavoritesStore {
     record.setValue(place.id, forKey: Record.placeID)
     record.setValue(placeData, forKey: Record.placeData)
 
-    // Keep the first activity until the team agrees how to handle a different activity.
-    if let recommendationData, record.value(forKey: Record.recommendationData) == nil {
+    if let recommendationData {
       record.setValue(recommendationData, forKey: Record.recommendationData)
     }
-    record.setValue(Date(), forKey: Record.updatedAt)
+    // 일반 장소 정보만 다시 저장해도 과거 활동의 가점이 되살아나지 않도록 한다.
+    if recommendationData != nil || record.isInserted {
+      record.setValue(Date(), forKey: Record.updatedAt)
+    }
 
     do {
       try self.context.save()

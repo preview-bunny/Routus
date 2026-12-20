@@ -1,0 +1,180 @@
+import UIKit
+
+/// 이달 집계와 방문별 완료 내역을 표시하는 공통 행이다.
+final class ActivityHistoryCell: UITableViewCell {
+  /// 완료 횟수 또는 활동명이다.
+  @IBOutlet weak var titleLabel: UILabel!
+  /// 평균 시간 또는 장소와 완료 시각이다.
+  @IBOutlet weak var subtitleLabel: UILabel!
+  /// 지출과 현장 시간 내역이다.
+  @IBOutlet weak var detailLabel: UILabel!
+  /// 활동 유형별 횟수 또는 현재 평가다.
+  @IBOutlet weak var ratingLabel: UILabel!
+}
+
+/// 마이페이지와 기록 목록에서 같은 실행 저장소를 사용하게 한다.
+final class ActivityHistoryCoordinator {
+  /// 월간 요약 화면이 연결된 경우에만 해당 화면을 열도록 구성한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 내 활동 기록 화면이다.
+  ///   - store: 마이페이지의 활동 저장소다.
+  ///   - onShowMonth: 담당 화면에 집계와 월을 전달하는 동작이다.
+  func prepare(
+    _ screen: ActivityHistoryViewController,
+    store: FileActivityStore,
+    onShowMonth: ((MonthlySummary, Date) -> Void)?
+  ) {
+    screen.viewModel = ActivityHistoryViewModel(store: store, date: Date())
+    screen.onShowMonth = onShowMonth
+    screen.hidesBottomBarWhenPushed = true
+  }
+}
+
+/// 이번 달 요약과 최신순 완료 기록을 표시한다.
+final class ActivityHistoryViewController: UITableViewController {
+  /// 기록을 다시 조회하고 평가를 수정하는 상태다.
+  var viewModel: ActivityHistoryViewModel?
+  /// 월간 요약을 담당 화면에 전달한다.
+  var onShowMonth: ((MonthlySummary, Date) -> Void)?
+  /// 화면에 표시 중인 실행 목록이다.
+  private var records = [ActivityRecord]()
+  /// 월간 통계와 같은 서울 시각으로 완료 시점을 표시한다.
+  private let clock = DateFormatter()
+
+  /// 날짜 표시 방식을 설정한다.
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    self.clock.locale = Locale(identifier: "ko_KR")
+    self.clock.timeZone = TimeZone(identifier: "Asia/Seoul")
+    self.clock.dateFormat = "yyyy.MM.dd HH:mm"
+  }
+
+  /// 화면 복귀 시 기록 변경과 삭제 결과를 반영한다.
+  ///
+  /// - Parameter animated: 화면 전환 애니메이션 적용 여부다.
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    self.navigationController?.setNavigationBarHidden(false, animated: animated)
+    self.refresh()
+  }
+
+  /// 전체 기록을 한 번만 읽고 최신순으로 표시한다.
+  private func refresh() {
+    self.records = self.viewModel?.store.records() ?? []
+    self.tableView.reloadData()
+  }
+
+  /// 월간 요약과 전체 기록을 나누고 빈 안내는 한 번만 표시한다.
+  ///
+  /// - Parameter tableView: 활동 기록 표다.
+  /// - Returns: 표시할 영역의 수다.
+  override func numberOfSections(in tableView: UITableView) -> Int {
+    self.records.isEmpty ? 1 : 2
+  }
+
+  /// 첫 영역은 월간 집계 한 건으로 구성한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 활동 기록 표다.
+  ///   - section: 표시할 영역 번호다.
+  /// - Returns: 요약 한 건 또는 전체 기록 수다.
+  override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    section == 0 ? 1 : self.records.count
+  }
+
+  /// 요약 대상과 전체 목록을 구분한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 활동 기록 표다.
+  ///   - section: 제목을 표시할 영역이다.
+  /// - Returns: 월간 요약 또는 전체 기록 제목이다.
+  override func tableView(
+    _ tableView: UITableView,
+    titleForHeaderInSection section: Int
+  ) -> String? {
+    section == 0 ? "이번 달" : "전체 기록 · 최신순"
+  }
+
+  /// 집계와 개별 실행을 구분하고 재사용된 행의 상태를 갱신한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 활동 기록 표다.
+  ///   - indexPath: 표시할 영역과 행 번호다.
+  /// - Returns: 월간 요약 또는 활동 기록 행이다.
+  override func tableView(
+    _ tableView: UITableView,
+    cellForRowAt indexPath: IndexPath
+  ) -> UITableViewCell {
+    /// 스토리보드에서 만든 가변 높이 행이다.
+    let cell = tableView.dequeueReusableCell(withIdentifier: "Record", for: indexPath)
+      as! ActivityHistoryCell
+    guard let model = self.viewModel else { return cell }
+    if indexPath.section == 0 {
+      /// 완료한 현장 활동만 집계한 결과다.
+      let month = model.summary
+      /// 이달에 기록이 없으면 전체 이력 여부에 맞춰 안내한다.
+      let empty = month.completedCount == 0
+      cell.backgroundColor = UIColor(named: "CardLightGreen")
+      cell.titleLabel.text = empty ? "이번 달 완료한 활동이 없어요"
+        : "\(month.completedCount)회 완료 · 총 \(month.totalMinutes)분"
+      cell.subtitleLabel.text = empty ? "활동을 마치고 직접 완료하면 여기에 기록돼요."
+        : "평균 \(month.averageMinutes)분 · 처음 방문한 곳 \(month.firstVisitCount)곳"
+      cell.detailLabel.text = empty ? nil : model.spending
+      cell.ratingLabel.text = empty ? nil : model.activities
+      cell.selectionStyle = self.onShowMonth == nil ? .none : .default
+      cell.accessoryType = self.onShowMonth == nil ? .none : .disclosureIndicator
+    } else {
+      /// 같은 장소를 여러 번 방문해도 실행 단위로 보여준다.
+      let row = self.records[indexPath.row]
+      /// 사용자가 선택한 평가다.
+      let rating = row.completion.rating == .good ? "좋았어요" : "보통"
+      cell.backgroundColor = UIColor(named: "RoutusCard")
+      cell.titleLabel.text = row.activityName
+      cell.subtitleLabel.text = row.placeName + " · " + self.clock.string(from: row.completion.completedAt)
+      cell.detailLabel.text = model.detail(for: row.completion)
+      cell.ratingLabel.text = "\(rating) · 평가 수정"
+      cell.selectionStyle = .default
+      cell.accessoryType = .none
+    }
+    cell.detailLabel.isHidden = cell.detailLabel.text == nil
+    cell.ratingLabel.isHidden = cell.ratingLabel.text == nil
+    return cell
+  }
+
+  /// 완료 기록을 새로 만들지 않고 해당 실행의 평가만 변경한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 활동 기록 표다.
+  ///   - indexPath: 선택한 영역과 행 번호다.
+  override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    tableView.deselectRow(at: indexPath, animated: true)
+    guard let model = self.viewModel else { return }
+    if indexPath.section == 0 {
+      self.onShowMonth?(model.summary, model.summary.monthStart)
+      return
+    }
+    /// 대화상자를 연 뒤 목록이 바뀌어도 같은 실행만 수정한다.
+    let item = self.records[indexPath.row]
+    /// 기존 평가에서 다른 평가로 변경할지 묻는다.
+    let alert = UIAlertController(
+      title: item.activityName,
+      message: item.placeName + " · " + self.clock.string(from: item.completion.completedAt),
+      preferredStyle: .alert
+    )
+    /// 현재 평가에서 변경할 수 있는 다른 선택지다.
+    let next: ActivityCompletion.Rating = item.completion.rating == .good ? .normal : .good
+    /// 변경 후의 값을 명시한다.
+    let title = next == .good ? "좋았어요로 변경" : "보통으로 변경"
+    alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+    alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
+      do {
+        try model.store.updateRating(next, executionID: item.completion.executionID)
+      } catch {
+        self?.showRoutusMessage("평가를 변경하지 못했어요. 다시 시도해 주세요.")
+      }
+      self?.refresh()
+    })
+    self.present(alert, animated: true)
+  }
+}

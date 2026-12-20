@@ -11,8 +11,44 @@ final class RecommendationDetailViewController: UIViewController {
   /// 길찾기 진입 전까지 상세에서 보관하는 지도다.
   var preparedWalkingMap: MapDisplaying?
 
+  /// 일반 가격과 추천 비용의 중복 표시를 방지한다.
+  @IBOutlet private weak var priceRow: UIStackView!
+  /// 도보와 현장 시간을 구분한다.
+  @IBOutlet private weak var breakdownLabel: UILabel!
+  /// 세 시각을 같은 너비로 표시한다.
+  @IBOutlet private weak var timelineRow: UIStackView!
+  /// 출발 예정 시각을 표시한다.
+  @IBOutlet private weak var departureLabel: UILabel!
+  /// 도착 예정 시각을 표시한다.
+  @IBOutlet private weak var arrivalLabel: UILabel!
+  /// 활동 종료 시각을 표시한다.
+  @IBOutlet private weak var endLabel: UILabel!
+  /// 남은 예산이나 초과액을 표시한다.
+  @IBOutlet private weak var balanceLabel: UILabel!
+  /// 예상 종료 시각과 여유를 표시하고 세부 일정을 여닫는다.
+  @IBOutlet private weak var scheduleButton: UIButton!
+  /// 평점과 함께 표시하는 별이다.
+  @IBOutlet private weak var ratingStar: UIImageView!
+  /// 주소가 있는 경우에만 표시하는 행이다.
+  @IBOutlet private weak var addressRow: UIStackView!
+  /// 영업시간이 있는 경우에만 표시하는 행이다.
+  @IBOutlet private weak var hoursRow: UIStackView!
+  /// 영업 확인과 추정 기준을 표시한다.
+  @IBOutlet private weak var noticeLabel: UILabel!
+  /// 유효한 절약 대안을 연다.
+  @IBOutlet private weak var alternativeButton: UIButton!
+  /// 종료 알림 선택 단계로 진행한다.
+  @IBOutlet private weak var decisionButton: UIButton!
+
+  /// 대안을 직접 연 경우 선택한 장소를 지도 흐름에 전달한다.
+  var onOpenAlternative: ((Place) -> Void)?
+  /// 시간 검증을 마친 장소와 결정 시각으로 설정 화면을 준비한다.
+  var decisionCoordinator: ActivityDecisionCoordinator?
+  /// 화면에 표시한 대안과 탭 시점의 대안이 일치하는지 확인한다.
+  private var displayedAlternativeID: String?
+
   /// 장소의 대표 사진을 표시한다.
-  @IBOutlet private weak var photoView: UIImageView!
+  @IBOutlet private weak var photoView: PlaceDetailPhotoView!
   /// 추천 코멘트에 포함된 활동 이름을 표시한다.
   @IBOutlet private weak var activityLabel: UILabel!
   /// 추천한 장소의 이름을 상세 제목으로 표시한다.
@@ -24,7 +60,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// 장소 분류를 감싸는 배경이다.
   @IBOutlet private weak var categoryPill: UIView!
   /// 서버에서 받은 장소 소개를 표시한다.
-  @IBOutlet private weak var summaryLabel: UILabel!
+  @IBOutlet private weak var summaryView: PlaceSummaryView!
   /// 장소의 주소를 표시한다.
   @IBOutlet private weak var addressLabel: UILabel!
   /// 장소의 영업시간을 표시한다.
@@ -52,9 +88,11 @@ final class RecommendationDetailViewController: UIViewController {
   /// 이전 화면으로 돌아가는 버튼이다.
   @IBOutlet private weak var backButton: UIButton!
   /// 즐겨찾기 저장 상태를 전환하는 버튼이다.
-  @IBOutlet private weak var favoriteButton: UIButton!
+  @IBOutlet private weak var favoriteButton: PlaceDetailHeaderButton!
   /// 도보 길찾기 시작을 요청하는 버튼이다.
   @IBOutlet private weak var walkingButton: UIButton!
+  /// 미니 지도만 다시 불러오는 버튼이다.
+  @IBOutlet private weak var mapRetryButton: UIButton!
   /// 장소와 경로 미리보기를 표시하는 지도다.
   @IBOutlet private weak var mapContainerView: UIView!
   /// 샘플 경로와 조회된 도보 경로를 구분해 안내한다.
@@ -66,12 +104,18 @@ final class RecommendationDetailViewController: UIViewController {
   var onPreviewWalkingRoute: ((Place) -> Void)?
   /// 미리보기 경로의 출발 좌표다.
   var previewRouteOrigin: Coordinate?
-  /// 대표 사진을 불러오는 작업이다.
-  private var photoTask: Task<Void, Never>?
   /// 도보 경로 응답을 기다리는 작업이다.
   private var routeTask: Task<Void, Never>?
+  /// 첫 표시와 재시도에서 같은 환경으로 지도 엔진을 생성한다.
+  var makeMapDisplay: () -> MapDisplaying = { AppDependencies.makeDefaultMapDisplay() }
   /// 추천 상세의 카카오 지도 표시를 맡는다.
-  lazy var mapDisplay: MapDisplaying = AppDependencies.makeDefaultMapDisplay()
+  private lazy var mapDisplay = self.makeMapDisplay()
+  /// 엔진에서 응답이 없을 때도 재시도할 수 있도록 표시 중에만 기다린다.
+  private var mapTimeout: Task<Void, Never>?
+  /// 지도를 다시 보여 줄 때 준비 대기를 재개할지 나타낸다.
+  private var isWaitingForMap = false
+  /// 재시도할 때 경로를 다시 요청하지 않고 마지막으로 표시한 좌표를 복원한다.
+  private var previewPoints: [Coordinate]?
   /// 독립 미리보기에서 사용할 카카오 도보 경로 서비스다.
   private let previewRouteService: WalkingRouteService = KakaoWalkingRouteService()
 
@@ -85,25 +129,150 @@ final class RecommendationDetailViewController: UIViewController {
     guard let viewModel = self.viewModel else { return }
     self.renderPlaceInformation(viewModel.place)
     self.activityLabel.text = viewModel.title
-    self.activityLabel.isHidden = viewModel.place.name == viewModel.title
-    self.reasonCard.isHidden = viewModel.reason.isEmpty
+    self.activityLabel.isHidden = viewModel.title.isEmpty
+      || viewModel.place.name == viewModel.title
+    self.reasonCard.isHidden = viewModel.place.recommendation == nil
+    self.reasonTitleLabel.text = viewModel.reason.isEmpty ? "추천 활동" : "이렇게 추천했어요!"
+    self.reasonLabel.isHidden = viewModel.reason.isEmpty
     self.reasonLabel.text = viewModel.reason
-    if viewModel.showsExample {
-      self.reasonTitleLabel.text = "추천 예시"
-    }
-    self.durationLabel.text = viewModel.duration
-    self.durationRow.isHidden = viewModel.duration == nil
+    self.priceRow.isHidden = viewModel.place.recommendation != nil
     self.costLabel.text = viewModel.cost
-    self.costRow.isHidden = viewModel.cost == nil
+    self.balanceLabel.text = viewModel.balance
+    self.costRow.isHidden = viewModel.place.recommendation == nil
+    self.alternativeButton.configuration?.titleLineBreakMode = .byWordWrapping
+    self.decisionButton.isHidden = self.decisionCoordinator == nil || viewModel.context == nil
+      || viewModel.place.recommendation == nil
+    if !self.decisionButton.isHidden {
+      /// 활동 결정이 가능한 경우 길찾기는 보조 동작으로 표시한다.
+      var walking = UIButton.Configuration.glass()
+      walking.title = self.walkingButton.configuration?.title
+      walking.image = self.walkingButton.configuration?.image
+      walking.imagePadding = 8
+      self.walkingButton.configuration = walking
+    }
     self.walkingButton.isEnabled =
       self.walkingCoordinator != nil || self.onPreviewWalkingRoute != nil
-    self.refreshFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
-    self.mapDisplay.attach(to: self.mapContainerView)
-    self.showLocation(viewModel.place)
+    self.favoriteButton.showFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
+    self.attachMiniMap(for: viewModel.place)
     if let origin = self.previewRouteOrigin {
       self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
     }
-    self.loadPhoto(for: viewModel.place)
+    self.photoView.configure(
+      name: viewModel.place.name,
+      category: viewModel.place.category,
+      url: viewModel.place.details?.imageURL
+    )
+  }
+
+  /// 예상 일정 요약을 눌러 이동 내역과 잔액을 펼치거나 접는다.
+  @IBAction private func toggleSchedule() {
+    self.scheduleButton.isSelected.toggle()
+    self.updateScheduleVisibility()
+  }
+
+  /// 일정이 없으면 예산 정보는 비용 행 아래에 그대로 표시한다.
+  private func updateScheduleVisibility() {
+    /// 세부 내역을 표시할 수 있는 일정이 있고 사용자가 펼친 상태다.
+    let expanded = !self.scheduleButton.isHidden && self.scheduleButton.isSelected
+    self.timelineRow.isHidden = !expanded
+    self.breakdownLabel.isHidden = !expanded
+    self.balanceLabel.isHidden = self.balanceLabel.text == nil
+      || (!expanded && !self.scheduleButton.isHidden)
+    self.scheduleButton.configuration?.background.backgroundColor =
+      expanded ? UIColor(named: "CardLightGreen") : .clear
+    self.scheduleButton.configuration?.image = UIImage(
+      systemName: expanded ? "chevron.up" : "chevron.down"
+    )
+    self.scheduleButton.accessibilityHint = expanded ? "세부 일정 접기" : "세부 일정 펼치기"
+    self.timelineRow.axis = self.traitCollection.preferredContentSizeCategory
+      .isAccessibilityCategory ? .vertical : .horizontal
+  }
+
+  /// 화면 진입과 복귀 시 현재 출발 가능한 일정과 대안을 다시 확인한다.
+  ///
+  /// - Parameter date: 일정과 대안을 비교할 공통 기준 시각이다.
+  private func refreshPlan(at date: Date) {
+    guard let model = self.viewModel else { return }
+    /// 현재 출발해도 가능한 일정이며 검증에 실패하면 nil이다.
+    let schedule = model.context?.schedule(model.place, date)
+    self.durationLabel.text = model.duration(for: schedule)
+    self.durationRow.isHidden = self.durationLabel.text == nil
+    /// 같은 일정에서 계산한 시간 정보를 각 열에 표시한다.
+    let timeline = schedule.map { model.timeline(for: $0) }
+    self.breakdownLabel.text = timeline?.breakdown
+    self.departureLabel.text = timeline?.departure
+    self.arrivalLabel.text = timeline?.arrival
+    self.endLabel.text = timeline?.end
+    self.scheduleButton.isHidden = timeline == nil
+    if let timeline {
+      self.scheduleButton.configuration?.title = "\(timeline.end) 종료 예정 · \(timeline.margin)"
+      self.scheduleButton.configuration?.titleLineBreakMode = .byWordWrapping
+    }
+    self.updateScheduleVisibility()
+    self.decisionButton.isEnabled = schedule != nil
+    /// 확인되지 않은 정보와 미리보기 전용 예시를 구분한다.
+    var notes = [String]()
+    if schedule != nil {
+      /// 위치를 추정한 경우에만 기준 지역을 함께 안내한다.
+      let basis = model.context?.previewNote
+        ?? (schedule?.isEstimated == true ? "선택 지역 기준" : nil)
+      notes.append([basis, "복귀·대기 시간 제외"].compactMap { $0 }.joined(separator: " · "))
+    } else if model.context != nil {
+      notes.append("현재 가능한 일정이 없어요. 더 짧은 활동을 찾아보세요.")
+    }
+    if model.context?.hoursVerified != true {
+      notes.append("방문 전 영업시간을 확인해 주세요.")
+    }
+    self.noticeLabel.text = notes.joined(separator: "\n")
+    self.noticeLabel.isHidden = notes.isEmpty
+    /// 전체 후보에서 더 저렴한 장소가 있을 때만 이동 버튼을 표시한다.
+    let other = model.alternative(at: date)
+    self.displayedAlternativeID = other?.place.id
+    self.alternativeButton.isHidden = other == nil || self.onOpenAlternative == nil
+    if let other {
+      self.alternativeButton.configuration?.title =
+        "\(other.place.name) 보기 · \(other.savings.formatted())원 절약"
+    }
+  }
+
+  /// 대안이 변경된 경우 사용자가 새 대안을 확인한 후 다시 선택하도록 한다.
+  @IBAction private func openAlternative() {
+    /// 탭 시점에 대안의 이용 가능 여부를 확인한다.
+    let now = Date()
+    guard let other = self.viewModel?.alternative(at: now),
+      self.displayedAlternativeID == other.place.id else {
+      self.refreshPlan(at: now)
+      self.showRoutusMessage("이용 가능한 대안이 변경됐어요.")
+      return
+    }
+    self.onOpenAlternative?(other.place)
+  }
+
+  /// 버튼 세그웨이가 시작되기 직전에 일정과 저장소를 확인한다.
+  ///
+  /// - Parameters:
+  ///   - identifier: 스토리보드 전환 식별자다.
+  ///   - sender: 화면 전환을 요청한 버튼이다.
+  /// - Returns: 설정을 시작할 수 있으면 참이다.
+  override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
+    guard identifier == "SetActivityReminder" else {
+      return super.shouldPerformSegue(withIdentifier: identifier, sender: sender)
+    }
+    /// 결정 시각은 한 번만 읽어 저장 전까지 유지한다.
+    let now = Date()
+    guard let model = self.viewModel, let coordinator = self.decisionCoordinator,
+      let schedule = model.context?.schedule(model.place, now) else {
+      self.refreshPlan(at: now)
+      self.showRoutusMessage("시간이 부족해요. 더 짧은 활동을 찾아보세요.")
+      return false
+    }
+    do {
+      try coordinator.start(place: model.place, at: now, schedule: schedule)
+      return true
+    } catch {
+      self.showRoutusMessage("진행 중인 활동을 확인하지 못했어요.")
+      return false
+    }
   }
 
   /// 공통 장소 상세의 형식으로 서버에서 받은 장소 정보를 표시한다.
@@ -115,13 +284,21 @@ final class RecommendationDetailViewController: UIViewController {
       place: PlaceDetail(place),
       distanceMeters: place.distanceMeters
     )
+    self.placeLabel.lineBreakStrategy = [.hangulWordPriority, .pushOut]
+    self.placeLabel.accessibilityTraits.insert(.header)
     self.placeLabel.text = place.name
     self.categoryLabel.text = place.category
     self.categoryPill.isHidden = place.category.isEmpty
     self.ratingLabel.text = details.ratingText
-    self.summaryLabel.text = details.displayText(place.details?.summary)
+    /// 소개가 없는 추천 장소는 소개 영역을 비운다.
+    let summary = details.displayText(place.details?.summary)
+    self.summaryView.configure(text: summary == details.missingText ? nil : summary)
     self.addressLabel.text = details.displayText(place.details?.address)
     self.openingHoursLabel.text = details.displayText(place.details?.openingHoursText)
+    self.ratingLabel.isHidden = details.ratingText == details.missingText
+    self.ratingStar.isHidden = self.ratingLabel.isHidden
+    self.addressRow.isHidden = self.addressLabel.text == details.missingText
+    self.hoursRow.isHidden = self.openingHoursLabel.text == details.missingText
     self.priceLabel.text = details.priceText
     self.distanceLabel.text = details.distanceText
     self.distanceRow.isHidden = details.distanceText == nil
@@ -136,6 +313,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+    self.refreshPlan(at: Date())
     self.prepareWalkingOrigin()
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
   }
@@ -146,7 +324,10 @@ final class RecommendationDetailViewController: UIViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     self.prepareWalkingMap()
-    if self.viewModel != nil { self.mapDisplay.setActive(true) }
+    if self.viewModel != nil {
+      self.mapDisplay.setActive(true)
+      self.waitForMiniMap()
+    }
   }
 
   /// 상세에서 돌아갈 때 출발지 확인을 취소하고 내비게이션 바를 복원한다.
@@ -166,9 +347,10 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
+    self.mapTimeout?.cancel()
     if self.viewModel != nil { self.mapDisplay.setActive(false) }
     if self.isMovingFromParent || self.isBeingDismissed {
-      self.photoTask?.cancel()
+      self.photoView.cancelLoading()
       self.routeTask?.cancel()
     }
   }
@@ -187,7 +369,22 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
-  /// 즐겨찾기 저장 상태를 전환하고 하트를 갱신한다.
+  /// 현재 장소의 이름과 확인된 위치 정보를 공유한다.
+  ///
+  /// - Parameter sender: 공유 창을 여는 버튼이다.
+  @IBAction private func sharePlace(_ sender: UIButton) {
+    guard let viewModel = self.viewModel else { return }
+
+    /// 현재 위치나 개인 추천 사유를 포함하지 않는 공유 정보다.
+    let content = PlaceShareContent(
+      name: viewModel.place.name,
+      address: viewModel.place.details?.address,
+      coordinate: viewModel.place.coordinate
+    )
+    MainMapCoordinator.presentPlaceShare(content, from: self, source: sender)
+  }
+
+  /// 즐겨찾기 변경에 성공하면 하트를 갱신하고 진동과 안내를 제공한다.
   ///
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func favoriteButtonDidTap(_ sender: UIButton) {
@@ -195,8 +392,8 @@ final class RecommendationDetailViewController: UIViewController {
     do {
       /// 저장소에서 반환한 변경 후 저장 상태다.
       let isSaved = try viewModel.toggleFavorite()
-      self.refreshFavorite(isSaved: isSaved)
-      self.favoriteToast.show(saved: isSaved, in: self.view)
+      self.favoriteButton.showFavorite(isSaved: isSaved)
+      self.favoriteToast.show(saved: isSaved, in: self.view, feedbackView: sender)
     } catch {
       self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
     }
@@ -212,13 +409,17 @@ final class RecommendationDetailViewController: UIViewController {
     self.walkingCoordinator?.startWalkingRoute(to: place)
   }
 
-  /// 추천 상세에서 확인한 출발지와 목적지를 공통 길찾기 화면에 전달한다.
+  /// 종료 알림 설정 또는 길찾기 화면에 필요한 입력을 전달한다.
   ///
   /// - Parameters:
   ///   - segue: 길찾기 화면으로의 전환이다.
   ///   - sender: 위치 확인을 마친 공통 진입 정보다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
+    if let screen = segue.destination as? ActivityDecisionViewController {
+      self.decisionCoordinator?.prepare(screen)
+      return
+    }
     guard segue.identifier == self.walkingSegueID,
       let editor = segue.destination as? WalkingDirectionsViewController,
       let entry = sender as? WalkingRouteEntry else { return }
@@ -230,23 +431,59 @@ final class RecommendationDetailViewController: UIViewController {
     )
   }
 
-  /// 저장 여부에 따라 하트 이미지와 접근성 이름을 갱신한다.
-  ///
-  /// - Parameter isSaved: 현재 장소가 즐겨찾기에 저장되어 있으면 참.
-  private func refreshFavorite(isSaved: Bool) {
-    /// 저장 상태를 표현할 하트 이미지 이름이다.
-    let symbol = isSaved ? "heart.fill" : "heart"
-    self.favoriteButton.configuration?.image = UIImage(systemName: symbol)?
-      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
-    self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
-  }
-
   /// 카드와 미니맵 및 버튼의 모양을 설정한다.
   private func configureAppearance() {
     self.reasonCard.layer.cornerRadius = 12
     self.categoryPill.layer.cornerRadius = 9
 
     self.backButton.accessibilityLabel = "뒤로"
+  }
+
+  /// 미니 지도 오류를 전달받도록 연결하고 선택한 장소를 표시한다.
+  ///
+  /// - Parameter place: 지도에 표시할 추천 장소다.
+  private func attachMiniMap(for place: Place) {
+    self.isWaitingForMap = true
+    self.mapDisplay.delegate = self
+    self.mapDisplay.attach(to: self.mapContainerView)
+    self.showLocation(place)
+  }
+
+  /// 정적 지도 요청과 동일하게 15초 동안 준비 응답이 없으면 재시도를 제공한다.
+  private func waitForMiniMap() {
+    self.mapTimeout?.cancel()
+    guard self.isWaitingForMap else { return }
+    self.mapTimeout = Task { [weak self] in
+      try? await Task.sleep(for: .seconds(15))
+      guard !Task.isCancelled else { return }
+      self?.showMapRetry()
+    }
+  }
+
+  /// 실패한 지도를 가리고 현재 화면에서 다시 요청할 수 있도록 한다.
+  private func showMapRetry() {
+    self.mapTimeout?.cancel()
+    self.isWaitingForMap = false
+    self.mapContainerView.isHidden = true
+    self.routeCaption.isHidden = true
+    self.mapRetryButton.isHidden = false
+  }
+
+  /// 실패한 지도만 교체하고 기존 도보 경로가 있으면 그대로 다시 그린다.
+  @IBAction private func retryMiniMap() {
+    guard !self.mapRetryButton.isHidden, let place = self.viewModel?.place else { return }
+    self.mapRetryButton.isHidden = true
+    self.mapDisplay.delegate = nil
+    self.mapDisplay.setActive(false)
+    self.mapContainerView.subviews.forEach { $0.removeFromSuperview() }
+    self.mapContainerView.isHidden = false
+    self.mapDisplay = self.makeMapDisplay()
+    self.attachMiniMap(for: place)
+    if let origin = self.previewRouteOrigin, let points = self.previewPoints {
+      self.drawPreview(from: origin, to: place.coordinate, points: points)
+    }
+    self.mapDisplay.setActive(true)
+    self.waitForMiniMap()
   }
 
   /// 샘플 경로를 먼저 표시하고 도보 경로를 조회한다.
@@ -290,6 +527,23 @@ final class RecommendationDetailViewController: UIViewController {
     points: [Coordinate],
     isSample: Bool
   ) {
+    self.previewPoints = points
+    self.drawPreview(from: origin, to: destination, points: points)
+    self.routeCaption.text = isSample ? "샘플 경로 미리보기" : "도보 경로 미리보기"
+    self.routeCaption.isHidden = !self.mapRetryButton.isHidden
+  }
+
+  /// 조회된 경로를 현재 지도 크기에 맞춰 그린다.
+  ///
+  /// - Parameters:
+  ///   - origin: 도보 경로의 출발 좌표다.
+  ///   - destination: 추천 장소 좌표다.
+  ///   - points: 표시할 경로의 좌표 목록이다.
+  private func drawPreview(
+    from origin: Coordinate,
+    to destination: Coordinate,
+    points: [Coordinate]
+  ) {
     /// 지도에서 표시할 도보 경로의 선과 양쪽 끝점이다.
     let path = MapRoutePath(origin: origin, destination: destination, points: points)
     self.mapDisplay.apply(MapContent(route: path))
@@ -303,8 +557,6 @@ final class RecommendationDetailViewController: UIViewController {
       bottom: 18,
       side: 24
     ))
-    self.routeCaption.text = isSample ? "샘플 경로 미리보기" : "도보 경로 미리보기"
-    self.routeCaption.isHidden = false
   }
 
   /// 장소의 위치에 핀을 추가하고 지도의 중심을 맞춘다.
@@ -320,21 +572,55 @@ final class RecommendationDetailViewController: UIViewController {
     self.mapDisplay.apply(MapContent(markers: [marker]))
     self.mapContainerView.accessibilityLabel = "\(place.name) 위치"
   }
+}
 
-  /// 임시 사진을 먼저 표시하고 대표 사진을 받으면 교체한다.
+/// 추천 상세의 미니 지도는 표시 상태만 반영하고 지도 조작은 받지 않는다.
+extension RecommendationDetailViewController: MapDisplayingDelegate {
+  /// 현재 엔진이 준비되면 실패 안내를 제거한다.
   ///
-  /// - Parameter place: 사진을 표시할 장소다.
-  private func loadPhoto(for place: Place) {
-    self.photoView.image = PlacePhoto.bundled(
-      category: place.category,
-      url: place.details?.imageURL
-    )
-    guard let url = place.details?.imageURL else { return }
-    self.photoTask = Task { [weak self] in
-      guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
-      self?.photoView.image = image
-    }
+  /// - Parameter map: 준비를 마친 지도다.
+  func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
+    guard map === self.mapDisplay else { return }
+    self.mapTimeout?.cancel()
+    self.isWaitingForMap = false
+    self.mapRetryButton.isHidden = true
+    self.mapContainerView.isHidden = false
+    self.routeCaption.isHidden = self.previewPoints == nil
   }
+
+  /// 실패한 지도만 가리고 다시 불러오기 버튼을 제공한다.
+  ///
+  /// - Parameters:
+  ///   - map: 오류를 전달한 지도다.
+  ///   - message: 화면에 노출하지 않는 SDK 진단 문구다.
+  func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
+    guard map === self.mapDisplay else { return }
+    self.showMapRetry()
+  }
+
+  /// 미니 지도에서는 장소를 다시 선택하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - map: 이벤트를 보낸 지도다.
+  ///   - id: 선택된 마커의 식별자다.
+  func mapDisplay(_ map: MapDisplaying, didTapMarkerWith id: String) {}
+
+  /// 미니 지도에서는 빈 영역 탭을 처리하지 않는다.
+  ///
+  /// - Parameter map: 이벤트를 보낸 지도다.
+  func mapDisplayDidTapBlankArea(_ map: MapDisplaying) {}
+
+  /// 미니 지도에서는 사용자 이동을 처리하지 않는다.
+  ///
+  /// - Parameter map: 이동을 시작한 지도다.
+  func mapDisplayWillMoveByUser(_ map: MapDisplaying) {}
+
+  /// 미니 지도 이동으로 검색 기준을 변경하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - map: 이동을 마친 지도다.
+  ///   - camera: 이동 이후의 지도 위치와 확대 수준이다.
+  func mapDisplay(_ map: MapDisplaying, didStopMovingCameraTo camera: MapCamera) {}
 }
 
 /// 기능 화면에서 사용하는 안내 창을 제공한다.

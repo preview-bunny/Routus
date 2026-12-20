@@ -14,14 +14,14 @@ final class PlaceDetailViewController: UIViewController {
   /// 상세 내용을 세로로 스크롤하는 뷰입니다.
   @IBOutlet private weak var scrollView: UIScrollView!
   /// 대표 사진이나 방문 목적별 기본 이미지를 표시합니다.
-  @IBOutlet private weak var heroImageView: UIImageView!
+  @IBOutlet private weak var heroImageView: PlaceDetailPhotoView!
   /// 사진 위 버튼이 잘 보이도록 그라데이션을 담는 뷰입니다.
   @IBOutlet private weak var heroFadeView: UIView!
 
   /// 이전 화면으로 돌아가는 버튼입니다.
   @IBOutlet private weak var backButton: UIButton!
   /// 선택한 장소를 즐겨찾기에 저장하는 버튼입니다.
-  @IBOutlet private weak var favoriteButton: UIButton!
+  @IBOutlet private weak var favoriteButton: PlaceDetailHeaderButton!
   /// 선택한 장소까지 도보 길찾기를 요청하는 버튼입니다.
   @IBOutlet private weak var routeButton: UIButton!
 
@@ -32,7 +32,7 @@ final class PlaceDetailViewController: UIViewController {
   /// 장소의 분류를 표시합니다.
   @IBOutlet private weak var categoryLabel: UILabel!
   /// 장소 소개를 표시합니다.
-  @IBOutlet private weak var summaryLabel: UILabel!
+  @IBOutlet private weak var summaryView: PlaceSummaryView!
   /// 장소의 주소를 표시합니다.
   @IBOutlet private weak var addressLabel: UILabel!
   /// 영업시간을 표시합니다.
@@ -44,6 +44,8 @@ final class PlaceDetailViewController: UIViewController {
   /// 검색 기준점에서 장소까지의 직선거리를 표시합니다.
   @IBOutlet private weak var distanceLabel: UILabel!
 
+  /// 미니 지도만 다시 불러오는 버튼이다.
+  @IBOutlet private weak var mapRetryButton: UIButton!
   /// 미니 지도와 위치 안내를 담는 영역입니다.
   @IBOutlet private weak var mapContainer: UIView!
   /// 지도를 표시할 수 없을 때 안내 문구를 담는 영역입니다.
@@ -67,8 +69,6 @@ final class PlaceDetailViewController: UIViewController {
   /// 선택한 목적지까지 도보 길찾기를 요청하는 함수입니다.
   private var onStartWalkingRoute: ((PlaceDetail) -> Void)?
 
-  /// 장소가 바뀌면 취소할 대표 사진 다운로드 작업입니다.
-  private var photoTask: Task<Void, Never>?
   /// 이전 지도 응답이 새 장소를 덮어쓰지 않도록 취소할 수 있는 조회 작업입니다.
   private var mapTask: Task<Void, Never>?
   /// 주소 검색과 미니 지도 조회에 공통 카카오 REST API 키를 사용하는 서비스입니다.
@@ -135,6 +135,17 @@ final class PlaceDetailViewController: UIViewController {
     if !(self.navigationController?.topViewController is WalkingDirectionsViewController),
       let wasNavigationBarHidden = self.wasNavigationBarHidden {
       self.navigationController?.setNavigationBarHidden(wasNavigationBarHidden, animated: animated)
+    }
+  }
+
+  /// 길찾기 전환 중에는 유지하고 상세 화면이 닫힐 때 사진과 미니 지도 요청을 취소한다.
+  ///
+  /// - Parameter animated: 화면을 닫을 때 애니메이션을 사용했는지 나타낸다.
+  override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    if self.isMovingFromParent || self.isBeingDismissed {
+      self.heroImageView.cancelLoading()
+      self.mapTask?.cancel()
     }
   }
 
@@ -220,10 +231,11 @@ final class PlaceDetailViewController: UIViewController {
 
     /// 상세 문구와 대표 사진을 표시할 장소입니다.
     let place = viewModel.place
+    self.placeNameLabel.lineBreakStrategy = [.hangulWordPriority, .pushOut]
     self.placeNameLabel.text = place.name
     self.ratingLabel.text = viewModel.ratingText
     self.categoryLabel.text = "·  \(place.category)"
-    self.summaryLabel.text = viewModel.displayText(place.details?.summary)
+    self.summaryView.configure(text: viewModel.displayText(place.details?.summary))
     self.addressLabel.text = viewModel.displayText(place.details?.address)
     self.openingHoursLabel.text = viewModel.displayText(place.details?.openingHoursText)
     self.priceLabel.text = viewModel.priceText
@@ -235,50 +247,20 @@ final class PlaceDetailViewController: UIViewController {
     let openingHours = self.openingHoursLabel.text ?? ""
     self.openingHoursLabel.accessibilityLabel = "영업시간, \(openingHours)"
     self.ratingLabel.accessibilityLabel = "평점, \(viewModel.ratingText)"
-    self.renderFavorite(isSaved: viewModel.isFavorite)
-    self.renderPhoto(for: place)
+    self.favoriteButton.showFavorite(isSaved: viewModel.isFavorite)
+    self.heroImageView.configure(
+      name: place.name,
+      category: place.category,
+      url: place.details?.imageURL,
+      defaultAsset: place.purpose?.imageAssetName ?? "PlaceDetailRest"
+    )
     self.renderMap(for: viewModel)
   }
 
-  /// 저장 여부에 따라 빨간 하트 모양과 접근성 안내를 갱신합니다.
-  ///
-  /// - Parameter isSaved: 이미 즐겨찾기에 저장했는지 나타냅니다.
-  private func renderFavorite(isSaved: Bool) {
-    /// 저장 여부에 해당하는 하트 아이콘 이름입니다.
-    let symbol = isSaved ? "heart.fill" : "heart"
-    /// 스토리보드의 버튼에 적용할 빨간 하트 이미지입니다.
-    let image = UIImage(systemName: symbol)?
-      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
-    self.favoriteButton.configuration?.preferredSymbolConfigurationForImage =
-      UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
-    self.favoriteButton.configuration?.image = image
-    self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
-  }
-
-  /// 기본 이미지를 먼저 표시하고 대표 사진을 받으면 교체합니다.
-  ///
-  /// - Parameter place: 방문 목적과 대표 사진 주소를 제공하는 장소입니다.
-  private func renderPhoto(for place: PlaceDetail) {
-    self.photoTask?.cancel()
-
-    /// 사진이 없거나 불러오지 못한 경우 사용할 기본 이미지 이름입니다.
-    let assetName = place.purpose?.imageAssetName ?? "PlaceDetailRest"
-    self.heroImageView.image = PlacePhoto.bundled(
-      category: place.category,
-      url: place.details?.imageURL,
-      defaultAsset: assetName
-    )
-    self.heroImageView.accessibilityLabel = "\(place.name) 임시 사진"
-
-    /// 대표 사진을 내려받을 주소입니다.
-    guard let url = place.details?.imageURL else { return }
-    self.photoTask = Task { [weak self] in
-      guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
-      self?.heroImageView.image = image
-      if url.scheme != "routus-sample" {
-        self?.heroImageView.accessibilityLabel = "\(place.name) 대표 사진"
-      }
-    }
+  /// 이전 요청이 실패한 경우 현재 장소의 지도만 다시 요청한다.
+  @IBAction private func retryMiniMap() {
+    guard !self.mapRetryButton.isHidden, let viewModel = self.viewModel else { return }
+    self.renderMap(for: viewModel)
   }
 
   /// 이전 지도 요청을 취소하고 좌표 또는 주소로 미니 지도를 표시합니다.
@@ -286,6 +268,7 @@ final class PlaceDetailViewController: UIViewController {
   /// - Parameter viewModel: 지도 중심과 핀 종류를 결정하는 장소 정보입니다.
   private func renderMap(for viewModel: PlaceDetailViewModel) {
     self.mapTask?.cancel()
+    self.mapRetryButton.isHidden = true
     self.mapPin.isHidden = true
     self.mapImageView.image = nil
     self.mapImageView.isHidden = true
@@ -335,9 +318,14 @@ final class PlaceDetailViewController: UIViewController {
       } catch KakaoStaticMapService.MapError.locationUnavailable {
         guard !Task.isCancelled else { return }
         self?.mapMessageLabel.text = "주소 위치를 찾지 못했어요."
-      } catch {
+      } catch KakaoStaticMapService.MapError.missingKey,
+        KakaoStaticMapService.MapError.invalidRequest {
         guard !Task.isCancelled else { return }
         self?.mapMessageLabel.text = "카카오맵을 불러오지 못했어요."
+      } catch {
+        guard !Task.isCancelled else { return }
+        self?.mapPlaceholder.isHidden = true
+        self?.mapRetryButton.isHidden = false
       }
     }
   }
@@ -391,7 +379,22 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 저장소에서 상태 전환이 성공하면 하트와 안내를 갱신합니다.
+  /// 현재 장소의 이름과 확인된 위치 정보를 공유한다.
+  ///
+  /// - Parameter sender: 공유 창을 여는 버튼이다.
+  @IBAction private func sharePlace(_ sender: UIButton) {
+    guard let viewModel = self.viewModel else { return }
+
+    /// 현재 위치나 개인 추천 사유를 포함하지 않는 공유 정보다.
+    let content = PlaceShareContent(
+      name: viewModel.place.name,
+      address: viewModel.place.details?.address,
+      coordinate: viewModel.destinationCoordinate
+    )
+    MainMapCoordinator.presentPlaceShare(content, from: self, source: sender)
+  }
+
+  /// 즐겨찾기 변경에 성공하면 하트를 갱신하고 진동과 안내를 제공합니다.
   @IBAction private func saveFavorite() {
     /// 즐겨찾기에 저장할 장소입니다.
     guard let place = self.viewModel?.place else { return }
@@ -405,8 +408,8 @@ final class PlaceDetailViewController: UIViewController {
       /// 상태 전환 후 실제로 저장되어 있는지 나타냅니다.
       let isSaved = try onToggleFavorite(place)
       self.viewModel?.isFavorite = isSaved
-      self.renderFavorite(isSaved: isSaved)
-      self.favoriteToast.show(saved: isSaved, in: self.view)
+      self.favoriteButton.showFavorite(isSaved: isSaved)
+      self.favoriteToast.show(saved: isSaved, in: self.view, feedbackView: self.favoriteButton)
     } catch {
       self.showMessage("즐겨찾기를 변경하지 못했어요. 다시 시도해 주세요.")
     }

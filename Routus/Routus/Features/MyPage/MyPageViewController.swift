@@ -11,7 +11,9 @@ final class MyPageViewController: UIViewController {
   @IBOutlet private weak var profileNote: UILabel!
   /// 기존 활동 기록 메뉴의 제목이다.
   @IBOutlet private weak var activityTitle: UILabel!
-  /// 기존 활동 기록 메뉴의 버튼이다.
+  /// 이번 달 완료 횟수와 시간을 안내한다.
+  @IBOutlet private weak var activityOverview: UILabel!
+  /// 내 활동 기록 화면으로 이동한다.
   @IBOutlet private weak var activityButton: UIButton!
   /// 기존 AI 추천 설정 메뉴의 제목이다.
   @IBOutlet private weak var recommendationTitle: UILabel!
@@ -52,6 +54,13 @@ final class MyPageViewController: UIViewController {
   @IBOutlet private weak var locationSettingsHint: UILabel!
   /// iOS의 Routus 설정을 여는 버튼이다.
   @IBOutlet private weak var locationButton: UIButton!
+  /// 통합 화면 또는 독립 미리보기에서 공유할 활동 저장소다.
+  var activityStore: FileActivityStore?
+  /// 별도 월간 화면이 연결되면 집계와 표시할 월을 전달한다.
+  var onShowMonth: ((MonthlySummary, Date) -> Void)?
+  /// 활동 기록 화면에 동일한 저장소를 전달한다.
+  private let historyCoordinator = ActivityHistoryCoordinator()
+
   /// 지도에서도 사용하는 위치 권한 조회 서비스다.
   var locationAuthorization: LocationAuthorizing?
   /// 선택 언어에 맞춰 공용 탭 이름을 갱신하는 동작이다.
@@ -76,6 +85,116 @@ final class MyPageViewController: UIViewController {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
     self.refreshLocationStatus()
+    self.refreshActivity()
+  }
+
+  /// 진행 카드에서 사용한 저장소를 우선하여 이번 달 요약을 갱신한다.
+  private func refreshActivity() {
+    if self.activityStore == nil { self.activityStore = try? FileActivityStore.shared.get() }
+    self.configurePreferenceMenu()
+    self.activityOverview.isAccessibilityElement = false
+    self.activityOverview.text = self.activityStore.map {
+      ActivityHistoryViewModel(store: $0, date: Date()).overview
+    } ?? "활동 기록을 읽지 못했어요"
+    self.activityButton.accessibilityValue = self.activityOverview.text
+  }
+
+  /// 읽기 실패를 완료 기록이 없는 상태와 구분한다.
+  ///
+  /// - Parameters:
+  ///   - identifier: 스토리보드의 전환 이름이다.
+  ///   - sender: 전환을 요청한 버튼이다.
+  /// - Returns: 기록 전환은 저장소가 있을 때만 허용한다.
+  override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
+    if identifier == "showHistory", self.activityStore == nil {
+      self.showRoutusMessage("활동 기록을 열지 못했어요.")
+      return false
+    }
+    return super.shouldPerformSegue(withIdentifier: identifier, sender: sender)
+  }
+
+  /// 활동 기록 목록과 월간 요약 연결을 준비한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 기록 목록으로 연결한 전환이다.
+  ///   - sender: 내 활동 기록 버튼이다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard let history = segue.destination as? ActivityHistoryViewController,
+      let store = self.activityStore else { return }
+    self.historyCoordinator.prepare(history, store: store, onShowMonth: self.onShowMonth)
+  }
+
+  /// 기존 추천 설정 행에 기기 내 동의 상태와 기록 관리 메뉴를 표시한다.
+  private func configurePreferenceMenu() {
+    /// 저장소 오류를 미동의로 표시하지 않는다.
+    guard let store = self.activityStore else {
+      self.recommendationValue.text = "기록을 읽지 못했어요"
+      self.recommendationButton.isEnabled = false
+      return
+    }
+    self.recommendationButton.isEnabled = true
+    /// 메뉴를 열기 전에도 현재 상태를 확인할 수 있다.
+    let enabled = store.usesPreferences
+    self.recommendationValue.text = enabled ? "취향 반영 켬" : "취향 반영 꺼짐"
+    self.recommendationButton.accessibilityValue = self.recommendationValue.text
+    /// 켜기 전에 전송 범위를 안내하고 철회는 바로 반영한다.
+    let toggle = UIAction(title: enabled ? "취향 반영 끄기" : "취향 반영 켜기") { [weak self] _ in
+      if enabled {
+        self?.changePreferences(false)
+      } else {
+        self?.confirmPreferenceChange(deleting: false)
+      }
+    }
+    /// 활동 기록 삭제는 별도 확인 후에만 실행한다.
+    let clear = UIAction(title: "활동 기록 전체 삭제", attributes: .destructive) { [weak self] _ in
+      self?.confirmPreferenceChange(deleting: true)
+    }
+    self.recommendationButton.menu = UIMenu(children: [toggle, clear])
+    self.recommendationButton.showsMenuAsPrimaryAction = true
+  }
+
+  /// 취향 분석에 사용하는 범위와 삭제 후 유지할 항목을 구분해 안내한다.
+  ///
+  /// - Parameter deleting: 전체 삭제 확인이면 참이다.
+  private func confirmPreferenceChange(deleting: Bool) {
+    /// 동의 또는 삭제를 취소하면 기존 상태를 유지한다.
+    let alert = UIAlertController(
+      title: deleting ? "활동 기록을 모두 삭제할까요?" : "추천에 내 취향을 반영할까요?",
+      message: deleting
+        ? "완료 기록, 평가, 지출, 관심 없음과 취향 점수를 지우고 취향 반영을 꺼요. "
+          + "즐겨찾기, 진행 중인 활동, 알림 예약과 환경 설정은 유지돼요. 삭제 후 복구할 수 없어요."
+        : "최근 90일의 즐겨찾기 활동, 완료, 평가와 관심 없음을 기기에서 분석해요. "
+          + "맞춤 추천을 요청할 때 선호 활동 유형만 최대 2개 전송해요. 언제든 끌 수 있어요.",
+      preferredStyle: .alert
+    )
+    alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+    alert.addAction(UIAlertAction(
+      title: deleting ? "전체 삭제" : "취향 반영 켜기",
+      style: deleting ? .destructive : .default
+    ) { [weak self] _ in
+      self?.changePreferences(!deleting, deleting: deleting)
+    })
+    self.present(alert, animated: true)
+  }
+
+  /// 설정을 저장한 뒤 월간 요약과 메뉴를 갱신한다.
+  ///
+  /// - Parameters:
+  ///   - enabled: 변경할 취향 반영 상태다.
+  ///   - deleting: 완료 기록까지 지울지 나타낸다.
+  private func changePreferences(_ enabled: Bool, deleting: Bool = false) {
+    guard let store = self.activityStore else { return }
+    do {
+      if deleting {
+        try store.clearHistory()
+      } else {
+        try store.setPreferencesEnabled(enabled)
+      }
+      self.refreshActivity()
+    } catch {
+      self.showRoutusMessage("변경 사항을 저장하지 못했어요. 다시 시도해 주세요.")
+    }
   }
 
   /// 기존 메뉴를 누르면 준비 중 안내를 보여준다.
@@ -130,7 +249,7 @@ final class MyPageViewController: UIViewController {
       button: self.recommendationButton,
       key: "menu.recommendation"
     )
-    self.recommendationValue.text = MyPagePreferences.text("menu.recommendation.note")
+    self.configurePreferenceMenu()
     self.recommendationValue.isAccessibilityElement = false
     self.recommendationButton.accessibilityValue = self.recommendationValue.text
     self.configureRow(title: self.accountTitle, button: self.accountButton, key: "menu.account")

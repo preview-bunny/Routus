@@ -19,7 +19,7 @@ extension FavoritesEditingStore {
     try self.loadFavorites().contains { $0.includes(place) }
   }
 
-  /// 현재 저장 상태를 전환하고, 장소만 저장돼 있으면 추천 활동을 추가한다.
+  /// 일반 장소나 같은 활동은 저장 상태를 전환하고 다른 활동은 기존 항목에 덮어쓴다.
   ///
   /// - Parameter place: 화면에 표시하거나 저장할 장소.
   /// - Returns: 저장 후에는 참, 삭제 후에는 거짓.
@@ -37,12 +37,15 @@ extension FavoritesEditingStore {
 
 /// 저장한 장소가 추천 활동까지 포함하는지 판단한다.
 extension FavoritePlace {
-  /// 표시할 장소와 저장한 장소가 같은지 확인한다.
+  /// 일반 화면은 장소만 비교하고 추천 화면은 저장한 활동까지 비교한다.
+  ///
+  /// 활동 ID가 없는 기존 모델에서는 추천 이유와 예상 시간이 바뀌어도 활동명이 같으면 같은 활동이다.
   ///
   /// - Parameter candidate: 일반 화면 또는 추천에서 표시할 장소.
   /// - Returns: 장소가 같고, 추천에 붙일 활동이 이미 저장돼 있으면 참.
   func includes(_ candidate: Place) -> Bool {
-    return self.place.id == candidate.id
-      && (candidate.recommendation == nil || self.recommendation != nil)
+    guard self.place.id == candidate.id else { return false }
+    guard let activity = candidate.recommendation else { return true }
+    return self.recommendation?.activityName == activity.activityName
   }
 }

@@ -231,7 +231,7 @@ input[type=number]{width:96px;font:inherit;border:1px solid #bacdbe;border-radiu
 </svg>
 <div class="status flex"><span id="clock">14:00</span><span class="island"></span></div><div class="pinarea"><div class="pin"></div><div id="pins"></div></div><div class="sheet" id="sheet" aria-live="polite"></div></div>
 <p class="under">성수 가상 장소 일부 · 도보와 AI 순위는 모의 값<br>1인 기준 · 복귀와 현장 대기 제외</p></div></section>
-<p class="note">2026.12.18 기획 기준　·　12.21 개발 마감　·　12.22 발표　·　외부 연결 없이 동작하는 시안입니다. 발표 시연 재생은 현재 모의 활동을 초기화합니다. 체험은 일부 사례를 단순화했습니다. 실제 앱의 구현 완료 여부는 팀 검증표에서 별도로 확인합니다.</p>
+<p class="note">2026.12.18 기획 기준 · 12.19 추천 상세 계획 추가　·　12.21 개발 마감　·　12.22 발표　·　외부 연결 없이 동작하는 시안입니다. 발표 시연 재생은 현재 모의 활동을 초기화합니다. 체험은 일부 사례를 단순화했습니다. 실제 앱의 구현 완료 여부는 팀 검증표에서 별도로 확인합니다.</p>
 <section id="decisions" class="chapter-summary">
 <div class="tag">발표 버전 · 개발 결정 사항</div><h2>편도 시간과 1인 예산으로, 지금 가능한 활동을 고른다</h2>
 <p>기존 Routus의 지도·검색·길찾기·즐겨찾기를 유지한다. 아래는 이번 개발이 따를 결정이며 실제 동작 확인은 <a href="#c20">팀 검증표</a>에 별도로 남긴다.</p><div class="cards"><article><div class="tag">01　입력</div><h3>시간만 골라도 추천 가능</h3><p>기본 30분, 예산 제한 없음. 0원은 필수 지출이 없는 활동만 뜻한다. 상단 5천 원은 비교를 위한 시연 조건이다.</p></article><article><div class="tag">02　추천</div><h3>검증한 곳에서 AI가 선택</h3><p>장소당 활동 한 개. 최대 10개 중 대표 1개와 대안 2개를 먼저 제공한다. 더보기는 추가 호출이 없다.</p></article><article><div class="tag">03　실행</div><h3>활동 결정 순간에 종료 계산</h3><p>한 번의 종료 알림을 선택할 수 있다. 권한 거부와 길찾기 미사용 모두 허용하며 직접 완료한 경우만 기록한다.</p></article></div>
@@ -239,7 +239,7 @@ input[type=number]{width:96px;font:inherit;border:1px solid #bacdbe;border-radiu
 <p>기존 Routus 프로젝트의 발표 범위를 정리했습니다. 화면과 서버의 변경 기준을 다음 명세 갱신에 사용합니다. 앱 구현과 실기기 검증 결과는 20장에서 별도로 확인합니다.</p>
 <div class="tools"><a href="#scope">화면별 결정</a><a href="#transition">활동과 알림</a><a href="#wire">통신 규칙</a><a href="#cases">응답 예시</a><a href="#owners">파일 담당표</a><a href="#acceptance">통합 검증</a></div></div>
 <div class="tools"><a href="#c5">범위와 우선순위</a>　<a href="#c9">추천·재추천</a>　<a href="#c12">알림과 활동</a>　<a href="#c15">앱·서버 계약</a>　<a href="#c17">팀별 작업</a></div>
-</section><div class="flex" id="contents"><h2>전체 목차</h2><button id="toggle">세부 항목 펼치기</button></div><div class="index"><a href="#c1"><b>01</b>서비스 정의</a><a href="#c2"><b>02</b>사용자와 문제</a><a href="#c3"><b>03</b>서비스 비교</a><a href="#c4"><b>04</b>현재 강점과 한계</a><a href="#c5"><b>05</b>통합 원칙</a><a href="#c6"><b>06</b>사용자 흐름</a><a href="#c7"><b>07</b>메인 지도와 조건</a><a href="#c8"><b>08</b>추천 대기 화면</a><a href="#c9"><b>09</b>AI 추천 순위</a><a href="#c10"><b>10</b>결과와 상세</a><a href="#c11"><b>11</b>가성비 추천</a><a href="#c12"><b>12</b>활동 관리와 종료 알림</a><a href="#c13"><b>13</b>취향과 발견</a><a href="#c14"><b>14</b>마이페이지</a><a href="#c15"><b>15</b>기술과 공통 계약</a><a href="#c16"><b>16</b>가상 데이터</a><a href="#c17"><b>17</b>팀별 작업</a><a href="#c18"><b>18</b>개발 일정</a><a href="#c19"><b>19</b>발표와 질문</a><a href="#c20"><b>20</b>완료 체크리스트</a><a href="#c21"><b>21</b>원본 반영표</a></div><section class="chapter" id="c1"><div class="tag">01　/　서비스 정의</div><h2>“시간과 예산을 말하면, 지금 할 일을 골라줘요.”</h2><p>장소 이름을 떠올리지 못해도 시작할 수 있다. 첫 카드에서 실제로 머물 시간과 써야 할 돈을 읽고, 마음에 들면 곧바로 걸어간다.</p>
+</section><div class="flex" id="contents"><h2>전체 목차</h2><a href="#detail-story">추천 상세 예시</a><button id="toggle">세부 항목 펼치기</button></div><div class="index"><a href="#c1"><b>01</b>서비스 정의</a><a href="#c2"><b>02</b>사용자와 문제</a><a href="#c3"><b>03</b>서비스 비교</a><a href="#c4"><b>04</b>현재 강점과 한계</a><a href="#c5"><b>05</b>통합 원칙</a><a href="#c6"><b>06</b>사용자 흐름</a><a href="#c7"><b>07</b>메인 지도와 조건</a><a href="#c8"><b>08</b>추천 대기 화면</a><a href="#c9"><b>09</b>AI 추천 순위</a><a href="#c10"><b>10</b>결과와 상세</a><a href="#c11"><b>11</b>가성비 추천</a><a href="#c12"><b>12</b>활동 관리와 종료 알림</a><a href="#c13"><b>13</b>취향과 발견</a><a href="#c14"><b>14</b>마이페이지</a><a href="#c15"><b>15</b>기술과 공통 계약</a><a href="#c16"><b>16</b>가상 데이터</a><a href="#c17"><b>17</b>팀별 작업</a><a href="#c18"><b>18</b>개발 일정</a><a href="#c19"><b>19</b>발표와 질문</a><a href="#c20"><b>20</b>완료 체크리스트</a><a href="#c21"><b>21</b>원본 반영표</a></div><section class="chapter" id="c1"><div class="tag">01　/　서비스 정의</div><h2>“시간과 예산을 말하면, 지금 할 일을 골라줘요.”</h2><p>장소 이름을 떠올리지 못해도 시작할 수 있다. 첫 카드에서 실제로 머물 시간과 써야 할 돈을 읽고, 마음에 들면 곧바로 걸어간다.</p>
 <div class="cards"><article><div class="tag">시간 활용</div><h3>몇 분이나 쉴 수 있을까?</h3><p>5분 걸어서 20분 쉬기. 14시 출발이면 14시 25분에 활동이 끝나고 5분이 남는다.</p></article><article><div class="tag">가성비</div><h3>5천 원으로 충분할까?</h3><p>4,500원 커피 한 잔과 무료 전시를 비교한다. 필수 비용이 확인된 활동만 예산 안에 넣는다.</p></article><article><div class="tag">선택 고민 해소</div><h3>어디부터 볼까?</h3><p>AI가 고른 대표 활동과 대안 두 가지를 먼저 본다. 선택 근거를 읽고 필요할 때만 나머지 후보를 연다.</p></article></div></section><section class="chapter" id="c2"><div class="tag">02　/　사용자와 문제</div><h2>한 번의 검색에서 끝내야 할 세 가지 판단</h2><p></p>
 <table><thead><tr><th>상황</th><th>사용자가 지금 겪는 불편</th><th>Routus가 첫 화면에서 줄 답</th></tr></thead><tbody><tr><th scope="row">공강이 생긴 학생</th><td data-label="사용자가 지금 겪는 불편">다음 수업까지 45분. 이동과 활동 시간을 따로 더해야 한다.</td><td data-label="Routus가 첫 화면에서 줄 답">“도보 5분, 휴식 20분, 종료 후 20분 남음.” 강의실 복귀 시간은 포함하지 않는다.</td></tr>
 <tr><th scope="row">점심을 마친 직장인</th><td data-label="사용자가 지금 겪는 불편">카페에 또 돈을 쓰기 아깝다.</td><td data-label="Routus가 첫 화면에서 줄 답">0원 필터로 공원과 전시를 비교하고 비가 오면 실내를 먼저 제안한다.</td></tr>
@@ -293,6 +293,36 @@ input[type=number]{width:96px;font:inherit;border:1px solid #bacdbe;border-radiu
 <tr><th scope="row">취소·재시도</th><td data-label="목록과 지도">①이 요청마다 새 번호를 붙여 마지막 유효 요청만 반영한다. 취소하면 요청 직전 지도와 시트를 복원한다. 실패 시 마지막 결과와 실패 안내를 구분한다.</td><td data-label="다음 요청">재시도는 기존 마감·조건·제외 목록을 유지한다. 뒤로 가기, 시트 닫기, 탭 이동은 탐색 종료가 아니다. 결과 초기화·다른 검색 시작·앱 재시작은 탐색을 종료한다.</td></tr>
 <tr><th scope="row">남은 시간 부족</th><td data-label="목록과 지도">마감이 지나면 재시도와 확정을 막고 ‘시간 다시 설정’을 연다. 마감 전 모든 후보가 만료되면 남은 시간으로 새 추천을 제공한다.</td><td data-label="다음 요청">정상 0건과 모두 만료된 경우 남은 시간이 7분 이상일 때만 제자리 활동을 제안한다. 이 아이디어는 길찾기·기록·알림 대상에서 뺀다.</td></tr>
 </tbody></table>
+<h3 class="decision" id="detail-story"><b>12.19 추가 계획 · ③ 추천 상세</b>온기 쉼터에서 30분을 어떻게 보낼까?</h3>
+<p>목록에서는 40자 이내로 요청한 한 문장을 읽고 후보를 고른다. 상세를 열면 이동에 쓰는 시간, 현장에서 할 일, 다른 선택의 장단점을 함께 확인한다. 아래 네 문구는 같은 활동을 설명하는 방법을 비교한 예시다.</p>
+<div class="duo">
+  <article><div class="tag">기존 · 한 문장</div><h4>무엇을 할 수 있는가</h4><p>야외 쉼터에서 편안하게 휴식을 취할 수 있습니다.</p></article>
+  <article><div class="tag">A · 상황 중심</div><h4>왜 지금 적합한가</h4><p>30분 안에 쉬고 싶다면, 편도 3분 이내에 도착해 25분을 쉴 수 있어요.</p></article>
+  <article><div class="tag">B · 활동 중심</div><h4>어떻게 시간을 쓸까</h4><p>5분 동안 자리를 찾고 15분은 주변을 둘러보며 쉬어 보세요. 마지막 5분은 다음 일정을 준비해요.</p></article>
+  <article><div class="tag">C · 개인화 중심</div><h4>내 취향과 어떻게 맞는가</h4><p>휴식을 선호하셔서, 이동은 짧고 한곳에서 오래 쉴 수 있는 활동을 골랐어요.</p></article>
+</div>
+<p class="note"><b>실측과 예시 구분</b>　AWS 30분 검색에서 온기 쉼터 한 곳과 기존 문구를 확인했다. 도보 151초와 활동 1,500초, 비용 0원은 해당 응답 값이다. 아래는 검색 직후를 가정한 시안으로, 휴식 선호에 동의했고 카페와 전시도 유효하다고 가정한다. 실제 한 곳만 받았다면 비교는 생략한다.</p>
+<article>
+  <div class="tag">최종 선택 · 추천 상세</div>
+  <h3>야외 쉼터에서 쉬기 · 온기 쉼터</h3>
+  <p><strong>도보 2분 31초　+　휴식 25분　·　1인 무료</strong><br>총 27분 31초　·　30분 기준 여유 2분 29초</p>
+  <h4>지금 추천하는 이유</h4>
+  <p>3분 안에 도착해 25분을 온전히 쉬는 데 쓸 수 있어요. 따로 비용을 들이지 않아도 돼요.</p>
+  <div class="cards">
+    <article><div class="tag">처음 5분</div><p>주변을 살피고 쉴 자리를 찾아보세요.</p></article>
+    <article><div class="tag">다음 15분</div><p>잠깐 앉아 주변 풍경을 바라보며 쉬어요.</p></article>
+    <article><div class="tag">마지막 5분</div><p>소지품을 챙기고 다음 일정을 준비하세요.</p></article>
+  </div>
+  <h4>선호한 활동과의 연결</h4><p>휴식을 선호하셔서 여러 곳을 옮겨 다니지 않고 한곳에 머무는 일정을 골랐어요.</p>
+  <h4>다른 후보와 비교해 보세요</h4>
+  <ul><li>온기 커피룸보다 4,500원을 아낄 수 있어요. 다만 실내에서 음료를 마시고 싶다면 카페가 더 잘 맞아요.</li>
+  <li>온기 아트룸과 둘 다 무료예요. 쉼터는 걷는 시간이 더 짧고, 실내에서 작품을 보고 싶다면 아트룸이 좋아요.</li></ul>
+  <p><strong>#야외　#무료　#휴식</strong></p>
+</article>
+<p><b>선택 이유</b>　A로 지금 가능한 이유를, B로 실제 할 일을 보여준다. C는 동의한 취향이 뒷받침할 때만 더한다. 같은 결과에서 비교할 가치가 있는 대안만 최대 두 곳 보여줘 사용자가 비용과 활동 사이에서 선택할 수 있게 한다. 별도의 절약 대안은 기존 최저가 기준을 유지한다.</p>
+<p>최대 10곳 중 직접 연 활동만 설명을 생성한다. 서버 대체 추천도 포함한다. 기본 정보와 버튼은 먼저 보여주고 설명이 실패하면 해당 영역만 다시 시도한다. 앱이 여유 시간을 계속 계산하며 돌아올 시간은 포함하지 않는다. 같은 검색에서 설명을 다시 쓸 때 숨기거나 만료된 대안만 뺀다.</p>
+<p><a href="../specs/implementation-spec.html#detail-api">상세 설명 통신 설계 보기</a></p>
+
 </section><section class="chapter" id="c11"><div class="tag">11　/　가성비 추천</div><h2>가장 싼 곳과 내게 맞는 곳을 함께 비교</h2><p></p>
 <table><thead><tr><th>기능</th><th>사용자에게 보여줄 예시</th><th>개발 기준</th></tr></thead><tbody><tr><th scope="row">무료만</th><td data-label="사용자에게 보여줄 예시">“필수 결제 없이 전시를 볼 수 있어요.”</td><td data-label="개발 기준">필수 비용이 0원인 활동만. 무료입장이라도 필수 재료비가 있으면 제외.</td></tr>
 <tr><th scope="row">비용 명세</th><td data-label="사용자에게 보여줄 예시">“필수 음료 4,500원 · 예산 500원 남음”</td><td data-label="개발 기준">가상 데이터에 등록된 1인 필수 비용 한 값을 사용한다. 선택 구매는 분리한다.</td></tr>

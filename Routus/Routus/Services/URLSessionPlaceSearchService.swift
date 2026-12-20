@@ -6,6 +6,12 @@ protocol PlaceSearchService {
 
 /// 백엔드 장소 검색을 설정하거나 실행할 때 발생하는 오류다.
 enum PlaceSearchError: Error {
+  /// 요청 조건을 수정해야 한다.
+  case invalidRequest
+  /// 서버가 장소 데이터를 가져오지 못했다.
+  case placeDataUnavailable
+  /// 신규 추천의 필수 정보나 시간 합계가 올바르지 않다.
+  case invalidRecommendation
   /// 앱 실행 환경에 추천 서버 주소가 설정되지 않았다.
   case endpointUnavailable
   /// 서버가 시간 조건에 필요한 도보 시간을 확인하지 못했다.
@@ -25,31 +31,126 @@ struct URLSessionPlaceSearchService {
 }
 
 extension URLSessionPlaceSearchService: PlaceSearchService {
+  /// 검색 조건을 전송하고 서버 순서대로 결과를 읽는다.
+  ///
+  /// - Parameter request: 현재 검색 조건과 기준점.
+  /// - Returns: 장소 목록과 추천·도보 상태.
+  /// - Throws: 전송, HTTP 응답 또는 본문 검증에 실패하면 발생한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
+    /// 요청 시각은 시간대가 있는 ISO 8601 문자열로 전송한다.
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    /// 세 검색 모드에서 공유하는 HTTP 요청이다.
     var urlRequest = URLRequest(url: self.endpoint)
     urlRequest.httpMethod = "POST"
     urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    urlRequest.httpBody = try JSONEncoder().encode(SearchBody(request))
+    /// 신규 조건 요청 여부를 응답 검증에도 사용한다.
+    let body = SearchBody(request)
+    try body.recommendationPreferences?.validateActivityRequest()
+    urlRequest.httpBody = try encoder.encode(body)
 
+    /// 서버가 보낸 원본 본문과 응답 정보다.
     let (data, response) = try await self.session.data(for: urlRequest)
+    /// 검색 API의 HTTP 상태를 확인한다.
     guard let httpResponse = response as? HTTPURLResponse else {
       throw PlaceSearchError.nonHTTPResponse
     }
-    guard (200..<300).contains(httpResponse.statusCode) else {
-      if httpResponse.statusCode == 503,
-         let failure = try? JSONDecoder().decode(SearchErrorPayload.self, from: data),
-         failure.error.code == "walking_route_unavailable" {
-        throw PlaceSearchError.walkingRouteUnavailable
+    return try PlaceSearchResponse.decode(
+      status: httpResponse.statusCode,
+      data: data,
+      requiresActivity: body.recommendationPreferences?.availableMinutes != nil
+    )
+  }
+}
+
+/// 기존 시간 코드와 분 단위 검색을 구분한다.
+private extension RecommendationPreferences {
+  /// 신규 전용 필드가 있을 때만 시간과 기기 선호의 전송 조건을 확인한다.
+  ///
+  /// - Throws: 분과 마감이 불완전하거나 구형 시간 혼용, 선호 개수 초과 시 발생한다.
+  func validateActivityRequest() throws {
+    guard self.availableMinutes != nil || self.deadline != nil || self.preferIndoor != nil
+      || self.preferredActivityTypes != nil || self.includedPlaceIDs != nil
+      || self.excludedPlaceIDs != nil else { return }
+    guard self.availableTime == nil, self.deadline != nil,
+          let minutes = self.availableMinutes, (5...180).contains(minutes),
+          minutes.isMultiple(of: 5), (self.preferredActivityTypes?.count ?? 0) <= 2 else {
+      throw PlaceSearchError.invalidRequest
+    }
+  }
+}
+
+/// 공통 사례와 실제 서버 응답에 동일한 변환 규칙을 적용한다.
+extension PlaceSearchResponse {
+  /// HTTP 상태와 본문을 앱의 검색 결과로 변환한다.
+  ///
+  /// - Parameters:
+  ///   - status: HTTP 상태 코드.
+  ///   - data: 검색 응답의 JSON 본문.
+  ///   - requiresActivity: 신규 조건 검색의 활동 검증을 적용할지 여부.
+  /// - Returns: 순서와 독립적인 두 상태를 보존한 응답.
+  /// - Throws: HTTP 오류나 잘못된 추천 데이터가 있으면 발생한다.
+  static func decode(status: Int, data: Data, requiresActivity: Bool) throws -> Self {
+    /// 서버에서 받은 시각만 ISO 8601로 읽고 기기 저장 형식은 별도로 유지한다.
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    guard (200..<300).contains(status) else {
+      /// 같은 503 상태라도 도보와 장소 자료 오류는 복구 방법이 다르다.
+      let failure = try? decoder.decode(SearchErrorPayload.self, from: data)
+      switch (status, failure?.error.code) {
+      case (400, "invalid_request"): throw PlaceSearchError.invalidRequest
+      case (503, "walking_route_unavailable"): throw PlaceSearchError.walkingRouteUnavailable
+      case (503, "place_data_unavailable"): throw PlaceSearchError.placeDataUnavailable
+      default: throw PlaceSearchError.httpStatus(status)
       }
-      throw PlaceSearchError.httpStatus(httpResponse.statusCode)
     }
 
-    let decoded = try JSONDecoder().decode(SearchPayload.self, from: data)
+    /// 성공 응답에서 상태 키가 생략되면 일반 결과로 처리한다.
+    let decoded = try decoder.decode(SearchPayload.self, from: data)
+    /// 조건 기준 추천에는 이유가 없어도 된다.
+    let unavailable = decoded.recommendationStatus == "unavailable"
+    if requiresActivity {
+      guard decoded.places.count <= 10,
+            Set(decoded.places.map(\.id)).count == decoded.places.count else {
+        throw PlaceSearchError.invalidRecommendation
+      }
+      for (index, place) in decoded.places.enumerated() {
+        guard let activity = place.recommendation,
+              activity.isValid(rank: index + 1, requiresReason: !unavailable) else {
+          throw PlaceSearchError.invalidRecommendation
+        }
+      }
+    }
     return PlaceSearchResponse(
       places: decoded.places.map(\.place),
-      recommendationUnavailable: decoded.recommendationStatus == "unavailable",
-      walkingEvaluationIncomplete: decoded.searchStatus == "walking_evaluation_incomplete"
+      recommendationUnavailable: unavailable,
+      walkingEvaluationIncomplete: decoded.searchStatus == "walking_evaluation_incomplete",
+      detailContext: decoded.detailContext
     )
+  }
+}
+
+/// 이전 즐겨찾기에는 적용하지 않는 신규 응답 검증이다.
+private extension Recommendation {
+  /// 활동 식별자와 시간·순위가 표시 가능한 값인지 확인한다.
+  ///
+  /// - Parameters:
+  ///   - rank: 배열 순서에서 기대하는 순위.
+  ///   - requiresReason: AI가 생성한 이유가 필수인지 여부.
+  /// - Returns: 필수 정보가 있고 도보와 현장 시간의 합이 맞으면 참이다.
+  func isValid(rank: Int, requiresReason: Bool) -> Bool {
+    guard self.rank == rank,
+          self.activityID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
+          self.activityType?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
+          !self.activityName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+          let walking = self.walkingDurationSeconds, walking >= 0,
+          let duration = self.estimatedDurationSeconds, duration > 0,
+          let total = self.totalDurationSeconds, total >= duration, total - duration == walking,
+          self.calculatedAt != nil, self.latestArrivalAt != nil,
+          let verified = self.hoursVerified, !verified || self.earliestArrivalAt != nil,
+          (self.estimatedCostKRWPerPerson ?? 0) >= 0 else { return false }
+    return !requiresReason
+      || self.reason?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
   }
 }
 
@@ -96,6 +197,41 @@ private struct SearchPayload: Decodable {
   let recommendationStatus: String?
   /// 도보 시간 조건을 평가하지 못한 후보가 남았을 때 서버가 제공하는 상태다.
   let searchStatus: String?
+  /// 손상된 상세 정보는 기본 목록의 표시를 막지 않는다.
+  let detailContext: RecommendationDetailContext?
+
+  /// 목록 필드는 기존 규칙으로 읽고 상세 요청에 필요한 두 문자열만 별도로 확인한다.
+  ///
+  /// - Parameter decoder: 검색 응답의 최상위 디코더다.
+  /// - Throws: 장소 목록이나 상태 필드 형식이 잘못되면 발생한다.
+  init(from decoder: Decoder) throws {
+    /// 응답의 필드 이름이다.
+    enum Keys: CodingKey {
+      /// 서버 순서의 장소 목록이다.
+      case places
+      /// 추천 생성 상태다.
+      case recommendationStatus
+      /// 도보 평가 상태다.
+      case searchStatus
+      /// 선택적으로 발급한 상세 요청 정보다.
+      case detailContext
+    }
+    /// 목록과 상세 정보가 함께 들어 있는 응답이다.
+    let values = try decoder.container(keyedBy: Keys.self)
+    self.places = try values.decode([PlacePayload].self, forKey: .places)
+    self.recommendationStatus = try values.decodeIfPresent(
+      String.self,
+      forKey: .recommendationStatus
+    )
+    self.searchStatus = try values.decodeIfPresent(String.self, forKey: .searchStatus)
+    if let context = try? values.decode(RecommendationDetailContext.self, forKey: .detailContext),
+      !context.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      !context.signature.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      self.detailContext = context
+    } else {
+      self.detailContext = nil
+    }
+  }
 }
 
 /// 장소 검색 오류의 서버 코드를 디코딩한다.

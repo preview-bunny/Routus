@@ -21,7 +21,11 @@ struct RecommendationFavoritesScreens {
     /// 조건 상태와 제출 동작을 연결할 화면이다.
     let controller = storyboard.instantiateViewController(identifier: "QuickSearchConditions")
       as QuickSearchConditionsViewController
-    controller.viewModel = QuickSearchConditionsViewModel(criteria: criteria)
+    // 미리보기는 서버를 거치지 않고 샘플 검색에 분 단위 조건을 그대로 전달한다.
+    controller.viewModel = QuickSearchConditionsViewModel(
+      criteria: criteria,
+      supportsMinutePreferences: true
+    )
     controller.onSubmit = onSubmit
     controller.hidesBottomBarWhenPushed = true
     return controller

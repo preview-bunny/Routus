@@ -214,7 +214,6 @@
 <outlet property="recommendationNoticeLabel" destination="RecommendationNoticeLabel" id="RecommendationNoticeOutlet"/>
 <outlet property="sheetConditionsButton" destination="SheetConditionsButton" id="ResultsOutlet3"/>
 <outlet property="moreRecommendationsFooter" destination="MoreRecommendationsFooter" id="ResultsMoreFooterOutlet"/>
-<outlet property="moreRecommendationsButton" destination="MoreRecommendationsButton" id="ResultsMoreButtonOutlet"/>
 </connections>
 </viewController>
 <placeholder placeholderIdentifier="IBFirstResponder" id="ResultsResponder" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>

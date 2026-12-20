@@ -65,17 +65,30 @@
                                                                 <color key="textColor" name="RoutusText" />
                                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                                                             </label>
+                                                            <button opaque="NO" buttonType="system" horizontalHuggingPriority="751" translatesAutoresizingMaskIntoConstraints="NO" id="time-edit" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="time-edit-height" />
+                                                                </constraints>
+                                                                <state key="normal" title="직접 입력">
+                                                                    <color key="titleColor" name="RoutusAccent" />
+                                                                </state>
+                                                                <connections>
+                                                                    <action selector="editValue:" destination="screen-vc" eventType="touchUpInside" id="time-edit-action" />
+                                                                </connections>
+                                                            </button>
                                                         </subviews>
                                                     </stackView>
-                                                    <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="time-control" customClass="RoutusSegmentedControl" customModule="Routus" customModuleProvider="target">
+                                                    <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="1" segmentControlStyle="plain" id="time-control" customClass="RoutusSegmentedControl" customModule="Routus" customModuleProvider="target">
                                                         <color key="selectedSegmentTintColor" name="RoutusAccent" />
                                                         <constraints>
-                                                            <constraint firstAttribute="height" id="rts-033-id" constant="37" />
+                                                            <constraint firstAttribute="height" id="rts-033-id" constant="44" />
                                                         </constraints>
                                                         <segments>
+                                                            <segment title="15분" />
                                                             <segment title="30분" />
-                                                            <segment title="1시간" />
-                                                            <segment title="2시간+" />
+                                                            <segment title="45분" />
+                                                            <segment title="60분" />
+                                                            <segment title="120분" />
                                                         </segments>
                                                         <connections>
                                                             <action selector="timeDidChange:" destination="screen-vc" eventType="valueChanged" id="rts-034-id" />
@@ -95,7 +108,7 @@
                                                                     <constraint firstAttribute="height" constant="17" id="budget-heading-icon-height" />
                                                                 </constraints>
                                                             </imageView>
-                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="예산 (1인 기준)" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-035-id" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                            <label translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="1인 예산 상한 (원)" textAlignment="natural" numberOfLines="0" adjustsFontForContentSizeCategory="YES" lineBreakMode="wordWrap" id="rts-035-id" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
                                                                 <color key="textColor" name="RoutusText" />
                                                                 <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
@@ -105,17 +118,58 @@
                                                     <segmentedControl translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" selectedSegmentIndex="-1" segmentControlStyle="plain" id="budget-control" customClass="RoutusSegmentedControl" customModule="Routus" customModuleProvider="target">
                                                         <color key="selectedSegmentTintColor" name="RoutusAccent" />
                                                         <constraints>
-                                                            <constraint firstAttribute="height" id="rts-036-id" constant="37" />
+                                                            <constraint firstAttribute="height" id="rts-036-id" constant="44" />
                                                         </constraints>
                                                         <segments>
-                                                            <segment title="~1만 원" />
-                                                            <segment title="1~3만 원" />
-                                                            <segment title="3만 원 초과" />
+                                                            <segment title="무료" />
+                                                            <segment title="3천" />
+                                                            <segment title="5천" />
+                                                            <segment title="1만" />
+                                                            <segment title="3만" />
                                                         </segments>
                                                         <connections>
                                                             <action selector="budgetDidChange:" destination="screen-vc" eventType="valueChanged" id="rts-037-id" />
                                                         </connections>
                                                     </segmentedControl>
+                                                    <stackView distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="budget-actions">
+                                                        <subviews>
+                                                            <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="budget-clear" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="budget-clear-height" />
+                                                                </constraints>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                                <state key="normal" title="제한 없음">
+                                                                    <color key="titleColor" name="RoutusText" />
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
+                                                                <connections>
+                                                                    <action selector="clearBudget:" destination="screen-vc" eventType="touchUpInside" id="budget-clear-action" />
+                                                                </connections>
+                                                            </button>
+                                                            <button opaque="NO" buttonType="system" horizontalHuggingPriority="751" translatesAutoresizingMaskIntoConstraints="NO" id="budget-edit" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" name="RoutusPill" />
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="budget-edit-height" />
+                                                                </constraints>
+                                                                <buttonConfiguration key="configuration" style="plain" title="직접 입력" image="pencil" catalog="system" imagePadding="6">
+                                                                    <color key="baseForegroundColor" name="RoutusAccent" />
+                                                                </buttonConfiguration>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <real key="value" value="16" />
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
+                                                                <connections>
+                                                                    <action selector="editValue:" destination="screen-vc" eventType="touchUpInside" id="budget-edit-action" />
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
                                                 </subviews>
                                             </stackView>
                                             <stackView axis="vertical" spacing="7" translatesAutoresizingMaskIntoConstraints="NO" id="activity-section">
@@ -257,6 +311,21 @@
                                                     </stackView>
                                                 </subviews>
                                             </stackView>
+                                            <stackView alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-row">
+                                                <subviews>
+                                                    <label opaque="NO" horizontalHuggingPriority="249" text="실내 선호" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                                                        <color key="textColor" name="RoutusText" />
+                                                    </label>
+                                                    <switch opaque="NO" horizontalHuggingPriority="999" horizontalCompressionResistancePriority="999" translatesAutoresizingMaskIntoConstraints="NO" id="indoor-switch">
+                                                        <accessibility key="accessibilityConfiguration" label="실내 선호" />
+                                                        <color key="onTintColor" name="RoutusAccent" />
+                                                        <connections>
+                                                            <action selector="indoorDidChange:" destination="screen-vc" eventType="valueChanged" id="indoor-action" />
+                                                        </connections>
+                                                    </switch>
+                                                </subviews>
+                                            </stackView>
                                         </subviews>
                                     </stackView>
                                 </subviews>
@@ -297,6 +366,12 @@
                     </view>
                     <navigationItem key="navigationItem" title="AI 추천" id="rts-002-id" />
                     <connections>
+                        <outlet property="timeEdit" destination="time-edit" id="time-edit-outlet" />
+                        <outlet property="budgetEdit" destination="budget-edit" id="budget-edit-outlet" />
+                        <outlet property="unlimitedButton" destination="budget-clear" id="budget-clear-outlet" />
+                        <outlet property="budgetActions" destination="budget-actions" id="budget-actions-outlet" />
+                        <outlet property="indoorRow" destination="indoor-row" id="indoor-row-outlet" />
+                        <outlet property="indoorSwitch" destination="indoor-switch" id="indoor-outlet" />
                         <outlet property="timeControl" destination="time-control" id="rts-054-id" />
                         <outlet property="budgetControl" destination="budget-control" id="rts-055-id" />
                         <outlet property="submitButton" destination="submit-button" id="rts-056-id" />
@@ -313,6 +388,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="pencil" catalog="system" width="128" height="128" />
         <image name="alarm" catalog="system" width="128" height="128" />
         <image name="wallet.bifold" catalog="system" width="128" height="128" />
         <image name="tag" catalog="system" width="128" height="128" />

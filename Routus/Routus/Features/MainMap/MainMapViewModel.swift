@@ -30,6 +30,10 @@ final class MainMapViewModel {
   private(set) var lastRequest: PlaceSearchRequest?
   /// 마지막으로 적용한 추천 입력 화면의 선택값이다.
   var recommendationCriteria = RecommendationCriteria()
+  /// 전송할 때마다 최신 동의 여부를 확인한다.
+  var preferredTypes: (Date) -> [String]? = { _ in nil }
+  /// 마감이 지나면 기존 조건 입력으로 돌아간다.
+  var onActivitySearchExpired: (([String]?) -> Void)?
   /// 확인한 사용자의 현재 위치.
   private(set) var userCoordinate: Coordinate?
   /// 안내 중 측정한 기기의 북쪽 기준 방향(라디안)이다.
@@ -96,7 +100,11 @@ final class MainMapViewModel {
   /// 경로 요청을 구분하는 번호. 종료 뒤 늦은 응답을 무시하는 데 쓴다.
   private var routeGeneration = 0
   /// 직전에 성공한 요청과 응답이다. 같은 지역에서 실패했을 때 이전 결과로 보여준다.
-  private var lastSuccess: (request: PlaceSearchRequest, response: PlaceSearchResponse)?
+  private var lastSuccess: (
+    request: PlaceSearchRequest,
+    response: PlaceSearchResponse,
+    criteria: RecommendationCriteria
+  )?
   /// 현재 표시할 추천 결과 묶음이다.
   private var recommendationPage = RecommendationResultsPage()
 
@@ -139,9 +147,16 @@ final class MainMapViewModel {
     return self.showsRecommendationPages ? self.recommendationPage.places(in: places) : places
   }
 
-  /// 조건 검색에서 추천 활동을 생성하지 못해 장소 목록만 표시하는지 나타낸다.
+  /// 서버가 이유 없이 선정한 활동도 일반 추천과 같은 상세 정보를 사용한다.
+  private var hasRankedFallback: Bool {
+    self.resultMode == .conditions
+      && self.lastSuccess?.response.recommendationUnavailable == true
+      && self.allPlaces.first?.recommendation?.activityID != nil
+  }
+
+  /// 이전 서버가 활동 없이 장소 목록만 반환해 안내가 필요한지 나타낸다.
   var isShowingRecommendationFallback: Bool {
-    guard self.resultMode == .conditions else { return false }
+    guard self.resultMode == .conditions, !self.hasRankedFallback else { return false }
     switch self.searchState {
     case let .results(_, response):
       return response.recommendationUnavailable
@@ -149,6 +164,50 @@ final class MainMapViewModel {
       return self.lastSuccess?.response.recommendationUnavailable == true
     default:
       return false
+    }
+  }
+
+  /// 현재 표시한 결과가 성공했을 때의 조건으로 상세 일정과 가격 비교를 준비한다.
+  ///
+  /// - Parameter place: 현재 추천 목록에서 선택한 장소다.
+  /// - Returns: 전체 후보와 일정 판정 함수다. 기존 장소 검색에는 제공하지 않는다.
+  func recommendationContext(for place: Place) -> RecommendationDetailViewModel.Context? {
+    guard self.resultMode == .conditions, let success = self.lastSuccess,
+      case let .conditions(origin, _, filters, preferences) = success.request,
+      let deadline = preferences?.deadline, place.recommendation?.activityID != nil,
+      success.response.places.contains(place) else { return nil }
+    /// 상세 진입 후에도 최초 검색 기준점의 종류를 유지한다.
+    let estimated = self.region != nil
+    return RecommendationDetailViewModel.Context(
+      candidates: success.response.places,
+      budget: filters.maxBudgetKRWPerPerson,
+      hoursVerified: place.recommendation?.hoursVerified == true
+    ) { candidate, departure in
+      guard let activity = candidate.recommendation,
+        let walk = activity.walkingDurationSeconds, walk >= 0,
+        let stay = activity.estimatedDurationSeconds, stay > 0,
+        let latest = activity.latestArrivalAt else { return nil }
+      /// 상세를 보는 동안에도 입장 가능 시간과 최초 마감 시각을 함께 확인한다.
+      let timing = ActivityTiming(
+        departureAt: departure,
+        walkingSeconds: walk,
+        activitySeconds: stay,
+        earliestArrivalAt: activity.earliestArrivalAt,
+        latestArrivalAt: latest,
+        deadline: deadline
+      )
+      guard timing.isFeasible else { return nil }
+      return ActivityExecution.Schedule(
+        origin: origin,
+        isEstimated: estimated,
+        departureAt: departure,
+        walkingSeconds: walk,
+        activitySeconds: stay,
+        earliestArrivalAt: timing.earliestArrivalAt,
+        latestArrivalAt: latest,
+        endAt: timing.endAt,
+        deadline: deadline
+      )
     }
   }
 
@@ -217,6 +276,7 @@ final class MainMapViewModel {
     case let .keyword(_, keyword, _):
       return keyword
     case .conditions:
+      if self.hasRankedFallback { return "조건 기준 추천" }
       return self.isShowingRecommendationFallback ? "조건에 맞는 장소" : "AI 추천 결과"
     case nil:
       return "검색 결과"
@@ -283,6 +343,8 @@ final class MainMapViewModel {
   /// - Parameter coordinate: 위치 서비스가 확인한 기기 좌표다. 확인에 실패하면 nil이다.
   func returnToUserLocation(at coordinate: Coordinate?) {
     guard !self.isRouteActive, let coordinate else { return }
+    /// 명시적으로 선택한 지역에서 내 위치로 돌아올 때만 추천을 다시 조회한다.
+    let input = self.region == nil ? nil : self.currentActivitySearch
     self.userCoordinate = coordinate
     if self.region != nil {
       self.region = nil
@@ -291,6 +353,9 @@ final class MainMapViewModel {
     self.camera.center = coordinate
     self.pendingCameraTarget = self.camera
     self.notify()
+    if let input {
+      self.submitActivitySearch(input, center: coordinate)
+    }
   }
 
   /// 안내 중에는 탐색 화면으로 돌아갈 때 쓸 카메라를 따로 유지한다.
@@ -422,26 +487,13 @@ final class MainMapViewModel {
     }
   }
 
-  /// 추천 제출 시점의 지도를 보관하고 대기 안내를 예약한다.
-  ///
-  /// - Parameter criteria: 조건 화면에서 확정한 추천 입력이다.
-  func beginRecommendationWait(for criteria: RecommendationCriteria) {
-    /// 기존 조건 중 시간 상한이 정해진 경우에만 절대 마감을 계산한다.
-    let deadline = criteria.time?.maximumSeconds.map { Date().addingTimeInterval(Double($0)) }
-    self.startWait(for: criteria, deadline: deadline)
-  }
-
-  /// 새 제출 또는 재시도에 사용할 조건과 마감으로 대기 상태를 연다.
-  ///
-  /// - Parameters:
-  ///   - criteria: 이번 요청에 적용할 추천 조건이다.
-  ///   - deadline: 신규 제출에서 계산하거나 재시도에서 복사한 마감이다.
-  private func startWait(for criteria: RecommendationCriteria, deadline: Date?) {
+  /// 제출 시점의 지도를 보관하고 확정된 입력의 마감으로 대기 안내를 예약한다.
+  func beginRecommendationWait(for input: ActivitySearchInput) {
     self.cancelPlaceSearch()
     self.restoreAfterCancelledSearch()
     self.saveSearchReturn()
-    self.setRecommendationDeadline(deadline)
-    self.recommendationCriteria = criteria
+    self.setRecommendationDeadline(input.deadline)
+    self.recommendationCriteria = input.criteria
     self.waitStage = .submitted
     self.isChromeHidden = false
     /// 이전 단계가 늦어져도 제출 이후의 절대 경과 시간을 사용한다.
@@ -491,12 +543,7 @@ final class MainMapViewModel {
   ///
   /// - Parameter request: 검색 요청.
   func submitSearch(_ request: PlaceSearchRequest) {
-    if request.mode == .conditions {
-      if self.waitStage == nil || self.searchTask != nil {
-        self.startWait(for: self.recommendationCriteria, deadline: self.recommendationDeadline)
-      }
-      guard !self.hasExpiredRecommendation else { return }
-    } else {
+    if request.mode != .conditions {
       self.cancelPlaceSearch()
       self.restoreAfterCancelledSearch()
       self.saveSearchReturn()
@@ -536,24 +583,94 @@ final class MainMapViewModel {
 
   /// 취소된 요청의 로딩을 종료하고 직전 결과나 지도 기본 상태를 복원한다.
   private func restoreAfterCancelledSearch() {
-    guard let saved = self.searchReturn else { return }
-    self.stopWaitDisplay()
-    self.searchReturn = nil
-    self.restore(saved.map)
-    self.recommendationCriteria = saved.criteria
-    self.lastErrorMessage = saved.error
+    if let saved = self.searchReturn {
+      self.stopWaitDisplay()
+      self.searchReturn = nil
+      self.restore(saved.map)
+      self.recommendationCriteria = saved.criteria
+      self.lastErrorMessage = saved.error
+      return
+    }
+    guard case .loading = self.searchState else { return }
+    if let lastSuccess = self.lastSuccess {
+      self.lastRequest = lastSuccess.request
+      self.recommendationCriteria = lastSuccess.criteria
+      self.searchState = .results(mode: lastSuccess.request.mode, response: lastSuccess.response)
+      self.isSheetOpen = true
+    } else {
+      self.lastRequest = nil
+      self.searchState = .idle
+      self.isSheetOpen = false
+    }
+  }
+
+  /// 재시도와 지역 이동은 최초 요청의 시간과 저장 범위를 보존한다.
+  var currentActivitySearch: ActivitySearchInput? {
+    guard case let .conditions(_, _, _, preferences?) = self.lastRequest,
+      let deadline = preferences.deadline else { return nil }
+    return ActivitySearchInput(
+      criteria: self.recommendationCriteria,
+      deadline: deadline,
+      includedIDs: preferences.includedPlaceIDs
+    )
+  }
+
+  /// 기준 위치가 확정된 뒤에만 제출한 조건으로 추천을 요청한다.
+  ///
+  /// - Parameters:
+  ///   - input: 위치를 확인하기 전에 확정한 조건이다.
+  ///   - center: 이번 검색의 출발점이다.
+  ///   - excludedIDs: 같은 지역에서 이미 제외한 장소다.
+  ///   - date: 위치 확인을 마친 시각이다.
+  func submitActivitySearch(
+    _ input: ActivitySearchInput,
+    center: Coordinate,
+    excludedIDs: [String] = [],
+    at date: Date = Date()
+  ) {
+    guard let request = input.criteria.activityRequest(
+      center: center,
+      deadline: input.deadline,
+      includedIDs: input.includedIDs,
+      excludedIDs: excludedIDs,
+      at: date,
+      preferredTypes: { self.preferredTypes(date) }
+    ) else {
+      self.cancelRecommendationWait()
+      self.endKeywordLookup()
+      self.onActivitySearchExpired?(input.includedIDs)
+      return
+    }
+    if self.waitStage == nil || self.searchTask != nil {
+      self.beginRecommendationWait(for: input)
+    }
+    self.submitSearch(request)
   }
 
   /// 실패한 검색을 같은 입력으로 다시 보낸다.
-  func retrySearch() {
-    guard !self.hasExpiredRecommendation else { return }
+  ///
+  /// - Parameter date: 재시도 시 마감과 취향 동의를 확인할 시각이다.
+  func retrySearch(at date: Date = Date()) {
+    let request: PlaceSearchRequest
     switch self.searchState {
-    case let .failed(request, _, _):
-      self.submitSearch(request)
+    case let .failed(failedRequest, _, _):
+      request = failedRequest
     case .walkingEvaluationIncomplete:
-      if let request = self.lastRequest { self.submitSearch(request) }
+      guard let previousRequest = self.lastRequest else { return }
+      request = previousRequest
     default:
-      break
+      return
+    }
+    if let input = self.currentActivitySearch,
+      case let .conditions(center, _, _, preferences) = request {
+      self.submitActivitySearch(
+        input,
+        center: center,
+        excludedIDs: preferences?.excludedPlaceIDs ?? [],
+        at: date
+      )
+    } else {
+      self.submitSearch(request)
     }
   }
 
@@ -576,15 +693,15 @@ final class MainMapViewModel {
 
   /// 시트가 닫힌 뒤 선택한 지역을 검색 기준점으로 적용하고 지도를 이동한다.
   ///
-  /// - Parameter region: 사용자가 고른 검색 기준 지역이다.
-  func selectRegion(_ region: SearchRegion) {
-    /// 지역을 바꾸기 전 추천에 고정한 마감이다.
-    let deadline = self.recommendationDeadline
-    self.clearSearchResults()
-    self.detailEntrySnapshot = nil
-    self.setRecommendationDeadline(deadline)
+  /// - Parameters:
+  ///   - region: 사용자가 고른 검색 기준 지역이다.
+  ///   - input: 이전 지역 초기화 전에 보관한 추천 조건이다.
+  func selectRegion(_ region: SearchRegion, resuming input: ActivitySearchInput? = nil) {
     self.region = region
     self.moveCamera(to: region.center, zoomLevel: MapCamera.defaultZoomLevel)
+    if let input {
+      self.submitActivitySearch(input, center: region.center)
+    }
   }
 
   // MARK: Input - 결과 시트와 마커
@@ -929,7 +1046,7 @@ final class MainMapViewModel {
       self.isSheetOpen = false
     } else {
       self.searchState = .results(mode: request.mode, response: response)
-      self.lastSuccess = (request, response)
+      self.lastSuccess = (request, response, self.recommendationCriteria)
       self.isSheetOpen = true
     }
     self.notify()
