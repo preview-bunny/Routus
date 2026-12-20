@@ -1,0 +1,19 @@
+{
+  "routes": [
+    {
+      "mode": "driving",
+      "distanceMeters": 550,
+      "expectedTravelTimeSeconds": 120,
+      "coordinates": [[127, 37.0001], [127, 37.003], [127.003, 37.0021]],
+      "guidance": [],
+      "driving": {
+        "toll": 0,
+        "taxi": 4500,
+        "guides": [
+          {"distance": 315, "guidance": "우회전"},
+          {"distance": 235, "guidance": "목적지"}
+        ]
+      }
+    }
+  ]
+}

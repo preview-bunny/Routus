@@ -34,7 +34,7 @@ def payload(value):
     return io.BytesIO(json.dumps(value).encode())
 
 
-class RouteTests(unittest.TestCase):
+class RouteTestCase(unittest.TestCase):
     def setUp(self):
         for replacement in (
             patch.dict(api.os.environ, KAKAO_REST_API_KEY="test-key"),
@@ -53,6 +53,8 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(result["statusCode"], status, result)
         return json.loads(result["body"])
 
+
+class RouteTests(RouteTestCase):
     def test_walk_matches_ios_fixture_and_preserves_guidance(self):
         result = self.call(rawPath="/dev/routes/search", routeKey="POST /routes/search")
         self.assertEqual(result, json.loads(FIXTURE.read_text(encoding="utf-8")))
@@ -134,3 +136,98 @@ class RouteTests(unittest.TestCase):
             result = self.call(status=expected)
             self.assertNotIn("test-key", str(result))
             self.assertNotIn("127.003", str(result))
+
+
+def driving_result():
+    return {
+        "result_code": 0,
+        "summary": {"distance": 550, "duration": 120, "fare": {"taxi": 4500, "toll": 0}},
+        "sections": [
+            {"roads": [{"vertexes": [127, 37.0001, 127, 37.003]}],
+             "guides": [{"distance": 315, "guidance": "우회전", "type": 2}]},
+            {"roads": [{"vertexes": [127, 37.003, 127.003, 37.0021]}],
+             "guides": [{"distance": 235, "guidance": "목적지"}]},
+        ],
+    }
+
+
+class DrivingRouteTests(RouteTestCase):
+    def drive(self, *routes, status=200):
+        self.network.side_effect = lambda *a, **kw: payload({"routes": routes})
+        return self.call(dict(REQUEST, mode="driving"), status)
+
+    def test_first_success_matches_ios_fixture(self):
+        result = self.drive({"result_code": 104}, driving_result(), {"result_code": 0})
+        expected = FIXTURE.with_name("driving-route.json").read_text(encoding="utf-8")
+        self.assertEqual(result, json.loads(expected))
+        self.network.assert_called_once()
+        request = self.network.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "KakaoAK test-key")
+        self.assertEqual(self.network.call_args.kwargs["timeout"], 8)
+        url = urlsplit(request.full_url)
+        self.assertEqual((url.netloc, url.path), ("apis-navi.kakaomobility.com", "/v1/directions"))
+        self.assertEqual(parse_qs(url.query), {
+            "origin": ["127.0,37.0"], "destination": ["127.003,37.002"], "summary": ["false"],
+        })
+
+    def test_missing_fare_and_guides(self):
+        route = driving_result()
+        del route["summary"]["fare"]
+        for section in route["sections"]:
+            del section["guides"]
+        self.assertEqual(self.drive(route)["routes"][0]["driving"], {"guides": []})
+        route["summary"]["fare"] = {"taxi": None, "toll": 0}
+        self.assertEqual(self.drive(route)["routes"][0]["driving"], {"guides": [], "toll": 0})
+
+    def test_nonconsecutive_repeated_point_preserved(self):
+        route = driving_result()
+        route["sections"][1]["roads"][0]["vertexes"] += [127, 37.0001]
+        points = self.drive(route)["routes"][0]["coordinates"]
+        self.assertEqual(len(points), 4)
+        self.assertEqual(points[0], points[-1])
+
+    def test_unavailable_roads_do_not_create_straight_line(self):
+        route = driving_result()
+        summary = route["summary"]
+        for result in ({"result_code": 104}, {"result_code": 0},
+                       dict(route, sections=[{"roads": []}]),
+                       dict(route, summary=dict(summary, distance=0)),
+                       dict(route, summary=dict(summary, duration=-1)),
+                       dict(route, sections=[{"roads": [{"vertexes": [127, 37] * 2}]}])):
+            self.assertEqual(self.drive(result, status=422)["error"]["code"], "no_route")
+        self.assertEqual(self.drive(status=422)["error"]["code"], "no_route")
+
+    def test_malformed_driving_coordinates(self):
+        route = driving_result()
+        for values in ([], [127, 37, 127.1], [181, 37], [127, -91], [True, 37], ["127", 37]):
+            route["sections"][0]["roads"][0]["vertexes"] = values
+            result = self.drive(route, status=502)
+            self.assertEqual(result["error"]["code"], "invalid_route_response")
+
+    def test_invalid_fare_and_guide_types(self):
+        route = driving_result()
+        route["summary"]["fare"]["taxi"] = True
+        self.drive(route, status=502)
+        route = driving_result()
+        route["sections"][1]["guides"][0]["guidance"] = None
+        self.drive(route, status=502)
+
+    def test_driving_does_not_consume_or_update_walking_cache(self):
+        key = ((37.0, 127.0), (37.002, 127.003))
+        api.walking_route_cache[key] = (api.monotonic() + 300, 999)
+        saved = api.walking_route_cache.copy()
+        self.assertEqual(self.drive(driving_result())["routes"][0]["expectedTravelTimeSeconds"], 120)
+        self.network.assert_called_once()
+        self.assertEqual(api.walking_route_cache, saved)
+
+    def test_driving_auth_quota_and_timeout(self):
+        for status, detail, expected, code in (
+            (401, {}, 503, "unauthorized"), (403, {"msg": "disabled"}, 503, "service_disabled"),
+            (400, {"code": -10}, 429, "rate_limited"), (429, {}, 429, "rate_limited"),
+        ):
+            self.network.side_effect = HTTPError("url", status, "", {}, payload(detail))
+            result = self.call(dict(REQUEST, mode="driving"), expected)
+            self.assertEqual(result["error"]["code"], code)
+        self.network.side_effect = TimeoutError()
+        result = self.call(dict(REQUEST, mode="driving"), 502)
+        self.assertEqual(result["error"]["code"], "route_unavailable")
