@@ -77,6 +77,7 @@ GEMINI_RETRY_DELAY_SECONDS = 0.5
 GEMINI_RETRY_MIN_SECONDS = 5
 LAMBDA_RESPONSE_BUFFER_SECONDS = 1
 
+MIN_RANKED_ACTIVITIES = 5
 MAX_RANKED_ACTIVITIES = 10
 DETAIL_SUMMARY_MAX_BYTES = 64 * 1024
 
@@ -1222,7 +1223,7 @@ def recheck_activities(candidates, departure, deadline):
     return valid
 
 
-def fallback_choices(search, candidates, is_raining):
+def ordered_server_choices(search, candidates, is_raining):
     """선택·실내·취향·도보·비용 순으로 장소당 한 활동을 고릅니다."""
     prefer_indoor = is_raining or search.prefer_indoor
 
@@ -1243,7 +1244,7 @@ def fallback_choices(search, candidates, is_raining):
         min(((candidate, option) for option in candidate.activities), key=priority)
         for candidate in candidates
     ]
-    return sorted(best, key=priority)[:MAX_RANKED_ACTIVITIES]
+    return sorted(best, key=priority)
 
 
 def detail_signing_key():
@@ -1593,6 +1594,28 @@ def request_activity_detail(summary, context):
     return validated_detail(gemini_json_object(payload), summary)
 
 
+def supplement_ranked_activities(search, valid, ranked, is_raining):
+    """검증된 미선정 장소에서 실내 조건과 아직 없는 카테고리를 우선해 보충합니다."""
+    selected = {candidate.place["id"] for candidate, _ in ranked}
+    remaining = [candidate for candidate in valid if candidate.place["id"] not in selected]
+    options = ordered_server_choices(search, remaining, is_raining)
+    categories = {candidate.place["category"] for candidate, _ in ranked}
+
+    def priority(pair):
+        place = pair[0].place
+        return (
+            bool(is_raining or search.prefer_indoor) and not is_indoor(place),
+            place["category"] in categories,
+        )
+
+    while options and len(ranked) < MIN_RANKED_ACTIVITIES:
+        # 동점이면 서버 대체 추천 순서를 유지합니다.
+        best = min(options, key=priority)
+        options.remove(best)
+        ranked.append(best)
+        categories.add(best[0].place["category"])
+
+
 def diversify_top_three(ranked, search, is_raining):
     """첫 세 곳이 같은 카테고리면 기존 목록에서 한 곳만 3위로 올립니다."""
     if len(ranked) < 4 or len({item.place["category"] for item, _ in ranked[:3]}) != 1:
@@ -1615,8 +1638,8 @@ def diversify_top_three(ranked, search, is_raining):
         ranked.insert(2, ranked.pop(alternative))
 
 
-def ranked_activity_result(search, candidates, choices, is_raining, calculated_at):
-    """최종 검증을 통과한 선택이 없을 때만 남은 활동을 조건 기준으로 다시 정렬합니다."""
+def ranked_activity_result(search, candidates, choices, is_raining, calculated_at, context=None):
+    """최종 검증 후 부분 추천을 보충하고 유효한 선택이 없으면 대체 추천을 반환합니다."""
     valid = recheck_activities(candidates, calculated_at, search.deadline)
     if not valid:
         return {"places": []}
@@ -1630,9 +1653,16 @@ def ranked_activity_result(search, candidates, choices, is_raining, calculated_a
         if (place_id, activity_id) in options
     ]
     result = {"places": []}
+    model_count = len(ranked)
     if not ranked:
-        ranked = fallback_choices(search, valid, is_raining)
+        ranked = ordered_server_choices(search, valid, is_raining)[:MAX_RANKED_ACTIVITIES]
         result["recommendationStatus"] = "unavailable"
+    elif model_count < MIN_RANKED_ACTIVITIES:
+        supplement_ranked_activities(search, valid, ranked, is_raining)
+        log_recommendation(
+            context, "ranking_supplement", validPlaceCount=len(valid),
+            modelCount=model_count, supplementedCount=len(ranked) - model_count,
+        )
 
     diversify_top_three(ranked, search, is_raining)
     for rank, (candidate, activity) in enumerate(ranked, 1):
@@ -1643,7 +1673,12 @@ def ranked_activity_result(search, candidates, choices, is_raining, calculated_a
         recommendation = dict(activity, rank=rank)
         recommendation.pop("eventTitle", None)
         if "recommendationStatus" not in result:
-            recommendation["reason"] = choices[place["id"]][1]
+            choice = choices.get(place["id"])
+            if choice and choice[0] == activity["activityID"]:
+                recommendation["reason"] = choice[1]
+            else:
+                total = duration_text(activity["totalDurationSeconds"])
+                recommendation["reason"] = f"도보와 활동에 약 {total} 걸려요."
         result["places"].append({
             **public, "distanceMeters": round(candidate.distance), "recommendation": recommendation,
         })
@@ -1674,7 +1709,7 @@ def rank_activity_candidates(search, candidates, is_raining, context):
         context, "gemini", started, status, len(candidates), len(choices),
     )
     return ranked_activity_result(
-        search, candidates, choices, is_raining, datetime.now(SEOUL_TIME_ZONE),
+        search, candidates, choices, is_raining, datetime.now(SEOUL_TIME_ZONE), context,
     )
 
 

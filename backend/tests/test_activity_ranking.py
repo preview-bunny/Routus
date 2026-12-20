@@ -88,17 +88,48 @@ class RankingTests(unittest.TestCase):
 
 
 class FinalSelectionTests(unittest.TestCase):
-    def test_preserves_only_surviving_choices_and_reassigns_ranks(self):
+    def test_preserves_surviving_choices_before_supplements_and_reassigns_ranks(self):
         search, matches = evaluated([venue("a", durations=(30,)), venue("b"), venue("c"), venue("d")])
         choices = api.valid_activity_choices([selection("a"), selection("d"), selection("b")], matches)
         result = api.ranked_activity_result(search, matches, choices, False, NOW + timedelta(seconds=1))
-        self.assertEqual([p["id"] for p in result["places"]], ["d", "b"])
+        self.assertEqual([p["id"] for p in result["places"]], ["d", "b", "c"])
         self.assertNotIn("recommendationStatus", result)
         for rank, place in enumerate(result["places"], 1):
             self.assertEqual(place["recommendation"]["rank"], rank)
             self.assertEqual(place["recommendation"]["calculatedAt"], "2026-12-22T14:00:01+09:00")
             self.assertNotIn("activities", place)
             self.assertNotIn("isMock", place)
+
+    def test_supplement_stops_at_five_or_available_count(self):
+        for available, selected, expected in ((2, 1, 2), (8, 1, 5), (8, 4, 5), (8, 5, 5), (8, 6, 6)):
+            with self.subTest(available=available, selected=selected):
+                keys = "abcdefgh"[:available]
+                search, matches = evaluated([venue(k, durations=(10, 15)) for k in keys])
+                order = keys[::-1][:selected]
+                choices = api.valid_activity_choices([selection(k, 1) for k in order], matches)
+                places = api.ranked_activity_result(search, matches, choices, False, NOW)["places"]
+                ids = [p["id"] for p in places]
+                self.assertEqual(ids[:selected], list(order))
+                self.assertEqual(len(ids), expected)
+                self.assertEqual(len(set(ids)), expected)
+
+    def test_expired_choice_can_return_only_with_valid_activity_and_new_reason(self):
+        search, matches = evaluated([venue("a", durations=(30, 15)), venue("b")])
+        choices = api.valid_activity_choices([selection("a", reason="만료"), selection("b")], matches)
+        result = api.ranked_activity_result(search, matches, choices, False, NOW + timedelta(seconds=1))
+        extra = result["places"][1]["recommendation"]
+        self.assertEqual(extra["activityID"], "a:rest:1")
+        self.assertIn("15분", extra["reason"])
+        self.assertNotIn("만료", extra["reason"])
+
+    def test_indoor_supplement_precedes_outdoor_in_rain(self):
+        venues = [venue(k) for k in "abcd"] + [
+            venue("e", category="공원", indoorOutdoor="outdoor"), venue("f", indoorOutdoor="indoor"),
+        ]
+        search, matches = evaluated(venues)
+        choices = api.valid_activity_choices([selection(k) for k in "abcd"], matches)
+        result = api.ranked_activity_result(search, matches, choices, True, NOW)
+        self.assertEqual([p["id"] for p in result["places"]], list("abcdf"))
 
     def test_expired_selection_uses_another_activity_without_reusing_reason(self):
         search, matches = evaluated([venue(durations=(30, 15))])
@@ -244,6 +275,32 @@ class ActivityHandlerTests(unittest.TestCase):
         self.assertEqual([(p["recommendation"]["rank"], p["id"]) for p in result["places"]], expected)
         self.assertEqual([p["recommendation"]["reason"] for p in result["places"]], list("abdc"))
 
+    def test_three_cafes_gain_two_categories_and_signed_ranks_without_extra_calls(self):
+        venues = [venue(k) for k in "abcd"] + [venue("e", category="서점"), venue("f", category="전시장")]
+        venues[4]["activities"][0]["type"] = "solo"
+        venues[5]["activities"][0]["type"] = "culture"
+        venues[4]["latitude"] += 0.001
+        self.send.side_effect = [
+            self.upstream({"status": "OK", "route": {"properties": {"totalTime": 120}}}),
+            self.upstream(payload([selection(k, reason=k) for k in "bca"])),
+        ]
+        with patch.object(api, "detail_signing_key", return_value=b"x" * 32):
+            result = self.invoke(venues, request(activityTypes=["rest"]))
+        self.assertEqual(self.send.call_count, 2)
+        self.weather.assert_called_once()
+        self.assertNotIn("recommendationStatus", result)
+        places = result["places"]
+        self.assertEqual([p["id"] for p in places], list("bcfae"))
+        self.assertEqual([p["recommendation"]["reason"] for p in places[:2]], ["b", "c"])
+        self.assertEqual(places[3]["recommendation"]["reason"], "a")
+        self.assertIn("22분", places[4]["recommendation"]["reason"])
+        summary = json.loads(result["detailContext"]["summary"])
+        self.assertEqual([(p["placeID"], p["activityID"], p["rank"]) for p in summary["candidates"]],
+                         [(p["id"], p["recommendation"]["activityID"], i)
+                          for i, p in enumerate(places, 1)])
+        self.log.assert_any_call(None, "ranking_supplement", validPlaceCount=6,
+                                 modelCount=3, supplementedCount=2)
+
     def test_saved_contract_through_handler(self):
         root = Path(__file__).resolve().parents[2]
         fixture = json.loads((root / "docs/specs/recommendation-cases.json").read_text())
@@ -278,7 +335,7 @@ class ActivityHandlerTests(unittest.TestCase):
             selection("b"), selection("a", reason=" "),
         ]))
         result = self.invoke([venue("a"), venue("b")])
-        self.assertEqual([p["id"] for p in result["places"]], ["b"])
+        self.assertEqual([p["id"] for p in result["places"]], ["b", "a"])
         self.assertNotIn("recommendationStatus", result)
         activity = result["places"][0]["recommendation"]
         self.assertEqual(activity["estimatedCostKRWPerPerson"], 5000)
