@@ -1832,6 +1832,120 @@ def activity_detail_response(event, context):
     return response(200, detail)
 
 
+class LocalLookupError(Exception):
+    """카카오의 응답 본문이나 사용자 검색어를 노출하지 않는 조회 오류."""
+
+    def __init__(self, code="local_unavailable"):
+        self.code = code
+        super().__init__(code)
+
+
+def local_documents(path, parameters, key):
+    request = Request(
+        f"https://dapi.kakao.com/v2/local/{path}.json?{urlencode(parameters)}",
+        headers={"Authorization": f"KakaoAK {key}"},
+    )
+    try:
+        with urlopen(request, timeout=3) as upstream:
+            documents = json.load(upstream)["documents"]
+    except HTTPError as error:
+        try:
+            with closing(error):
+                detail = json.loads(error.read(4096))
+        except (ValueError, OSError, HTTPException):
+            detail = {}
+        if error.code == 429 or (isinstance(detail, dict) and detail.get("code") == -10):
+            raise LocalLookupError("rate_limited") from None
+        if error.code in (401, 403):
+            disabled = error.code == 403 and "disabled" in str(detail).lower()
+            raise LocalLookupError("service_disabled" if disabled else "unauthorized") from None
+        raise LocalLookupError() from None
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        raise LocalLookupError() from None
+    if not isinstance(documents, list) or not all(isinstance(row, dict) for row in documents):
+        raise LocalLookupError()
+    return documents
+
+
+def local_text(value):
+    return value.strip() if isinstance(value, str) else ""
+
+
+def region_candidates(query, stations, key):
+    parameters = {"query": query, "size": 10}
+    if stations:
+        parameters["category_group_code"] = "SW8"
+    path = "search/keyword" if stations else "search/address"
+    regions = []
+    for row in local_documents(path, parameters, key):
+        x, y = local_text(row.get("x")), local_text(row.get("y"))
+        try:
+            latitude, longitude = float(y), float(x)
+        except ValueError:
+            continue
+        if not is_valid_coordinate(latitude, longitude):
+            continue
+        address = local_text(row.get("address_name"))
+        if stations:
+            station_id = local_text(row.get("id"))
+            name = local_text(row.get("place_name"))
+            if not station_id or not name:
+                continue
+            identifier = f"station-{station_id}"
+            subtitle = address
+        else:
+            if not address:
+                continue
+            *parents, name = address.split()
+            identifier = f"address-{x}-{y}"
+            subtitle = " ".join(parents)
+        regions.append({
+            "id": identifier, "name": name, "subtitle": subtitle or None,
+            "center": {"latitude": latitude, "longitude": longitude},
+        })
+    return regions
+
+
+def search_regions(body, key):
+    query = local_text(body.get("query"))
+    if not query or len(query) > 200:
+        raise ValueError
+    # 두 조회는 병렬로 실행하되 완료 순서와 관계없이 역을 먼저 표시한다.
+    regions = {}
+    errors = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(region_candidates, query, stations, key) for stations in (True, False)]
+        for future in futures:
+            try:
+                for region in future.result():
+                    regions.setdefault(region["id"], region)
+            except LocalLookupError as error:
+                errors.append(error)
+    if len(errors) == 2:
+        raise errors[0]
+    return {"regions": list(regions.values())}
+
+
+LOCAL_ROUTES = {"/regions/search": search_regions}
+
+
+def local_response(event, lookup):
+    key = os.getenv("KAKAO_REST_API_KEY", "").strip()
+    if not key:
+        return response(503, {"error": {"code": "unauthorized", "message": "지역 조회 설정을 확인해 주세요."}})
+    try:
+        body = json.loads(event["body"])
+        if not isinstance(body, dict):
+            raise ValueError
+        return response(200, lookup(body, key))
+    except (KeyError, ValueError, TypeError):
+        return response(400, {"error": {"code": "invalid_request", "message": "조회 조건을 확인해 주세요."}})
+    except LocalLookupError as error:
+        return response(429 if error.code == "rate_limited" else 502, {
+            "error": {"code": error.code, "message": "지역 정보를 불러오지 못했어요."},
+        })
+
+
 def lambda_handler(event, context):
     # API Gateway HTTP API와 REST API, 경로 없이 본문만 보내는 기존 검색 테스트를 지원합니다.
     gateway = event.get("requestContext") or {}
@@ -1840,11 +1954,14 @@ def lambda_handler(event, context):
     path = event.get("rawPath") or event.get("path") or http.get("path")
     method = http.get("method") or event.get("httpMethod")
     route_method, _, route_path = (route or "").partition(" ")
-    if route_path == "/recommendations/detail" or path == "/recommendations/detail":
+    endpoint = route_path if route_path in LOCAL_ROUTES else path
+    if endpoint in LOCAL_ROUTES or route_path == "/recommendations/detail" or path == "/recommendations/detail":
         if (method and method != "POST") or route_method not in ("", "POST", "$default", "ANY"):
             return response(405, {"error": {
                 "code": "method_not_allowed", "message": "POST 요청만 지원해요.",
             }})
+        if endpoint in LOCAL_ROUTES:
+            return local_response(event, LOCAL_ROUTES[endpoint])
         return activity_detail_response(event, context)
 
     requested_at = datetime.now(SEOUL_TIME_ZONE)
