@@ -43,6 +43,10 @@ SUGGESTED_SEARCH_TAGS = {
 MAX_RECOMMENDATION_CANDIDATES = 20
 WALKING_ROUTE_URL = "https://dapi.kakao.com/v2/routing/walk"
 WALKING_ROUTE_LIMIT = 24
+WALKING_ESTIMATE_METERS_PER_SECOND = 1.25
+WALKING_DETOUR_FACTOR = 1.3
+WALKING_ESTIMATE_OVERHEAD_SECONDS = 30
+WALKING_ESTIMATE_MARGIN_SECONDS = 120
 WALKING_ROUTE_WORKERS = 6
 WALKING_ROUTE_TIMEOUT_SECONDS = 1
 WALKING_ROUTE_BUDGET_SECONDS = 4
@@ -643,19 +647,76 @@ def eligible_activities(candidate, walking_seconds, departure, deadline):
     return eligible
 
 
+def cached_walking_seconds(route_key):
+    """만료된 항목을 정리하고 성공한 동일 경로의 시간만 재사용합니다."""
+    with walking_route_cache_lock:
+        now = monotonic()
+        while walking_route_cache and next(iter(walking_route_cache.values()))[0] <= now:
+            walking_route_cache.popitem(last=False)
+        cached_route = walking_route_cache.get(route_key)
+        return cached_route[1] if cached_route is not None else None
+
+
+def estimated_walking_seconds(origin, candidate):
+    """후보 정렬 전용입니다. 실제 추천 시간에는 경로 조회 결과만 사용합니다."""
+    destination = candidate.place["latitude"], candidate.place["longitude"]
+    if origin == destination:
+        return 0
+    cached = cached_walking_seconds((origin, destination))
+    if cached is not None:
+        return cached
+    seconds = candidate.distance * WALKING_DETOUR_FACTOR / WALKING_ESTIMATE_METERS_PER_SECOND
+    return round(seconds) + WALKING_ESTIMATE_OVERHEAD_SECONDS
+
+
+@dataclass(frozen=True)
+class WalkingPriority:
+    candidate: ActivityCandidate
+    time_band: int
+    outdoor_penalty: bool
+    selected_types: tuple
+    order: tuple
+
+
+def walking_priority(search, candidate, is_raining):
+    """예상 도착에 가능한 활동부터 비교하되 원본 활동은 실제 검증까지 보존합니다."""
+    walk = estimated_walking_seconds(search.origin, candidate)
+    departure = search.requested_at
+    options = eligible_activities(candidate, walk, departure, search.deadline)
+    band = 0
+    if not options:
+        # 마감 직후 도착할 것으로 보이는 후보도 실제 경로가 짧으면 통과할 수 있습니다.
+        earlier = max(0, walk - WALKING_ESTIMATE_MARGIN_SECONDS)
+        options = eligible_activities(candidate, earlier, departure, search.deadline)
+        band = 1 if options else 2
+    options = options or candidate.activities
+    outdoor = bool(is_raining or search.prefer_indoor) and not is_indoor(candidate.place)
+
+    def order(activity):
+        return (
+            activity["activityType"] not in search.activity_types,
+            outdoor,
+            activity["activityType"] not in search.preferred_types,
+            walk,
+            activity.get("estimatedCostKRWPerPerson", float("inf")),
+            activity["estimatedDurationSeconds"],
+            candidate.place["id"], activity["activityID"],
+        )
+
+    types = {option["activityType"] for option in options}
+    selected = tuple(kind for kind in search.activity_types if kind in types)
+    return WalkingPriority(candidate, band, outdoor, selected, min(map(order, options)))
+
+
 def walking_time_seconds(origin, place, api_key, deadline):
     """도보 시간(초)과 후보별 조회 상태를 반환합니다."""
     destination = place["latitude"], place["longitude"]
     if origin == destination:
         return 0, "same_location"
     route_key = origin, destination
-    with walking_route_cache_lock:
-        now = monotonic()
-        while walking_route_cache and next(iter(walking_route_cache.values()))[0] <= now:
-            walking_route_cache.popitem(last=False)
-        cached_route = walking_route_cache.get(route_key)
-        if cached_route is not None:
-            return cached_route[1], "cached"
+    cached = cached_walking_seconds(route_key)
+    if cached is not None:
+        return cached, "cached"
 
     timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
     if timeout <= 0:
@@ -771,8 +832,11 @@ class ActivityEvaluation:
         return bool(self.counts["routeFailedCount"] or self.counts["notEvaluatedCount"])
 
 
-def evaluate_activity_candidates(search, candidates, api_key):
-    """거리순 후보 중 도보와 영업 조건을 통과한 장소별 활동을 모두 남깁니다."""
+def evaluate_activity_candidates(search, candidates, api_key, is_raining=None):
+    """우선순위에 따라 실제 도보와 영업 조건을 통과한 장소별 활동을 모두 남깁니다."""
+    priorities = [walking_priority(search, item, is_raining) for item in candidates]
+    priorities.sort(key=lambda item: (item.time_band, item.order))
+    candidates = [item.candidate for item in priorities]
     accepted = []
     outcomes = Counter()
     places = [candidate.place for candidate in candidates[:WALKING_ROUTE_LIMIT]]
@@ -1551,7 +1615,7 @@ def activity_search_response(search, places, events, context):
         log_recommendation(context, "weather_unavailable")
 
     started = monotonic()
-    evaluation = evaluate_activity_candidates(search, matches, walking_key)
+    evaluation = evaluate_activity_candidates(search, matches, walking_key, is_raining)
     status = "ok"
     if evaluation.walking_unavailable:
         status = "failed"
