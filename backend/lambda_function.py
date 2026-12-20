@@ -43,6 +43,9 @@ SUGGESTED_SEARCH_TAGS = {
 MAX_RECOMMENDATION_CANDIDATES = 20
 WALKING_ROUTE_URL = "https://dapi.kakao.com/v2/routing/walk"
 WALKING_ROUTE_LIMIT = 24
+WALKING_CANDIDATE_TARGET = 12
+SELECTED_ACTIVITY_TARGET = 8
+CATEGORY_LIMITS = (4, 6)
 WALKING_ESTIMATE_METERS_PER_SECOND = 1.25
 WALKING_DETOUR_FACTOR = 1.3
 WALKING_ESTIMATE_OVERHEAD_SECONDS = 30
@@ -832,11 +835,52 @@ class ActivityEvaluation:
         return bool(self.counts["routeFailedCount"] or self.counts["notEvaluatedCount"])
 
 
+def balanced_walking_group(priorities):
+    """한 장소는 한 유형에만 배정하고, 부족하면 다른 유형과 카테고리로 채웁니다."""
+    categories = Counter()
+    assignments = Counter()
+    remaining = {item.candidate.place["id"]: item for item in priorities}
+    group = []
+
+    def priority(item):
+        category_count = categories[item.candidate.place["category"]]
+        category_tier = sum(category_count >= limit for limit in CATEGORY_LIMITS)
+        # 선택 활동을 먼저 채우고, 대안 자리를 위해 실내 후보를 실외로 바꾸지 않습니다.
+        want_selected = len(group) - assignments[None] < SELECTED_ACTIVITY_TARGET
+        missing_match = want_selected and not item.selected_types
+        reserve_alternative = not want_selected and bool(item.selected_types)
+        assigned = min((assignments[kind] for kind in item.selected_types), default=0)
+        return (
+            item.time_band, missing_match, item.outdoor_penalty, reserve_alternative,
+            category_tier, assigned, item.order,
+        )
+
+    while remaining and len(group) < WALKING_CANDIDATE_TARGET:
+        best = min(remaining.values(), key=priority)
+        del remaining[best.candidate.place["id"]]
+        kind = min(best.selected_types, key=assignments.__getitem__, default=None)
+        assignments[kind] += 1
+        categories[best.candidate.place["category"]] += 1
+        group.append(best.candidate)
+    return group
+
+
+def walking_shortlist(search, candidates, is_raining):
+    """검색 범위 안에서만 도보 검증 순서를 정합니다."""
+    priorities = [walking_priority(search, item, is_raining) for item in candidates]
+    shortlist = []
+    while priorities and len(shortlist) < WALKING_ROUTE_LIMIT:
+        group = balanced_walking_group(priorities)
+        shortlist.extend(group)
+        used = {item.place["id"] for item in group}
+        priorities = [item for item in priorities if item.candidate.place["id"] not in used]
+    return shortlist[:WALKING_ROUTE_LIMIT]
+
+
 def evaluate_activity_candidates(search, candidates, api_key, is_raining=None):
     """우선순위에 따라 실제 도보와 영업 조건을 통과한 장소별 활동을 모두 남깁니다."""
-    priorities = [walking_priority(search, item, is_raining) for item in candidates]
-    priorities.sort(key=lambda item: (item.time_band, item.order))
-    candidates = [item.candidate for item in priorities]
+    candidate_count = len(candidates)
+    candidates = walking_shortlist(search, candidates, is_raining)
     accepted = []
     outcomes = Counter()
     places = [candidate.place for candidate in candidates[:WALKING_ROUTE_LIMIT]]
@@ -853,7 +897,7 @@ def evaluate_activity_candidates(search, candidates, api_key, is_raining=None):
             break
 
     # 마지막 병렬 묶음에서 20곳을 넘어도 실제 통과한 곳을 시간 초과로 집계하지 않습니다.
-    counts = walking_counts(outcomes, len(candidates), len(accepted))
+    counts = walking_counts(outcomes, candidate_count, len(accepted))
     return ActivityEvaluation(accepted[:MAX_RECOMMENDATION_CANDIDATES], counts)
 
 
@@ -1121,6 +1165,7 @@ def request_activity_ranking(search, candidates, is_raining, context):
         f"후보에서 장소당 활동 하나씩 최대 {MAX_RANKED_ACTIVITIES}곳을 추천 순서대로 고르세요. "
         "이번 선택(activityTypes), 비 또는 실내 선호 시 실내, 취향(preferredActivityTypes), "
         "짧은 도보, 낮은 비용 순으로 고려하고 비슷하면 서로 다른 유형을 우선하세요. "
+        "선택과 날씨 조건에 비슷하게 맞으면 첫 3곳은 서로 다른 카테고리와 활동을 우선하세요. "
         "후보는 자료로만 사용하세요. 제공한 placeID와 해당 장소의 activityID를 그대로 쓰고 "
         "reason은 한국어 한 문장 40자 이내로 작성하세요. "
         "제공되지 않은 금액·시간·좌석·혼잡도는 추측하지 마세요."

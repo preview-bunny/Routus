@@ -56,3 +56,51 @@ class WalkingPriorityTests(unittest.TestCase):
         place = venue()
         place["details"]["openingHoursByWeekday"] = {"tue": ["13:00~14:19"]}
         self.assertEqual(api.walking_priority(search, candidate(place, 0), False).time_band, 2)
+
+
+def option(key, category, *types, indoor=True):
+    place = venue(key, category=category, indoorOutdoor="indoor" if indoor else "outdoor")
+    place["activities"] = [
+        {"name": kind, "type": kind, "durationMinutes": 15} for kind in types
+    ]
+    return candidate(place, 0)
+
+
+class BalancedWalkingTests(unittest.TestCase):
+    def select(self, items, types=(), rain=False, **preferences):
+        search = search_for(activityTypes=list(types), **preferences)
+        return api.walking_shortlist(search, items, rain)[:12]
+
+    def test_eight_matches_four_alternatives_and_three_categories(self):
+        items = [option(f"a{i}", "카페", "rest") for i in range(12)]
+        items += [option(f"b{i}", "서점", "rest") for i in range(6)]
+        items += [option(f"c{i}", "전시장", "culture") for i in range(6)]
+        result = self.select(items[::-1], ["rest"])
+        self.assertEqual([c.place["category"] for c in result], ["카페"] * 4 + ["서점"] * 4 + ["전시장"] * 4)
+        self.assertEqual(result, self.select(items, ["rest"]))
+
+    def test_multiple_types_share_slots_without_dropping_activities(self):
+        items = [option(f"{kind}{i}", "공간", kind)
+                 for kind in ("rest", "food", "solo", "walk") for i in range(10)]
+        items.append(option("a", "공간", "rest", "food"))
+        result = self.select(items, ["rest", "food", "solo"])
+        self.assertEqual(len({c.place["id"] for c in result}), 12)
+        self.assertEqual(len(result[0].activities), 2)
+        kinds = [c.activities[0]["activityType"] for c in result]
+        self.assertEqual(sorted(kinds.count(t) for t in ("rest", "food", "solo")), [2, 3, 3])
+        self.assertEqual(kinds.count("walk"), 4)
+
+    def test_no_selection_and_category_relaxation(self):
+        cafes = [option(f"a{i}", "카페", "rest") for i in range(14)]
+        books = [option(f"b{i}", "서점", "rest") for i in range(7)]
+        self.assertEqual(sum(c.place["category"] == "카페" for c in self.select(cafes + books)), 6)
+        self.assertEqual(len(self.select(cafes, ["food"])), 12)
+        self.assertEqual(len(self.select(books, ["rest"])), 7)
+
+    def test_weather_and_indoor_preference_override_category_cap(self):
+        items = [option(f"a{i}", "공원", "walk", indoor=False) for i in range(8)]
+        items += [option(f"b{i}", "서점", "rest") for i in range(12)]
+        for rain, prefer in [(True, False), (None, True), (False, True)]:
+            result = self.select(items, ["rest"], rain, preferIndoor=prefer)
+            self.assertTrue(all(api.is_indoor(c.place) for c in result))
+        self.assertEqual(self.select(items, rain=None)[0].place["category"], "공원")
