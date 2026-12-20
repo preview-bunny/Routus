@@ -48,7 +48,7 @@ final class AppDependencies {
     recentSearchStore: RecentSearchStore = RecentSearchStore(),
     mapDisplayFactory: (() -> MapDisplaying)? = nil
   ) {
-    self.placeSearchService = placeSearchService ?? Self.makePlaceSearchService()
+    self.placeSearchService = placeSearchService ?? URLSessionPlaceSearchService()
     self.favoritesStore = favoritesStore ?? Self.makeFavoritesStore()
     self.walkingRouteService = walkingRouteService
     self.bicycleRouteService = bicycleRouteService
@@ -58,21 +58,6 @@ final class AppDependencies {
     self.locationService = locationService ?? CoreLocationService()
     self.recentSearchStore = recentSearchStore
     self.mapDisplayFactory = mapDisplayFactory ?? { AppDependencies.makeDefaultMapDisplay() }
-  }
-
-  /// 검색 서버 주소가 설정된 실행 환경에서는 세 가지 검색을 같은 서버로 보낸다.
-  ///
-  /// - Returns: 앱 실행 환경에서 사용할 장소 검색 서비스.
-  private static func makePlaceSearchService() -> PlaceSearchService {
-    /// 환경 변수나 앱 설정에서 읽은 전체 장소 검색 주소다.
-    let configuredAddress = ProcessInfo.processInfo.environment["ROUTUS_PLACE_SEARCH_ENDPOINT"]
-      ?? Bundle.main.object(forInfoDictionaryKey: "RoutusPlaceSearchEndpoint") as? String
-    if let configuredAddress,
-       let endpoint = URL(string: configuredAddress),
-       endpoint.scheme?.lowercased() == "https", endpoint.host != nil {
-      return URLSessionPlaceSearchService(endpoint: endpoint)
-    }
-    return LocalPlaceSearchService()
   }
 
   /// 앱의 즐겨찾기 저장소를 열고 초기화에 실패하면 해당 오류를 화면에 전달한다.
@@ -108,24 +93,6 @@ final class AppDependencies {
         + "Xcode에서 KakaoMapsSDK-SPM 패키지를 추가해 주세요."
     )
     #endif
-  }
-}
-
-/// 서버를 설정하기 전에 키워드와 주변 장소를 조회할 수 있게 한다.
-private struct LocalPlaceSearchService: PlaceSearchService {
-  /// 키워드와 현재 위치로 장소를 조회하는 서비스다.
-  private let kakao = KakaoPlaceSearchService()
-
-  /// 검색 모드에 맞춰 카카오 검색을 실행하거나 추천 서버 설정 오류를 전달한다.
-  ///
-  /// - Parameter request: 검색 모드와 기준 위치, 검색 조건을 담은 요청.
-  /// - Returns: 요청으로 조회한 장소 목록.
-  /// - Throws: 카카오 검색에 실패하거나 추천 서버 주소가 빠져 있는 경우 발생한다.
-  func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
-    if request.mode == .conditions {
-      throw PlaceSearchError.endpointUnavailable
-    }
-    return try await self.kakao.search(request)
   }
 }
 
