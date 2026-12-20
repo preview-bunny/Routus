@@ -31,6 +31,9 @@ final class FileActivityStore {
   /// 마지막으로 저장에 성공한 상태다.
   private var state: State
 
+  /// 취향 동의 값이 실제로 저장된 뒤 상세 설명을 갱신하기 위한 알림이다.
+  static let preferencesDidChange = Notification.Name("Routus.activityPreferencesDidChange")
+
   /// 추천 요청 직전에 확인할 기기 내 동의 상태다.
   var usesPreferences: Bool { self.state.preferences?.enabled == true }
 
@@ -121,7 +124,12 @@ final class FileActivityStore {
   /// - Throws: 인코딩 또는 파일 교체에 실패하면 발생한다.
   private func persist(_ next: State) throws {
     try JSONEncoder().encode(next).write(to: self.fileURL, options: .atomic)
+    /// 저장 실패와 동의에 영향을 주지 않는 변경은 알리지 않는다.
+    let previousConsent = self.usesPreferences
     self.state = next
+    if self.usesPreferences != previousConsent {
+      NotificationCenter.default.post(name: Self.preferencesDidChange, object: self)
+    }
   }
 
   /// 최신 완료 기록부터 반환한다.

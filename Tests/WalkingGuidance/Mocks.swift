@@ -10,6 +10,10 @@ final class Search {
   var places: [Place] = []
   /// 장소만 내려주는 응답을 재현할지 나타낸다.
   var recommendationUnavailable = false
+  /// 상세 설명을 지원하는 검색을 재현할 때만 설정한다.
+  var recommendationDetailService: (any RecommendationDetailService)?
+  /// 서버가 발급하는 서명된 검색 요약을 대신한다.
+  var detailContext: RecommendationDetailContext?
 }
 
 /// 검색 서비스의 호출 횟수와 목록 순서를 검증한다.
@@ -22,7 +26,8 @@ extension Search: PlaceSearchService {
     self.requests.append(request)
     return PlaceSearchResponse(
       places: self.places,
-      recommendationUnavailable: self.recommendationUnavailable
+      recommendationUnavailable: self.recommendationUnavailable,
+      detailContext: self.detailContext
     )
   }
 }

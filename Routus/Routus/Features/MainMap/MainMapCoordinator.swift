@@ -95,6 +95,9 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter viewController: 연결할 메인 지도 화면.
   func start(with viewController: MainMapViewController) {
+    if let store = try? FileActivityStore.shared.get() {
+      self.viewModel.observeDetailPreferences(in: store)
+    }
     self.viewModel.preferredTypes = { [weak self] date in
       guard let favorites = self?.dependencies.favoritesStore as? CoreDataFavoritesStore,
         let store = try? FileActivityStore.shared.get() else { return nil }
@@ -1053,7 +1056,7 @@ final class MainMapCoordinator: NSObject {
 
 /// 상세 화면에서 지도로 돌아올 때 탐색 상태를 복원한다.
 extension MainMapCoordinator: UINavigationControllerDelegate {
-  /// 지도 화면이 다시 보이면 상세 진입 전의 탐색 상태를 복원한다.
+  /// 표시된 추천 상세의 설명을 연결하고 지도 복귀 시 진입 전의 탐색 상태를 복원한다.
   ///
   /// - Parameters:
   ///   - navigationController: 화면 전환이 일어난 내비게이션 컨트롤러.
@@ -1064,6 +1067,10 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     didShow viewController: UIViewController,
     animated: Bool
   ) {
+    /// 카드, 마커, 절약 대안과 뒤로 가기 모두 실제 표시된 상세를 기준으로 한다.
+    let detail = viewController as? RecommendationDetailViewController
+    self.viewModel.showDetailExplanation(detail?.viewModel?.explanation)
+
     // 상세·추천 조건에서 지도로 돌아오면 진입 직전의 탐색 상태를 복원한다.
     guard viewController === self.mainMapViewController else {
       return

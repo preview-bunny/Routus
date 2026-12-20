@@ -103,8 +103,25 @@ final class MainMapViewModel {
   private var lastSuccess: (
     request: PlaceSearchRequest,
     response: PlaceSearchResponse,
-    criteria: RecommendationCriteria
-  )?
+    criteria: RecommendationCriteria,
+    session: RecommendationDetailSession?
+  )? {
+    willSet {
+      self.showDetailExplanation(nil)
+      self.lastSuccess?.session?.reset()
+      self.hiddenDetailPlaceIDs = []
+    }
+  }
+  /// 내비게이션 전환이 끝난 뒤에만 선택된 설명을 교체한다.
+  private var activeExplanation: RecommendationDetailBinding?
+  /// 기기에서 실제로 저장된 취향 반영 동의와 변경 알림을 제공한다.
+  private var detailPreferences: FileActivityStore?
+  /// 현재 지도에 연결한 저장소의 동의 변경만 관찰한다.
+  private var preferenceObserver: NSObjectProtocol?
+  /// 이번 검색에서 비교와 선택에서 제외할 장소다.
+  private var hiddenDetailPlaceIDs: Set<String> = []
+  /// 취소된 검색과 단순 복귀에는 마지막으로 성공한 세션을 유지한다.
+  var detailSession: RecommendationDetailSession? { self.lastSuccess?.session }
   /// 현재 표시할 추천 결과 묶음이다.
   private var recommendationPage = RecommendationResultsPage()
 
@@ -126,6 +143,7 @@ final class MainMapViewModel {
 
   /// 진행 중인 검색과 경로 작업을 취소한다.
   deinit {
+    if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
     self.searchTask?.cancel()
     self.waitTask?.cancel()
     self.deadlineTask?.cancel()
@@ -181,7 +199,8 @@ final class MainMapViewModel {
     return RecommendationDetailViewModel.Context(
       candidates: success.response.places,
       budget: filters.maxBudgetKRWPerPerson,
-      hoursVerified: place.recommendation?.hoursVerified == true
+      hoursVerified: place.recommendation?.hoursVerified == true,
+      explanation: success.session.map { RecommendationDetailBinding(session: $0, place: place) }
     ) { candidate, departure in
       guard let activity = candidate.recommendation,
         let walk = activity.walkingDurationSeconds, walk >= 0,
@@ -1046,10 +1065,76 @@ final class MainMapViewModel {
       self.isSheetOpen = false
     } else {
       self.searchState = .results(mode: request.mode, response: response)
-      self.lastSuccess = (request, response, self.recommendationCriteria)
+      self.lastSuccess = (
+        request, response, self.recommendationCriteria,
+        self.makeDetailSession(request: request, response: response)
+      )
       self.isSheetOpen = true
     }
     self.notify()
+  }
+
+  /// 마감이 정해진 추천 검색에만 전체 응답을 사용해 상세 세션을 만든다.
+  ///
+  /// - Parameters:
+  ///   - request: 결과를 생성한 검색 조건이다.
+  ///   - response: 아직 펼치지 않은 후보를 포함한 서버 응답이다.
+  /// - Returns: 서명과 상세 서비스가 모두 있을 때만 사용할 세션이다.
+  private func makeDetailSession(
+    request: PlaceSearchRequest,
+    response: PlaceSearchResponse
+  ) -> RecommendationDetailSession? {
+    guard case let .conditions(_, _, _, preferences) = request,
+      let deadline = preferences?.deadline else { return nil }
+    return RecommendationDetailSession(
+      service: self.placeSearchService.recommendationDetailService,
+      response: response,
+      deadline: deadline,
+      allowPersonalization: self.detailPreferences?.usesPreferences == true
+    )
+  }
+
+  /// 표시가 끝난 상세의 요청을 정리하고 새 선택에만 설명을 전달한다.
+  ///
+  /// - Parameter explanation: 보이는 추천 상세의 연결이며 일반 상세나 지도에서는 nil이다.
+  func showDetailExplanation(_ explanation: RecommendationDetailBinding?) {
+    if self.activeExplanation !== explanation {
+      self.activeExplanation?.deactivate()
+      self.activeExplanation = explanation
+    }
+    guard let explanation else { return }
+    self.updateDetailPreferences()
+    explanation.activate()
+  }
+
+  /// 다른 탭에서 동의를 철회하거나 기록을 삭제하면 현재 설명도 즉시 갱신한다.
+  ///
+  /// - Parameter store: 마이페이지와 공유하는 활동 저장소다.
+  func observeDetailPreferences(in store: FileActivityStore) {
+    if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
+    self.detailPreferences = store
+    self.preferenceObserver = NotificationCenter.default.addObserver(
+      forName: FileActivityStore.preferencesDidChange,
+      object: nil,
+      queue: nil
+    ) { [weak self, weak store] notification in
+      guard let store, notification.object as? FileActivityStore === store else { return }
+      // 저장소가 메인 액터에서 동기적으로 발행하므로 철회 직후 캐시 사용을 차단한다.
+      MainActor.assumeIsolated { self?.updateDetailPreferences() }
+    }
+    self.updateDetailPreferences()
+  }
+
+  /// 결과 목록의 숨김 변경과 기기 동의 변경을 같은 검색에 반영한다.
+  ///
+  /// - Parameter hiddenPlaceIDs: 현재 검색에서 숨긴 전체 ID다. 생략하면 이전 값을 유지한다.
+  func updateDetailPreferences(hiddenPlaceIDs: Set<String>? = nil) {
+    guard let session = self.detailSession else { return }
+    if let hiddenPlaceIDs { self.hiddenDetailPlaceIDs = hiddenPlaceIDs }
+    session.update(
+      hiddenPlaceIDs: self.hiddenDetailPlaceIDs,
+      allowPersonalization: self.detailPreferences?.usesPreferences == true
+    )
   }
 
   /// 최신 요청의 검색 실패를 상태에 반영한다. 같은 지역의 이전 결과가 있으면 함께 보관한다.
