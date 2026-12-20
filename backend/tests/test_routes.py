@@ -231,3 +231,105 @@ class DrivingRouteTests(RouteTestCase):
         self.network.side_effect = TimeoutError()
         result = self.call(dict(REQUEST, mode="driving"), 502)
         self.assertEqual(result["error"]["code"], "route_unavailable")
+
+
+def subway():
+    return {
+        "properties": {"totalTime": 220, "totalDistance": 600, "transfers": 0,
+                       "fare": {"value": 1550}},
+        "steps": [{"properties": {"type": "SUBWAY", "time": 220, "distance": 600,
+                                  "vehicles": [{"name": "2호선"}]},
+                   "path": {"points": [[127, 37], [127.003, 37.002]]}}],
+    }
+
+
+def mixed():
+    return {
+        "properties": {"totalTime": 520, "totalDistance": 850, "transfers": 1,
+                       "fare": {"min": 1500, "max": 2500}},
+        "steps": [
+            {"properties": {"type": "BUS", "time": 120, "distance": 420,
+                            "vehicles": [{"name": "2016"}, {"name": "2017"}],
+                            "stops": [{"name": "성수역"}, {"name": "건대입구역"}]},
+             "path": {"points": [[127, 37], [127.001, 37]]}},
+            {"properties": {"type": "WALKING", "time": 80, "distance": 90, "guidance": "3번 출구"},
+             "path": {"points": [[127.001, 37], [127.002, 37.001]]}},
+            {"properties": {"type": "SUBWAY", "time": 320, "distance": 340,
+                            "vehicles": [{"name": "7호선"}]},
+             "path": {"points": [[127.002, 37.001], [127.003, 37.002]]}},
+        ],
+    }
+
+
+class TransitTests(RouteTestCase):
+    request = dict(REQUEST, mode="transit")
+
+    def lookup(self, routes, status=200, code="OK"):
+        self.network.side_effect = [payload({"status": code, "routes": routes})]
+        return self.call(self.request, status)
+
+    def test_shared_fixture_order_transfer_and_single_request(self):
+        result = self.lookup([subway(), mixed()])
+        self.assertEqual(result, json.loads(FIXTURE.with_name("transit-route.json").read_text()))
+        self.network.assert_called_once()
+        request = self.network.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "KakaoAK test-key")
+        url = urlsplit(request.full_url)
+        self.assertEqual((url.netloc, url.path), ("dapi.kakao.com", "/v2/routing/publictraffic"))
+        self.assertEqual(parse_qs(url.query), {
+            "start_x": ["127.0"], "start_y": ["37.0"], "end_x": ["127.003"], "end_y": ["37.002"],
+        })
+        self.assertEqual(api.walking_route_cache, {})
+
+    def test_skip_broken_candidates_without_shortcutting_transfer(self):
+        for bad_step in (None, {}, {"points": []}, {"points": [[127, 91]]}, {"points": [[1]]}):
+            broken = mixed()
+            broken["steps"][1]["path"] = bad_step
+            result = self.lookup([None, mixed(), broken, "bad", subway()])
+            self.assertEqual([r["distanceMeters"] for r in result["routes"]], [850, 600])
+
+    def test_bad_summary_and_invalid_steps(self):
+        for key, value in (("totalTime", 0), ("totalDistance", True), ("transfers", -1)):
+            route = subway()
+            route["properties"][key] = value
+            self.assertEqual(len(self.lookup([route, mixed()])["routes"]), 1)
+        for key, value in (("type", "WALKING"), ("type", "CAR"), ("time", -1),
+                           ("distance", False), ("stops", [None]), ("vehicles", {})):
+            route = subway()
+            route["steps"][0]["properties"][key] = value
+            self.assertEqual(self.lookup([route], 502)["error"]["code"], "invalid_route_response")
+
+    def test_loop_and_bus_only(self):
+        route = subway()
+        step = route["steps"][0]
+        step["properties"]["type"] = "BUS"
+        step["path"]["points"] = [[127, 37], [127, 37]]
+        self.lookup([route], 502)
+        step["path"]["points"] += [[128, 38], [127, 37]]
+        self.assertEqual(self.lookup([route])["routes"][0]["coordinates"],
+                         [[127, 37], [128, 38], [127, 37]])
+
+    def test_optional_fare_and_free_ride(self):
+        route = subway()
+        for fare in (None, {}, {"value": True}, {"min": 2, "max": 1}, {"value": -1}):
+            route["properties"]["fare"] = fare
+            self.assertNotIn("fare", self.lookup([route])["routes"][0]["transit"])
+        route["properties"]["fare"] = {"value": 0, "min": 1, "max": 2}
+        self.assertEqual(self.lookup([route])["routes"][0]["transit"]["fare"], {"min": 0, "max": 0})
+
+    def test_empty_vs_invalid(self):
+        for code in ("OK", "NO_RESULTS", "STARTNODES_NULL", "ENDNODES_NULL", "EQUAL_POINTS"):
+            self.assertEqual(self.lookup([], 422, code)["error"]["code"], "no_route")
+        for routes, code in ((None, "OK"), ({}, "OK"), ([{}], "OK"), ([], "INVALID_REQUEST")):
+            self.assertEqual(self.lookup(routes, 502, code)["error"]["code"], "invalid_route_response")
+
+    def test_invalid_request_skips_network(self):
+        self.call(dict(self.request, destination=START), 422)
+        self.call(dict(self.request, origin={"latitude": 91, "longitude": 127}), 400)
+        self.network.assert_not_called()
+
+    def test_upstream_failures(self):
+        self.network.side_effect = TimeoutError()
+        self.assertEqual(self.call(self.request, 502)["error"]["code"], "route_unavailable")
+        self.network.side_effect = HTTPError("url", 429, "", {}, payload({}))
+        self.assertEqual(self.call(self.request, 429)["error"]["code"], "rate_limited")

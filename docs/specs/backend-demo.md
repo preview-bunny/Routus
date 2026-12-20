@@ -106,6 +106,21 @@ routus_lookup routes/search '{"mode":"invalid","origin":{"latitude":37.54444,"lo
 4. 위 도보·자전거 요청도 다시 실행한다. 시뮬레이터에서 자동차 미리보기의 우회 경로, 거리·시간, 상세 요금과 구간별 안내를 확인한다. 네트워크 복구 후 같은 두 지점으로 재시도하고 도보 전환과 종료도 확인한다.
 5. 로컬에서는 백엔드 테스트 환경에서 `python3 -m unittest backend.tests.test_routes -v`와 `bash Tests/WalkingGuidance/run.sh`로 검증한다. 모의 응답 검사와 실제 AWS 배포 결과는 구분해 기록한다.
 
+### 대중교통 경로 배포 및 검증
+
+1. Lambda의 기존 카카오 REST 키로 대중교통 길찾기를 사용할 수 있는지 확인한다. 최신 `backend/lambda_function.py`를 배포한다. 기존 `POST /routes/search`를 사용하며 새 API Gateway 경로나 S3 변경은 없다.
+2. 위에서 정의한 함수로 성수역에서 강남역까지 조회하고 동일 지점과 잘못된 위도도 확인한다.
+
+```bash
+routus_lookup routes/search '{"mode":"transit","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.49795,"longitude":127.02762}}'
+routus_lookup routes/search '{"mode":"transit","origin":{"latitude":37.54444,"longitude":127.05611},"destination":{"latitude":37.54444,"longitude":127.05611}}'
+routus_lookup routes/search '{"mode":"transit","origin":{"latitude":91,"longitude":127},"destination":{"latitude":37.49795,"longitude":127.02762}}'
+```
+
+3. 정상 탐색 시 HTTP 200과 [후보별 좌표·환승·요금](shared-contract.md#대중교통-미리보기)을 확인한다. 실제 후보 수와 노선은 조회 시각에 따라 달라진다. 동일 지점은 422 `no_route`, 잘못된 위도는 400 `invalid_request`다.
+4. 시뮬레이터에서 탭과 후보를 바꾸며 노선, 환승 도보, 요금과 지도 경로가 일치하는지 확인한다. 같은 결과에서 후보를 바꿔도 추가 요청이 없어야 한다. 네트워크 복구 후 재시도와 도보 전환도 확인한다.
+5. 일부 후보 오류는 로컬에서 `python3 -m unittest backend.tests.test_routes.TransitTests -v`와 `bash Tests/WalkingGuidance/run.sh`로 재현한다. 실제 AWS 응답과 구분해 기록한다.
+
 ## 3. 터미널에서 AWS 응답 확인
 
 ### 신규 조건 요청 확인

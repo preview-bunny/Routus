@@ -311,7 +311,7 @@ let detail = try await sample.detail(sample.request)
 
 ## 이동 수단별 경로 조회
 
-`POST /routes/search`에 JSON을 보낸다. `mode`는 도보 `walking`, 자전거 `bicycle`, 자동차 `driving` 중 하나다. 출발지와 목적지는 위도 -90~90도, 경도 -180~180도의 숫자를 각각 보낸다. 아래 좌표와 수치는 형식 설명용이다.
+`POST /routes/search`에 JSON을 보낸다. `mode`는 도보 `walking`, 자전거 `bicycle`, 자동차 `driving`, 대중교통 `transit` 중 하나다. 출발지와 목적지는 위도 -90~90도, 경도 -180~180도의 숫자를 각각 보낸다. 아래 좌표와 수치는 형식 설명용이다.
 
 ```json
 {
@@ -321,7 +321,7 @@ let detail = try await sample.detail(sample.request)
 }
 ```
 
-HTTP 200이면 요청한 이동 수단의 경로 한 건을 반환한다. 거리 단위는 미터, 시간 단위는 초다.
+HTTP 200이면 `routes` 배열에 도보·자전거·자동차는 한 건, 대중교통은 한 건 이상의 유효 후보를 반환한다. 거리 단위는 미터, 시간 단위는 초다.
 
 ```json
 {
@@ -348,7 +348,7 @@ HTTP 200이면 요청한 이동 수단의 경로 한 건을 반환한다. 거리
 | 422 | `no_route` / `route_too_far` | 동일 지점 또는 경로 없음 / 거리 초과 |
 | 429 | `rate_limited` | 호출 한도 초과 |
 | 502 | `route_unavailable` | 외부 통신 실패, 시간 초과 또는 도보·자전거 응답 형식 오류 |
-| 502 | `invalid_route_response` | 자동차 응답 형식 오류. 앱은 `ServiceError.decoding`으로 처리 |
+| 502 | `invalid_route_response` | 자동차·대중교통 응답 형식 오류. 앱은 `ServiceError.decoding`으로 처리 |
 | 503 | `unauthorized` / `service_disabled` | 서버 인증 또는 사용 권한 확인 필요 |
 
 ### 자동차 미리보기
@@ -382,6 +382,16 @@ HTTP 200이면 요청한 이동 수단의 경로 한 건을 반환한다. 거리
 - 성공한 경로가 없거나 도로가 없거나 유효한 점이 두 개 미만이면 `no_route`를 반환한다. 직선으로 대체하지 않는다.
 - 자동차는 `guidance`를 빈 배열로 보내고 `driving.guides`에 구간별 거리(미터)와 안내 문구를 도로 순서대로 제공한다. 안내가 없으면 빈 배열이다. 도보와 자전거에는 `driving` 필드가 없다.
 - `driving.toll`은 통행료, `driving.taxi`는 예상 택시비이며 단위는 원이다. 제공되지 않은 값은 생략한다. 앱에서 통행료 0원과 정보 누락을 구분한다.
+
+### 대중교통 미리보기
+
+위 요청의 `mode`를 `transit`으로 바꾼다. [지하철과 혼합 경로 응답 예시](../../Tests/WalkingGuidance/transit-route.json)는 Lambda와 iOS 검사에서 함께 사용한다.
+
+- 각 후보의 `distanceMeters`와 `expectedTravelTimeSeconds`는 제공자의 전체 거리와 시간이다. `coordinates`는 각 구간을 이어 붙이고 연속 중복만 제거한다. `guidance`는 빈 배열이며 자동차 정보는 보내지 않는다.
+- `transit.transfers`는 제공자가 계산한 환승 횟수다. `transit.fare`는 원 단위의 `min`, `max`다. 단일 요금은 두 값이 같고 0원도 표시한다. 단일 요금과 범위가 모두 유효하지 않으면 요금을 생략한다.
+- `transit.steps`는 순서대로 이동하는 구간이다. 각 구간은 `kind`(BUS, SUBWAY, WALKING), `distance`(미터), `time`(초), `guidance`(문구), `stops`(정류장 이름 배열), `vehicles`(노선명 배열)를 포함한다. 문구와 이름이 없으면 빈 문자열과 빈 배열을 사용한다.
+- Lambda는 모든 구간의 좌표를 검사한다. 중간 구간이 누락되면 해당 후보를 통째로 제외한다. 전체 좌표가 두 점 미만이거나 도보만 있는 후보도 제외한다. 서버와 앱 모두 남은 후보의 상대 순서를 보존한다.
+- 카카오가 경로 없음 상태 또는 정상 빈 배열을 반환하면 422 `no_route`다. 응답 구조가 잘못되거나 모든 후보가 손상되면 502 `invalid_route_response`다.
 
 ## 지역 검색과 좌표 주소 조회
 
