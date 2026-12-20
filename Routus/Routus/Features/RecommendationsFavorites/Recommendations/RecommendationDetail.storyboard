@@ -657,7 +657,7 @@
                                     <action selector="backButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-099-id"/>
                                 </connections>
                             </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-share" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="detail-share" customClass="PlaceDetailHeaderButton" customModule="Routus" customModuleProvider="target">
                                 <rect key="frame" x="281.0000" y="67.0000" width="44.0000" height="44.0000"/>
                                 <accessibility key="accessibilityConfiguration" label="장소 공유"/>
                                 <constraints>
