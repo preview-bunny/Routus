@@ -52,8 +52,7 @@ class DetailFixture(unittest.TestCase):
                   for i, (key, minutes) in enumerate(zip("abcdefghij", durations))]
         if len(places) > 1:
             places[1]["activities"][0]["name"] = "차 마시기"
-        routes = [(0, [(0, "same_location")] * len(places))]
-        with patch.object(api, "walking_batches", return_value=routes):
+        with patch.object(api, "walking_time_seconds", return_value=(0, "same_location")):
             search, candidates = evaluated(places, preferredActivityTypes=["rest"])
         choices = {p["id"]: (p["id"] + ":rest:0", "목록 이유") for p in places}
         result = api.ranked_activity_result(search, candidates, {} if fallback else choices, rain, NOW)

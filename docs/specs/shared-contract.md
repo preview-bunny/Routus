@@ -59,7 +59,7 @@ protocol FavoritesStore {
 | 요청 preferences | `includedPlaceIDs: [String]?`, `excludedPlaceIDs: [String]?` | 포함 생략은 전체, 빈 포함은 대상 없음. 제외 기본 빈 배열, 충돌 시 제외 우선. |
 | 추천 | `activityID: String?`, `activityType: String?`, `rank: Int?` | 신규 결과 필수. 장소당 하나, 1부터 연속. ID 문자열을 파싱해 유형을 복원하지 않는다. |
 | 추천 | `walkingDurationSeconds: Int?`, `estimatedDurationSeconds: Int?`, `totalDurationSeconds: Int?` | 신규 결과 필수. 순서대로 편도 도보, 현장 활동, 둘의 합. 정수 초. |
-| 추천 | `estimatedCostKRWPerPerson: Int?`, `reason: String?` | 가격은 1인 필수 원화. 미확인은 누락. 이유는 AI 정상 시 필수, 규칙 추천 시 생략. |
+| 추천 | `estimatedCostKRWPerPerson: Int?`, `reason: String?` | 가격은 1인 필수 원화. 미확인은 누락. 정상 응답에서 이유는 필수다. 최종 AI 추천이 1~4곳이면 서버가 유효 장소를 5곳까지 보충하고 보충 항목에는 도보와 활동의 합계로 이유를 작성한다. 전체 대체 추천만 이유를 생략한다. |
 | 추천 | `calculatedAt: Date?`, `hoursVerified: Bool?`, `earliestArrivalAt: Date?`, `latestArrivalAt: Date?` | 최종 검증 시각·일정 확인 여부·영업 구간 시작·허용 도착 상한. 일정 미확인 시 시작만 생략한다. |
 
 `Place`와 `Recommendation`의 저장용 인코딩과 복원을 함께 갱신한다. 새 필드 없는 기존 즐겨찾기도 읽고 없는 값은 추정하지 않는다. 신규 응답의 필수값 누락·총합 불일치는 응답 해석 실패로 처리한다. 예전 저장 항목은 재추천 전 확정할 수 없다.

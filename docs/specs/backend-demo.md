@@ -8,7 +8,7 @@
 
 1. iOS 또는 터미널에서 API Gateway의 `POST /places/search`로 요청을 보낸다. API Gateway는 앱이 HTTPS로 호출하는 진입 주소를 제공한다.
 2. Lambda가 실행된다. Lambda는 요청이 들어올 때 검색 코드를 실행하는 서비스다. 장소와 행사는 파일을 저장하는 S3에서 읽는다.
-3. 신규 조건 추천은 원본 가상 장소 330곳에 포함·제외 목록과 가격·거리·영업·활동을 적용한다. 도보는 최대 24곳을 검사한다. 도착·종료와 마감을 초 단위로 판정한다.
+3. 신규 조건 추천은 원본 가상 장소 330곳에 포함·제외 목록과 가격·거리·영업·활동을 적용한다. 보정 도보 시간과 사용자 선택을 바탕으로 우선 12곳의 경로를 검사한다. 통과한 장소가 12곳 미만이면 6곳씩 최대 24곳까지 확인한다. 도착·종료와 마감을 초 단위로 판정한다.
 4. 가능한 활동을 가진 최대 20곳에서 Gemini가 장소당 하나씩 최대 10곳을 고른다. 후보가 없으면 AI 호출을 생략한다. 생성 실패 시 검증 활동을 유지하고 이유만 생략한다.
 
 ## 1. S3 데이터 올리기
@@ -122,6 +122,7 @@ Lambda의 **모니터링** 탭에서 CloudWatch 로그를 열고 요청 시각�
 - `recommendation_context`에서 `localTime`, `weekday`, `isRaining`을 확인한다. 후보가 남아 Gemini 호출로 이어진 조건 검색에서 기록된다.
 - `weather_unavailable`은 날씨를 확인하지 못해 나머지 조건으로 검색을 이어간 경우다.
 - 신규 요청은 Gemini가 보낸 모든 항목의 조합·순서·중복을 검사하고 유효한 최대 10건만 남긴다. 모델에 보낸 전체 후보 수와 같을 필요는 없다.
+- 최종 AI 추천이 1~4곳이면 CloudWatch의 `ranking_supplement`에서 재검사 통과 장소 수(`validPlaceCount`), 유효한 AI 추천 수(`modelCount`), 서버가 보충한 수(`supplementedCount`)를 확인한다. 뒤 두 값의 합은 유효 장소 수와 5 중 작은 값이다. 예를 들어 검증 12곳에서 카페 3곳만 선정되면 2곳을 보충한다. 추가 도보·Gemini 호출 없이 첫 3곳의 카테고리를 조정한 뒤 목록과 상세 요약 순위를 일치시킨다.
 - Gemini가 첫 호출에서 HTTP 503을 반환하면 0.5초 기다린 뒤 같은 후보로 한 번만 재시도한다. 두 호출은 최대 12초의 공통 시간 한도를 사용하며 Lambda의 남은 실행 시간에서 응답용 1초를 확보한다. 대기 후 실행 시간이 5초 이상 남는 경우에만 재시도한다.
 - `gemini_retry`와 각 Gemini HTTP 로그의 `attempt`로 재시도 결과를 확인한다. 시간이 부족해 재시도하지 못하면 `gemini_retry_skipped`가 기록된다.
 - 기존 요청에서 두 번의 503 이후 일반 장소만 표시하던 결과를 회귀 검사한다. 신규 요청의 생성 실패는 `recommendationStatus = unavailable`과 수치가 담긴 추천 객체로 표시한다. `reason`만 생략한다.
@@ -148,7 +149,7 @@ CloudWatch에서 같은 `lambdaRequestID`의 `search_stage` 로그를 찾는다.
 | `kakao_walking` | 입력은 도보 조회 전 후보 수, 출력은 도보·활동 시간 조건을 통과한 수다. `kakaoRequestCount`는 실제 카카오 호출 수(성공·실패 포함), `routeCacheHitCount`는 저장한 도보 시간을 재사용한 수다. `routeResolvedCount`는 신규 조회와 재사용으로 도보 시간을 확인한 수다. `sameLocationCount`는 출발점과 장소가 같아 도보 시간이 0초인 경우, `routeFailedCount`는 조회에 실패한 수다. `overTimeCount`는 시간 초과, `notEvaluatedCount`는 조회 한도나 시간 예산 등으로 평가를 건너뛴 수다. |
 | `gemini` | 입력은 Gemini에 보낸 후보 수, 출력은 검증을 통과한 추천 수다. 실패 시 상태와 기존 종료 사유 로그를 함께 확인한다. |
 
-신규 요청은 같은 조건과 실행 환경끼리 단계별 `elapsedMs`를 비교한다. 검증된 장소 최대 20곳과 실제 응답 최대 10곳을 별도 기록한다. `attempt`, `Init Duration`으로 재시도와 새 실행 환경을 구분한다.
+신규 요청은 같은 조건과 실행 환경끼리 단계별 `elapsedMs`를 비교한다. 도보 단계의 `targetCount`(목표 12곳), `targetReached`(목표 달성), `categoryCount`(통과 카테고리 수)를 확인한다. `kakaoRequestCount`는 실제 호출 수, `routeCacheHitCount`는 재사용 수다. 12곳을 확보하면 `notEvaluatedCount`가 남아도 정상 종료한다. 검증된 장소 최대 20곳과 실제 응답 최대 10곳을 별도 기록한다. `attempt`, `Init Duration`으로 재시도와 새 실행 환경을 구분한다.
 
 도보 시간 재사용은 위 요청을 5분 안에 여러 번 순차 실행해서 확인한다. CloudWatch **Logs Insights**에서 Lambda 로그 그룹을 선택한 뒤 아래 쿼리를 실행한다.
 

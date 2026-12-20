@@ -26,12 +26,15 @@ class ContextTests(unittest.TestCase):
 
     def test_handler_signs_only_final_choices_and_omits_original_data(self):
         body = request(
-            includedPlaceIDs=["a", "b", "not-returned"], excludedPlaceIDs=["hidden"],
+            includedPlaceIDs=["a", "b", "extra", "not-returned"], excludedPlaceIDs=["hidden"],
             activityTypes=["rest"], preferredActivityTypes=["walk", "food"], preferIndoor=True,
         )
         body["filters"] = {"maxDistanceMeters": 500, "maxBudgetKRWPerPerson": 8000}
         choices = {"b": ("b:rest:0", "목록 이유"), "a": ("a:rest:0", "두 번째")}
-        places = [venue("a", price=0), venue("b", privateHistory="private"), venue("not-returned")]
+        places = [
+            venue("a", price=0), venue("b", privateHistory="private"),
+            venue("extra"), venue("not-returned", price=8001),
+        ]
         with patch.dict("os.environ", {"KAKAO_REST_API_KEY": "test"}), patch.object(
             api, "datetime", wraps=type(NOW)
         ) as clock, patch.object(api, "load_place_data", return_value=(places, [])), patch.object(
@@ -57,7 +60,7 @@ class ContextTests(unittest.TestCase):
         self.assertTrue(summary["isRaining"] and summary["preferIndoor"])
         self.assertEqual(summary["preferredActivityTypes"], ["walk", "food"])
         self.assertEqual(summary["activityTypes"], ["rest"])
-        self.assertEqual([c["placeID"] for c in summary["candidates"]], ["b", "a"])
+        self.assertEqual([c["placeID"] for c in summary["candidates"]], ["b", "a", "extra"])
         for candidate, place in zip(summary["candidates"], result["places"]):
             self.assertEqual(candidate["placeID"], place["id"])
             for field in ("rank", "activityID", "estimatedDurationSeconds", "estimatedCostKRWPerPerson",
