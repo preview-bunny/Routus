@@ -77,6 +77,18 @@ final class RecommendationDetailViewController: UIViewController {
   @IBOutlet private weak var reasonTitleLabel: UILabel!
   /// 추천 활동을 제안한 이유를 표시한다.
   @IBOutlet private weak var reasonLabel: UILabel!
+  /// 설명을 기다리는 동안에만 자리 표시선을 보여 준다.
+  @IBOutlet private weak var loadingView: UIStackView!
+  /// 일시 실패 문구와 재시도 버튼을 함께 관리한다.
+  @IBOutlet private weak var failureView: UIStackView!
+  /// 현장 활동 단계와 소요 시간을 표시한다.
+  @IBOutlet private weak var stepsLabel: UILabel!
+  /// 동의한 취향과의 연결을 표시한다.
+  @IBOutlet private weak var tasteLabel: UILabel!
+  /// 선택한 활동의 장단점을 표시한다.
+  @IBOutlet private weak var comparisonLabel: UILabel!
+  /// 여러 줄로 표시할 수 있는 핵심 단어다.
+  @IBOutlet private weak var keywordsLabel: UILabel!
   /// 예상 소요 시간을 표시한다.
   @IBOutlet private weak var durationLabel: UILabel!
   /// 예상 1인 비용을 표시한다.
@@ -132,9 +144,14 @@ final class RecommendationDetailViewController: UIViewController {
     self.activityLabel.isHidden = viewModel.title.isEmpty
       || viewModel.place.name == viewModel.title
     self.reasonCard.isHidden = viewModel.place.recommendation == nil
-    self.reasonTitleLabel.text = viewModel.reason.isEmpty ? "추천 활동" : "이렇게 추천했어요!"
-    self.reasonLabel.isHidden = viewModel.reason.isEmpty
-    self.reasonLabel.text = viewModel.reason
+    self.loadingView.isAccessibilityElement = true
+    self.loadingView.accessibilityLabel = "추천 상세 설명을 불러오는 중이에요."
+    self.loadingView.arrangedSubviews.forEach { $0.layer.cornerRadius = 6 }
+    self.reasonTitleLabel.accessibilityTraits.insert(.header)
+    viewModel.explanation?.onChange = { [weak self] state in
+      self?.renderExplanation(state)
+    }
+    self.renderExplanation(viewModel.explanation?.state ?? .basic)
     self.priceRow.isHidden = viewModel.place.recommendation != nil
     self.costLabel.text = viewModel.cost
     self.balanceLabel.text = viewModel.balance
@@ -162,6 +179,51 @@ final class RecommendationDetailViewController: UIViewController {
       category: viewModel.place.category,
       url: viewModel.place.details?.imageURL
     )
+  }
+
+  /// 짧은 이유를 유지하다가 상세 응답이 도착하면 교체한다.
+  ///
+  /// - Parameter state: 현재 추천에 연결된 설명 상태다.
+  private func renderExplanation(_ state: RecommendationDetailState) {
+    guard let model = self.viewModel else { return }
+    self.loadingView.isHidden = state != .loading
+    self.failureView.isHidden = state != .retryable
+    /// 동의 철회 또는 재시도 시 이전에 표시한 내용을 남기지 않는다.
+    let text: RecommendationDetailViewModel.ExplanationText?
+    if case .loaded(let detail) = state {
+      self.reasonTitleLabel.text = "지금 추천하는 이유"
+      self.reasonLabel.text = detail.reason
+      text = model.explanationText(for: detail)
+    } else {
+      self.reasonTitleLabel.text = model.reason.isEmpty ? "추천 활동" : "이렇게 추천했어요!"
+      self.reasonLabel.text = model.reason
+      text = nil
+    }
+    self.reasonLabel.isHidden = self.reasonLabel.text?.isEmpty != false
+    self.showSection(self.stepsLabel, text: text?.steps)
+    self.showSection(self.tasteLabel, text: text?.taste)
+    self.showSection(self.comparisonLabel, text: text?.comparison)
+    self.keywordsLabel.text = text?.keywords
+    self.keywordsLabel.isHidden = text?.keywords.isEmpty != false
+    if state == .expired { self.renderPlan(at: Date()) }
+  }
+
+  /// 본문이 없을 때 스토리보드에서 묶은 제목과 여백까지 접는다.
+  ///
+  /// - Parameters:
+  ///   - label: 제목과 같은 세로 스택에 배치한 본문이다.
+  ///   - text: 유효한 설명이며 없으면 nil이다.
+  private func showSection(_ label: UILabel, text: String?) {
+    label.text = text
+    label.lineBreakStrategy = [.hangulWordPriority, .pushOut]
+    guard let section = label.superview as? UIStackView else { return }
+    section.arrangedSubviews.first?.accessibilityTraits.insert(.header)
+    section.isHidden = text?.isEmpty != false
+  }
+
+  /// 기존 추천 목록을 유지하고 실패한 설명만 다시 요청한다.
+  @IBAction private func retryExplanation() {
+    self.viewModel?.explanation?.retry()
   }
 
   /// 예상 일정 요약을 눌러 이동 내역과 잔액을 펼치거나 접는다.
@@ -192,9 +254,18 @@ final class RecommendationDetailViewController: UIViewController {
   ///
   /// - Parameter date: 일정과 대안을 비교할 공통 기준 시각이다.
   private func refreshPlan(at date: Date) {
+    self.viewModel?.explanation?.refresh()
+    self.renderPlan(at: date)
+  }
+
+  /// 서버에서 만료된 활동은 기기의 예상 시간이 남아 있어도 결정할 수 없다.
+  ///
+  /// - Parameter date: 일정과 절약 대안을 확인할 시각이다.
+  private func renderPlan(at date: Date) {
     guard let model = self.viewModel else { return }
     /// 현재 출발해도 가능한 일정이며 검증에 실패하면 nil이다.
-    let schedule = model.context?.schedule(model.place, date)
+    let schedule = model.explanation?.state == .expired
+      ? nil : model.context?.schedule(model.place, date)
     self.durationLabel.text = model.duration(for: schedule)
     self.durationRow.isHidden = self.durationLabel.text == nil
     /// 같은 일정에서 계산한 시간 정보를 각 열에 표시한다.
@@ -260,7 +331,9 @@ final class RecommendationDetailViewController: UIViewController {
     }
     /// 결정 시각은 한 번만 읽어 저장 전까지 유지한다.
     let now = Date()
-    guard let model = self.viewModel, let coordinator = self.decisionCoordinator,
+    self.viewModel?.explanation?.refresh()
+    guard let model = self.viewModel, model.explanation?.state != .expired,
+      let coordinator = self.decisionCoordinator,
       let schedule = model.context?.schedule(model.place, now) else {
       self.refreshPlan(at: now)
       self.showRoutusMessage("시간이 부족해요. 더 짧은 활동을 찾아보세요.")

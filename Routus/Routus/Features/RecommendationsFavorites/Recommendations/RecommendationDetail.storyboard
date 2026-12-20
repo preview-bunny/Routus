@@ -393,6 +393,89 @@
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
                                                         <color key="textColor" name="RoutusSecondaryText"/>
                                                     </label>
+                                                    <stackView opaque="NO" hidden="YES" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="exp-loading">
+                                                        <subviews>
+                                                            <view translatesAutoresizingMaskIntoConstraints="NO" id="exp-bar-0">
+                                                                <color key="backgroundColor" systemColor="systemFillColor"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" constant="12" priority="999" id="exp-height-0"/>
+                                                                </constraints>
+                                                            </view>
+                                                            <view translatesAutoresizingMaskIntoConstraints="NO" id="exp-bar-1">
+                                                                <color key="backgroundColor" systemColor="systemFillColor"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" constant="12" priority="999" id="exp-height-1"/>
+                                                                </constraints>
+                                                            </view>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <stackView opaque="NO" hidden="YES" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="exp-failure">
+                                                        <subviews>
+                                                            <label opaque="NO" text="상세 설명을 불러오지 못했어요." numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-error" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                            </label>
+                                                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="exp-retry" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="44" id="exp-touch"/>
+                                                                </constraints>
+                                                                <buttonConfiguration key="configuration" style="plain" title="다시 시도">
+                                                                    <color key="baseForegroundColor" name="RoutusAccent"/>
+                                                                </buttonConfiguration>
+                                                                <connections>
+                                                                    <action selector="retryExplanation" destination="screen-vc" eventType="touchUpInside" id="exp-action"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <stackView opaque="NO" hidden="YES" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="exp-steps">
+                                                        <subviews>
+                                                            <label opaque="NO" text="시간별 활동 제안" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-steps-title" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                            </label>
+                                                            <label opaque="NO" text="설명" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-steps-body" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                            </label>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <stackView opaque="NO" hidden="YES" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="exp-taste">
+                                                        <subviews>
+                                                            <label opaque="NO" text="내 취향과 잘 맞는 이유" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-taste-title" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                            </label>
+                                                            <label opaque="NO" text="설명" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-taste-body" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                            </label>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <stackView opaque="NO" hidden="YES" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="exp-comparison">
+                                                        <subviews>
+                                                            <label opaque="NO" text="다른 후보와 비교" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-comparison-title" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                            </label>
+                                                            <label opaque="NO" text="설명" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-comparison-body" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                            </label>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <label opaque="NO" hidden="YES" text="#키워드" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="exp-keywords" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                        <color key="textColor" name="RoutusAccent"/>
+                                                    </label>
                                                     <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="visit-other" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                                                         <constraints>
                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="44" id="visit-other-height"/>
@@ -610,6 +693,12 @@
                         <outlet property="mapContainerView" destination="recommendation-map-container" id="rts-129-id"/>
                         <outlet property="photoView" destination="place-photo" id="rts-112-id"/>
                         <outlet property="placeLabel" destination="place-label" id="rts-116-id"/>
+                        <outlet property="loadingView" destination="exp-loading" id="exp-out-loading"/>
+                        <outlet property="failureView" destination="exp-failure" id="exp-out-failure"/>
+                        <outlet property="stepsLabel" destination="exp-steps-body" id="exp-out-steps-body"/>
+                        <outlet property="tasteLabel" destination="exp-taste-body" id="exp-out-taste-body"/>
+                        <outlet property="comparisonLabel" destination="exp-comparison-body" id="exp-out-comparison-body"/>
+                        <outlet property="keywordsLabel" destination="exp-keywords" id="exp-out-keywords"/>
                         <outlet property="reasonCard" destination="reason-card" id="rts-119-id"/>
                         <outlet property="reasonLabel" destination="reason-body" id="rts-121-id"/>
                         <outlet property="reasonTitleLabel" destination="reason-title" id="rts-120-id"/>
@@ -694,6 +783,9 @@
         </systemColor>
         <systemColor name="systemRedColor">
             <color red="1" green="0.21960784310000001" blue="0.23529411759999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemFillColor">
+            <color red="0.47" green="0.47" blue="0.50" alpha="0.2" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>
