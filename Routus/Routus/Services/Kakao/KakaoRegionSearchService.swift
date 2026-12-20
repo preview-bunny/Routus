@@ -1,5 +1,25 @@
 import Foundation
 
+/// 지하철역 검색에 필요한 카카오 장소 응답이다.
+private nonisolated struct KakaoStationSearchResponse: Decodable {
+  /// 지하철역과 기준 좌표 목록이다.
+  let documents: [Station]
+
+  /// 지역 선택에 사용하는 지하철역 한 곳이다.
+  struct Station: Decodable {
+    /// 카카오 장소 식별자다.
+    let id: String
+    /// 지하철역 이름이다.
+    let placeName: String
+    /// 지번 주소다.
+    let addressName: String?
+    /// 경도 문자열이다.
+    let x: String
+    /// 위도 문자열이다.
+    let y: String
+  }
+}
+
 /// 카카오 주소 검색 API의 응답 본문.
 nonisolated struct KakaoAddressSearchResponse: Decodable {
   /// 검색된 주소 목록.
@@ -89,7 +109,7 @@ nonisolated struct KakaoRegionSearchService: RegionSearchService {
   private func searchStations(_ query: String) async throws -> [SearchRegion] {
     /// 카카오 지하철역 검색 응답.
     let response = try await self.client.decode(
-      KakaoPlaceSearchResponse.self,
+      KakaoStationSearchResponse.self,
       path: "/v2/local/search/keyword.json",
       queryItems: [
         URLQueryItem(name: "query", value: query),

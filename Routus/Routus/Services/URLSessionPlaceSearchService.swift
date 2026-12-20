@@ -27,7 +27,7 @@ enum PlaceSearchError: Error {
   case placeDataUnavailable
   /// 신규 추천의 필수 정보나 시간 합계가 올바르지 않다.
   case invalidRecommendation
-  /// 앱 실행 환경에 추천 서버 주소가 설정되지 않았다.
+  /// 장소 검색 서버 주소 형식이 잘못되었다.
   case endpointUnavailable
   /// 서버가 시간 조건에 필요한 도보 시간을 확인하지 못했다.
   case walkingRouteUnavailable
@@ -35,20 +35,47 @@ enum PlaceSearchError: Error {
   case httpStatus(Int)
 }
 
+/// 앱이 사용하는 API Gateway의 공통 주소다.
+enum RoutusAPI {
+  /// 배포 환경이 바뀌면 이 주소에서 검색과 상세 요청의 기준을 함께 변경한다.
+  static let baseURL = URL(string: "https://7hdugz4nfe.execute-api.ap-southeast-2.amazonaws.com")
+}
+
+/// 일반·주변·조건 검색을 같은 서버에 전송한다.
 struct URLSessionPlaceSearchService {
-  private let endpoint: URL
+  /// 잘못된 주소는 저장하지 않고 검색 시 설정 오류를 전달한다.
+  private let endpoint: URL?
+  /// 장소 검색과 추천 상세가 공유하는 전송 세션이다.
   private let session: URLSession
 
-  init(endpoint: URL, session: URLSession = .shared) {
-    self.endpoint = endpoint
+  /// 앱 공통 주소 또는 검사에서 주입한 주소로 검색 서비스를 만든다.
+  ///
+  /// - Parameters:
+  ///   - endpoint: 배포 경로를 포함한 HTTPS 검색 주소다.
+  ///   - session: 실제 통신 또는 모의 응답을 제공하는 세션이다.
+  init(
+    endpoint: URL? = RoutusAPI.baseURL?.appendingPathComponent("places/search"),
+    session: URLSession = .shared
+  ) {
     self.session = session
+    guard let endpoint, endpoint.scheme?.lowercased() == "https",
+      let host = endpoint.host, !host.isEmpty,
+      endpoint.user == nil, endpoint.password == nil,
+      endpoint.query == nil, endpoint.fragment == nil,
+      endpoint.pathComponents.suffix(2) == ["places", "search"] else {
+      self.endpoint = nil
+      return
+    }
+    self.endpoint = endpoint
   }
 }
 
+/// 앱의 장소 검색과 추천 상세 요청을 처리한다.
 extension URLSessionPlaceSearchService: PlaceSearchService {
   /// 검색과 같은 서버 경로와 세션을 사용해 상세 서비스를 구성한다.
   var recommendationDetailService: (any RecommendationDetailService)? {
-    URLSessionRecommendationDetailService(searchEndpoint: self.endpoint, session: self.session)
+    guard let endpoint = self.endpoint else { return nil }
+    return URLSessionRecommendationDetailService(searchEndpoint: endpoint, session: self.session)
   }
 
   /// 검색 조건을 전송하고 서버 순서대로 결과를 읽는다.
@@ -57,11 +84,13 @@ extension URLSessionPlaceSearchService: PlaceSearchService {
   /// - Returns: 장소 목록과 추천·도보 상태.
   /// - Throws: 전송, HTTP 응답 또는 본문 검증에 실패하면 발생한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
+    guard let endpoint = self.endpoint else { throw PlaceSearchError.endpointUnavailable }
+
     /// 요청 시각은 시간대가 있는 ISO 8601 문자열로 전송한다.
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
     /// 세 검색 모드에서 공유하는 HTTP 요청이다.
-    var urlRequest = URLRequest(url: self.endpoint)
+    var urlRequest = URLRequest(url: endpoint)
     urlRequest.httpMethod = "POST"
     urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
     /// 신규 조건 요청 여부를 응답 검증에도 사용한다.
