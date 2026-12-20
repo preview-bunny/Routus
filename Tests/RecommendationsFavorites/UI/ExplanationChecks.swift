@@ -1,0 +1,265 @@
+import UIKit
+
+/// 첫 응답 실패 후 재시도와 동의 철회에 맞는 모의 응답을 제공한다.
+@MainActor
+private final class ExampleService: RecommendationDetailService {
+  /// 화면에서 처음 선택한 공통 예시다.
+  let example: SampleRecommendationDetailService
+  /// 재진입 시 추가 요청이 없는지 확인할 횟수다.
+  private(set) var count = 0
+
+  /// 공통 응답을 준비한다.
+  ///
+  /// - Parameter id: 공통 사례 이름이다.
+  /// - Throws: 파일이나 사례가 없으면 실패한다.
+  init(_ id: String) throws {
+    self.example = try SampleRecommendationDetailService(caseID: id)
+  }
+
+  /// 동의 여부를 확인하고 공통 응답을 재생한다.
+  ///
+  /// - Parameter request: 상세 화면이 보낸 요청이다.
+  /// - Returns: 해당 사례의 설명이다.
+  /// - Throws: 사례에 지정된 HTTP 오류를 전달한다.
+  func detail(_ request: RecommendationDetailRequest) async throws -> RecommendationDetail {
+    self.count += 1
+    guard request.placeID == self.example.request.placeID,
+      request.activityID == self.example.request.activityID else {
+      throw RecommendationDetailError.invalidRequest
+    }
+    if request.allowPersonalization != true {
+      /// 미동의 사례는 동의 필드를 생략한다.
+      let sample = try SampleRecommendationDetailService(caseID: "noPersonalization")
+      return try await sample.detail(sample.request)
+    }
+    if self.count > 1 {
+      /// 일시 실패 후 정상 응답을 돌려준다.
+      let sample = try SampleRecommendationDetailService(caseID: "normal")
+      return try await sample.detail(sample.request)
+    }
+    return try await self.example.detail(request)
+  }
+}
+
+/// 실제 화면에 공통 응답과 기기 내 임시 저장소를 연결한다.
+extension IntegrationChecks {
+  /// 공통 상세 사례를 하나씩 검증한다.
+  ///
+  /// - Throws: 응답 또는 스토리보드 연결 오류를 전달한다.
+  func run() async throws {
+    /// 시뮬레이터 전용 저장소다.
+    let store = try CoreDataFavoritesStore()
+    for id in [
+      "normal", "noPersonalization", "noComparison", "twoComparisons", "noWeather",
+      "fallback", "unavailable", "expired", "comparisonRemoved", "invalid"
+    ] {
+      try await self.check(id, store: store)
+    }
+  }
+
+  /// 테스트용 검색 한 건을 열고 로딩과 최종 표시 상태를 확인한다.
+  ///
+  /// - Parameters:
+  ///   - id: 공통 사례 이름이다.
+  ///   - store: 기기 내 테스트 저장소다.
+  /// - Throws: 데이터가 없거나 화면 전환이 지연되면 실패한다.
+  private func check(_ id: String, store: CoreDataFavoritesStore) async throws {
+    /// 재시도를 제어하는 상세 서비스다.
+    let service = try ExampleService(id)
+    /// 상세와 짝을 이루는 실제 목록 예시다.
+    let search = try SamplePlaceSearchService(caseID: service.example.searchCaseID)
+    /// 설명 가능한 활동과 검색 요약을 연결한다.
+    var response = try await search.search(
+      .conditions(center: SamplePlaceSearchService.center, keyword: nil, filters: .init())
+    )
+    /// 공통 사례에 기록된 선택이다.
+    let request = service.example.request
+    response.detailContext = request.detailContext
+    guard let place = response.places.first(where: { $0.id == request.placeID }),
+      let now = search.clock,
+      let session = RecommendationDetailSession(
+        service: service,
+        response: response,
+        deadline: now.addingTimeInterval(3600),
+        allowPersonalization: request.allowPersonalization == true,
+        now: { now }
+      ) else { throw CocoaError(.fileReadCorruptFile) }
+    session.update(
+      hiddenPlaceIDs: Set(request.hiddenPlaceIDs),
+      allowPersonalization: request.allowPersonalization == true
+    )
+    /// 테스트 화면에 연결할 실제 상세 상태다.
+    let binding = RecommendationDetailBinding(session: session, place: place)
+    /// 실제 화면의 조건과 같은 입력을 사용한다.
+    let context = RecommendationDetailViewModel.Context(
+      candidates: response.places, budget: nil, hoursVerified: true, explanation: binding
+    ) { _, _ in
+      ActivityExecution.Schedule(
+        origin: place.coordinate, isEstimated: false, departureAt: now,
+        walkingSeconds: 300, activitySeconds: 1200, earliestArrivalAt: nil,
+        latestArrivalAt: now.addingTimeInterval(600), endAt: now.addingTimeInterval(1500),
+        deadline: now.addingTimeInterval(3600)
+      )
+    }
+    /// 실제 앱과 같은 스토리보드 화면이다.
+    let screen = UIStoryboard(name: "RecommendationDetail", bundle: nil)
+      .instantiateViewController(withIdentifier: "RecommendationDetail")
+      as! RecommendationDetailViewController
+    screen.viewModel = .init(place: place, store: store, context: context)
+    screen.makeMapDisplay = { DetailMap() }
+    screen.onPreviewWalkingRoute = { _ in }
+    screen.decisionCoordinator = ActivityDecisionCoordinator { _, _, _ in
+      throw CocoaError(.userCancelled)
+    }
+    if id == "twoComparisons" { screen.overrideUserInterfaceStyle = .dark }
+    self.navigation.pushViewController(screen, animated: false)
+    defer {
+      binding.deactivate()
+      self.navigation.popViewController(animated: false)
+    }
+    try await self.wait { screen.viewIfLoaded?.window != nil }
+    binding.activate()
+    /// 설명만 기다리는 화면과 결정 버튼을 구분한다.
+    let loading = screen.value(forKey: "loadingView") as! UIView
+    /// 만료 시 차단할 실제 버튼이다.
+    let decision = screen.value(forKey: "decisionButton") as! UIButton
+    self.record(!loading.isHidden && decision.isEnabled, "\(id) 로딩 중 결정 가능")
+    try await self.wait { binding.state != .loading }
+    /// 상세 응답이 없을 때 짧은 설명을 유지한다.
+    let reason = screen.value(forKey: "reasonLabel") as! UILabel
+    /// 재시도 영역이다.
+    let failure = screen.value(forKey: "failureView") as! UIStackView
+    self.record(loading.isHidden && (failure.isHidden == (id != "unavailable")), "\(id) 상태")
+    if id == "invalid" || id == "unavailable" {
+      self.record(reason.text == place.recommendation?.reason, "\(id) 짧은 설명 유지")
+    }
+    if id == "invalid" {
+      self.record(binding.state == .basic && decision.isEnabled, "잘못된 요청은 기본 화면")
+      return
+    }
+    if id == "expired" {
+      binding.refresh()
+      self.record(binding.state == .expired && !decision.isEnabled, "만료 후 결정 제한")
+      return
+    }
+    if id == "unavailable" {
+      self.record(decision.isEnabled && binding.state == .retryable, "실패 중 결정 가능")
+      (failure.arrangedSubviews.last as? UIButton)?.sendActions(for: .touchUpInside)
+      try await self.wait { binding.state != .loading }
+      self.record(service.count == 2 && failure.isHidden, "설명 재시도")
+    }
+    guard case .loaded(let detail) = binding.state else {
+      self.record(false, "\(id) 상세 응답 누락")
+      return
+    }
+    /// 영역과 제목의 숨김을 함께 확인한다.
+    let taste = screen.value(forKey: "tasteLabel") as! UILabel
+    /// 표시된 비교 후보 이름과 설명이다.
+    let comparison = screen.value(forKey: "comparisonStack") as! UIStackView
+    /// 서버에서 받은 순서와 시간을 확인한다.
+    let steps = screen.value(forKey: "stepsStack") as! UIStackView
+    /// 핵심 단어 목록이다.
+    let keywords = screen.value(forKey: "keywordsStack") as! UIStackView
+    screen.view.layoutIfNeeded()
+    /// 순서가 바뀌거나 활동 시간이 본문에 섞이면 실패한다.
+    let rows = steps.arrangedSubviews.compactMap { $0 as? UIStackView }
+    /// 비교 후보별 이름과 설명을 화면 순서로 확인한다.
+    let content = self.labels(in: comparison).joined(separator: " ")
+    self.record(
+      rows.count == detail.steps.count && zip(rows, detail.steps).allSatisfy { row, step in
+        self.labels(in: row) == ["\(step.minutes)분", step.text]
+      },
+      "\(id) 타임라인 순서와 소요 시간"
+    )
+    self.record(
+      reason.text == detail.reason && taste.superview?.isHidden == (detail.personalization == nil)
+        && comparison.superview?.isHidden == detail.comparisons.isEmpty
+        && self.labels(in: keywords) == detail.keywords.map { "#" + $0 },
+      "\(id) 설명·취향·비교·키워드"
+    )
+    for item in detail.comparisons {
+      /// 목록에 있는 비교 후보의 실제 장소명이다.
+      let name = response.places.first { $0.id == item.placeID }?.name ?? "누락"
+      self.record(
+        [name, item.advantage, item.tradeoff].allSatisfy { content.contains($0) },
+        "\(id) 비교 대상과 장단점"
+      )
+    }
+    if id == "normal" || id == "twoComparisons" {
+      try self.capture(screen, id: id)
+      if id == "normal" {
+        screen.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+        /// 긴 태그와 다수의 태그가 함께 있을 때도 줄을 바꾼다.
+        let long = RecommendationDetail(
+          placeID: detail.placeID,
+          activityID: detail.activityID,
+          reason: detail.reason,
+          steps: detail.steps,
+          personalization: detail.personalization,
+          comparisons: detail.comparisons,
+          keywords: ["긴키워드와여러줄표시확인", "산책", "무료", "휴식", "실내", "전시"]
+        )
+        try await Task.sleep(for: .milliseconds(100))
+        binding.onChange?(.loaded(long))
+        try await Task.sleep(for: .milliseconds(100))
+        try self.capture(screen, id: "large")
+        /// 짧은 단어가 한 글자씩 세로로 꺾이지 않는지 검사한다.
+        let pills = keywords.arrangedSubviews.compactMap { $0 as? UIStackView }
+          .flatMap { $0.arrangedSubviews }
+        self.record(
+          keywords.bounds.height > 100 && pills.count == long.keywords.count
+            && pills.dropFirst().allSatisfy { pill in
+              guard let label = pill.subviews.first as? UILabel else { return false }
+              return label.bounds.height <= label.font.lineHeight + 2
+            },
+          "큰 글자 긴 키워드 줄바꿈과 짧은 태그 한 줄 표시"
+        )
+      }
+      binding.deactivate()
+      binding.activate()
+      self.record(service.count == 1 && reason.text == detail.reason, "재진입 캐시")
+      session.update(
+        hiddenPlaceIDs: Set(detail.comparisons.map(\.placeID)),
+        allowPersonalization: true
+      )
+      self.record(comparison.superview?.isHidden == true, "숨긴 비교 접기")
+      session.update(hiddenPlaceIDs: [], allowPersonalization: false)
+      try await self.wait { binding.state != .loading }
+      self.record(taste.superview?.isHidden == true && reason.text == detail.reason, "동의 철회")
+    }
+  }
+
+  /// 스택의 본문과 태그를 읽는 순서로 수집한다.
+  ///
+  /// - Parameter view: 각 영역을 구성하는 뷰다.
+  /// - Returns: 실제 레이블에 표시하는 문구다.
+  private func labels(in view: UIView) -> [String] {
+    if let label = view as? UILabel { return [label.text ?? ""] }
+    return view.subviews.flatMap { self.labels(in: $0) }
+  }
+
+  /// 시뮬레이터에서 설명 끝까지 스크롤할 수 있는지 검증하고 화면을 기록한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 표시 중인 추천 상세다.
+  ///   - id: 화면 파일명에 사용할 사례 이름이다.
+  /// - Throws: 파일 저장에 실패하면 오류를 전달한다.
+  private func capture(_ screen: UIViewController, id: String) throws {
+    screen.view.layoutIfNeeded()
+    guard let scroll = screen.view.subviews.compactMap({ $0 as? UIScrollView }).first else {
+      throw CocoaError(.fileReadUnknown)
+    }
+    self.record(scroll.contentSize.height > scroll.bounds.height, "\(id) 세로 스크롤")
+    /// 상세 설명이 보이는 위치로 이동한다.
+    let reason = screen.value(forKey: "noticeLabel") as! UIView
+    scroll.contentOffset.y = max(0, reason.convert(reason.bounds, to: scroll).minY - 145)
+    if id == "large" {
+      scroll.contentOffset.y = scroll.contentSize.height - scroll.bounds.height
+    }
+    /// 이미지 검사에 사용할 화면이다.
+    let image = UIGraphicsImageRenderer(bounds: screen.view.bounds).image { _ in
+      screen.view.drawHierarchy(in: screen.view.bounds, afterScreenUpdates: true)
+    }
+    try image.pngData()?.write(to: URL.documentsDirectory.appending(path: id + ".png"))
+  }
+}

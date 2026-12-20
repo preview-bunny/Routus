@@ -172,3 +172,42 @@ extension Recommendation {
     return "1인 \(cost.formatted())원"
   }
 }
+
+/// 검색 결과에 남아 있는 후보의 이름만 사용해 설명을 구성한다.
+extension RecommendationDetailViewModel {
+  /// 서버가 검증한 단계 순서와 분 단위 시간을 유지하는 표시 문구다.
+  struct ExplanationText {
+    /// 활동 순서와 각 단계별 소요 시간이다.
+    let steps: [RecommendationDetail.Step]
+    /// 동의와 응답 검증을 거친 취향 설명이다.
+    let taste: String
+    /// 현재 선택한 장소의 장단점을 후보별로 구분한 문구다.
+    let comparisons: [(name: String, item: RecommendationDetail.Comparison)]
+    /// 줄바꿈할 수 있도록 띄어 쓴 핵심 단어다.
+    let keywords: [String]
+  }
+
+  /// 시간이나 추천 순위를 변경하지 않고 상세 설명을 화면용으로 변환한다.
+  ///
+  /// - Parameter detail: 세션에서 숨김과 만료를 반영한 상세 응답이다.
+  /// - Returns: 화면에 표시할 순서와 후보 이름을 담은 설명이다.
+  func explanationText(for detail: RecommendationDetail) -> ExplanationText {
+    /// 이름이 확인되는 비교만 서버 순서대로 최대 두 곳까지 표시한다.
+    let comparisons = detail.comparisons.compactMap { item
+      -> (String, RecommendationDetail.Comparison)? in
+      guard let candidate = self.context?.candidates.first(where: { $0.id == item.placeID }),
+        candidate.id != self.place.id else { return nil }
+      /// 화면에 표시할 비교 대상의 이름이다.
+      let name = candidate.name.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !name.isEmpty else { return nil }
+      return (name, item)
+    }
+    return ExplanationText(
+      steps: detail.steps,
+      taste: detail.personalization?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+      comparisons: Array(comparisons.prefix(2)),
+      keywords: detail.keywords.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }.map { "#\($0)" }
+    )
+  }
+}

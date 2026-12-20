@@ -77,6 +77,24 @@ final class RecommendationDetailViewController: UIViewController {
   @IBOutlet private weak var reasonTitleLabel: UILabel!
   /// 추천 활동을 제안한 이유를 표시한다.
   @IBOutlet private weak var reasonLabel: UILabel!
+  /// 설명을 기다리는 동안에만 자리 표시선을 보여 준다.
+  @IBOutlet private weak var loadingView: UIStackView!
+  /// 일시 실패 문구와 재시도 버튼을 함께 관리한다.
+  @IBOutlet private weak var failureView: UIStackView!
+  /// 설명 전체가 없는 경우 구분선과 여백도 함께 접는다.
+  @IBOutlet private weak var sectionsStack: UIStackView!
+  /// 태그 줄바꿈을 마지막으로 계산한 너비다.
+  private var tagWidth: CGFloat = 0
+  /// 화면 폭이 달라져도 원래 순서대로 다시 배치할 키워드다.
+  private var tags: [String] = []
+  /// 현장 활동 단계와 소요 시간을 표시한다.
+  @IBOutlet private weak var stepsStack: UIStackView!
+  /// 동의한 취향과의 연결을 표시한다.
+  @IBOutlet private weak var tasteLabel: UILabel!
+  /// 선택한 활동의 장단점을 표시한다.
+  @IBOutlet private weak var comparisonStack: UIStackView!
+  /// 여러 줄로 표시할 수 있는 핵심 단어다.
+  @IBOutlet private weak var keywordsStack: UIStackView!
   /// 예상 소요 시간을 표시한다.
   @IBOutlet private weak var durationLabel: UILabel!
   /// 예상 1인 비용을 표시한다.
@@ -132,9 +150,14 @@ final class RecommendationDetailViewController: UIViewController {
     self.activityLabel.isHidden = viewModel.title.isEmpty
       || viewModel.place.name == viewModel.title
     self.reasonCard.isHidden = viewModel.place.recommendation == nil
-    self.reasonTitleLabel.text = viewModel.reason.isEmpty ? "추천 활동" : "이렇게 추천했어요!"
-    self.reasonLabel.isHidden = viewModel.reason.isEmpty
-    self.reasonLabel.text = viewModel.reason
+    self.loadingView.isAccessibilityElement = true
+    self.loadingView.accessibilityLabel = "추천 상세 설명을 불러오는 중이에요."
+    self.loadingView.arrangedSubviews.forEach { $0.layer.cornerRadius = 6 }
+    self.reasonTitleLabel.accessibilityTraits.insert(.header)
+    viewModel.explanation?.onChange = { [weak self] state in
+      self?.renderExplanation(state)
+    }
+    self.renderExplanation(viewModel.explanation?.state ?? .basic)
     self.priceRow.isHidden = viewModel.place.recommendation != nil
     self.costLabel.text = viewModel.cost
     self.balanceLabel.text = viewModel.balance
@@ -162,6 +185,43 @@ final class RecommendationDetailViewController: UIViewController {
       category: viewModel.place.category,
       url: viewModel.place.details?.imageURL
     )
+  }
+
+  /// 짧은 이유를 유지하다가 상세 응답이 도착하면 교체한다.
+  ///
+  /// - Parameter state: 현재 추천에 연결된 설명 상태다.
+  private func renderExplanation(_ state: RecommendationDetailState) {
+    guard let model = self.viewModel else { return }
+    self.loadingView.isHidden = state != .loading
+    self.failureView.isHidden = state != .retryable
+    /// 동의 철회 또는 재시도 시 이전에 표시한 내용을 남기지 않는다.
+    let text: RecommendationDetailViewModel.ExplanationText?
+    if case .loaded(let detail) = state {
+      self.reasonTitleLabel.text = "지금 추천하는 이유"
+      self.reasonLabel.text = detail.reason
+      text = model.explanationText(for: detail)
+    } else {
+      self.reasonTitleLabel.text = model.reason.isEmpty ? "추천 활동" : "이렇게 추천했어요!"
+      self.reasonLabel.text = model.reason
+      text = nil
+    }
+    self.reasonLabel.isHidden = self.reasonLabel.text?.isEmpty != false
+    self.populateSections(text)
+    if state == .expired {
+      self.stopDecision()
+      self.renderPlan(at: Date())
+    }
+  }
+
+  /// 화면 회전과 분할 화면에 맞춰 키워드의 줄을 다시 나눈다.
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    self.layoutTags()
+  }
+
+  /// 기존 추천 목록을 유지하고 실패한 설명만 다시 요청한다.
+  @IBAction private func retryExplanation() {
+    self.viewModel?.explanation?.retry()
   }
 
   /// 예상 일정 요약을 눌러 이동 내역과 잔액을 펼치거나 접는다.
@@ -215,9 +275,18 @@ final class RecommendationDetailViewController: UIViewController {
   ///
   /// - Parameter date: 일정과 대안을 비교할 공통 기준 시각이다.
   private func refreshPlan(at date: Date) {
+    self.viewModel?.explanation?.refresh()
+    self.renderPlan(at: date)
+  }
+
+  /// 서버에서 만료된 활동은 기기의 예상 시간이 남아 있어도 결정할 수 없다.
+  ///
+  /// - Parameter date: 일정과 절약 대안을 확인할 시각이다.
+  private func renderPlan(at date: Date) {
     guard let model = self.viewModel else { return }
     /// 현재 출발해도 가능한 일정이며 검증에 실패하면 nil이다.
-    let schedule = model.context?.schedule(model.place, date)
+    let schedule = model.explanation?.state == .expired
+      ? nil : model.context?.schedule(model.place, date)
     self.durationLabel.text = model.duration(for: schedule)
     self.durationRow.isHidden = self.durationLabel.text == nil
     /// 같은 일정에서 계산한 시간 정보를 각 열에 표시한다.
@@ -232,14 +301,14 @@ final class RecommendationDetailViewController: UIViewController {
       self.scheduleButton.configuration?.titleLineBreakMode = .byWordWrapping
     }
     self.updateScheduleVisibility()
-    self.decisionButton.isEnabled = schedule != nil
+    self.decisionButton.isEnabled = schedule != nil && self.decisionTask == nil
     /// 확인되지 않은 정보와 미리보기 전용 예시를 구분한다.
     var notes = [String]()
     if schedule != nil {
       /// 위치를 추정한 경우에만 기준 지역을 함께 안내한다.
       let basis = model.context?.previewNote
         ?? (schedule?.isEstimated == true ? "선택 지역 기준" : nil)
-      notes.append([basis, "복귀·대기 시간 제외"].compactMap { $0 }.joined(separator: " · "))
+      notes.append([basis, "복귀·대기 시간은 포함되지 않아요."].compactMap { $0 }.joined(separator: " · "))
     } else if model.context != nil {
       notes.append("현재 가능한 일정이 없어요. 더 짧은 활동을 찾아보세요.")
     }
@@ -247,7 +316,7 @@ final class RecommendationDetailViewController: UIViewController {
       notes.append("방문 전 영업시간을 확인해 주세요.")
     }
     self.noticeLabel.text = notes.joined(separator: "\n")
-    self.noticeLabel.isHidden = notes.isEmpty
+    self.noticeLabel.superview?.isHidden = notes.isEmpty
     /// 전체 후보에서 더 저렴한 장소가 있을 때만 이동 버튼을 표시한다.
     let other = model.alternative(at: date)
     self.displayedAlternativeID = other?.place.id
@@ -288,7 +357,9 @@ final class RecommendationDetailViewController: UIViewController {
     guard self.decisionTask == nil, let model = self.viewModel else { return }
     /// 결정 후 경로 응답을 기다린 시간은 저장 직전에 별도로 검증한다.
     let now = Date()
-    guard let schedule = model.context?.schedule(model.place, now) else {
+    model.explanation?.refresh()
+    guard model.explanation?.state != .expired,
+      let schedule = model.context?.schedule(model.place, now) else {
       self.refreshPlan(at: now)
       self.showRoutusMessage("시간이 부족해요. 더 짧은 활동을 찾아보세요.")
       return
@@ -326,12 +397,12 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
-  /// 화면을 떠나거나 확인이 끝나면 결정 버튼을 복원한다.
+  /// 경로 확인을 중단하고 만료되지 않은 경우에만 결정 버튼을 복원한다.
   private func stopDecision() {
     self.decisionTask?.cancel()
     self.decisionTask = nil
     self.decisionButton.configuration?.showsActivityIndicator = false
-    self.decisionButton.isEnabled = true
+    self.decisionButton.isEnabled = self.viewModel?.explanation?.state != .expired
   }
 
   /// 실제 위치나 경로가 없을 때만 검색 기준점 사용을 제안한다.
@@ -381,12 +452,14 @@ final class RecommendationDetailViewController: UIViewController {
     self.openReminder(.init(origin: plan.origin, estimated: plan.isEstimated, timing: timing))
   }
 
-  /// 검증한 일정으로 설정 화면을 한 번만 연다.
+  /// 경로 조회나 예상 시간 선택 중 만료된 활동은 제외하고 설정 화면을 한 번만 연다.
   ///
   /// - Parameter schedule: 저장 직전까지 유지할 일정이다.
   private func openReminder(_ schedule: ActivityExecution.Schedule) {
     guard let model = self.viewModel, let coordinator = self.decisionCoordinator,
       self.presentedViewController == nil else { return }
+    model.explanation?.refresh()
+    guard model.explanation?.state != .expired else { return }
     do {
       try coordinator.start(place: model.place, at: schedule.departureAt, schedule: schedule)
       self.performSegue(withIdentifier: "SetActivityReminder", sender: self)
@@ -555,6 +628,15 @@ final class RecommendationDetailViewController: UIViewController {
   /// 카드와 미니맵 및 버튼의 모양을 설정한다.
   private func configureAppearance() {
     self.reasonCard.layer.cornerRadius = 12
+    self.tasteLabel.superview?.layer.cornerRadius = 14
+    self.tasteLabel.lineBreakStrategy = .hangulWordPriority
+    self.reasonLabel.lineBreakStrategy = .hangulWordPriority
+    self.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
+      (screen: RecommendationDetailViewController, _: UITraitCollection) in
+      guard let model = screen.viewModel, case .loaded(let detail) = model.explanation?.state
+      else { return }
+      screen.populateSections(model.explanationText(for: detail))
+    }
     self.categoryPill.layer.cornerRadius = 9
 
     self.backButton.accessibilityLabel = "뒤로"
@@ -769,5 +851,177 @@ extension RecommendationDetailViewController: WalkingOriginPresenting {
   /// 현재 위치 확인 중 진행 표시를 붙일 버튼이다.
   var originButton: UIButton {
     return self.walkingButton
+  }
+}
+
+/// 스토리보드에 배치한 설명 영역에 응답 개수만큼 행을 채운다.
+private extension RecommendationDetailViewController {
+  /// 동의나 후보 상태가 바뀌면 이전 내용을 제거하고 남은 영역만 표시한다.
+  ///
+  /// - Parameter text: 현재 선택에서 검증된 설명이다.
+  func populateSections(_ text: RecommendationDetailViewModel.ExplanationText?) {
+    self.sectionsStack.isHidden = text == nil
+    self.stepsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    self.comparisonStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    self.stepsStack.superview?.isHidden = text?.steps.isEmpty != false
+    self.comparisonStack.superview?.isHidden = text?.comparisons.isEmpty != false
+    self.tasteLabel.text = text?.taste
+    self.tasteLabel.superview?.isHidden = text?.taste.isEmpty != false
+    self.tags = text?.keywords ?? []
+    self.keywordsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    self.keywordsStack.isHidden = self.tags.isEmpty
+    self.tagWidth = 0
+    guard let text else { return }
+    self.layoutTags()
+    for (index, step) in text.steps.enumerated() {
+      self.addStep(step, last: index == text.steps.count - 1)
+    }
+    for (index, comparison) in text.comparisons.enumerated() {
+      if index > 0 {
+        /// 두 비교 장소의 장단점을 구별하는 선이다.
+        let line = UIView()
+        line.backgroundColor = .separator
+        line.heightAnchor.constraint(equalToConstant: 0.5).isActive = true
+        self.comparisonStack.addArrangedSubview(line)
+      }
+      self.comparisonStack.addArrangedSubview(
+        self.bodyLabel(comparison.name + " 대비", bold: true)
+      )
+      self.addPoint(comparison.item.advantage, positive: true)
+      self.addPoint(comparison.item.tradeoff, positive: false)
+    }
+  }
+
+  /// 앱 글꼴과 글자 크기 설정을 반영한 여러 줄 본문을 만든다.
+  ///
+  /// - Parameters:
+  ///   - text: 본문에 표시할 내용이다.
+  ///   - bold: 시간과 비교 장소명을 강조할 때 사용한다.
+  /// - Returns: 너비에 맞게 줄을 바꾸는 레이블이다.
+  func bodyLabel(_ text: String, bold: Bool = false) -> UILabel {
+    /// 스토리보드의 본문과 동일한 스타일이다.
+    let label = UILabel()
+    // 글자 크기 변경 시 행을 다시 만들어 측정과 표시 글꼴을 일치시킨다.
+    label.font = AppFont.preferred(
+      bold ? .headline : .subheadline,
+      compatibleWith: self.traitCollection
+    )
+    label.textColor = UIColor(named: "RoutusText")
+    label.numberOfLines = 0
+    label.lineBreakStrategy = .hangulWordPriority
+    label.text = text
+    return label
+  }
+
+  /// 첫 줄의 점을 다음 단계까지 연결하고 큰 글자에서는 시간을 위로 옮긴다.
+  ///
+  /// - Parameters:
+  ///   - step: 현장 활동 한 단계와 분 단위 시간이다.
+  ///   - last: 마지막 단계이면 연결선을 생략한다.
+  func addStep(_ step: RecommendationDetail.Step, last: Bool) {
+    /// 선택한 단계의 소요 시간이다.
+    let time = self.bodyLabel("\(step.minutes)분", bold: true)
+    time.textColor = UIColor(named: "RoutusTint")
+    time.setContentCompressionResistancePriority(.required, for: .horizontal)
+    /// 글자 크기에 맞게 시간과 내용을 배치한다.
+    let row = UIStackView(arrangedSubviews: [time, self.bodyLabel(step.text)])
+    row.isLayoutMarginsRelativeArrangement = true
+    row.directionalLayoutMargins = .init(top: 0, leading: 22, bottom: 0, trailing: 0)
+    if self.traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
+      row.axis = .vertical
+      row.spacing = 4
+    } else {
+      row.alignment = .firstBaseline
+      row.spacing = 10
+      /// 세 자리 분까지 같은 열 너비를 사용한다.
+      let width = ceil(("180분" as NSString).size(withAttributes: [.font: time.font!]).width)
+      time.widthAnchor.constraint(equalToConstant: width).isActive = true
+    }
+    self.stepsStack.addArrangedSubview(row)
+    /// 시간의 첫 줄에 맞춘 시작점이다.
+    let dot = UIView()
+    dot.backgroundColor = time.textColor
+    dot.layer.cornerRadius = 4
+    dot.translatesAutoresizingMaskIntoConstraints = false
+    row.addSubview(dot)
+    NSLayoutConstraint.activate([
+      dot.widthAnchor.constraint(equalToConstant: 8),
+      dot.heightAnchor.constraint(equalToConstant: 8),
+      dot.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 5),
+      dot.centerYAnchor.constraint(equalTo: time.centerYAnchor)
+    ])
+    guard !last else { return }
+    /// 여러 줄 본문에서도 다음 단계의 점 바로 앞까지 이어지는 선이다.
+    let line = UIView()
+    line.backgroundColor = time.textColor.withAlphaComponent(0.32)
+    line.translatesAutoresizingMaskIntoConstraints = false
+    row.addSubview(line)
+    NSLayoutConstraint.activate([
+      line.widthAnchor.constraint(equalToConstant: 1),
+      line.centerXAnchor.constraint(equalTo: dot.centerXAnchor),
+      line.topAnchor.constraint(equalTo: dot.bottomAnchor, constant: 3),
+      line.bottomAnchor.constraint(
+        equalTo: row.bottomAnchor,
+        constant: self.stepsStack.spacing + time.font.lineHeight / 2 - 7
+      )
+    ])
+  }
+
+  /// 선택한 장소의 장단점을 기호와 음성 안내로 구분한다.
+  ///
+  /// - Parameters:
+  ///   - text: 비교 항목 한 줄의 내용이다.
+  ///   - positive: 선택한 장소의 장점이면 참이다.
+  func addPoint(_ text: String, positive: Bool) {
+    /// 색상 없이도 비교 방향을 구별하는 기호다.
+    let icon = UIImageView(image: UIImage(systemName: positive ? "plus.circle" : "minus.circle"))
+    icon.tintColor = UIColor(named: positive ? "RoutusTint" : "RoutusSecondaryText")
+    icon.setContentCompressionResistancePriority(.required, for: .horizontal)
+    icon.setContentHuggingPriority(.required, for: .horizontal)
+    /// 음성 안내에서는 기호 대신 장단점을 읽는다.
+    let row = UIStackView(arrangedSubviews: [icon, self.bodyLabel(text)])
+    row.alignment = .top
+    row.spacing = 8
+    row.isAccessibilityElement = true
+    row.accessibilityLabel = (positive ? "장점, " : "아쉬운 점, ") + text
+    self.comparisonStack.addArrangedSubview(row)
+  }
+
+  /// 한 줄에 들어가는 태그를 묶고 화면보다 긴 태그는 내부에서 줄을 바꾼다.
+  func layoutTags() {
+    /// 현재 여백을 제외한 키워드 영역의 너비다.
+    let width = self.keywordsStack.bounds.width
+    guard !self.tags.isEmpty, width > 0, self.tagWidth != width else { return }
+    self.tagWidth = width
+    self.keywordsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    /// 현재 행의 태그와 여백이 차지하는 너비다.
+    var used: CGFloat = 0
+    /// 왼쪽부터 차례로 채워지는 태그 행이다.
+    var row = UIStackView()
+    /// 뷰에 삽입하기 전에도 화면의 글자 크기 설정으로 너비를 측정한다.
+    let font = AppFont.preferred(.subheadline, compatibleWith: self.traitCollection)
+    for tag in self.tags {
+      /// 키워드는 누르는 버튼이 아닌 읽기 전용 본문이다.
+      let label = self.bodyLabel(tag)
+      label.textColor = UIColor(named: "RoutusTint")
+      label.lineBreakMode = .byCharWrapping
+      /// 좌우 여백을 포함한 한 줄 너비다.
+      let size = ceil((tag as NSString).size(withAttributes: [.font: font]).width) + 24
+      if used == 0 || used + size > width {
+        row = UIStackView()
+        row.spacing = 7
+        self.keywordsStack.addArrangedSubview(row)
+        used = 0
+      }
+      /// 연한 배경과 안쪽 여백을 제공하는 태그다.
+      let pill = UIStackView(arrangedSubviews: [label])
+      pill.isLayoutMarginsRelativeArrangement = true
+      pill.directionalLayoutMargins = .init(top: 6, leading: 11, bottom: 6, trailing: 11)
+      pill.backgroundColor = label.textColor.withAlphaComponent(0.10)
+      pill.layer.cornerRadius = 13
+      pill.widthAnchor.constraint(equalToConstant: min(size, width)).isActive = true
+      row.addArrangedSubview(pill)
+      used += size + 7
+    }
   }
 }
