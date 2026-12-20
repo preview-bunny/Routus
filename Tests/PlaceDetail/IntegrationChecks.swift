@@ -199,6 +199,65 @@ extension IntegrationChecks {
     try await self.wait { map.presentedViewController?.isBeingPresented == false }
     map.dismiss(animated: false)
     try await self.wait { map.presentedViewController == nil }
+    coordinator.activities?.showReview(active)
+    try await self.wait { map.presentedViewController?.isBeingPresented == false }
+    guard let review = map.presentedViewController as? ActivityReviewViewController else {
+      self.record(false, "활동 완료 시트 열기")
+      return
+    }
+    try await self.checkReview(review)
+    /// 실제 활동 기록과 카드 해제를 함께 확인한다.
+    let completion = coordinator.activities?.model.store.records().first?.completion
+    self.record(
+      card.isHidden && completion?.actualMinutes == 37 && completion?.actualCostKRW == 0
+        && completion?.rating == .good,
+      "직접 수정한 시간과 무료 지출 저장 후 진행 카드 해제"
+    )
+  }
+
+  /// 완료 화면에서 빠른 선택과 직접 입력, 평가와 선택 지출을 확인한다.
+  ///
+  /// - Parameter screen: 진행 카드와 연결된 완료 화면이다.
+  /// - Throws: 저장 후 시트가 닫히지 않으면 검사 오류를 전달한다.
+  private func checkReview(_ screen: ActivityReviewViewController) async throws {
+    /// 미리 선택하지 않는 실제 활동 시간이다.
+    let minutes = screen.value(forKey: "minutesField") as! UITextField
+    /// 빈 값도 허용하는 지출이다.
+    let cost = screen.value(forKey: "costField") as! UITextField
+    /// 자주 사용하는 분 단위 시간 목록이다.
+    let choices = screen.value(forKey: "durationStack") as! UIStackView
+    /// 직접 입력으로 변경하기 전에 선택할 시간이다.
+    let halfHour = choices.viewWithTag(30) as! UIButton
+    /// 사용자가 직접 선택할 평가다.
+    let good = screen.value(forKey: "goodButton") as! UIButton
+    /// 필수 값이 모두 입력된 경우에만 동작한다.
+    let save = screen.value(forKey: "saveButton") as! UIButton
+    self.record(!save.isEnabled && minutes.text == "" && cost.text == "", "실제 값 자동 입력 방지")
+    halfHour.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "30" && !save.isEnabled, "30분 선택 후 평가 대기")
+    good.sendActions(for: .touchUpInside)
+    /// 알림을 끈 활동에는 저장 위치만 안내한다.
+    let hint = screen.value(forKey: "hintLabel") as! UILabel
+    self.record(hint.text?.contains("마이페이지") == true, "종료 알림이 없을 때 저장 위치 안내")
+    self.record(save.isEnabled && good.accessibilityTraits.contains(.selected), "지출 생략 가능")
+    screen.traitOverrides.preferredContentSizeCategory = .accessibilityLarge
+    screen.view.layoutIfNeeded()
+    self.record(choices.axis == .vertical, "큰 글씨에서 시간 버튼 세로 정렬")
+    screen.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+    minutes.text = "181"
+    minutes.sendActions(for: .editingChanged)
+    self.record(!save.isEnabled && !halfHour.accessibilityTraits.contains(.selected), "시간 초과 차단")
+    minutes.text = "37"
+    minutes.sendActions(for: .editingChanged)
+    cost.text = "-1"
+    cost.sendActions(for: .editingChanged)
+    self.record(!save.isEnabled, "음수 지출 저장 방지")
+    cost.text = "0"
+    cost.sendActions(for: .editingChanged)
+    screen.view.layoutIfNeeded()
+    self.record(self.tappable(save, in: screen.view), "무료 활동 저장 가능")
+    save.sendActions(for: .touchUpInside)
+    try await self.wait { screen.presentingViewController == nil }
   }
 
   /// 일반 상세에서 지도와 사진을 동시에 재시도한 뒤 닫는다.

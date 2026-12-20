@@ -47,6 +47,29 @@ final class ActivityReviewViewModel {
     self.didFinish = didFinish
   }
 
+  /// 입력 도중과 저장 직전에 같은 규칙으로 필수 값과 선택 지출을 검증한다.
+  ///
+  /// - Parameters:
+  ///   - minutes: 이동 시간을 뺀 활동 시간(분)이다.
+  ///   - cost: 지출 금액(원)이며 비워 두면 기록하지 않는다.
+  /// - Returns: 저장할 분 단위 시간, 원 단위 선택 지출, 사용자가 선택한 평가다.
+  /// - Throws: 입력 범위를 벗어나거나 평가가 누락되면 해당 항목을 전달한다.
+  func validatedInput(
+    minutes: String,
+    cost: String
+  ) throws(Issue) -> (minutes: Int, cost: Int?, rating: ActivityCompletion.Rating) {
+    /// 사용자가 입력한 실제 현장 시간이다.
+    let duration = minutes.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard duration.allSatisfy(\.isNumber), let value = Int(duration), (1...180).contains(value)
+    else { throw Issue.minutes }
+    /// 공란을 무료와 구분하기 위해 숫자 변환 전에 공백을 제거한다.
+    let amount = cost.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard amount.isEmpty || (amount.allSatisfy(\.isNumber) && Int(amount) != nil)
+    else { throw Issue.cost }
+    guard let rating = self.rating else { throw Issue.rating }
+    return (value, Int(amount), rating)
+  }
+
   /// 실제 현장 시간과 지출을 사용자가 확인한 시각에 한 번만 저장한다.
   ///
   /// - Parameters:
@@ -59,21 +82,14 @@ final class ActivityReviewViewModel {
     cost: String,
     at date: Date
   ) async throws {
-    /// 사용자가 입력한 실제 현장 시간이다.
-    let duration = minutes.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard duration.allSatisfy(\.isNumber), let value = Int(duration), (1...180).contains(value)
-    else { throw Issue.minutes }
-    /// 공란을 무료와 구분하기 위해 숫자 변환 전에 공백을 제거한다.
-    let amount = cost.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard amount.isEmpty || (amount.allSatisfy(\.isNumber) && Int(amount) != nil)
-    else { throw Issue.cost }
-    guard let rating = self.rating else { throw Issue.rating }
+    /// 화면의 저장 가능 여부와 같은 기준을 적용한다.
+    let input = try self.validatedInput(minutes: minutes, cost: cost)
     guard let completion = ActivityCompletion(
       executionID: self.execution.executionID,
       completedAt: date,
-      actualMinutes: value,
-      actualCostKRW: Int(amount),
-      rating: rating
+      actualMinutes: input.minutes,
+      actualCostKRW: input.cost,
+      rating: input.rating
     ) else { throw Issue.minutes }
     try await self.finish(completion)
   }
