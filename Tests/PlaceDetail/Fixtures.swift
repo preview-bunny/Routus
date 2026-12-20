@@ -5,8 +5,6 @@ import UIKit
 nonisolated enum KakaoAPIKey {
   /// 실제 지도 엔진을 시작하지 않는다.
   static let nativeAppKey = ""
-  /// 기존 HTTP 클라이언트 컴파일에 필요한 테스트 전용 값이다.
-  static let restAPIKey = "offline-test"
 }
 
 /// 첫 요청은 실패시키고 재시도는 화면이 닫힐 때까지 보류한다.

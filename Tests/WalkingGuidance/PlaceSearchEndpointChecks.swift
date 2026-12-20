@@ -12,7 +12,7 @@ extension Checks {
     return URLSession(configuration: configuration)
   }
 
-  /// 세 모드의 전송 형식과 정상 0건 처리를 확인한다.
+  /// 세 모드가 인증 헤더 없이 검색 조건을 보내고 정상 0건을 유지하는지 확인한다.
   ///
   /// - Throws: 요청 형식이 달라지거나 빈 응답을 잘못 처리하면 발생한다.
   static func checkPlaceSearchModes() async throws {
@@ -46,6 +46,7 @@ extension Checks {
       }
       try check(sent.count == 1, "정상 빈 결과에서 추가 요청 발생")
       try check(sent.request?.url == url && sent.request?.httpMethod == "POST", mode)
+      try check(sent.request?.value(forHTTPHeaderField: "Authorization") == nil, "검색 인증 헤더")
       try check(body["mode"] as? String == mode, "검색 모드")
       /// 서버에 전달된 기준 좌표다.
       let point = body["center"] as? [String: Double]
@@ -57,9 +58,9 @@ extension Checks {
     }
   }
 
-  /// 실행 환경 설정 없이 기본 서비스가 같은 AWS 배포의 상세 API에 연결되는지 확인한다.
+  /// 기본 서비스가 인증 헤더 없이 같은 AWS 배포의 상세 API에 연결되는지 확인한다.
   ///
-  /// - Throws: 기본 서버, 상세 경로 또는 전송 횟수가 다르면 발생한다.
+  /// - Throws: 서버, 경로, 헤더 또는 전송 횟수가 계약과 다르면 발생한다.
   static func checkDefaultDetailEndpoint() async throws {
     /// 앱 기본 주소에 대한 전송도 모의 응답으로 처리한다.
     let session = self.makeSearchSession()
@@ -80,7 +81,10 @@ extension Checks {
     try check(sent.count == 1, "상세 호출 횟수")
     try check(sent.request?.url?.host == "7hdugz4nfe.execute-api.ap-southeast-2.amazonaws.com",
       "기본 AWS 서버")
-    try check(sent.request?.url?.path == "/recommendations/detail", "상세 경로")
+    /// 검색 요약과 서명은 본문으로 보내며 주소에 인증 정보를 붙이지 않는다.
+    let endpoint = RoutusAPI.baseURL?.appendingPathComponent("recommendations/detail")
+    try check(sent.request?.url == endpoint, "상세 주소")
+    try check(sent.request?.value(forHTTPHeaderField: "Authorization") == nil, "상세 인증 헤더")
   }
 
   /// 주소 오류가 있을 때 검색과 상세 모두 전송하지 않는다.

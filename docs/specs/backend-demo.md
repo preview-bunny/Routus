@@ -42,12 +42,18 @@ python3 -m backend.validate_demo_data
    | `PLACES_S3_BUCKET` | 데모 버킷 이름 |
    | `PLACES_S3_KEY` | `demo/places.json`. 생략하면 같은 기본값을 사용한다. |
    | `GEMINI_API_KEY` | Google AI Studio에서 만든 Gemini API 키 |
-   | `KAKAO_REST_API_KEY` | 카카오 도보·자전거·자동차·로컬 API를 호출할 수 있는 앱의 REST API 키 |
+   | `KAKAO_REST_API_KEY` | 지역·주소 조회와 도보·자전거·자동차·대중교통 경로 조회용 REST API 키. Lambda에만 설정한다. |
    | `RECOMMENDATION_DETAIL_SIGNING_KEY` | 상세 요약 전용 비밀값. 기존 검색만 사용할 때는 생략할 수 있다. |
 
    상세 요약을 사용하려면 별도로 생성한 무작위 값 하나를 Lambda에 설정한다. 예를 들어 로컬 터미널에서 `python3 -c 'import secrets; print(secrets.token_hex(32))'`를 한 번 실행하고 출력된 64자리 값을 사용한다. 이 값을 앱, Git, PR, 캡처, 채팅에 남기지 않는다. 키를 교체하면 이전 검색의 요약은 검증할 수 없으므로 새로 검색한다.
 
 3. **코드** 탭에서 [Lambda 코드](../../backend/lambda_function.py)를 반영하고 **Deploy**를 누른다. API Gateway의 HTTP API에서 `POST /places/search`가 해당 함수에 연결돼 있는지 확인한다. `$default` 스테이지를 사용하면 호출 주소에 스테이지 이름 없이 `/places/search`를 붙인다.
+
+### 앱과 서버의 카카오 키 구분
+
+- iOS는 메인 지도와 두 상세 화면의 지도 SDK를 초기화할 때 기존 `KakaoAPIKey.nativeAppKey`를 사용한다. REST 키는 앱 소스나 Scheme에 추가하지 않는다.
+- Lambda는 카카오 REST 요청을 보낼 때 환경 변수의 키를 사용한다. 앱에서 REST 키를 제거해도 Lambda 설정과 API Gateway 경로는 유지한다. 앱 변경만으로는 서버를 재배포할 필요가 없다.
+- 앱에서 선언을 삭제해도 이전 Git 기록이나 기존 앱 빌드의 키는 사라지지 않는다. 기존 키의 교체는 별도 작업이다. 교체 시 Lambda에 새 값을 적용하고 지역 검색, 주소 조회, 네 이동 수단과 추천 도보 조회를 검증한 뒤 기존 키 사용처를 확인한다.
 
 ### 지역 검색과 좌표 주소 조회 배포 및 검증
 

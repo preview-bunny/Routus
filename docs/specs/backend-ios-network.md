@@ -12,6 +12,8 @@
 
 ## 앱 공통 검색 서버
 
+- 카카오 REST 요청과 인증 헤더 구성은 Lambda에서만 처리한다. iOS에는 지도 SDK용 `KakaoAPIKey.nativeAppKey`만 유지한다. [앱과 서버의 카카오 키 구분](backend-demo.md#앱과-서버의-카카오-키-구분)을 따른다.
+- `bash Tests/WalkingGuidance/run.sh`로 앱의 카카오 REST 직접 호출 흔적과 AWS 요청의 인증 헤더 유무를 검사한다. 실제 SDK 지도 표시는 [장소 상세 통합 검사](../../Tests/PlaceDetail/README.md#실제-지도-확인)에서 별도로 확인한다.
 - [RoutusAPI.baseURL](../../Routus/Routus/Services/URLSessionPlaceSearchService.swift)은 팀이 공유하는 API Gateway의 HTTPS 기본 주소다. 서버를 바꿀 때는 배포 단계까지 포함한 기본 주소만 변경한다. 인증 키나 검색 경로는 넣지 않는다.
 - [AppDependencies](../../Routus/Routus/App/AppDependencies.swift)는 별도 서비스를 주입하지 않으면 `URLSessionPlaceSearchService`를 만든다. 실행 환경 변수와 Info.plist의 주소는 읽지 않는다. 테스트와 미리보기에서는 모의 서비스를 주입할 수 있다.
 - 세 검색 모드는 기본 주소에 `/places/search`를 붙인다. 상세 설명은 같은 서버와 배포 단계의 `/recommendations/detail`을 사용한다. 잘못된 검색 주소는 전송 전에 차단한다.
