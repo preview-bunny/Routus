@@ -18,37 +18,6 @@ struct KakaoStaticMapService {
     case httpStatus(Int)
   }
 
-  /// 주소 검색 결과 목록을 담는 응답입니다.
-  private struct AddressResponse: Decodable {
-    /// 주소 검색 결과 한 건의 좌표와 주소 유형입니다.
-    struct Document: Decodable {
-      /// 문자열로 받은 경도이며 단위는 도입니다.
-      let x: String
-      /// 문자열로 받은 위도이며 단위는 도입니다.
-      let y: String
-      /// 검색 결과가 구체적인 주소인지 구분하는 유형입니다.
-      let addressType: String?
-
-      /// 주소 검색 응답의 필드와 속성을 연결합니다.
-      enum CodingKeys: String, CodingKey {
-        /// 경도 필드입니다.
-        case x
-        /// 위도 필드입니다.
-        case y
-        /// 주소 유형 필드입니다.
-        case addressType = "address_type"
-      }
-
-      /// 검색 결과가 도로명 주소 또는 지번 주소인지 나타냅니다.
-      var hasSpecificAddress: Bool {
-        self.addressType == "ROAD_ADDR" || self.addressType == "REGION_ADDR"
-      }
-    }
-
-    /// 서버가 반환한 순서를 유지하는 주소 목록입니다.
-    let documents: [Document]
-  }
-
   /// 요청을 인증할 때 사용하는 값입니다.
   private let apiKey: String?
   /// 주소와 지도 이미지를 요청하는 네트워크 세션입니다.
@@ -124,31 +93,12 @@ struct KakaoStaticMapService {
   private func resolve(
     _ address: String
   ) async throws -> (coordinate: Coordinate, hasSpecificAddress: Bool) {
-    /// 입력 주소와 일치하는 결과 한 건을 요청한 응답 데이터입니다.
-    let data = try await self.request(
-      "/v2/local/search/address.json",
-      query: [
-        URLQueryItem(name: "query", value: address),
-        URLQueryItem(name: "analyze_type", value: "exact"),
-        URLQueryItem(name: "size", value: "1"),
-      ]
-    )
-    /// 주소 검색 응답을 해석한 결과입니다.
-    let response = try JSONDecoder().decode(AddressResponse.self, from: data)
-
-    /// 좌표를 추출할 첫 번째 주소 검색 결과입니다.
-    guard let document = response.documents.first,
-      /// 문자열에서 숫자로 변환한 위도이며 단위는 도입니다.
-      let latitude = Double(document.y),
-      /// 주소의 경도이며 단위는 도입니다.
-      let longitude = Double(document.x) else {
+    /// 기존 전송 세션을 공유하며 AWS에서 주소만 조회한다.
+    let result = try await URLSessionRegionService(session: self.session).mapAddress(address)
+    guard let coordinate = result.center, self.isValid(coordinate) else {
       throw MapError.locationUnavailable
     }
-
-    /// 좌표 범위를 검사할 검색 위치입니다.
-    let coordinate = Coordinate(latitude: latitude, longitude: longitude)
-    guard self.isValid(coordinate) else { throw MapError.locationUnavailable }
-    return (coordinate, document.hasSpecificAddress)
+    return (coordinate, result.hasSpecificAddress)
   }
 
   /// 위도와 경도가 각각 허용 범위에 속하는지 검사합니다.

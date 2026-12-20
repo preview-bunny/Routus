@@ -1871,6 +1871,17 @@ def local_text(value):
     return value.strip() if isinstance(value, str) else ""
 
 
+def local_center(row):
+    try:
+        latitude = float(local_text(row.get("y")))
+        longitude = float(local_text(row.get("x")))
+    except ValueError:
+        return None
+    if is_valid_coordinate(latitude, longitude):
+        return {"latitude": latitude, "longitude": longitude}
+    return None
+
+
 def region_candidates(query, stations, key):
     parameters = {"query": query, "size": 10}
     if stations:
@@ -1878,12 +1889,8 @@ def region_candidates(query, stations, key):
     path = "search/keyword" if stations else "search/address"
     regions = []
     for row in local_documents(path, parameters, key):
-        x, y = local_text(row.get("x")), local_text(row.get("y"))
-        try:
-            latitude, longitude = float(y), float(x)
-        except ValueError:
-            continue
-        if not is_valid_coordinate(latitude, longitude):
+        center = local_center(row)
+        if center is None:
             continue
         address = local_text(row.get("address_name"))
         if stations:
@@ -1897,11 +1904,11 @@ def region_candidates(query, stations, key):
             if not address:
                 continue
             *parents, name = address.split()
-            identifier = f"address-{x}-{y}"
+            identifier = f"address-{row['x']}-{row['y']}"
             subtitle = " ".join(parents)
         regions.append({
             "id": identifier, "name": name, "subtitle": subtitle or None,
-            "center": {"latitude": latitude, "longitude": longitude},
+            "center": center,
         })
     return regions
 
@@ -1909,6 +1916,18 @@ def region_candidates(query, stations, key):
 def search_regions(body, key):
     query = local_text(body.get("query"))
     if not query or len(query) > 200:
+        raise ValueError
+    mode = body.get("mode", "regions")
+    if mode == "exact":
+        rows = local_documents("search/address", {
+            "query": query, "analyze_type": "exact", "size": 1,
+        }, key)
+        center = local_center(rows[0]) if rows else None
+        return {
+            "center": center,
+            "hasSpecificAddress": bool(center and rows[0].get("address_type") in ("ROAD_ADDR", "REGION_ADDR")),
+        }
+    if mode != "regions":
         raise ValueError
     # 두 조회는 병렬로 실행하되 완료 순서와 관계없이 역을 먼저 표시한다.
     regions = {}

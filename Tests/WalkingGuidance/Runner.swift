@@ -93,6 +93,7 @@ struct Runner {
       ("추천 실패 시 장소 표시, 정상 추천과 빈 결과", Checks.checkRecommendationFallback),
       ("실제 0건과 도보 조회 실패·미확인 안내", Checks.checkWalkingSearchOutcomes),
       ("지역 검색의 기본 서버와 역·동네 결과", Checks.checkRegionSearch),
+      ("미니 지도 주소 조회와 정확도", Checks.checkMapAddress),
       ("주소 조회 구분과 좌표 보존", Checks.checkAddressLookup),
       ("지역 조회 실패와 빈 결과 구분", Checks.checkRegionErrors),
       ("지역 검색 취소", Checks.checkRegionCancellation),

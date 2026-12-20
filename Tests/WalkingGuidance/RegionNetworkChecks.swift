@@ -83,6 +83,26 @@ extension Checks {
     try check(await service.streetAddress(at: point) == nil, "도로명 보완 실패")
   }
 
+  /// 미니 지도에서는 상세 주소와 행정구역 중심을 구분한다.
+  ///
+  /// - Throws: 정확 일치 모드나 좌표와 주소 유형이 다르면 발생한다.
+  static func checkMapAddress() async throws {
+    /// 카카오로 직접 전송하지 않는 주소 검색 세션이다.
+    let session = self.makeSearchSession()
+    defer { session.invalidateAndCancel() }
+    /// 행정구역 중심만 확인된 경우다.
+    let json = """
+      {"center":{"latitude":37.5,"longitude":127.0},"hasSpecificAddress":false}
+      """
+    ActivitySearchStub.exchange.withLock { $0 = .init(data: Data(json.utf8)) }
+    /// 정확 일치 검색의 응답이다.
+    let result = try await URLSessionRegionService(session: session).mapAddress("성수동")
+    /// 서버로 전달된 주소 검색 요청이다.
+    let body = try self.regionBody("/regions/search")
+    try check(body["mode"] as? String == "exact" && body["query"] as? String == "성수동", "주소")
+    try check(!result.hasSpecificAddress && result.center?.latitude == 37.5, "동 중심")
+  }
+
   /// 정상 0건과 연결 실패, 서버 오류 및 응답 오류를 구분한다.
   ///
   /// - Throws: 앱에서 사용하는 오류와 다르면 발생한다.

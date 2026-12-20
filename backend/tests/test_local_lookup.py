@@ -70,6 +70,20 @@ class RegionTests(LookupTests):
             self.network.side_effect = fetch
             self.assertEqual(self.call({"query": "성수"})["regions"][0]["name"], expected)
 
+    def test_exact_address_for_static_map(self):
+        for kind, specific in (("ROAD_ADDR", True), ("REGION_ADDR", True), ("REGION", False)):
+            self.network.reset_mock()
+            self.network.return_value = upstream([dict(self.address, address_type=kind)])
+            result = self.call({"query": "성수동", "mode": "exact"})
+            self.assertEqual(result["center"], {"latitude": 37.54, "longitude": 127.05})
+            self.assertEqual(result["hasSpecificAddress"], specific)
+            self.network.assert_called_once()
+            url = urlsplit(self.network.call_args.args[0].full_url)
+            self.assertEqual(url.path, "/v2/local/search/address.json")
+            self.assertEqual(parse_qs(url.query), {"query": ["성수동"], "analyze_type": ["exact"], "size": ["1"]})
+        self.network.return_value = upstream([])
+        self.assertIsNone(self.call({"query": "없는곳", "mode": "exact"})["center"])
+
     def test_empty_success(self):
         self.network.side_effect = lambda *a, **kw: upstream([])
         self.assertEqual(self.call({"query": "없는곳"}), {"regions": []})

@@ -73,6 +73,23 @@ nonisolated struct URLSessionRegionService: RegionSearchService {
     return result.regions
   }
 
+  /// 상세 미니 지도에서 주소로 확인한 좌표와 정확도다.
+  struct MapAddress: Decodable {
+    /// 주소에 대응하는 좌표이며 결과가 없으면 nil이다.
+    let center: Coordinate?
+    /// 상세 주소를 찾으면 참이고 행정구역 중심이면 거짓이다.
+    let hasSpecificAddress: Bool
+  }
+
+  /// 장소 좌표가 없을 때만 역 후보 없이 주소 한 건을 확인한다.
+  ///
+  /// - Parameter address: 지도 중심을 찾을 주소다.
+  /// - Returns: 주소의 좌표와 상세 주소 여부다.
+  /// - Throws: 주소 조회에 실패하거나 요청이 취소되면 발생한다.
+  func mapAddress(_ address: String) async throws -> MapAddress {
+    return try await self.post("regions/search", body: ["mode": "exact", "query": address])
+  }
+
   /// 현재 위치의 동 이름을 조회한다.
   ///
   /// - Parameter coordinate: 현재 위치의 위도와 경도(도)다.
