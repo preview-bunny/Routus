@@ -35,7 +35,15 @@ struct RecommendationDetailViewModel {
 
   /// 1인 비용을 무료와 미확인으로 구분한다.
   var cost: String {
-    guard let price = self.place.recommendation?.estimatedCostKRWPerPerson, price >= 0 else {
+    Self.cost(for: self.place)
+  }
+
+  /// 추천 활동과 절약 대안에 공통으로 쓸 1인 비용 문구를 만든다.
+  ///
+  /// - Parameter place: 예상 비용을 확인할 장소다.
+  /// - Returns: 무료, 원 단위 예상 비용 또는 가격 미확인 안내다.
+  static func cost(for place: Place) -> String {
+    guard let price = place.recommendation?.estimatedCostKRWPerPerson, price >= 0 else {
       return "가격 미확인"
     }
     return price == 0 ? "무료" : "\(price.formatted())원"

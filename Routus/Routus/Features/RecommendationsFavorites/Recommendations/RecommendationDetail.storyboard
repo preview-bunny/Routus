@@ -393,12 +393,13 @@
                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
                                                         <color key="textColor" name="RoutusSecondaryText"/>
                                                     </label>
-                                                    <button opaque="NO" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="visit-other" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                                                    <button opaque="NO" buttonType="system" contentHorizontalAlignment="leading" translatesAutoresizingMaskIntoConstraints="NO" id="visit-other" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
                                                         <constraints>
                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="44" id="visit-other-height"/>
                                                         </constraints>
-                                                        <buttonConfiguration key="configuration" style="plain" title="절약 대안 보기" cornerStyle="capsule">
-                                                            <color key="baseForegroundColor" name="RoutusAccent"/>
+                                                        <buttonConfiguration key="configuration" style="plain" title="절약 대안 보기" image="wallet.bifold" catalog="system" imagePadding="10" titleAlignment="leading" titlePadding="4" cornerStyle="large">
+                                                            <color key="baseForegroundColor" name="RoutusTint"/>
+                                                            <directionalEdgeInsets key="contentInsets" top="12" leading="14" bottom="12" trailing="36"/>
                                                         </buttonConfiguration>
                                                         <connections>
                                                             <action selector="openAlternative" destination="screen-vc" eventType="touchUpInside" id="visit-other-action"/>
@@ -640,6 +641,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="wallet.bifold" catalog="system" width="128" height="104"/>
         <image name="ruler" catalog="system" width="128" height="61"/>
         <image name="fork.knife" catalog="system" width="91" height="128"/>
         <image name="mappin.and.ellipse" catalog="system" width="106" height="128"/>

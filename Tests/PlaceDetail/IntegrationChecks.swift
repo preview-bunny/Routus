@@ -30,7 +30,7 @@ extension IntegrationChecks {
     try await self.checkPlace(place, store: store)
     try await self.checkSavedPlace(place, store: store)
     try await self.checkRecommendation(self.place(recommended: true), store: store)
-    try await self.checkDecision(self.place(recommended: true), store: store)
+    try await self.checkDecision(self.place(recommended: true, price: 9_000), store: store)
   }
 
   #if DEBUG
@@ -81,9 +81,11 @@ extension IntegrationChecks {
 
   /// 소개글 펼침과 사진 재시도를 검증할 장소를 만든다.
   ///
-  /// - Parameter recommended: 추천 활동이 포함되면 참이다.
+  /// - Parameters:
+  ///   - recommended: 추천 활동이 포함되면 참이다.
+  ///   - price: 장소와 추천 활동의 1인 비용(원)이다.
   /// - Returns: 실제 사용자 정보가 없는 테스트 장소다.
-  private func place(recommended: Bool) -> Place {
+  private func place(recommended: Bool, price: Int = 0) -> Place {
     return Place(
       id: "test-place",
       name: "온기 전시실",
@@ -97,7 +99,7 @@ extension IntegrationChecks {
         rating: nil,
         reviewCount: nil,
         openingHoursText: nil,
-        priceKRWPerPerson: 0
+        priceKRWPerPerson: price
       ),
       recommendation: recommended ? Recommendation(
         activityID: "test-art",
@@ -107,7 +109,7 @@ extension IntegrationChecks {
         walkingDurationSeconds: 300,
         estimatedDurationSeconds: 1800,
         totalDurationSeconds: 2100,
-        estimatedCostKRWPerPerson: 0,
+        estimatedCostKRWPerPerson: price,
         hoursVerified: false,
         latestArrivalAt: Date().addingTimeInterval(1200)
       ) : nil
@@ -133,7 +135,29 @@ extension IntegrationChecks {
     ).instantiateViewController(identifier: "RecommendationDetail")
     screen.makeMapDisplay = { DetailMap() }
     screen.viewModel = RecommendationDetailViewModel(place: place, store: store)
-    screen.viewModel?.context = .init(candidates: [place], budget: nil, hoursVerified: false) {
+    /// 같은 탐색에서 선택 가능한 무료 대안이다.
+    let free = Place(
+      id: "free",
+      name: "온기 정원길",
+      category: "공원",
+      coordinate: place.coordinate,
+      distanceMeters: 100,
+      details: nil,
+      recommendation: Recommendation(
+        activityName: "산책",
+        reason: nil,
+        estimatedDurationSeconds: 1800,
+        estimatedCostKRWPerPerson: 0
+      )
+    )
+    /// 버튼을 눌렀을 때 전달되는 대안의 식별자다.
+    var openedID: String?
+    screen.onOpenAlternative = { openedID = $0.id }
+    screen.viewModel?.context = .init(
+      candidates: [place, free],
+      budget: nil,
+      hoursVerified: false
+    ) {
       item, date in
       .init(
         origin: item.coordinate,
@@ -156,6 +180,15 @@ extension IntegrationChecks {
     }
     self.navigation.pushViewController(screen, animated: false)
     try await self.wait { screen.viewIfLoaded?.window != nil }
+    /// 절약 금액과 대안 가격이 구분되고 전체 버튼이 대안으로 연결되는지 확인한다.
+    let alternative = screen.value(forKey: "alternativeButton") as! UIButton
+    self.record(
+      !alternative.isHidden && alternative.configuration?.title == "9,000원 절약할 수 있어요"
+        && alternative.configuration?.subtitle == "온기 정원길 · 무료",
+      "절약 금액과 무료 대안 구분"
+    )
+    alternative.sendActions(for: .touchUpInside)
+    self.record(openedID == free.id, "절약 버튼으로 대안 상세 선택")
     /// 활동이 있는 추천에서만 보여야 하는 버튼이다.
     let button = screen.value(forKey: "decisionButton") as! UIButton
     self.record(!button.isHidden && button.isEnabled, "활동 결정 버튼 노출")
