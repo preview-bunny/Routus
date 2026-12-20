@@ -88,7 +88,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(self.network.call_count, 3)
 
     def test_reject_invalid_inputs_before_network(self):
-        for body in [None, [], {}, dict(REQUEST, mode="driving"), dict(REQUEST, mode=[]),
+        for body in [None, [], {}, dict(REQUEST, mode="invalid"), dict(REQUEST, mode=[]),
                      dict(REQUEST, origin=dict(START, latitude=True)),
                      dict(REQUEST, destination=dict(END, longitude=181)),
                      dict(REQUEST, origin=None), dict(REQUEST, origin=dict(START, latitude=-91))]:
