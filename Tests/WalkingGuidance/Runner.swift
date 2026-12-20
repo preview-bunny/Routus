@@ -92,6 +92,7 @@ struct Runner {
       ("상세 뒤로 가기 시 추천 페이지와 목록 상태 복원", Checks.checkResults),
       ("추천 실패 시 장소 표시, 정상 추천과 빈 결과", Checks.checkRecommendationFallback),
       ("실제 0건과 도보 조회 실패·미확인 안내", Checks.checkWalkingSearchOutcomes),
+      ("세 검색 모드의 요청 본문과 정상 빈 결과", Checks.checkPlaceSearchModes),
       ("분 단위 검색과 구형 시간 코드 전송", Checks.checkSearchMinuteRequests),
       ("예산과 취향, 포함·제외 ID 전송", Checks.checkSearchPreferenceRequests),
       ("혼합 시간과 잘못된 분·선호 전송 차단", Checks.checkInvalidActivityRequests),
