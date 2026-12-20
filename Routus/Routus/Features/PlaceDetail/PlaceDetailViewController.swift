@@ -56,8 +56,8 @@ final class PlaceDetailViewController: UIViewController {
   @IBOutlet private weak var mapPin: UIImageView!
   /// 핀 끝을 지도 중심에 맞추는 아래쪽 여백 제약이다.
   @IBOutlet private weak var mapPinBottom: NSLayoutConstraint!
-  /// 조회한 카카오 지도 이미지를 표시합니다.
-  @IBOutlet private weak var mapImageView: UIImageView!
+  /// 핀과 오류 안내 뒤에 조작할 수 없는 지도만 연결한다.
+  @IBOutlet private weak var mapHostView: UIView!
 
   /// 현재 화면에 적용한 장소와 표시 상태입니다.
   private var viewModel: PlaceDetailViewModel?
@@ -71,8 +71,16 @@ final class PlaceDetailViewController: UIViewController {
 
   /// 이전 지도 응답이 새 장소를 덮어쓰지 않도록 취소할 수 있는 조회 작업입니다.
   private var mapTask: Task<Void, Never>?
-  /// 주소 검색과 미니 지도 조회에 공통 카카오 REST API 키를 사용하는 서비스입니다.
-  private lazy var mapService = KakaoStaticMapService(apiKey: KakaoAPIKey.restAPIKey)
+  /// 일반 상세 전용 지도 객체를 생성하는 함수다.
+  var makeMapDisplay: () -> MapDisplaying = { AppDependencies.makeDefaultMapDisplay() }
+  /// 길찾기 사전 준비용 지도와 독립된 미니 지도다.
+  private var miniMap: MapDisplaying?
+  /// 지도가 준비되기까지 기다리는 작업이다.
+  private var mapTimeout: Task<Void, Never>?
+  /// 화면에 나타난 동안에만 지도를 활성화한다.
+  private var isMapVisible = false
+  /// 지도 준비 완료 전에는 장소 핀을 표시하지 않는다.
+  private var isWaitingForMap = false
 
   /// 상세 화면을 떠날 때 복원할 내비게이션 바의 숨김 상태입니다.
   private var wasNavigationBarHidden: Bool?
@@ -117,11 +125,13 @@ final class PlaceDetailViewController: UIViewController {
     self.backButton.alpha = self.canGoBack ? 1 : 0.65
   }
 
-  /// 상세 전환이 끝나면 다음 길찾기 화면의 지도 엔진을 준비한다.
+  /// 미니 지도를 재개하고 다음 길찾기 화면의 지도 엔진을 준비한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용했는지 나타낸다.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
+    self.isMapVisible = true
+    self.activateMiniMap()
     self.prepareWalkingMap()
   }
 
@@ -138,14 +148,18 @@ final class PlaceDetailViewController: UIViewController {
     }
   }
 
-  /// 길찾기 전환 중에는 유지하고 상세 화면이 닫힐 때 사진과 미니 지도 요청을 취소한다.
+  /// 다른 화면에서는 지도를 멈추고 상세를 닫으면 진행 중인 조회도 취소한다.
   ///
   /// - Parameter animated: 화면을 닫을 때 애니메이션을 사용했는지 나타낸다.
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
-    if self.isMovingFromParent || self.isBeingDismissed {
+    self.isMapVisible = false
+    self.mapTimeout?.cancel()
+    self.miniMap?.setActive(false)
+    if self.isMovingFromParent || self.isBeingDismissed
+      || self.navigationController?.isBeingDismissed == true {
       self.heroImageView.cancelLoading()
-      self.mapTask?.cancel()
+      self.clearMiniMap()
     }
   }
 
@@ -267,67 +281,112 @@ final class PlaceDetailViewController: UIViewController {
   ///
   /// - Parameter viewModel: 지도 중심과 핀 종류를 결정하는 장소 정보입니다.
   private func renderMap(for viewModel: PlaceDetailViewModel) {
-    self.mapTask?.cancel()
+    self.clearMiniMap()
     self.mapRetryButton.isHidden = true
-    self.mapPin.isHidden = true
-    self.mapImageView.image = nil
-    self.mapImageView.isHidden = true
     self.mapPlaceholder.isHidden = false
-    /// 좌표가 없을 때 검색할 주소입니다.
-    let address = viewModel.place.details?.address?
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    /// 미니 지도와 안내에 공통으로 사용할 정확한 장소 좌표다.
+    /// 좌표가 없는 경우에만 사용할 장소 주소다.
+    let address = viewModel.place.details?.address?.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// 동 중심을 제외한 원본 장소 좌표다.
     let coordinate = viewModel.destinationCoordinate
-    guard coordinate != nil || address?.isEmpty == false else {
+    guard coordinate?.isRoutePoint == true || address?.isEmpty == false else {
       self.mapMessageLabel.text = "위치 정보 없음"
       return
     }
 
     self.mapMessageLabel.text = "카카오맵 불러오는 중…"
-    /// 지도 이미지를 요청할 서비스입니다.
-    let mapService = self.mapService
-    /// 길찾기 도착 핀과 같은 크기로 표시할 카테고리별 장소 핀이다.
+    /// 지도 배경과 독립적으로 기존 상세 핀과 앵커를 유지한다.
     let marker = MapMarkerImageFactory.placeMarker(
       pin: MapPlacePin(category: viewModel.place.category),
       style: .detail
     )
     self.mapPin.image = marker.image
     self.mapPinBottom.constant = marker.image.size.height * (1 - marker.anchor.y)
-
     /// 지도 접근성 설명에 사용할 장소 이름이다.
-    let placeName = viewModel.place.name
+    let name = viewModel.place.name
     self.mapTask = Task { [weak self] in
       do {
-        /// 지도 이미지와 실제로 조회한 중심 좌표입니다.
-        let result = try await mapService.mapImage(address: address, coordinate: coordinate)
+        /// 장소 좌표 또는 주소로 확인한 지도 중심이다.
+        let location = try await PlaceMapLocationResolver().resolve(
+          coordinate: coordinate,
+          address: address
+        )
         try Task.checkCancellation()
-        /// 응답 데이터에서 읽은 지도 이미지입니다.
-        guard let image = UIImage(data: result.data) else {
-          throw KakaoStaticMapService.MapError.invalidResponse
+        guard let self else { return }
+        guard let location else {
+          self.mapMessageLabel.text = "주소 위치를 찾지 못했어요."
+          return
         }
-        self?.viewModel?.place.latitude = result.center.latitude
-        self?.viewModel?.place.longitude = result.center.longitude
-        self?.viewModel?.place.isApproximateLocation = result.isApproximate
-        /// 동 중심을 사용한 경우 이를 명시한 지도 설명입니다.
-        let caption = result.isApproximate ? "\(placeName) · 동 중심" : placeName
-        self?.mapPin.isHidden = false
-        self?.mapImageView.image = image
-        self?.mapImageView.accessibilityLabel = "\(caption) 주변 카카오맵"
-        self?.mapImageView.isHidden = false
-        self?.mapPlaceholder.isHidden = true
-      } catch KakaoStaticMapService.MapError.locationUnavailable {
-        guard !Task.isCancelled else { return }
-        self?.mapMessageLabel.text = "주소 위치를 찾지 못했어요."
-      } catch KakaoStaticMapService.MapError.missingKey,
-        KakaoStaticMapService.MapError.invalidRequest {
-        guard !Task.isCancelled else { return }
-        self?.mapMessageLabel.text = "카카오맵을 불러오지 못했어요."
+        self.viewModel?.place.latitude = location.center.latitude
+        self.viewModel?.place.longitude = location.center.longitude
+        self.viewModel?.place.isApproximateLocation = location.isApproximate
+        /// 행정구역 중심과 실제 장소를 구분하는 설명이다.
+        let caption = location.isApproximate ? "\(name) · 동 중심" : name
+        self.mapHostView.accessibilityLabel = "\(caption) 주변 카카오맵"
+        self.attachMiniMap(at: location.center)
       } catch {
         guard !Task.isCancelled else { return }
-        self?.mapPlaceholder.isHidden = true
-        self?.mapRetryButton.isHidden = false
+        self?.showMapRetry()
       }
     }
+  }
+
+  /// 새 지도 배경에 기존 핀의 중심을 맞춘다.
+  ///
+  /// - Parameter center: 지도 중앙에 표시할 좌표다.
+  private func attachMiniMap(at center: Coordinate) {
+    /// 일반 상세 전용으로 새로 만든 지도다.
+    let map = self.makeMapDisplay()
+    guard !(map is UnavailableMapDisplay) else {
+      self.mapMessageLabel.text = "카카오맵을 불러오지 못했어요."
+      return
+    }
+    self.miniMap = map
+    self.isWaitingForMap = true
+    self.mapHostView.isAccessibilityElement = true
+    map.delegate = self
+    map.attach(to: self.mapHostView)
+    map.moveCamera(
+      to: MapCamera(center: center, zoomLevel: MapCamera.defaultZoomLevel),
+      animated: false
+    )
+    self.activateMiniMap()
+  }
+
+  /// 화면에 보이는 동안 지도 준비를 최대 15초 기다린다.
+  private func activateMiniMap() {
+    guard self.isMapVisible, let map = self.miniMap else { return }
+    map.setActive(true)
+    self.mapTimeout?.cancel()
+    guard self.isWaitingForMap else { return }
+    self.mapTimeout = Task { [weak self] in
+      do {
+        try await Task.sleep(for: .seconds(15))
+      } catch {
+        return
+      }
+      guard let self, self.isWaitingForMap, self.isMapVisible else { return }
+      self.showMapRetry()
+    }
+  }
+
+  /// 이전 주소와 지도 이벤트를 끊고 배경만 제거한다.
+  private func clearMiniMap() {
+    self.mapTask?.cancel()
+    self.mapTimeout?.cancel()
+    self.isWaitingForMap = false
+    self.miniMap?.delegate = nil
+    self.miniMap?.setActive(false)
+    self.miniMap = nil
+    self.mapHostView.subviews.forEach { $0.removeFromSuperview() }
+    self.mapHostView.isHidden = true
+    self.mapPin.isHidden = true
+  }
+
+  /// 사진과 길찾기 상태를 유지하면서 지도만 다시 요청할 수 있게 한다.
+  private func showMapRetry() {
+    self.clearMiniMap()
+    self.mapPlaceholder.isHidden = true
+    self.mapRetryButton.isHidden = false
   }
 
   // MARK: - Actions
@@ -452,4 +511,53 @@ extension PlaceDetailViewController: WalkingOriginPresenting {
   var originButton: UIButton {
     return self.routeButton
   }
+}
+
+/// 조작을 받지 않는 일반 상세 지도에서 현재 엔진의 준비와 실패만 반영한다.
+extension PlaceDetailViewController: MapDisplayingDelegate {
+  /// 지도 배경이 준비된 뒤 상세 핀과 함께 표시한다.
+  ///
+  /// - Parameter map: 준비가 끝난 지도다.
+  func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
+    guard map === self.miniMap else { return }
+    self.mapTimeout?.cancel()
+    self.isWaitingForMap = false
+    self.mapPlaceholder.isHidden = true
+    self.mapHostView.isHidden = false
+    self.mapPin.isHidden = false
+  }
+
+  /// 현재 지도에서 발생한 오류에만 재시도를 제공한다.
+  ///
+  /// - Parameters:
+  ///   - map: 실패한 지도다.
+  ///   - message: 지도 엔진이 전달한 오류 설명이다.
+  func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
+    guard map === self.miniMap else { return }
+    self.showMapRetry()
+  }
+
+  /// 상세에서는 다른 마커를 선택하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - map: 대상 지도다.
+  ///   - id: 선택한 마커 식별자다.
+  func mapDisplay(_ map: MapDisplaying, didTapMarkerWith id: String) {}
+
+  /// 빈 영역 선택을 무시한다.
+  ///
+  /// - Parameter map: 대상 지도다.
+  func mapDisplayDidTapBlankArea(_ map: MapDisplaying) {}
+
+  /// 직접 이동을 처리하지 않는다.
+  ///
+  /// - Parameter map: 대상 지도다.
+  func mapDisplayWillMoveByUser(_ map: MapDisplaying) {}
+
+  /// 지도 이동으로 검색 기준점을 변경하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - map: 대상 지도다.
+  ///   - camera: 이동 후의 지도 위치다.
+  func mapDisplay(_ map: MapDisplaying, didStopMovingCameraTo camera: MapCamera) {}
 }

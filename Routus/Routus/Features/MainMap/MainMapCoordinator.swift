@@ -660,6 +660,7 @@ final class MainMapCoordinator: NSObject {
     viewController.hidesBottomBarWhenPushed = true
     viewController.walkingCoordinator = self
     viewController.originService = self.dependencies.locationService
+    viewController.makeMapDisplay = self.dependencies.makeMapDisplay
     viewController.configure(
       with: place,
       isFavorite: isFavorite,

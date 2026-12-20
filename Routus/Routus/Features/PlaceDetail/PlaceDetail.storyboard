@@ -218,10 +218,10 @@
                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-map">
                                                                 <rect key="frame" x="0.0000" y="215.3333" width="349.0000" height="168.0000"/>
                                                                 <subviews>
-                                                                    <imageView hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" translatesAutoresizingMaskIntoConstraints="NO" id="detail-kakao-map">
+                                                                    <view hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="detail-kakao-map">
                                                                         <rect key="frame" x="0.0000" y="0.0000" width="349.0000" height="168.0000"/>
                                                                         <accessibility key="accessibilityConfiguration" label="장소 주변 카카오맵"/>
-                                                                    </imageView>
+                                                                    </view>
                                                                     <imageView hidden="YES" userInteractionEnabled="NO" contentMode="center" translatesAutoresizingMaskIntoConstraints="NO" id="map-pin">
                                                                         <rect key="frame" x="152.5" y="45.5" width="44" height="44"/>
                                                                         <size key="intrinsicContentSize" width="44" height="44"/>
@@ -413,7 +413,7 @@
                         <outlet property="mapPinBottom" destination="map-pin-y" id="outlet-map-pin-bottom"/>
                         <outlet property="mapRetryButton" destination="map-retry" id="outlet-map-retry"/>
                         <outlet property="mapContainer" destination="detail-map" id="outlet-detail-map"/>
-                        <outlet property="mapImageView" destination="detail-kakao-map" id="outlet-detail-kakao-map"/>
+                        <outlet property="mapHostView" destination="detail-kakao-map" id="outlet-detail-kakao-map"/>
                         <outlet property="mapMessageLabel" destination="map-message-label" id="outlet-map-message-label"/>
                         <outlet property="mapPlaceholder" destination="map-message" id="outlet-map-message"/>
                         <outlet property="openingHoursLabel" destination="detail-hours" id="outlet-detail-hours"/>
