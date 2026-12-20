@@ -4,6 +4,8 @@
 
 ## 소유 범위
 
+개발용 [iOS 지도 설정 서비스](ios-map-configuration.md)는 별도 HTTP API와 Keychain을 연결한다. SDK 초기화와 화면 연결은 후속 작업이다.
+
 `backend/`의 검색·검증·테스트, `PlaceSearchModels.swift`, `URLSessionPlaceSearchService.swift`, `SamplePlaceSearchService.swift`, 공통 응답 10종. 세 검색 모드와 응답 모델, 오류·순서·시간 값을 ①에 전달한다.
 
 ## 선행 작업

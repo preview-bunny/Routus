@@ -4,6 +4,8 @@
 
 ## Swift 이름과 함수
 
+개발용 지도 키는 [지도 설정 서비스 계약](ios-map-configuration.md)에 따라 공유한 인스턴스의 `nativeAppKey() async throws -> String`으로 조회한다.
+
 ```swift
 protocol PlaceSearchService {
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse
