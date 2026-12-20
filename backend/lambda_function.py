@@ -42,7 +42,10 @@ SUGGESTED_SEARCH_TAGS = {
     "실내놀거리": "indoor_activity",
 }
 MAX_RECOMMENDATION_CANDIDATES = 20
-WALKING_ROUTE_URL = "https://dapi.kakao.com/v2/routing/walk"
+ROUTE_URLS = {
+    "walking": "https://dapi.kakao.com/v2/routing/walk",
+    "bicycle": "https://dapi.kakao.com/v2/routing/bicycle",
+}
 WALKING_ROUTE_LIMIT = 24
 WALKING_CANDIDATE_TARGET = 12
 SELECTED_ACTIVITY_TARGET = 8
@@ -713,6 +716,17 @@ def walking_priority(search, candidate, is_raining):
     return WalkingPriority(candidate, band, outdoor, selected, min(map(order, options)))
 
 
+def request_kakao_route(mode, origin, destination, api_key, timeout):
+    """위도·경도 쌍을 카카오 요청으로 변환하고 호출자가 정한 제한 시간으로 조회한다."""
+    query = urlencode({
+        "start_y": origin[0], "start_x": origin[1],
+        "end_y": destination[0], "end_x": destination[1],
+    })
+    request = Request(f"{ROUTE_URLS[mode]}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
+    with urlopen(request, timeout=timeout) as upstream:
+        return json.load(upstream)
+
+
 def walking_time_seconds(origin, place, api_key, deadline):
     """도보 시간(초)과 후보별 조회 상태를 반환합니다."""
     destination = place["latitude"], place["longitude"]
@@ -726,14 +740,8 @@ def walking_time_seconds(origin, place, api_key, deadline):
     timeout = min(WALKING_ROUTE_TIMEOUT_SECONDS, deadline - monotonic())
     if timeout <= 0:
         return None, "not_evaluated"
-    query = urlencode({
-        "start_y": origin[0], "start_x": origin[1],
-        "end_y": destination[0], "end_x": destination[1],
-    })
-    request = Request(f"{WALKING_ROUTE_URL}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
     try:
-        with urlopen(request, timeout=timeout) as upstream:
-            data = json.load(upstream)
+        data = request_kakao_route("walking", origin, destination, api_key, timeout)
         if data.get("status") != "OK":
             return None, "failed"
         seconds = data["route"]["properties"]["totalTime"]
