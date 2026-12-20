@@ -53,6 +53,7 @@ xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   "$app/Shared/Models/"{PlaceModels,ActivityTiming,ActivityReminder}.swift \
   "$app/Shared/Services/"{ServiceProtocols,ActivityNotificationService}.swift \
   "$app/Services/URLSessionPlaceSearchService.swift" \
+  $app/Shared/Models/RecommendationDetail.swift $app/Services/URLSessionRecommendationDetailService.swift \
   "$app/Services/Notifications/LocalActivityNotificationService.swift" \
   "$app/Features/WalkingDirections/"{ActivityRouteValidator,ActivityRouteRescheduler}.swift \
   Tests/ActivityRouteRescheduling/Stubs.swift Tests/ActivityIntegration/Checks.swift \

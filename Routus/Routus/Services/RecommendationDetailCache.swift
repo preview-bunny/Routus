@@ -117,20 +117,15 @@ final class RecommendationDetailCache {
   /// - Parameter place: 상세에 표시하는 검색 결과다.
   /// - Returns: 만료·숨김 비교를 제외한 설명이며 사용할 수 없으면 nil이다.
   func cachedDetail(for place: Place) -> RecommendationDetail? {
-    guard let search = self.search, let id = place.recommendation?.activityID else { return nil }
-    /// 현재 검색에 한정된 장소와 활동 조합이다.
-    let key = Key(placeID: place.id, activityID: id)
-    guard let detail = self.saved[key] else { return nil }
-    return try? self.visible(detail, key: key, search: search)
+    try? self.validatedDetail(for: place)
   }
 
-  /// 유효한 캐시를 재사용하고 같은 활동의 전송이 진행 중이면 결과를 함께 기다린다.
+  /// 전송 전에 기본 표시, 만료, 저장된 설명과 최초 조회를 구분한다.
   ///
-  /// - Parameter place: 전체 추천 결과에서 선택한 장소다.
-  /// - Returns: 현재 검색과 시간, 동의에 맞는 설명이다.
-  /// - Throws: 선택 오류와 만료, 전송 실패 또는 검색 교체와 취소를 전달한다.
-  func detail(for place: Place) async throws -> RecommendationDetail {
-    try Task.checkCancellation()
+  /// - Parameter place: 현재 선택한 추천 장소다.
+  /// - Returns: 재검증한 설명이며 아직 조회하지 않은 유효한 활동이면 nil이다.
+  /// - Throws: 검색 근거가 없거나 숨긴 대상이면 선택 오류, 시간이 지났으면 만료를 전달한다.
+  func validatedDetail(for place: Place) throws -> RecommendationDetail? {
     guard let search = self.search, let id = place.recommendation?.activityID else {
       throw RecommendationDetailError.invalidRequest
     }
@@ -140,6 +135,22 @@ final class RecommendationDetailCache {
       return try self.visible(cached, key: key, search: search)
     }
     _ = try self.activity(key, search: search, at: self.now())
+    return nil
+  }
+
+  /// 유효한 캐시를 재사용하고 같은 활동의 전송이 진행 중이면 결과를 함께 기다린다.
+  ///
+  /// - Parameter place: 전체 추천 결과에서 선택한 장소다.
+  /// - Returns: 현재 검색과 시간, 동의에 맞는 설명이다.
+  /// - Throws: 선택 오류와 만료, 전송 실패 또는 검색 교체와 취소를 전달한다.
+  func detail(for place: Place) async throws -> RecommendationDetail {
+    try Task.checkCancellation()
+    if let cached = try self.validatedDetail(for: place) { return cached }
+    guard let search = self.search, let id = place.recommendation?.activityID else {
+      throw RecommendationDetailError.invalidRequest
+    }
+    /// 같은 활동을 기다리는 호출을 묶는 키다.
+    let key = Key(placeID: place.id, activityID: id)
     /// 한 호출이 취소돼도 나머지 호출은 계속 기다린다.
     let waiter = UUID()
     /// 공유 전송이 완료된 후 각 호출이 다시 현재 검색을 확인한다.

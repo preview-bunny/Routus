@@ -2,6 +2,16 @@ import Foundation
 
 /// 검색 전송 검사와 같은 모의 세션으로 상세 요청을 확인한다.
 extension Checks {
+  /// 실제 앱처럼 검색 프로토콜을 통해 상세 서비스에 접근한다.
+  ///
+  /// - Parameter search: 앱에 주입한 검색 서비스다.
+  /// - Returns: 검색과 같은 통신 환경의 상세 서비스다.
+  private static func detailService(
+    for search: any PlaceSearchService
+  ) -> (any RecommendationDetailService)? {
+    search.recommendationDetailService
+  }
+
   /// 모의 응답을 등록하고 실제 상세 통신을 실행한다.
   ///
   /// - Parameters:
@@ -21,7 +31,9 @@ extension Checks {
     let session = URLSession(configuration: configuration)
     defer { session.invalidateAndCancel() }
     guard let url = URL(string: "https://routus.test/demo/places/search"),
-      let service = URLSessionRecommendationDetailService(searchEndpoint: url, session: session)
+      let service = self.detailService(
+        for: URLSessionPlaceSearchService(endpoint: url, session: session)
+      )
     else { throw Failure(description: "상세 주소 구성 실패") }
     return try await service.detail(request)
   }

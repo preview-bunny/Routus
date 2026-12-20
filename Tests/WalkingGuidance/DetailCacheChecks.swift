@@ -2,7 +2,7 @@ import Foundation
 
 /// 검색 교체, 시간 변화, 취소보다 늦게 도착하는 응답을 재현한다.
 @MainActor
-private final class DetailProbe: RecommendationDetailService {
+final class DetailProbe: RecommendationDetailService {
   /// 검색 시각과 기기 시계를 분리한다.
   let start = Date(timeIntervalSince1970: 1_800_000_000)
   /// 최초 검색 후 경과한 초다.

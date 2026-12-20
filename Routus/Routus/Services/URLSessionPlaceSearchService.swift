@@ -1,7 +1,22 @@
 import Foundation
 
+/// 장소 검색과 같은 서버의 추천 상세 설명을 제공한다.
 protocol PlaceSearchService {
+  /// 이 검색 응답의 서명을 검증할 수 있는 상세 서비스다.
+  var recommendationDetailService: (any RecommendationDetailService)? { get }
+
+  /// 지정한 조건에 맞는 장소를 검색한다.
+  ///
+  /// - Parameter request: 검색 모드와 조건이다.
+  /// - Returns: 검색 결과와 선택적인 상세 요청 정보다.
+  /// - Throws: 요청이 잘못되었거나 검색에 실패하면 발생한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse
+}
+
+/// 상세 API가 없는 로컬 검색은 기본 장소 정보만 제공한다.
+extension PlaceSearchService {
+  /// 별도의 서버 주소를 추측해 서명된 검색 정보를 보내지 않는다.
+  var recommendationDetailService: (any RecommendationDetailService)? { nil }
 }
 
 /// 백엔드 장소 검색을 설정하거나 실행할 때 발생하는 오류다.
@@ -31,6 +46,11 @@ struct URLSessionPlaceSearchService {
 }
 
 extension URLSessionPlaceSearchService: PlaceSearchService {
+  /// 검색과 같은 서버 경로와 세션을 사용해 상세 서비스를 구성한다.
+  var recommendationDetailService: (any RecommendationDetailService)? {
+    URLSessionRecommendationDetailService(searchEndpoint: self.endpoint, session: self.session)
+  }
+
   /// 검색 조건을 전송하고 서버 순서대로 결과를 읽는다.
   ///
   /// - Parameter request: 현재 검색 조건과 기준점.
