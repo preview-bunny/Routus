@@ -26,6 +26,8 @@ final class MainMapViewController: UIViewController {
 
   /// 카카오맵을 붙이는 영역.
   @IBOutlet private weak var mapContainerView: UIView!
+  /// 진행 중인 활동과 종료·알림 시각을 표시하는 버튼이다.
+  @IBOutlet private weak var activityCard: UIButton!
   /// 장소 검색 화면으로 이동하는 검색창이다.
   @IBOutlet private weak var searchBarView: UIView!
   /// 지도 상단에 검색어 또는 장소 검색 안내를 표시한다.
@@ -183,7 +185,10 @@ final class MainMapViewController: UIViewController {
     }
     self.viewModel.setMapActive(UIApplication.shared.applicationState == .active)
     self.fitRouteIfNeeded()
+    self.refreshActivity()
     self.coordinator?.syncSearchResults()
+    self.coordinator?.openPendingActivity()
+    self.coordinator?.activities?.restoreIfNeeded()
     guard !self.hasNotifiedFirstAppearance else {
       return
     }
@@ -652,6 +657,35 @@ final class MainMapViewController: UIViewController {
     tabs.view.layoutIfNeeded()
   }
 
+  /// 활성 실행이 있는 탐색 화면에만 진행 카드를 노출한다.
+  func refreshActivity() {
+    guard self.isViewLoaded, self.activityCard != nil else { return }
+    guard self.viewModel.isChromeVisible, !self.viewModel.isRouteActive,
+      self.viewModel.statusBanner == nil, self.viewModel.waitStage == nil,
+      let active = self.coordinator?.activities?.model.store.activeExecution() else {
+      self.activityCard.isHidden = true
+      return
+    }
+    self.activityCard.isHidden = false
+    self.activityCard.configuration?.title = active.placeName + " · " + active.activityName
+    /// 카드와 VoiceOver가 동일한 종료 예정과 알림 상태를 읽는다.
+    let progress = active.progressText
+    self.activityCard.configuration?.subtitle = progress
+    self.activityCard.configuration?.titleLineBreakMode = .byTruncatingTail
+    self.activityCard.configuration?.subtitleLineBreakMode = .byWordWrapping
+    self.activityCard.accessibilityLabel = [
+      active.placeName,
+      active.activityName,
+      progress
+    ].joined(separator: ", ")
+    self.activityCard.accessibilityHint = "알림 변경, 길찾기, 활동 완료 또는 취소"
+  }
+
+  /// 진행 중인 실행의 관리 메뉴를 연다.
+  @IBAction private func manageActivity() {
+    self.coordinator?.activities?.showMenu()
+  }
+
   /// 검색창과 탐색 버튼, 경로 패널의 표시를 맞춘다.
   private func renderChrome() {
     /// 검색창과 탐색 버튼을 보여줄지 여부.
@@ -661,6 +695,7 @@ final class MainMapViewController: UIViewController {
 
     if self.isMapVisible { self.updateGuidanceTabBar() }
     self.searchBarView.isHidden = !isChromeVisible
+    self.refreshActivity()
     /// 다음 검색에 적용할 지역을 검색창에 표시한다.
     let scope = self.viewModel.region?.name
       ?? (self.viewModel.userCoordinate == nil ? nil : "내 위치")
@@ -965,6 +1000,8 @@ final class MainMapViewController: UIViewController {
       MainActor.assumeIsolated {
         self?.mapDisplay.setActive(true)
         self?.viewModel.setMapActive(true)
+        self?.refreshActivity()
+        self?.coordinator?.openPendingActivity()
       }
     }
     self.activityObservers = [resign, become]

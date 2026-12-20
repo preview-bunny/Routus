@@ -54,7 +54,19 @@ extension FavoritesChecks {
         preconditionFailure("시간 범위")
       } catch ActivityReviewViewModel.Issue.minutes {}
     }
-    for cost in ["-1", "1.2", "무료", String(repeating: "9", count: 30)] {
+    for planned in 1...180 {
+      /// 최소·최대 시간에서도 서로 다른 세 값을 제시한다.
+      let options = ActivityReviewViewModel.durations(for: planned)
+      precondition(options.contains(planned) && Set(options).count == 3)
+      precondition(options.allSatisfy { (1...180).contains($0) })
+    }
+    precondition(ActivityReviewViewModel.durations(for: nil) == [15, 30, 60])
+    /// 원 단위 입력과 천 단위 구분 표기는 같은 값으로 저장해야 한다.
+    let input = try model.validatedInput(minutes: "37", cost: "12,500")
+    precondition(input.cost == 12_500)
+    precondition(ActivityReviewViewModel.amountDescription(10_000) == "1만원")
+    precondition(ActivityReviewViewModel.amountDescription(3_050) == "3천 50원")
+    for cost in ["-1", "1.2", "1,00", "1,,000", "무료", String(repeating: "9", count: 30)] {
       do {
         try await model.complete(minutes: "1", cost: cost, at: now)
         preconditionFailure("지출 범위")

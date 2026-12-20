@@ -30,6 +30,11 @@ git ls-files -z -- docs/specs/recommendation-cases.json \
   Routus/Routus/{App,Features,Shared,Services,Resources,Assets.xcassets} \
   Routus/Routus/{AppDelegate.swift,Base.lproj,ko.lproj,Routus.xcdatamodeld} \
   ':!Routus/Routus/Services/Kakao/KakaoAPIKey.swift' | tar -cf - --null -T - | tar -x -C "$build"
+# 커밋 전 통합 검증에서도 화면과 연결된 신규 소스를 포함한다.
+for source in Features/MainMap/ActivityNavigationCoordinator.swift \
+  Features/WalkingDirections/ActivityNavigationModel.swift; do
+  cp "Routus/Routus/$source" "$app/$source"
+done
 cp "$tests"/*.swift "$app/"
 
 # 이미 설치된 의존성이 있으면 같은 버전을 재사용한다.
@@ -46,6 +51,8 @@ xcodebuild -quiet -project "$build/Routus/Routus.xcodeproj" -scheme Routus \
 device=$(xcrun simctl create "Routus-Detail-$$" "${DEVICE_TYPE:-iPhone 17}" \
   ${IOS_RUNTIME:+"$IOS_RUNTIME"})
 xcrun simctl boot "$device"
+# 첫 부팅에서 알림 센터 등 시스템 서비스가 준비된 후 앱을 시작한다.
+xcrun simctl bootstatus "$device" -b
 bundle="$build/derived/Build/Products/Debug-iphonesimulator/Routus.app"
 identifier=$(plutil -extract CFBundleIdentifier raw -o - "$bundle/Info.plist")
 xcrun simctl install "$device" "$bundle"

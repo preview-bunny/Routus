@@ -46,6 +46,8 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 도보 안내 시작을 요청하는 버튼입니다.
   @IBOutlet private weak var startButton: UIButton!
 
+  /// 진행 중인 활동의 목적지에서만 일정 변경을 확인한다.
+  weak var activities: ActivityNavigationCoordinator?
   /// 현재 출발지와 목적지, 재사용할 수 있는 경로를 지도에 전달한다.
   var onStartGuidance: ((Coordinate, Place, WalkingRoute?) -> Void)?
   /// 상세에서 확보해 첫 주소와 경로 조회에만 사용할 출발 좌표다.
@@ -518,6 +520,24 @@ final class WalkingDirectionsViewController: UIViewController {
         try Task.checkCancellation()
         /// 위치 오차가 작으면 미리보기의 출발점과 경로를 함께 유지한다.
         let route = self.viewModel.preview.reusableRoute(from: origin, to: destination)
+        if let activities = self.activities, let active = activities.model.store.activeExecution(),
+          active.placeID == destination.id, active.destination == destination.coordinate {
+          /// 출발지가 바뀐 경우에는 기존 경로로 일정을 계산하지 않는다.
+          let verified: WalkingRoute
+          if let route {
+            verified = route
+          } else {
+            verified = try await self.viewModel.activityRoute(
+              from: origin,
+              to: destination.coordinate
+            )
+          }
+          try Task.checkCancellation()
+          activities.confirm(active, origin: origin, route: verified, from: self) {
+            onStartGuidance(origin, destination, verified)
+          }
+          return
+        }
         if let pair = self.viewModel.selectedEndpoints, !pair.origin.isCurrentLocation {
           guard GeoMath.distanceMeters(from: origin, to: destination.coordinate) > 1 else {
             self.showMessage("현재 위치가 도착지와 같아요.")

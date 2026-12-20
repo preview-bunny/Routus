@@ -37,6 +37,14 @@ if [[ -n "$ref" || -f "$store/FileActivityStore.swift" ]]; then
     )
   fi
   extra=(-D ACTIVITY_STORE Tests/ActivityIntegration/StoreChecks.swift)
+  if [[ -z "$ref" ]]; then
+    extra+=(
+      -D ACTIVITY_NAVIGATION
+      "$app/Features/WalkingDirections/ActivityNavigationModel.swift"
+      "$store"/{ActivityDecisionViewModel,ActivityReviewViewModel}.swift
+      Tests/ActivityIntegration/NavigationChecks.swift
+    )
+  fi
   for source in "${sources[@]}"; do
     if [[ -n "$ref" ]]; then
       git show "$ref:$source" > "$build/${source##*/}"
