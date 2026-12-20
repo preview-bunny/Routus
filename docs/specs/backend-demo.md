@@ -183,9 +183,11 @@ fields @timestamp, @logStream, lambdaRequestID, elapsedMs, candidateCountOut,
 
 ## 5. iOS 시뮬레이터에서 확인
 
-1. Xcode에서 **Product → Scheme → Edit Scheme → Run → Arguments**를 연다. **Environment Variables**의 `ROUTUS_PLACE_SEARCH_ENDPOINT`에 API Gateway의 전체 HTTPS `/places/search` 주소를 넣는다.
-2. 직접 선택에서 성수역을 지정하고 30분·5천 원으로 제출한다. 목록과 마커·상세의 시간·금액·활동 ID가 일치해야 한다. 더보기에서 신규 호출이 없어야 한다.
-3. 정상 0건과 미완료 0건, 경로 실패, AI 실패와 일부 미확인 중첩을 구분한다. 마감이 지나면 재시도 대신 시간 재설정을 연다. 실기기 권한·예약·완료 검증은 [통합 검증표](integration.md#통합-검증표)를 사용한다.
+1. 기존 카카오 지도 설정을 유지하고 Xcode에서 Routus를 실행한다. 검색 주소는 [앱 공통 설정](backend-ios-network.md#앱-공통-검색-서버)을 사용한다. 이전 Scheme의 `ROUTUS_PLACE_SEARCH_ENDPOINT`는 앱이 읽지 않으므로 비활성화해도 된다.
+2. 지역 직접 선택에서 강남역을 선택하고 ‘카페’와 ‘가까운 곳’을 각각 확인한다. Xcode 디버거에서 장소 검색 요청이 모두 같은 AWS 서버의 `POST /places/search`로 전송되는지 확인한다. 검색 결과가 없을 때는 카카오 장소를 섞지 않는다.
+3. 직접 선택에서 성수역을 지정하고 30분·5천 원으로 제출한다. 목록과 마커·상세의 시간·금액·활동 ID가 일치해야 한다. 더보기에서 신규 호출이 없어야 한다.
+4. 상세 설명을 지원하는 추천 결과가 있으면 해당 장소를 연다. 상세 요청 시 검색과 같은 서버의 `POST /recommendations/detail`로 전송되는지 확인한다.
+5. 정상 0건과 미완료 0건, 경로 실패, AI 실패와 일부 미확인 중첩을 구분한다. 마감이 지나면 재시도 대신 시간 재설정을 연다. 실기기 권한·예약·완료 검증은 [통합 검증표](integration.md#통합-검증표)를 사용한다.
 
 ## 6. AWS 없이 백엔드 자동 테스트 실행
 
