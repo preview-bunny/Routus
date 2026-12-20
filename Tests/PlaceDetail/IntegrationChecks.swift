@@ -382,6 +382,14 @@ extension IntegrationChecks {
     /// 메인 지도에서 여는 실제 스토리보드다.
     let screen = UIStoryboard(name: "PlaceDetail", bundle: nil)
       .instantiateViewController(withIdentifier: "PlaceDetail") as! PlaceDetailViewController
+    /// 지도 교체와 늦게 도착한 이벤트를 확인할 대역 목록이다.
+    var maps: [DetailMap] = []
+    screen.makeMapDisplay = {
+      /// 새로 연결하는 일반 상세 지도다.
+      let display = DetailMap()
+      maps.append(display)
+      return display
+    }
     /// 길찾기 버튼이 전달한 장소다.
     var destination: Place?
     screen.configure(
@@ -395,6 +403,14 @@ extension IntegrationChecks {
     let map = screen.value(forKey: "mapRetryButton") as! UIButton
     /// 사진 상태 표시를 담당하는 버튼이다.
     let photo = screen.value(forKeyPath: "heroImageView.statusButton") as! UIButton
+    /// 기존 상세 전용 핀과 지도 배경을 확인한다.
+    let pin = screen.value(forKey: "mapPin") as! UIImageView
+    /// 사용자 조작을 받지 않는 지도 영역이다.
+    let host = screen.value(forKey: "mapHostView") as! UIView
+    try await self.wait { maps.first?.active == true }
+    self.record(maps[0].camera?.center == place.coordinate, "일반 상세 장소 좌표 우선")
+    self.record(pin.isHidden && !host.isUserInteractionEnabled, "지도 준비 전 핀 숨김과 조작 차단")
+    maps[0].delegate?.mapDisplay(maps[0], didFailWith: "offline")
     self.write("일반 상세 · 사진과 지도 오류 대기")
     try await self.wait { !map.isHidden && photo.configuration?.title == "사진 다시 불러오기" }
     try await self.checkControls(screen, store: store, place: place)
@@ -405,8 +421,22 @@ extension IntegrationChecks {
       button.sendActions(for: .touchUpInside)
       button.sendActions(for: .touchUpInside)
     }
-    /// 사진과 지도만 요청하고 상세 설명을 별도로 요청하지 않아야 한다.
-    let expected = ["/photo": 2, "/v2/maps/staticmap": 2]
+    try await self.wait { maps.count >= 2 && maps[1].active }
+    self.record(maps.count == 2 && !maps[0].active && maps[0].delegate == nil, "지도 한 번만 교체")
+    screen.mapDisplayDidBecomeReady(maps[0])
+    self.record(pin.isHidden, "이전 지도 준비 이벤트 무시")
+    maps[1].delegate?.mapDisplayDidBecomeReady(maps[1])
+    self.record(!pin.isHidden && pin.image != nil && !host.isHidden, "지도와 기존 상세 핀 표시")
+    self.record(maps[1].content.markers.isEmpty, "SDK 마커 중복 없음")
+    /// 상세가 가려졌다가 다시 표시될 때 같은 엔진을 재개한다.
+    let cover = UIViewController()
+    self.navigation.pushViewController(cover, animated: false)
+    try await self.wait { !maps[1].active }
+    self.navigation.popViewController(animated: false)
+    try await self.wait { maps[1].active }
+    self.record(maps.count == 2 && !pin.isHidden, "상세 복귀 시 기존 지도 재활성화")
+    /// 유효한 장소 좌표가 있어 HTTP 요청은 사진만 발생한다.
+    let expected = ["/photo": 2]
     self.write("일반 상세 · 재시도 대기")
     try await self.wait {
       expected.keys.allSatisfy { DetailProtocol.requests[$0, default: 0] >= 2 }
@@ -414,7 +444,8 @@ extension IntegrationChecks {
     self.close(screen)
     try await self.wait { DetailProtocol.stopped.isSuperset(of: expected.keys) }
     self.record(DetailProtocol.requests == expected, "연속 재시도 중복 및 추가 HTTP 요청 없음")
-    self.record(map.isHidden && !photo.isUserInteractionEnabled, "종료 후 재시도 두 건 취소 및 오류 재표시 방지")
+    try await self.wait { !maps[1].active && maps[1].delegate == nil }
+    self.record(map.isHidden && !photo.isUserInteractionEnabled, "종료 후 사진 취소와 지도 정리")
   }
 
   /// 저장소에서 다시 읽은 장소가 같은 하트와 길찾기 목적지로 연결되는지 확인한다.
@@ -433,6 +464,9 @@ extension IntegrationChecks {
     /// 즐겨찾기에서 복원한 일반 상세다.
     let screen = UIStoryboard(name: "PlaceDetail", bundle: nil)
       .instantiateViewController(withIdentifier: "PlaceDetail") as! PlaceDetailViewController
+    /// 저장 장소에서도 지도 준비가 지연되는 상황을 재현한다.
+    let pending = DetailMap()
+    screen.makeMapDisplay = { pending }
     /// 하단 버튼이 전달한 실제 장소다.
     var destination: Place?
     screen.configure(
@@ -443,6 +477,11 @@ extension IntegrationChecks {
     )
     self.navigation.pushViewController(screen, animated: false)
     try await self.wait { screen.viewIfLoaded?.window != nil }
+    try await self.wait { pending.active }
+    /// 지도 준비가 지연될 때 표시할 재시도 버튼이다.
+    let retry = screen.value(forKey: "mapRetryButton") as! UIButton
+    try await Task.sleep(for: .seconds(16))
+    self.record(!retry.isHidden && !pending.active, "일반 상세 15초 무응답 시 재시도")
     /// 저장된 장소의 하트 버튼이다.
     let heart = screen.value(forKey: "favoriteButton") as! UIButton
     /// 저장된 장소의 길찾기 버튼이다.
