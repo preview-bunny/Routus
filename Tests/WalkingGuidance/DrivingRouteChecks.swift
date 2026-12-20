@@ -101,6 +101,63 @@ extension Checks {
     }
   }
 
+  /// 요금이 없는 경로와 무료 통행 구간을 구분한다.
+  ///
+  /// - Throws: 요금이 임의로 채워지거나 빈 안내가 경로를 막으면 실패한다.
+  static func checkDrivingFares() async throws {
+    for toll in [nil, 0, 2400] as [Int?] {
+      /// 통행료만 제공되거나 모든 요금이 누락된 응답이다.
+      let fare = toll.map { #""toll":\#($0),"# } ?? ""
+      /// 안내 목록이 없어도 도로 자체는 표시할 수 있다.
+      let json = """
+        {"routes":[{"mode":"driving","distanceMeters":550,"expectedTravelTimeSeconds":120,
+        "coordinates":[[127,37],[127.003,37.002]],"guidance":[],
+        "driving":{\(fare)"guides":[]}}]}
+        """
+      /// 지도 화면에 전달되는 자동차 경로다.
+      let route = try await self.decode(json, mode: .driving)
+      try check(route.driving == DrivingDetails(toll: toll, taxi: nil, guides: []), "요금 보존")
+    }
+  }
+
+  /// 도보와 자동차의 안내 구조가 섞인 응답을 거부한다.
+  ///
+  /// - Throws: 모드가 다르거나 자동차 정보가 불완전한 경로를 허용하면 실패한다.
+  static func checkDrivingContract() async throws {
+    /// 백엔드와 공유하는 자동차 응답이다.
+    let sample = try self.drivingSample()
+    /// 서버가 모드 또는 상세 정보를 잘못 전달한 경우다.
+    let invalid = [
+      try self.routeSample(),
+      sample.replacingOccurrences(of: #""driving":"#, with: #""other":"#),
+      sample.replacingOccurrences(of: "315", with: "-1"),
+      sample.replacingOccurrences(of: "550", with: "0"),
+      sample.replacingOccurrences(of: "127.003", with: "181"),
+      sample.replacingOccurrences(of: "[]", with: #"[{"coordinateIndex":0,"text":"직진"}]"#)
+    ]
+    for json in invalid {
+      do {
+        _ = try await self.decode(json, mode: .driving)
+        throw Failure(description: "자동차 응답 형식 오류 허용")
+      } catch ServiceError.decoding {}
+    }
+  }
+
+  /// 서버에서 받은 자동차 안내 순서와 구간별 거리를 유지한다.
+  ///
+  /// - Throws: 안내가 변경되거나 도보 안내로 연결되면 실패한다.
+  static func checkDrivingGuideOrder() async throws {
+    /// 실제 네트워크 서비스로 해석한 예시다.
+    let route = try await self.decode(self.drivingSample(), mode: .driving)
+    /// 원본 구간 순서에 해당하는 자동차 안내다.
+    let guides = [
+      DrivingDetails.Guide(distance: 315, guidance: "우회전"),
+      DrivingDetails.Guide(distance: 235, guidance: "목적지")
+    ]
+    try check(route.driving?.displayGuides == guides, "운전 안내 순서")
+    try check(route.guidanceByIndex.isEmpty && route.transit == nil, "다른 이동 수단 정보 혼입")
+  }
+
   /// 탐색 실패나 잘못된 도로 정보를 직선 경로로 표시하지 않는다.
   ///
   /// - Throws: 잘못된 결과를 수락하거나 오류 종류가 다르면 실패한다.
