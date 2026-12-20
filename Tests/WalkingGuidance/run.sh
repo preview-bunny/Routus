@@ -2,6 +2,17 @@
 set -euo pipefail
 tests="$(cd "$(dirname "$0")" && pwd)"
 cd "$tests/../../Routus/Routus"
+# 카카오 REST 인증은 Lambda에서만 처리한다. 일치한 줄이나 키 값은 출력하지 않는다.
+if git grep -ilE 'restAPIKey|KAKAO_REST_API_KEY|KakaoAK|dapi\.kakao\.com|apis-navi\.kakaomobility\.com' \
+  -- '*.swift'; then
+  echo "FAIL iOS 카카오 REST 키 또는 직접 호출 발견" >&2
+  exit 1
+elif [[ $? != 1 ]]; then
+  echo "FAIL iOS 카카오 REST 의존성 검사 실행 오류" >&2
+  exit 1
+fi
+echo "PASS iOS 카카오 REST 키 및 직접 호출 없음"
+
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 for name in recommendation-cases.json recommendation-detail-cases.json; do
