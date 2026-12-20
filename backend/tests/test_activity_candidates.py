@@ -186,15 +186,17 @@ class WalkingEvaluationTests(unittest.TestCase):
         self.assertLessEqual(walking.call_count, 24)
         return result
 
-    def test_cap_preserves_nearest_order_and_all_valid_activities(self):
+    def test_target_preserves_tie_order_and_all_valid_activities(self):
         places = [venue(f"{n:02}", durations=(25, 26, 15)) for n in reversed(range(30))]
         places[0]["latitude"] += 0.0001
         places[-1]["latitude"] += 0.001
         times = {p["id"]: (300, "resolved") for p in places}
         result = self.evaluate(places, times)
-        self.assertEqual([c.place["id"] for c in result.candidates], [f"{n:02}" for n in range(1, 21)])
+        self.assertEqual([c.place["id"] for c in result.candidates], [f"{n:02}" for n in range(1, 13)])
         self.assertEqual([a["totalDurationSeconds"] for a in result.candidates[0].activities], [1800, 1200])
-        self.assertEqual(result.counts["kakaoRequestCount"], 24)
+        self.assertEqual(result.counts["kakaoRequestCount"], 12)
+        self.assertEqual(result.counts["notEvaluatedCount"], 18)
+        self.assertTrue(result.counts["targetReached"])
         self.assertEqual(result.counts["overTimeCount"], 0)
         self.assertFalse(result.incomplete)
         self.assertFalse(result.walking_unavailable)

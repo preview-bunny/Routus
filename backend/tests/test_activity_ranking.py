@@ -40,7 +40,8 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(choices["a"], ("a:rest:1", "함께 쉬어요."))
 
     def test_limit_and_partial_responses(self):
-        _, candidates = evaluated([venue(str(i)) for i in range(20)])
+        with patch.object(api, "WALKING_CANDIDATE_TARGET", 20):
+            _, candidates = evaluated([venue(str(i)) for i in range(20)])
         for count in (0, 1, 3, 4, 10, 20):
             entries = [selection(str(i)) for i in range(count)]
             choices = api.valid_activity_choices(entries, candidates)
@@ -270,6 +271,18 @@ class ActivityHandlerTests(unittest.TestCase):
         self.assertEqual(self.invoke([venue(durations=(30,))]), {"places": []})
         self.send.assert_called_once()
 
+    def test_twelve_verified_places_complete_search_and_request_diverse_top_three(self):
+        ids = [f"place-{i:02}" for i in range(30)]
+        self.send.return_value = self.upstream(payload([selection(key) for key in ids]))
+        result = self.invoke([venue(key) for key in ids])
+        body = json.loads(self.send.call_args.args[0].data)
+        data = json.loads(body["contents"][0]["parts"][0]["text"])
+        self.assertEqual(len(data["candidates"]), 12)
+        self.assertIn("첫 3곳", str(body))
+        self.assertEqual(len(result["places"]), 10)
+        self.assertNotIn("searchStatus", result)
+
+    @patch.object(api, "WALKING_CANDIDATE_TARGET", 20)
     def test_twenty_places_return_ten_ranked_in_model_order(self):
         ids = [f"place-{i:02}" for i in range(20)]
         self.send.return_value = self.upstream(payload([selection(key) for key in reversed(ids)]))

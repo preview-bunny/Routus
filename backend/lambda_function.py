@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from http.client import HTTPException
+from itertools import islice
 from math import asin, cos, radians, sin, sqrt
 from threading import Lock
 from time import monotonic, sleep
@@ -765,14 +766,17 @@ def walking_batches(places, origin, api_key):
     """요청당 한도와 전체 시간 예산을 공유하고, 원래 순서대로 도보 결과를 돌려줍니다."""
     deadline = monotonic() + WALKING_ROUTE_BUDGET_SECONDS
     with ThreadPoolExecutor(max_workers=WALKING_ROUTE_WORKERS) as executor:
-        for start in range(0, len(places), WALKING_ROUTE_WORKERS):
-            if monotonic() >= deadline:
+        remaining = iter(places)
+        start = 0
+        while monotonic() < deadline:
+            batch = list(islice(remaining, WALKING_ROUTE_WORKERS))
+            if not batch:
                 break
-            batch = places[start:start + WALKING_ROUTE_WORKERS]
             times = executor.map(
                 lambda place: walking_time_seconds(origin, place, api_key, deadline), batch
             )
             yield start, list(times)
+            start += len(batch)
 
 
 def walking_counts(outcomes, candidate_count, eligible_count):
@@ -830,23 +834,32 @@ class ActivityEvaluation:
 
     @property
     def incomplete(self):
-        if self.walking_unavailable or len(self.candidates) == MAX_RECOMMENDATION_CANDIDATES:
+        if self.walking_unavailable or len(self.candidates) >= WALKING_CANDIDATE_TARGET:
             return False
         return bool(self.counts["routeFailedCount"] or self.counts["notEvaluatedCount"])
 
 
-def balanced_walking_group(priorities):
-    """한 장소는 한 유형에만 배정하고, 부족하면 다른 유형과 카테고리로 채웁니다."""
+def balanced_walking_group(priorities, search, accepted, limit):
+    """검증에 성공한 장소를 포함해 활동과 카테고리를 배분합니다."""
     categories = Counter()
     assignments = Counter()
-    remaining = {item.candidate.place["id"]: item for item in priorities}
+    remaining = dict(priorities)
     group = []
+
+    def assign(candidate, types):
+        kind = min(types, key=assignments.__getitem__, default=None)
+        assignments[kind] += 1
+        categories[candidate.place["category"]] += 1
+
+    for candidate in accepted:
+        valid = {option["activityType"] for option in candidate.activities}
+        assign(candidate, [kind for kind in search.activity_types if kind in valid])
 
     def priority(item):
         category_count = categories[item.candidate.place["category"]]
         category_tier = sum(category_count >= limit for limit in CATEGORY_LIMITS)
         # 선택 활동을 먼저 채우고, 대안 자리를 위해 실내 후보를 실외로 바꾸지 않습니다.
-        want_selected = len(group) - assignments[None] < SELECTED_ACTIVITY_TARGET
+        want_selected = len(accepted) + len(group) - assignments[None] < SELECTED_ACTIVITY_TARGET
         missing_match = want_selected and not item.selected_types
         reserve_alternative = not want_selected and bool(item.selected_types)
         assigned = min((assignments[kind] for kind in item.selected_types), default=0)
@@ -855,49 +868,52 @@ def balanced_walking_group(priorities):
             category_tier, assigned, item.order,
         )
 
-    while remaining and len(group) < WALKING_CANDIDATE_TARGET:
+    while remaining and len(group) < limit:
         best = min(remaining.values(), key=priority)
         del remaining[best.candidate.place["id"]]
-        kind = min(best.selected_types, key=assignments.__getitem__, default=None)
-        assignments[kind] += 1
-        categories[best.candidate.place["category"]] += 1
+        assign(best.candidate, best.selected_types)
         group.append(best.candidate)
     return group
 
 
-def walking_shortlist(search, candidates, is_raining):
-    """검색 범위 안에서만 도보 검증 순서를 정합니다."""
-    priorities = [walking_priority(search, item, is_raining) for item in candidates]
-    shortlist = []
-    while priorities and len(shortlist) < WALKING_ROUTE_LIMIT:
-        group = balanced_walking_group(priorities)
-        shortlist.extend(group)
-        used = {item.place["id"] for item in group}
-        priorities = [item for item in priorities if item.candidate.place["id"] not in used]
-    return shortlist[:WALKING_ROUTE_LIMIT]
-
-
 def evaluate_activity_candidates(search, candidates, api_key, is_raining=None):
-    """우선순위에 따라 실제 도보와 영업 조건을 통과한 장소별 활동을 모두 남깁니다."""
-    candidate_count = len(candidates)
-    candidates = walking_shortlist(search, candidates, is_raining)
+    """최초 12곳을 확인하고 목표 미달 시 6곳씩 최대 24곳까지 보충합니다."""
+    priorities = {
+        item.place["id"]: walking_priority(search, item, is_raining) for item in candidates
+    }
+    candidate_count = len(priorities)
+    planned = []
     accepted = []
     outcomes = Counter()
-    places = [candidate.place for candidate in candidates[:WALKING_ROUTE_LIMIT]]
-    for start, times in walking_batches(places, search.origin, api_key):
+
+    def next_places():
+        # walking_batches가 한 묶음씩 소비합니다. 최초 배정 후에는 통과한 활동으로 다시 배분합니다.
+        while priorities and len(planned) < WALKING_ROUTE_LIMIT:
+            size = WALKING_ROUTE_WORKERS if planned else WALKING_CANDIDATE_TARGET
+            limit = min(size, WALKING_ROUTE_LIMIT - len(planned))
+            for candidate in balanced_walking_group(priorities, search, accepted, limit):
+                del priorities[candidate.place["id"]]
+                planned.append(candidate)
+                yield candidate.place
+
+    for start, times in walking_batches(next_places(), search.origin, api_key):
         for index, (seconds, outcome) in enumerate(times, start):
             outcomes[outcome] += 1
             if seconds is None:
                 continue
-            candidate = candidates[index]
+            candidate = planned[index]
             options = eligible_activities(candidate, seconds, search.requested_at, search.deadline)
             if options:
                 accepted.append(replace(candidate, activities=options))
-        if len(accepted) >= MAX_RECOMMENDATION_CANDIDATES:
+        if len(accepted) >= WALKING_CANDIDATE_TARGET:
             break
 
-    # 마지막 병렬 묶음에서 20곳을 넘어도 실제 통과한 곳을 시간 초과로 집계하지 않습니다.
     counts = walking_counts(outcomes, candidate_count, len(accepted))
+    counts.update(
+        targetCount=WALKING_CANDIDATE_TARGET,
+        targetReached=len(accepted) >= WALKING_CANDIDATE_TARGET,
+        categoryCount=len({item.place["category"] for item in accepted}),
+    )
     return ActivityEvaluation(accepted[:MAX_RECOMMENDATION_CANDIDATES], counts)
 
 

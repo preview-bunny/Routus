@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from backend import lambda_function as api
@@ -44,10 +46,11 @@ class WalkingPriorityTests(unittest.TestCase):
 
     def test_selection_indoor_preference_cost_and_closing_time(self):
         search = search_for(activityTypes=["rest"], preferredActivityTypes=["food"])
-        def priority(key, kind, setting, price=5000, rain=True):
+
+        def priority(key, kind, setting, price=5000):
             place = venue(key, indoorOutdoor=setting, price=price)
             place["activities"][0]["type"] = kind
-            return api.walking_priority(search, candidate(place, 0), rain).order
+            return api.walking_priority(search, candidate(place, 0), True).order
 
         self.assertLess(priority("a", "rest", "outdoor"), priority("b", "food", "indoor"))
         self.assertLess(priority("b", "rest", "indoor"), priority("a", "rest", "outdoor"))
@@ -69,7 +72,8 @@ def option(key, category, *types, indoor=True):
 class BalancedWalkingTests(unittest.TestCase):
     def select(self, items, types=(), rain=False, **preferences):
         search = search_for(activityTypes=list(types), **preferences)
-        return api.walking_shortlist(search, items, rain)[:12]
+        with patch.object(api, "walking_time_seconds", return_value=(30, "resolved")):
+            return api.evaluate_activity_candidates(search, items, "test", rain).candidates
 
     def test_eight_matches_four_alternatives_and_three_categories(self):
         items = [option(f"a{i}", "카페", "rest") for i in range(12)]
@@ -104,3 +108,94 @@ class BalancedWalkingTests(unittest.TestCase):
             result = self.select(items, ["rest"], rain, preferIndoor=prefer)
             self.assertTrue(all(api.is_indoor(c.place) for c in result))
         self.assertEqual(self.select(items, rain=None)[0].place["category"], "공원")
+
+
+class AdaptiveWalkingTests(unittest.TestCase):
+    def test_refill_six_at_a_time_and_stop_at_target(self):
+        places = [venue(f"{i:02}") for i in range(30)]
+        search = search_for()
+        matches = api.activity_candidates(search, places, [])
+        for failures, expected in [(0, 12), (1, 18), (6, 18), (7, 24), (13, 24)]:
+            def route(origin, place, api_key, deadline):
+                return (None, "failed") if int(place["id"]) < failures else (60, "resolved")
+
+            with self.subTest(failures=failures), patch.object(
+                api, "walking_time_seconds", side_effect=route
+            ) as walking:
+                result = api.evaluate_activity_candidates(search, matches, "test")
+                self.assertEqual(walking.call_count, expected)
+                self.assertEqual(len(result.candidates), expected - failures)
+                self.assertEqual(result.incomplete, failures > 12)
+                self.assertEqual(result.counts["targetReached"], failures <= 12)
+                self.assertEqual(result.counts["notEvaluatedCount"], 30 - expected)
+                self.assertEqual(result.counts["routeFailedCount"], failures)
+
+    def test_failed_alternative_is_replaced_before_more_selected_places(self):
+        items = [option(f"a{i}", "카페", "rest") for i in range(16)]
+        items += [option(f"b{i}", "서점", "solo") for i in range(5)]
+
+        def route(origin, place, api_key, deadline):
+            return (None, "failed") if place["id"] == "b0" else (60, "resolved")
+
+        with patch.object(api, "walking_time_seconds", side_effect=route):
+            result = api.evaluate_activity_candidates(search_for(activityTypes=["rest"]), items, "test")
+        self.assertEqual(result.candidates[11].place["id"], "b4")
+        self.assertEqual(result.counts["categoryCount"], 2)
+        self.assertFalse(result.incomplete)
+
+    def test_no_new_batch_when_time_budget_expires(self):
+        search = search_for()
+        items = api.activity_candidates(search, [venue(str(i)) for i in range(30)], [])
+        with patch.object(api, "monotonic", side_effect=[0, 0, 4]), patch.object(
+            api, "walking_time_seconds", return_value=(60, "resolved")
+        ) as walking:
+            result = api.evaluate_activity_candidates(search, items, "test")
+        self.assertEqual(walking.call_count, 6)
+        self.assertTrue(result.incomplete)
+        self.assertEqual(result.counts["notEvaluatedCount"], 24)
+
+    def test_actual_times_override_estimate_and_cached_candidates_skip_network(self):
+        search = search_for()
+        places = [venue(str(i), durations=(25,), latitude=37.545 + i / 100000) for i in range(15)]
+        matches = api.activity_candidates(search, places, [])
+        with patch.dict(api.walking_route_cache, clear=True), patch.object(
+            api, "monotonic", return_value=1
+        ), patch.object(api, "urlopen") as send:
+            for i, place in enumerate(places):
+                key = search.origin, (place["latitude"], place["longitude"])
+                api.walking_route_cache[key] = (301, 301 if i < 3 else 300)
+            result = api.evaluate_activity_candidates(search, matches, "test")
+        send.assert_not_called()
+        self.assertEqual(result.counts["routeCacheHitCount"], 12)
+        self.assertEqual({c.place["id"] for c in result.candidates}, {str(i) for i in range(3, 15)})
+        self.assertTrue(all(c.activities[0]["walkingDurationSeconds"] == 300 for c in result.candidates))
+
+
+class DemoWalkingTests(unittest.TestCase):
+    def test_station_searches_respect_scope_and_verified_times(self):
+        root = Path(__file__).resolve().parents[2]
+        data = json.loads((root / "backend/data/places.json").read_text())
+        for lat, lon in [(37.544628, 127.055983), (37.49795, 127.02762)]:
+            for keyword, rain in [("", False), ("", True), ("카페", False)]:
+                body = dict(request(activityTypes=["rest"]), keyword=keyword,
+                            center={"latitude": lat, "longitude": lon},
+                            filters={"maxDistanceMeters": 500})
+                search = api.parse_activity_search(body, NOW)
+                matches = api.activity_candidates(search, data["places"], data["events"])
+                with self.subTest(lat=lat, keyword=keyword, rain=rain), patch.object(
+                    api, "walking_time_seconds", return_value=(120, "resolved")
+                ) as walking:
+                    result = api.evaluate_activity_candidates(search, matches, "test", rain)
+                    self.assertEqual(walking.call_count, min(12, len(matches)))
+                    self.assertTrue(result.candidates)
+                    if not keyword:
+                        self.assertEqual(len(result.candidates), 12)
+                        self.assertGreaterEqual(result.counts["categoryCount"], 3)
+                    for item in result.candidates:
+                        if keyword:
+                            self.assertIn(keyword, item.place["name"] + item.place["category"])
+                        if rain:
+                            self.assertTrue(api.is_indoor(item.place))
+                        for activity in item.activities:
+                            self.assertEqual(activity["walkingDurationSeconds"], 120)
+                            self.assertLessEqual(activity["totalDurationSeconds"], 1800)
