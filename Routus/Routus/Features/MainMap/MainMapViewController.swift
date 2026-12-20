@@ -761,15 +761,10 @@ final class MainMapViewController: UIViewController {
   private var recommendationScope: String {
     /// 사용자가 제출한 기존 추천 조건이다.
     let criteria = self.viewModel.recommendationCriteria
-    /// 이전 서버 형식에서 실제로 지원하는 시간 범위다.
-    let time = switch criteria.time {
-    case .thirtyMinutes: "30분"
-    case .oneHour: "60분"
-    case .twoHoursOrMore: "2시간 이상"
-    case nil: "시간 미지정"
-    }
+    /// 선택한 분 단위 조건을 그대로 안내한다.
+    let time = criteria.time.map { "\($0.minutes)분" } ?? "시간 미지정"
     /// 한 사람이 쓸 수 있는 금액 상한을 표시한다.
-    let budget = criteria.budget?.maximum.map { "\($0.formatted())원 이하" } ?? "예산 제한 없음"
+    let budget = criteria.budget.map { "\($0.maximum.formatted())원 이하" } ?? "예산 제한 없음"
     return [self.viewModel.region?.name ?? "내 위치", time, budget].joined(separator: " · ")
   }
 
