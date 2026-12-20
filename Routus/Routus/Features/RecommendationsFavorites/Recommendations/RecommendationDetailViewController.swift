@@ -139,7 +139,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.costLabel.text = viewModel.cost
     self.balanceLabel.text = viewModel.balance
     self.costRow.isHidden = viewModel.place.recommendation == nil
-    self.alternativeButton.configuration?.titleLineBreakMode = .byWordWrapping
+    self.configureAlternativeButton()
     self.decisionButton.isHidden = self.decisionCoordinator == nil || viewModel.context == nil
       || viewModel.place.recommendation == nil
     if !self.decisionButton.isHidden {
@@ -188,6 +188,29 @@ final class RecommendationDetailViewController: UIViewController {
       .isAccessibilityCategory ? .vertical : .horizontal
   }
 
+  /// 절약 금액과 대안 장소를 한 버튼에 표시하고 이동 방향을 안내한다.
+  private func configureAlternativeButton() {
+    self.alternativeButton.configuration?.titleLineBreakMode = .byWordWrapping
+    self.alternativeButton.configuration?.subtitleLineBreakMode = .byWordWrapping
+    self.alternativeButton.configuration?.background.backgroundColor =
+      UIColor.routusTint.withAlphaComponent(0.10)
+    self.alternativeButton.accessibilityHint = "더 저렴한 활동의 상세 화면을 열어요."
+
+    /// 오른쪽 화살표는 별도의 터치 영역이나 음성 탐색 항목을 만들지 않는다.
+    let arrow = UIImageView(image: UIImage(systemName: "chevron.forward"))
+    arrow.tintColor = .routusTint
+    arrow.isAccessibilityElement = false
+    arrow.translatesAutoresizingMaskIntoConstraints = false
+    self.alternativeButton.addSubview(arrow)
+    NSLayoutConstraint.activate([
+      arrow.trailingAnchor.constraint(
+        equalTo: self.alternativeButton.trailingAnchor,
+        constant: -14
+      ),
+      arrow.centerYAnchor.constraint(equalTo: self.alternativeButton.centerYAnchor)
+    ])
+  }
+
   /// 화면 진입과 복귀 시 현재 출발 가능한 일정과 대안을 다시 확인한다.
   ///
   /// - Parameter date: 일정과 대안을 비교할 공통 기준 시각이다.
@@ -230,8 +253,15 @@ final class RecommendationDetailViewController: UIViewController {
     self.displayedAlternativeID = other?.place.id
     self.alternativeButton.isHidden = other == nil || self.onOpenAlternative == nil
     if let other {
-      self.alternativeButton.configuration?.title =
-        "\(other.place.name) 보기 · \(other.savings.formatted())원 절약"
+      /// 현재 활동과 같은 1인 예상 비용 표기 규칙을 사용한다.
+      let cost = RecommendationDetailViewModel.cost(for: other.place)
+      /// 대안 선택 시의 예상 차액과 해당 장소의 비용을 구분한다.
+      let title = "\(other.savings.formatted())원 절약할 수 있어요"
+      /// 긴 장소명도 줄바꿈으로 모두 보여 준다.
+      let subtitle = "\(other.place.name) · \(cost)"
+      self.alternativeButton.configuration?.title = title
+      self.alternativeButton.configuration?.subtitle = subtitle
+      self.alternativeButton.accessibilityLabel = "\(title). \(other.place.name), 1인 예상 비용 \(cost)"
     }
   }
 
