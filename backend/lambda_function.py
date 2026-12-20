@@ -717,12 +717,23 @@ def walking_priority(search, candidate, is_raining):
     return WalkingPriority(candidate, band, outdoor, selected, min(map(order, options)))
 
 
-def request_kakao_route(mode, origin, destination, api_key, timeout):
-    """위도·경도 쌍을 카카오 요청으로 변환하고 호출자가 정한 제한 시간으로 조회한다."""
-    query = urlencode({
+def route_parameters(mode, origin, destination):
+    """앱의 위도·경도 쌍을 이동 수단별 카카오 요청 형식으로 변환한다."""
+    if mode == "driving":
+        return {
+            "origin": f"{origin[1]},{origin[0]}",
+            "destination": f"{destination[1]},{destination[0]}",
+            "summary": "false",
+        }
+    return {
         "start_y": origin[0], "start_x": origin[1],
         "end_y": destination[0], "end_x": destination[1],
-    })
+    }
+
+
+def request_kakao_route(mode, origin, destination, api_key, timeout):
+    """지정된 경로 서버에 호출자가 정한 제한 시간으로 요청한다."""
+    query = urlencode(route_parameters(mode, origin, destination))
     request = Request(f"{ROUTE_URLS[mode]}?{query}", headers={"Authorization": f"KakaoAK {api_key}"})
     with urlopen(request, timeout=timeout) as upstream:
         return json.load(upstream)
