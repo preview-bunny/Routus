@@ -103,8 +103,20 @@ final class MainMapViewModel {
   private var lastSuccess: (
     request: PlaceSearchRequest,
     response: PlaceSearchResponse,
-    criteria: RecommendationCriteria
-  )?
+    criteria: RecommendationCriteria,
+    session: RecommendationDetailSession?
+  )? {
+    willSet {
+      self.lastSuccess?.session?.reset()
+      self.hiddenDetailPlaceIDs = []
+    }
+  }
+  /// 검색 당시의 동의와 별개로 현재 기기의 취향 반영 설정을 확인한다.
+  var allowsDetailPersonalization: () -> Bool = { false }
+  /// 이번 검색에서 비교와 선택에서 제외할 장소다.
+  private var hiddenDetailPlaceIDs: Set<String> = []
+  /// 취소된 검색과 단순 복귀에는 마지막으로 성공한 세션을 유지한다.
+  var detailSession: RecommendationDetailSession? { self.lastSuccess?.session }
   /// 현재 표시할 추천 결과 묶음이다.
   private var recommendationPage = RecommendationResultsPage()
 
@@ -1046,10 +1058,45 @@ final class MainMapViewModel {
       self.isSheetOpen = false
     } else {
       self.searchState = .results(mode: request.mode, response: response)
-      self.lastSuccess = (request, response, self.recommendationCriteria)
+      self.lastSuccess = (
+        request, response, self.recommendationCriteria,
+        self.makeDetailSession(request: request, response: response)
+      )
       self.isSheetOpen = true
     }
     self.notify()
+  }
+
+  /// 마감이 정해진 추천 검색에만 전체 응답을 사용해 상세 세션을 만든다.
+  ///
+  /// - Parameters:
+  ///   - request: 결과를 생성한 검색 조건이다.
+  ///   - response: 아직 펼치지 않은 후보를 포함한 서버 응답이다.
+  /// - Returns: 서명과 상세 서비스가 모두 있을 때만 사용할 세션이다.
+  private func makeDetailSession(
+    request: PlaceSearchRequest,
+    response: PlaceSearchResponse
+  ) -> RecommendationDetailSession? {
+    guard case let .conditions(_, _, _, preferences) = request,
+      let deadline = preferences?.deadline else { return nil }
+    return RecommendationDetailSession(
+      service: self.placeSearchService.recommendationDetailService,
+      response: response,
+      deadline: deadline,
+      allowPersonalization: self.allowsDetailPersonalization()
+    )
+  }
+
+  /// 결과 목록의 숨김 변경과 기기 동의 변경을 같은 검색에 반영한다.
+  ///
+  /// - Parameter hiddenPlaceIDs: 현재 검색에서 숨긴 전체 ID다. 생략하면 이전 값을 유지한다.
+  func updateDetailPreferences(hiddenPlaceIDs: Set<String>? = nil) {
+    guard let session = self.detailSession else { return }
+    if let hiddenPlaceIDs { self.hiddenDetailPlaceIDs = hiddenPlaceIDs }
+    session.update(
+      hiddenPlaceIDs: self.hiddenDetailPlaceIDs,
+      allowPersonalization: self.allowsDetailPersonalization()
+    )
   }
 
   /// 최신 요청의 검색 실패를 상태에 반영한다. 같은 지역의 이전 결과가 있으면 함께 보관한다.

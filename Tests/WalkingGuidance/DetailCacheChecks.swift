@@ -4,7 +4,15 @@ import Foundation
 @MainActor
 final class DetailProbe: RecommendationDetailService {
   /// 검색 시각과 기기 시계를 분리한다.
-  let start = Date(timeIntervalSince1970: 1_800_000_000)
+  let start: Date
+
+  /// 고정 시각 검사와 실제 지도 시계로 실행하는 검사의 기준을 지정한다.
+  ///
+  /// - Parameter start: 모의 추천을 시작할 시각이다.
+  init(start: Date = Date(timeIntervalSince1970: 1_800_000_000)) {
+    self.start = start
+  }
+
   /// 최초 검색 후 경과한 초다.
   var elapsed: TimeInterval = 0
   /// 서비스에 실제 전달된 요청들이다.
