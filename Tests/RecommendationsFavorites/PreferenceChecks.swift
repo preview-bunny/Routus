@@ -22,6 +22,7 @@ extension FavoritesChecks {
     let cafe = self.preferencePlace("cafe", type: "rest")
     /// 두 번째 저장 장소다.
     let park = self.preferencePlace("park", type: "walk")
+    try self.checkFavoriteReturn(store: favorites, cafe: cafe, park: park)
     try favorites.save(cafe, recommendation: cafe.recommendation)
     try favorites.save(park, recommendation: park.recommendation)
     /// 필터를 적용해도 저장한 장소 전부가 대상이다.
@@ -107,7 +108,12 @@ extension FavoritesChecks {
     /// 삭제에서 제외할 진행 중 활동과 예약이다.
     let active = self.execution()
     try store.replace(active, replacing: nil)
+    /// 활동 기록 삭제 전의 즐겨찾기와 활동을 모두 비교한다.
+    let beforeDeletion = try favorites.loadFavorites()
     try store.clearHistory()
+    /// 재저장하기 전에 즐겨찾기가 삭제되지 않았는지 확인한다.
+    let afterDeletion = try favorites.loadFavorites()
+    precondition(beforeDeletion.count == 1 && afterDeletion == beforeDeletion)
     /// 재실행 시에도 완료 기록만 사라지고 예약과 즐겨찾기는 남는다.
     let reopened = try FileActivityStore(fileURL: url)
     precondition(!reopened.usesPreferences && reopened.records().isEmpty)
@@ -146,6 +152,40 @@ extension FavoritesChecks {
     print("동의·저장 범위·평가 갱신·중복 감점·삭제 후 재동의 검사 통과")
   }
 
+  /// 상세에서 저장을 해제한 뒤 목록 복귀 시 필터와 추천 범위를 확인한다.
+  ///
+  /// - Parameters:
+  ///   - store: 비어 있는 테스트 저장소다.
+  ///   - cafe: 같은 분류에 남을 장소다.
+  ///   - park: 다른 분류의 장소다.
+  /// - Throws: 저장 또는 목록 갱신에 실패하면 오류를 전달한다.
+  private static func checkFavoriteReturn(
+    store: CoreDataFavoritesStore,
+    cafe: Place,
+    park: Place
+  ) throws {
+    /// 두 번째 카페를 추가해 같은 분류에 장소가 남는 경우를 만든다.
+    let other = self.preferencePlace("second-cafe", type: "rest")
+    for place in [cafe, other, park] {
+      try store.save(place, recommendation: place.recommendation)
+    }
+    /// 목록과 상세가 같은 저장소를 사용한다.
+    var list = FavoritesViewModel(store: store)
+    try list.reload()
+    list.selectCategory("카페")
+    try store.delete(placeIDs: [other.id])
+    try list.reload()
+    precondition(list.category == "카페" && list.visibleFavorites.map(\.place.id) == [cafe.id])
+    precondition(list.savedPlaceIDs == [cafe.id, park.id])
+    try store.delete(placeIDs: [cafe.id])
+    try list.reload()
+    precondition(list.category == nil && list.visibleFavorites.map(\.place.id) == [park.id])
+    try store.delete(placeIDs: [park.id])
+    try list.reload()
+    precondition(list.categories == [nil] && list.savedPlaceIDs.isEmpty && !list.canEdit)
+    print("상세 해제 후 필터 유지·전체 복귀·빈 목록 검사 통과")
+  }
+
   /// 지정한 유형의 추천 활동을 포함하는 장소를 만든다.
   ///
   /// - Parameters:
@@ -156,7 +196,7 @@ extension FavoritesChecks {
     Place(
       id: id,
       name: id,
-      category: id == "cafe" ? "카페" : "공원",
+      category: id.hasSuffix("cafe") ? "카페" : "공원",
       coordinate: SamplePlaceSearchService.center,
       distanceMeters: 100,
       details: nil,

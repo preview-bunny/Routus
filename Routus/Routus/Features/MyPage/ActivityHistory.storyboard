@@ -70,9 +70,19 @@
                             </accessibility>
                         </label>
                     </navigationItem>
+                    <connections>
+                        <segue destination="monthly-ref" kind="show" identifier="showMonth" id="history-month"/>
+                    </connections>
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="responder" sceneMemberID="firstResponder"/>
             </objects>
+        </scene>
+        <scene sceneID="monthly-reference">
+            <objects>
+                <viewControllerPlaceholder storyboardName="MonthlySummary" referencedIdentifier="MonthlySummary" id="monthly-ref" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="monthly-first" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="800" y="0"/>
         </scene>
     </scenes>
     <resources>

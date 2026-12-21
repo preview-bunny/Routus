@@ -14,20 +14,41 @@ final class ActivityHistoryCell: UITableViewCell {
 
 /// 마이페이지와 기록 목록에서 같은 실행 저장소를 사용하게 한다.
 final class ActivityHistoryCoordinator {
-  /// 월간 요약 화면이 연결된 경우에만 해당 화면을 열도록 구성한다.
+  /// 활동 기록에서 선택한 월간 집계를 스토리보드 전환에 전달한다.
   ///
   /// - Parameters:
   ///   - screen: 내 활동 기록 화면이다.
   ///   - store: 마이페이지의 활동 저장소다.
-  ///   - onShowMonth: 담당 화면에 집계와 월을 전달하는 동작이다.
+  ///   - onFindFirstActivity: 완료 기록이 없는 달에 추천 조건을 여는 동작이다.
   func prepare(
     _ screen: ActivityHistoryViewController,
     store: FileActivityStore,
-    onShowMonth: ((MonthlySummary, Date) -> Void)?
+    onFindFirstActivity: (() -> Void)?
   ) {
     screen.viewModel = ActivityHistoryViewModel(store: store, date: Date())
-    screen.onShowMonth = onShowMonth
+    screen.onFindFirstActivity = onFindFirstActivity
+    screen.onShowMonth = { [weak screen] summary, _ in
+      screen?.performSegue(withIdentifier: "showMonth", sender: summary)
+    }
     screen.hidesBottomBarWhenPushed = true
+  }
+
+  /// 처음 전달한 월과 같은 달의 기록을 화면 복귀 시 다시 집계한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 스토리보드에서 연결한 월간 요약 화면이다.
+  ///   - summary: 기록 목록에서 선택한 월의 집계다.
+  ///   - store: 기록 목록과 공유하는 저장소다.
+  ///   - onFindFirstActivity: 빈 화면에서 추천 조건을 여는 동작이다.
+  static func prepareMonth(
+    _ screen: MonthlySummaryViewController,
+    summary: MonthlySummary,
+    store: FileActivityStore,
+    onFindFirstActivity: (() -> Void)?
+  ) {
+    screen.summaryForMonth = { store.monthlySummary(containing: $0) }
+    screen.onFindFirstActivity = onFindFirstActivity
+    screen.configure(with: summary)
   }
 }
 
@@ -37,10 +58,30 @@ final class ActivityHistoryViewController: UITableViewController {
   var viewModel: ActivityHistoryViewModel?
   /// 월간 요약을 담당 화면에 전달한다.
   var onShowMonth: ((MonthlySummary, Date) -> Void)?
+  /// 월간 요약의 빈 화면에서 실행할 추천 진입 동작이다.
+  var onFindFirstActivity: (() -> Void)?
   /// 화면에 표시 중인 실행 목록이다.
   private var records = [ActivityRecord]()
   /// 월간 통계와 같은 서울 시각으로 완료 시점을 표시한다.
   private let clock = DateFormatter()
+
+  /// 월간 화면에 선택한 집계와 같은 저장소를 연결한다.
+  ///
+  /// - Parameters:
+  ///   - segue: 활동 기록에서 월간 요약으로 이동하는 전환이다.
+  ///   - sender: 선택한 월의 집계다.
+  override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    super.prepare(for: segue, sender: sender)
+    guard segue.identifier == "showMonth",
+      let month = segue.destination as? MonthlySummaryViewController,
+      let summary = sender as? MonthlySummary, let store = self.viewModel?.store else { return }
+    ActivityHistoryCoordinator.prepareMonth(
+      month,
+      summary: summary,
+      store: store,
+      onFindFirstActivity: self.onFindFirstActivity
+    )
+  }
 
   /// 날짜 표시 방식을 설정한다.
   override func viewDidLoad() {

@@ -1,0 +1,149 @@
+import UIKit
+
+/// 기기 시각에 맞춰 만료되지 않은 추천 10개를 응답한다.
+private struct FeedbackSearch: PlaceSearchService {
+  /// 저장과 숨김을 검사할 원본 후보들이다.
+  let places: [Place]
+
+  /// 실제 서버에 접속하지 않고 정해진 순서로 응답한다.
+  ///
+  /// - Parameter request: 메인 지도가 제출한 조건이다.
+  /// - Returns: 테스트 후보 10개다.
+  func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
+    PlaceSearchResponse(places: self.places)
+  }
+}
+
+/// 추천 목록에서 전달된 관심 없음 신호와 저장 상태를 함께 검사한다.
+extension IntegrationChecks {
+  /// 별도 시뮬레이터의 실제 결과 시트에서 하트 저장과 관심 없음 처리를 구분한다.
+  ///
+  /// - Parameter store: 검사용 앱의 즐겨찾기 저장소다.
+  /// - Throws: 시트 표시 또는 저장소 사용이 실패하면 오류를 전달한다.
+  func checkResultsFeedback(store: CoreDataFavoritesStore) async throws {
+    /// 모든 활동이 끝날 수 있는 공통 마감 시각이다.
+    let deadline = Date().addingTimeInterval(1800)
+    /// 첫 세 장소의 저장 가점 합계가 관심 없음 한 번으로 상쇄된다.
+    let places = (1...10).map { rank in
+      Place(
+        id: "test-\(rank)",
+        name: "테스트 카페 \(rank)",
+        category: "카페",
+        coordinate: SamplePlaceSearchService.center,
+        distanceMeters: 100,
+        details: nil,
+        recommendation: Recommendation(
+          activityID: "rest-\(rank)",
+          activityType: "rest",
+          activityName: "쉬기",
+          rank: rank,
+          walkingDurationSeconds: 60,
+          estimatedDurationSeconds: 600,
+          estimatedCostKRWPerPerson: rank * 1000,
+          latestArrivalAt: deadline.addingTimeInterval(-600)
+        )
+      )
+    }
+    /// 결과 시트가 쓰는 시뮬레이터 전용 활동 기록이다.
+    let activities = try FileActivityStore.shared.get()
+    try activities.setPreferencesEnabled(true)
+    for place in places.prefix(3) {
+      try store.save(place, recommendation: place.recommendation)
+    }
+    /// 사용자가 숨기기 전 선호 유형이다.
+    let before = try activities.preferredTypes(from: store, at: Date())
+    self.record(before == ["rest"], "휴식 장소 세 곳 저장 후 선호 유형 반영")
+    /// 실제 지도 모델을 사용하고 외부 통신만 대체한다.
+    let model = MainMapViewModel(
+      placeSearchService: FeedbackSearch(places: places),
+      walkingRouteService: DecisionRoute()
+    )
+    model.submitActivitySearch(
+      ActivitySearchInput(criteria: .init(), deadline: deadline, includedIDs: nil),
+      center: SamplePlaceSearchService.center
+    )
+    try await self.wait { model.showsRecommendationPages && !model.places.isEmpty }
+    /// 실제 결과 시트의 스토리보드 연결을 사용한다.
+    let sheet = UIStoryboard(name: "SearchResults", bundle: nil)
+      .instantiateViewController(identifier: "SearchResults") as SearchResultsViewController
+    sheet.viewModel = model
+    /// 결과 시트가 외부로 전달한 마지막 목록이다.
+    var reported: RecommendationResultsPage?
+    sheet.onPageChange = { reported = $0 }
+    self.navigation.pushViewController(sheet, animated: false)
+    defer {
+      self.navigation.popViewController(animated: false)
+      model.resetPlaceSearch()
+    }
+    try await self.wait { sheet.viewIfLoaded?.window != nil }
+    sheet.view.layoutIfNeeded()
+    /// 첫 행의 실제 버튼을 사용한다.
+    let table = sheet.value(forKey: "resultsTableView") as! UITableView
+    table.layoutIfNeeded()
+    guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+      let hide = cell.value(forKey: "hidePlaceButton") as? UIButton else {
+      throw CocoaError(.fileReadUnknown)
+    }
+    self.record(table.numberOfRows(inSection: 0) == 3 && !hide.isHidden, "첫 세 후보와 숨김 버튼")
+    self.record(
+      cell.accessibilityCustomActions?.contains { $0.name == "관심 없음" } == true,
+      "관심 없음 접근성 동작 제공"
+    )
+    try self.captureFeedback(sheet, name: "before-hide")
+    hide.sendActions(for: .touchUpInside)
+    try self.captureFeedback(sheet, name: "after-hide")
+    self.record(
+      reported?.hiddenPlaceIDs == [places[0].id]
+        && reported?.visiblePlaceIDs == places[1...3].map(\.id),
+      "관심 없음 후 4위 보충과 숨김 ID 전달"
+    )
+    /// 사용자 선호 점수만 바뀌고 하트는 보존되어야 한다.
+    let after = try activities.preferredTypes(from: store, at: Date())
+    /// 숨기기 전과 동일한 장소인지 확인한다.
+    let saved = try store.loadFavorites()
+    self.record(after == nil, "결과 시트 관심 없음이 실제 취향 계산에 반영")
+    self.record(
+      Set(saved.map(\.place.id)) == Set(places.prefix(3).map(\.id)),
+      "관심 없음 이후에도 즐겨찾기 유지"
+    )
+    /// 더보기는 숨긴 장소를 제외한 나머지만 표시한다.
+    let more = sheet.value(forKey: "moreRecommendationsButton") as! UIButton
+    more.sendActions(for: .touchUpInside)
+    self.record(
+      reported?.visiblePlaceIDs == places.dropFirst().map(\.id)
+        && table.numberOfRows(inSection: 0) == 9,
+      "더보기 후 숨긴 장소 제외와 원래 순서 유지"
+    )
+    try store.save(places[3], recommendation: places[3].recommendation)
+    try activities.setPreferencesEnabled(false)
+    table.layoutIfNeeded()
+    guard let next = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+      let second = next.value(forKey: "hidePlaceButton") as? UIButton else {
+      throw CocoaError(.fileReadUnknown)
+    }
+    second.sendActions(for: .touchUpInside)
+    self.record(
+      reported?.visiblePlaceIDs == places.dropFirst(2).map(\.id),
+      "취향 미동의 중에도 목록에서는 숨김"
+    )
+    try activities.setPreferencesEnabled(true)
+    /// 네 곳 저장과 최초 숨김만 계산하면 휴식 점수가 1점 남는다.
+    let restored = try activities.preferredTypes(from: store, at: Date())
+    self.record(restored == ["rest"], "재동의 후 미동의 기간의 숨김은 감점하지 않음")
+  }
+
+  /// 테스트 앱에 표시된 목록의 저장과 숨김 전후를 기록한다.
+  ///
+  /// - Parameters:
+  ///   - sheet: 검사 중인 화면이다.
+  ///   - name: 저장할 파일 이름이다.
+  /// - Throws: 이미지 저장에 실패하면 오류를 전달한다.
+  func captureFeedback(_ sheet: UIViewController, name: String) throws {
+    sheet.view.layoutIfNeeded()
+    /// 현재 화면만 담은 검수용 이미지다.
+    let image = UIGraphicsImageRenderer(bounds: sheet.view.bounds).image { _ in
+      sheet.view.drawHierarchy(in: sheet.view.bounds, afterScreenUpdates: true)
+    }
+    try image.pngData()?.write(to: URL.documentsDirectory.appending(path: name + ".png"))
+  }
+}

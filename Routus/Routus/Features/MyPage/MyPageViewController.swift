@@ -58,8 +58,8 @@ final class MyPageViewController: UIViewController {
   @IBOutlet private weak var locationButton: UIButton!
   /// 통합 화면 또는 독립 미리보기에서 공유할 활동 저장소다.
   var activityStore: FileActivityStore?
-  /// 별도 월간 화면이 연결되면 집계와 표시할 월을 전달한다.
-  var onShowMonth: ((MonthlySummary, Date) -> Void)?
+  /// 월간 요약에서 첫 활동을 찾을 때 홈의 추천 조건을 연다.
+  var onFindFirstActivity: (() -> Void)?
   /// 활동 기록 화면에 동일한 저장소를 전달한다.
   private let historyCoordinator = ActivityHistoryCoordinator()
 
@@ -127,7 +127,11 @@ final class MyPageViewController: UIViewController {
     super.prepare(for: segue, sender: sender)
     guard let history = segue.destination as? ActivityHistoryViewController,
       let store = self.activityStore else { return }
-    self.historyCoordinator.prepare(history, store: store, onShowMonth: self.onShowMonth)
+    self.historyCoordinator.prepare(
+      history,
+      store: store,
+      onFindFirstActivity: self.onFindFirstActivity
+    )
   }
 
   /// 기존 추천 설정 행에 기기 내 동의 상태와 기록 관리 메뉴를 표시한다.
