@@ -2,7 +2,12 @@
 
 [화면 기준](screens.md) · [공통 구현 계약](shared-contract.md) · [파일 담당과 통합 검증](integration.md) · [응답 10종](recommendation-cases.json)
 
+[개발용 지도 설정](map-configuration.md)은 별도 Lambda에서 개발자별 만료 토큰을 검사한다. 기존 검색 함수와 분리하며 iOS Keychain 연동과 지도 초기화 전환은 후속 작업이다.
+
 ## 소유 범위
+
+개발용 [iOS 지도 설정 서비스](ios-map-configuration.md)는 별도 HTTP API와 Keychain을 연결한다. 앱은 첫 지도 준비 시 설정을 조회하고 SDK 초기화를 공유한다.
+Debug와 Release는 개발자 토큰을 최초 인증 후 별도 Keychain 항목에 보관한다. 앱 재실행 시 저장된 토큰으로 같은 개발용 API를 사용한다.
 
 `backend/`의 검색·검증·테스트, `PlaceSearchModels.swift`, `URLSessionPlaceSearchService.swift`, `SamplePlaceSearchService.swift`, 공통 응답 10종. 세 검색 모드와 응답 모델, 오류·순서·시간 값을 ①에 전달한다.
 
@@ -12,12 +17,12 @@
 
 ## 앱 공통 검색 서버
 
-- 카카오 REST 요청과 인증 헤더 구성은 Lambda에서만 처리한다. iOS에는 지도 SDK용 `KakaoAPIKey.nativeAppKey`만 유지한다. [앱과 서버의 카카오 키 구분](backend-demo.md#앱과-서버의-카카오-키-구분)을 따른다.
+- 카카오 REST 요청과 인증 헤더 구성은 Lambda에서만 처리한다. iOS는 서버에서 받은 네이티브 앱 키로 지도 SDK를 초기화한다. [앱과 서버의 카카오 키 구분](backend-demo.md#앱과-서버의-카카오-키-구분)을 따른다.
 - `bash Tests/WalkingGuidance/run.sh`로 앱의 카카오 REST 직접 호출 흔적과 AWS 요청의 인증 헤더 유무를 검사한다. 실제 SDK 지도 표시는 [장소 상세 통합 검사](../../Tests/PlaceDetail/README.md#실제-지도-확인)에서 별도로 확인한다.
 - [RoutusAPI.baseURL](../../Routus/Routus/Services/URLSessionPlaceSearchService.swift)은 팀이 공유하는 API Gateway의 HTTPS 기본 주소다. 서버를 바꿀 때는 배포 단계까지 포함한 기본 주소만 변경한다. 인증 키나 검색 경로는 넣지 않는다.
 - [AppDependencies](../../Routus/Routus/App/AppDependencies.swift)는 별도 서비스를 주입하지 않으면 `URLSessionPlaceSearchService`를 만든다. 실행 환경 변수와 Info.plist의 주소는 읽지 않는다. 테스트와 미리보기에서는 모의 서비스를 주입할 수 있다.
 - 세 검색 모드는 기본 주소에 `/places/search`를 붙인다. 상세 설명은 같은 서버와 배포 단계의 `/recommendations/detail`을 사용한다. 잘못된 검색 주소는 전송 전에 차단한다.
-- 검색 0건과 서버 오류를 구분하고 카카오 장소 검색으로 전환하지 않는다. 일반 상세와 추천 상세 미니 지도는 기존 네이티브 앱 키로 공통 지도 SDK를 사용한다.
+- 검색 0건과 서버 오류를 구분하고 카카오 장소 검색으로 전환하지 않는다. 일반 상세와 추천 상세 미니 지도는 공통 초기화 이후 각각 별도 지도 엔진을 사용한다.
 - 일반 상세의 `PlaceMapLocationResolver`는 유효한 좌표를 우선하고 없을 때만 `URLSessionRegionService.mapAddress`로 주소를 확인한다. 정적 지도 REST 호출과 지도 이미지 중계용 Lambda는 사용하지 않는다.
 - [이동 수단별 경로 조회](shared-contract.md#이동-수단별-경로-조회)는 단일 경로용 `URLSessionRouteService`와 복수 후보용 `URLSessionTransitRouteService`가 맡는다. 공통 `RoutusAPIClient`로 요청하며 카카오 REST 인증은 Lambda에서 처리한다. [경로 배포와 검증](backend-demo.md#도보와-자전거-경로-배포-및-검증)을 앱 적용 전에 완료한다.
 - 앱의 기본 서비스와 추천 상세 독립 미리보기 모두 기존 `WalkingRouteService`를 사용한다. ④의 경로 진행·재시도, ①의 지도 표시와 위치 추적, 자전거·자동차 미리보기 동작을 유지한다.

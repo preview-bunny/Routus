@@ -77,16 +77,12 @@ final class AppDependencies {
     return self.mapDisplayFactory()
   }
 
-  /// 카카오맵 SDK와 네이티브 앱 키가 모두 준비된 경우에만 실제 지도를 만든다.
+  /// SDK 설정을 비동기로 준비하는 지도 또는 패키지 누락 안내를 만든다.
+  ///
+  /// - Returns: 각 화면에서 독립적으로 사용할 지도 표시 객체다.
   static func makeDefaultMapDisplay() -> MapDisplaying {
     #if canImport(KakaoMapsSDK)
-    guard !KakaoAPIKey.nativeAppKey.isEmpty else {
-      return UnavailableMapDisplay(
-        message: "카카오 네이티브 앱 키가 없어 지도를 표시할 수 없어요.\n"
-          + "KakaoAPIKey.swift의 nativeAppKey를 설정해 주세요."
-      )
-    }
-    return KakaoMapDisplay(appKey: KakaoAPIKey.nativeAppKey)
+    return KakaoMapDisplay()
     #else
     return UnavailableMapDisplay(
       message: "카카오맵 SDK가 연결되지 않아 지도를 표시할 수 없어요.\n"

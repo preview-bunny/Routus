@@ -3,6 +3,8 @@
 **2026.12.19 문서 기준 · 12.21 통합본 고정 · 12.22 발표**
 기존 앱에서 남은 시간과 1인 예산을 기준으로 활동을 고르고, 원하는 경우 종료 알림까지 설정하는 흐름을 구현한다. 문서의 완료 기준은 검증할 목표다. 로그인·출시·실제 장소 수집은 제외한다.
 
+[개발용 지도 설정 API](specs/map-configuration.md)에서 전용 Lambda 배포와 개인 토큰 발급·폐기 방법을 확인한다.
+
 ## 추천 상세 확장 계획 · 12월 19일
 
 목록에서는 짧은 이유로 후보를 훑고, 상세에서는 지금 이 활동이 맞는 이유와 시간을 쓰는 방법을 확인한다. **구현 예정**이며 12월 21일 통합에서는 기존 추천 검색과 활동 결정 흐름을 먼저 검증한다.
@@ -27,6 +29,8 @@
 
 ## 참고 자료
 
+- [iOS 공통 Keychain 저장소와 자동 검사](../Tests/KeychainStorage/README.md)
+- [iOS 지도 설정 서비스와 개인 Scheme 설정](specs/ios-map-configuration.md)
 - [프로젝트 작업 규칙](../AGENTS.md) · [도보 안내 자동화](../Tests/WalkingGuidance/README.md) · [경로 재생](../Tests/WalkingGuidance/Simulation/README.md) · [현장 검증](../Tests/WalkingGuidance/Field/README.md)
 - [기존 HTML 시안](design/app-preview.html) · [화면별 디자인 참고](design/screen-reference.html)는 시각 자료로 보존한다. 로그인·종전 추천 방식이 표시되어도 현재 화면 명세를 따른다.
 - [자투리 시간](planning/routus-integrated-plan.html#c7) · [대기 경험](planning/routus-integrated-plan.html#c8) · [가성비](planning/routus-integrated-plan.html#c11)는 통합 기획서에서 확인한다. 기존 제안의 반영 범위는 [원본 반영표](planning/routus-integrated-plan.html#c21)에 정리했다.

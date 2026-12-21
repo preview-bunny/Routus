@@ -51,7 +51,7 @@ python3 -m backend.validate_demo_data
 
 ### 앱과 서버의 카카오 키 구분
 
-- iOS는 메인 지도와 두 상세 화면의 지도 SDK를 초기화할 때 기존 `KakaoAPIKey.nativeAppKey`를 사용한다. REST 키는 앱 소스나 Scheme에 추가하지 않는다.
+- iOS는 [개인 스킴에 개발자 토큰을 등록](ios-map-configuration.md)하고 별도 지도 설정 API와 Keychain으로 SDK 키를 가져온다. 카카오 키는 앱 소스나 스킴에 넣지 않는다.
 - Lambda는 카카오 REST 요청을 보낼 때 환경 변수의 키를 사용한다. 앱에서 REST 키를 제거해도 Lambda 설정과 API Gateway 경로는 유지한다. 앱 변경만으로는 서버를 재배포할 필요가 없다.
 - 앱에서 선언을 삭제해도 이전 Git 기록이나 기존 앱 빌드의 키는 사라지지 않는다. 기존 키의 교체는 별도 작업이다. 교체 시 Lambda에 새 값을 적용하고 지역 검색, 주소 조회, 네 이동 수단과 추천 도보 조회를 검증한 뒤 기존 키 사용처를 확인한다.
 

@@ -1,12 +1,6 @@
 import CoreLocation
 import UIKit
 
-/// 임시 앱 전용 값이다. 실제 키 파일은 테스트 빌드에 포함하지 않는다.
-nonisolated enum KakaoAPIKey {
-  /// 실제 지도 엔진을 시작하지 않는다.
-  static let nativeAppKey = ""
-}
-
 /// 첫 요청은 실패시키고 재시도는 화면이 닫힐 때까지 보류한다.
 final class DetailProtocol: URLProtocol {
   /// 요청 종류별 호출 횟수다.
@@ -62,10 +56,15 @@ final class DetailMap: MapDisplaying {
   /// 화면을 나갈 때 지도 일시정지를 확인한다.
   var active = false
 
-  /// 실제 지도는 그리지 않는다.
+  /// 재시도에서 같은 지도를 한 번만 다시 연결했는지 확인한다.
+  private(set) var attachments = 0
+
+  /// 실제 지도는 그리지 않고 연결 횟수만 기록한다.
   ///
   /// - Parameter view: 미니 지도 컨테이너다.
-  func attach(to view: UIView) {}
+  func attach(to view: UIView) {
+    self.attachments += 1
+  }
 
   /// 표시할 마커를 보관한다.
   ///

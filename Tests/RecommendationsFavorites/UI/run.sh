@@ -19,8 +19,7 @@ mkdir -p "$app"
 git archive HEAD Routus/Routus.xcodeproj Routus/Routus/Info.plist | tar -x -C "$build"
 git ls-files -z -- docs/specs/recommendation-cases.json \
   Routus/Routus/{App,Features,Shared,Services,Resources,Assets.xcassets} \
-  Routus/Routus/{AppDelegate.swift,Base.lproj,ko.lproj,Routus.xcdatamodeld} \
-  ':!Routus/Routus/Services/Kakao/KakaoAPIKey.swift' | tar -cf - --null -T - | tar -x -C "$build"
+  Routus/Routus/{AppDelegate.swift,Base.lproj,ko.lproj,Routus.xcdatamodeld} | tar -cf - --null -T - | tar -x -C "$build"
 cp Tests/PlaceDetail/{Fixtures,Runner}.swift "$app/"
 cp "$tests"/*.swift "$app/"
 

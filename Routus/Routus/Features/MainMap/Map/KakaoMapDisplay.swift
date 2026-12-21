@@ -61,8 +61,22 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// 지도 이벤트를 전달받는 대상.
   weak var delegate: MapDisplayingDelegate?
 
-  /// 카카오맵 SDK를 이미 초기화했는지 여부.
-  private static var isSDKInitialized = false
+  /// 메인 지도와 상세 및 길찾기가 앱 실행 중 하나의 설정 서비스를 공유한다.
+  private static let bootstrapper: MapSDKBootstrapper = {
+    /// 스킴 입력 오류도 화면 연결 후 기존 지도 오류 경로로 전달한다.
+    let service = Result { try MapConfigurationService.development() }
+    return MapSDKBootstrapper(
+      load: { try await service.get().nativeAppKey() },
+      initialize: { SDKInitializer.InitSDK(appKey: $0) }
+    )
+  }()
+
+  /// 설정 조회 중 화면이 바뀌면 마지막으로 연결한 컨테이너만 사용한다.
+  private weak var host: UIView?
+  /// 이 지도에서 공유 초기화 완료를 기다리는 작업이다.
+  private var preparation: Task<Void, Never>?
+  /// 보이는 지도에서 엔진이 응답하지 않을 때 재시도를 허용한다.
+  private var timeout: Task<Void, Never>?
 
   /// 카카오맵을 그리는 컨테이너 뷰.
   private var viewContainer: KMViewContainer?
@@ -112,19 +126,10 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// 마커 탭과 구분하려고 지연시킨 빈 곳 탭 작업.
   private var pendingBlankTap: DispatchWorkItem?
 
-  /// 카카오맵 SDK를 한 번만 초기화하고 표시 객체를 만든다.
-  ///
-  /// - Parameter appKey: 카카오 네이티브 앱 키.
-  init(appKey: String) {
-    super.init()
-    if !Self.isSDKInitialized {
-      SDKInitializer.InitSDK(appKey: appKey)
-      Self.isSDKInitialized = true
-    }
-  }
-
-  /// 빈 곳 탭 대기를 취소하고 지도 엔진을 정리한다.
+  /// 이 화면의 대기와 빈 곳 탭을 취소하고 지도 엔진을 정리한다.
   deinit {
+    self.preparation?.cancel()
+    self.timeout?.cancel()
     self.pendingBlankTap?.cancel()
     self.controller?.pauseEngine()
     self.controller?.resetEngine()
@@ -140,31 +145,62 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
 
   /// 상세에서 미리 시작한 엔진은 지도 레이어를 준비한 뒤 일시 정지한다.
   func prepareEngine() {
-    guard self.controller == nil else { return }
-    /// 길찾기 화면에서 그대로 연결할 지도 컨테이너다.
-    let mapView = self.viewContainer ?? KMViewContainer()
+    guard self.controller == nil, self.preparation == nil else { return }
+    self.preparation = Task { [weak self] in
+      do {
+        try await Self.bootstrapper.prepare()
+        guard let self else { return }
+        self.preparation = nil
+        self.startEngine()
+      } catch {
+        guard let self, !Task.isCancelled else { return }
+        self.preparation = nil
+        self.fail((error as? MapConfigurationError)?.mapMessage ?? "지도 설정을 불러오지 못했어요.")
+      }
+    }
+  }
+
+  /// SDK 초기화 이후에만 지도 뷰와 엔진을 생성한다.
+  private func startEngine() {
+    /// 길찾기 사전 준비라면 화면에 붙이지 않고 엔진만 시작한다.
+    let mapView = KMViewContainer()
     self.viewContainer = mapView
-    /// 화면에 연결하기 전부터 초기화할 지도 엔진이다.
+    if let host = self.host { self.install(mapView, in: host) }
+    /// 지도마다 독립적으로 렌더링하는 엔진이다.
     let controller = KMController(viewContainer: mapView)
     self.controller = controller
     controller.delegate = self
     controller.prepareEngine()
-    if mapView.superview == nil { controller.activateEngine() }
+    if self.isActive || self.host == nil {
+      controller.activateEngine()
+      self.waitForMap()
+    }
   }
 
-  /// 지도를 새 화면에 붙이고 엔진 준비 전이라면 대기 중인 경로 범위를 유지한다.
+  /// 마지막 화면에 지도를 연결하거나 실패한 엔진을 다시 준비한다.
   ///
-  /// - Parameter containerView: 지도를 붙일 컨테이너 뷰.
+  /// - Parameter containerView: 현재 지도를 표시할 영역이다.
   func attach(to containerView: UIView) {
-    /// 안내로 이동할 때는 경로 레이어가 있는 기존 지도 뷰를 옮긴다.
-    let mapView = self.viewContainer ?? KMViewContainer()
-    guard mapView.superview !== containerView else { return }
-    /// 상세에서 지도 레이어까지 준비했다면 새 화면에 준비 완료를 전달한다.
-    let prepared = mapView.superview == nil && self.kakaoMap != nil
-    if mapView.superview != nil {
-      if self.kakaoMap != nil { self.overview = nil }
-      mapView.removeFromSuperview()
+    self.host = containerView
+    guard let mapView = self.viewContainer else {
+      self.prepareEngine()
+      return
     }
+    guard mapView.superview !== containerView else { return }
+    /// 길찾기에서 미리 준비된 지도는 새 화면에 즉시 준비 완료를 알린다.
+    let prepared = mapView.superview == nil && self.kakaoMap != nil
+    if mapView.superview != nil, self.kakaoMap != nil { self.overview = nil }
+    self.install(mapView, in: containerView)
+    if prepared { self.delegate?.mapDisplayDidBecomeReady(self) }
+  }
+
+  /// 경로가 그려진 지도를 새 화면에서도 그대로 사용한다.
+  ///
+  /// - Parameters:
+  ///   - mapView: 준비 중이거나 표시 중인 카카오 지도 뷰다.
+  ///   - containerView: 지도가 채울 컨테이너다.
+  private func install(_ mapView: KMViewContainer, in containerView: UIView) {
+    mapView.removeFromSuperview()
     mapView.translatesAutoresizingMaskIntoConstraints = false
     containerView.addSubview(mapView)
     NSLayoutConstraint.activate(
@@ -175,9 +211,16 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         mapView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
       ]
     )
-    self.viewContainer = mapView
-    self.prepareEngine()
-    if prepared { self.delegate?.mapDisplayDidBecomeReady(self) }
+  }
+
+  /// 설정 조회가 끝난 후 엔진 응답만 최대 15초 기다린다.
+  private func waitForMap() {
+    guard self.controller != nil, self.kakaoMap == nil, self.timeout == nil else { return }
+    self.timeout = Task { [weak self] in
+      try? await Task.sleep(for: .seconds(15))
+      guard !Task.isCancelled else { return }
+      self?.fail("지도 준비 시간이 초과됐어요.")
+    }
   }
 
   /// 지도 엔진의 렌더링을 켜거나 끈다.
@@ -187,8 +230,11 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     self.isActive = isActive
     if isActive {
       self.controller?.activateEngine()
+      self.waitForMap()
       self.flushPendingContent()
     } else {
+      self.timeout?.cancel()
+      self.timeout = nil
       self.controller?.pauseEngine()
     }
   }
@@ -841,6 +887,8 @@ extension KakaoMapDisplay: MapControllerDelegate {
     guard let map = self.controller?.getView(viewName) as? KakaoMap else {
       return
     }
+    self.timeout?.cancel()
+    self.timeout = nil
     map.eventDelegate = self
     map.viewRect = self.viewContainer?.bounds ?? .zero
     self.kakaoMap = map
@@ -883,18 +931,33 @@ extension KakaoMapDisplay: MapControllerDelegate {
   ///   - errorCode: 카카오맵 인증 오류 코드.
   ///   - desc: 인증 오류 설명.
   func authenticationFailed(_ errorCode: Int, desc: String) {
-    if self.viewContainer?.superview == nil {
-      // 사전 인증에 실패한 경우 실제 진입 시 새 엔진으로 다시 시도한다.
-      self.controller?.delegate = nil
-      self.controller?.resetEngine()
-      self.controller = nil
-      self.viewContainer = nil
-      return
-    }
-    self.delegate?.mapDisplay(
-      self,
-      didFailWith: "카카오맵 인증에 실패했어요. 네이티브 앱 키와 번들 ID 등록을 확인해 주세요. (\(errorCode))"
-    )
+    self.fail("카카오맵 인증에 실패했어요. 연결 상태와 앱 등록 정보를 확인해 주세요.")
+  }
+
+  /// SDK가 지도 뷰를 생성하지 못한 경우 다시 시도할 수 있게 한다.
+  ///
+  /// - Parameters:
+  ///   - viewName: 생성에 실패한 지도 이름이다.
+  ///   - viewInfoName: 요청에 사용한 지도 정보 이름이다.
+  func addViewFailed(_ viewName: String, viewInfoName: String) {
+    self.fail("지도를 표시하지 못했어요.")
+  }
+
+  /// 실패한 엔진만 정리하고 카메라, 마커와 경로 요청은 재시도까지 보관한다.
+  ///
+  /// - Parameter message: 인증 정보를 제외한 사용자 안내다.
+  private func fail(_ message: String) {
+    self.timeout?.cancel()
+    self.timeout = nil
+    self.controller?.delegate = nil
+    self.controller?.resetEngine()
+    self.controller = nil
+    self.kakaoMap = nil
+    self.viewContainer?.removeFromSuperview()
+    self.viewContainer = nil
+    // 길찾기 사전 준비 실패는 화면에 연결할 때 다시 시도한다.
+    guard self.host != nil else { return }
+    self.delegate?.mapDisplay(self, didFailWith: message)
   }
 }
 
