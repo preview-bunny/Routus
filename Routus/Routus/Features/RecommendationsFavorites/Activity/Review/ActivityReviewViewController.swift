@@ -376,7 +376,7 @@ final class ActivityReviewViewController: UIViewController {
             message: cancelling ? "활동을 취소했어요" : "내 활동 기록에 저장했어요",
             symbol: cancelling ? "xmark.circle" : "checkmark.circle.fill",
             tint: cancelling ? .secondaryLabel : .routusAccent
-          ).show(in: window)
+          ).show(in: window, isActivityComplete: !cancelling)
         }
       } catch ActivityReviewViewModel.Issue.minutes {
         self.showRoutusMessage("활동 시간을 1~180분 사이의 정수로 입력해 주세요.")

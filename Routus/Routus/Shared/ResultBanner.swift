@@ -17,71 +17,34 @@ struct ResultBanner {
   /// 아이콘에 적용할 의미별 색상이다.
   let tint: UIColor
 
-  /// 서로 다른 화면에서 요청해도 같은 창에 하나만 남기는 안내 뷔다.
-  private final class Banner: UIStackView {}
-
   /// 현재 창에 최신 결과만 남기고 음성으로도 전달한다.
   ///
-  /// - Parameter view: 결과가 전달될 화면이나 해당 화면이 속한 창이다.
-  func show(in view: UIView) {
+  /// - Parameters:
+  ///   - view: 결과가 전달될 화면이나 해당 화면이 속한 창이다.
+  ///   - isActivityComplete: 활동 저장에 성공해 탐험가를 표시할지 여부다.
+  func show(in view: UIView, isActivityComplete: Bool = false) {
     guard let window = (view as? UIWindow) ?? view.window else { return }
-    window.subviews.compactMap { $0 as? Banner }.forEach { $0.removeFromSuperview() }
 
-    /// 시스템의 글자 크기 설정을 따르는 안내 레이블이다.
-    let label = UILabel()
-    label.text = self.message
-    label.textColor = .label
-    label.font = AppFont.preferred(.subheadline)
-    label.adjustsFontForContentSizeCategory = true
-    label.numberOfLines = 0
-    label.isAccessibilityElement = false
-
-    /// 글자 크기와 관계없이 같은 위치에 표시하는 장식용 아이콘이다.
-    let icon = UIImageView(image: UIImage(systemName: self.symbol))
-    icon.contentMode = .scaleAspectFit
-    icon.tintColor = self.tint
-    icon.isAccessibilityElement = false
-    /// 지도와 사진 위에서도 읽을 수 있는 밝거나 어두운 시스템 배경의 안내다.
-    let toast = Banner(arrangedSubviews: [icon, label])
-    toast.accessibilityIdentifier = "result.banner"
-    toast.alignment = .center
-    toast.spacing = 8
-    if !UIAccessibility.isReduceTransparencyEnabled {
-      /// 화면의 밝기에 맞춰 배경이 바뀌는 캡슐이다.
-      let glass = UIVisualEffectView(effect: UIGlassEffect())
-      glass.contentView.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.75)
-      glass.frame = toast.bounds
-      glass.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-      glass.layer.cornerRadius = 22
-      glass.clipsToBounds = true
-      toast.insertSubview(glass, at: 0)
-    } else {
-      toast.backgroundColor = .secondarySystemGroupedBackground
+    /// 여러 화면에서 공유하는 결과 안내의 레이아웃이다.
+    let storyboard = UIStoryboard(name: "ResultBanner", bundle: nil)
+    guard
+      let toast = storyboard.instantiateInitialViewController()?.view as? ResultBannerView
+    else {
+      assertionFailure("ResultBanner 스토리보드의 시작 뷰를 확인하세요.")
+      return
     }
-    toast.isLayoutMarginsRelativeArrangement = true
-    toast.directionalLayoutMargins = .init(top: 10, leading: 16, bottom: 10, trailing: 18)
-    toast.layer.cornerRadius = 22
-    toast.layer.shadowOpacity = 0.08
-    toast.layer.shadowOffset = CGSize(width: 0, height: 3)
-    toast.layer.shadowRadius = 10
-    toast.isUserInteractionEnabled = false
-    toast.translatesAutoresizingMaskIntoConstraints = false
 
-    /// 모달 시트 높이와 무관하게 안전 영역 안에서 상단 제목과 버튼 아래에 띄운다.
-    let guide = window.safeAreaLayoutGuide
-    /// 화면 전환으로 기준 뷰가 사라져도 창에 남는 안내의 위치를 유지한다.
-    let topInset = self.topInset(in: window, source: view)
+    window.subviews.compactMap { $0 as? ResultBannerView }.forEach { $0.removeFromSuperview() }
+    toast.configure(result: self, isActivityComplete: isActivityComplete)
+    toast.topSpacing.constant = self.topInset(in: window, source: view)
+
+    // 시트가 닫혀도 안내가 남도록 현재 창에 연결한다.
+    toast.frame = window.bounds
+    toast.alpha = 0
     window.addSubview(toast)
-    NSLayoutConstraint.activate([
-      icon.widthAnchor.constraint(equalToConstant: 24),
-      icon.heightAnchor.constraint(equalToConstant: 24),
-      toast.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
-      toast.leadingAnchor.constraint(greaterThanOrEqualTo: guide.leadingAnchor, constant: 16),
-      toast.topAnchor.constraint(equalTo: guide.topAnchor, constant: topInset),
-    ])
+    toast.layoutIfNeeded()
     UIAccessibility.post(notification: .announcement, argument: self.message)
 
-    toast.alpha = 0
     UIView.animate(withDuration: 0.15) { toast.alpha = 1 }
     Task { [weak toast] in
       try? await Task.sleep(for: .seconds(1.45))
@@ -121,5 +84,48 @@ struct ResultBanner {
     /// 창 좌표로 환산한 상단 요소의 하단 위치다.
     let bottom = reference.convert(reference.bounds, to: window).maxY
     return max(0, bottom - window.safeAreaInsets.top) + spacing
+  }
+}
+
+/// 창 위에서 활동 완료 캐릭터 또는 일반 결과 아이콘과 문구를 표시한다.
+final class ResultBannerView: UIView {
+  /// 화면마다 달라지는 상단 조작 영역 아래의 여백이다.
+  @IBOutlet weak var topSpacing: NSLayoutConstraint!
+  /// 결과 안내의 그림자를 표시하는 영역이다.
+  @IBOutlet private weak var card: UIView!
+  /// 투명도 줄이기 설정을 반영하는 배경이다.
+  @IBOutlet private weak var glass: UIVisualEffectView!
+  /// 일반 처리 결과를 표시하는 시스템 아이콘이다.
+  @IBOutlet private weak var icon: UIImageView!
+  /// 활동 저장에 성공할 때만 보여 주는 탐험가다.
+  @IBOutlet private weak var explorer: UIImageView!
+  /// 처리 결과를 설명하는 문구다.
+  @IBOutlet private weak var messageLabel: UILabel!
+
+  /// 처리 결과와 접근성 설정에 맞춰 안내 내용을 갱신한다.
+  ///
+  /// - Parameters:
+  ///   - result: 안내 문구와 시스템 아이콘 정보다.
+  ///   - isActivityComplete: 활동 완료 캐릭터를 표시할지 여부다.
+  func configure(result: ResultBanner, isActivityComplete: Bool) {
+    self.explorer.isHidden = !isActivityComplete
+    self.icon.isHidden = isActivityComplete
+    self.icon.image = UIImage(systemName: result.symbol)
+    self.icon.tintColor = result.tint
+    self.messageLabel.text = result.message
+    self.messageLabel.font = AppFont.preferred(.subheadline)
+    self.messageLabel.isAccessibilityElement = false
+    self.card.accessibilityIdentifier = "result.banner"
+    self.card.layer.shadowOpacity = 0.08
+    self.card.layer.shadowOffset = CGSize(width: 0, height: 3)
+    self.card.layer.shadowRadius = 10
+
+    if UIAccessibility.isReduceTransparencyEnabled {
+      self.glass.isHidden = true
+      self.card.backgroundColor = .secondarySystemGroupedBackground
+    } else {
+      self.glass.effect = UIGlassEffect()
+      self.glass.contentView.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.75)
+    }
   }
 }

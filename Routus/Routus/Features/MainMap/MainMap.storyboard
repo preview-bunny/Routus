@@ -122,25 +122,29 @@
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QfG-RJ-kwm">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
-<stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="8" alignment="center" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="UNS-si-COW">
+<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="UNS-si-COW">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
-<activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" animating="YES" hidesWhenStopped="YES" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="jUe-Na-Gyb">
+<imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="explorer-search-waiting" translatesAutoresizingMaskIntoConstraints="NO" id="search-explorer" customClass="ExplorerStatusImageView" customModule="Routus" customModuleProvider="target">
+<rect key="frame" x="0" y="0" width="144" height="122"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+<constraints><constraint firstAttribute="height" constant="122" priority="999" id="search-explorer-height"/></constraints>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="749" verticalHuggingPriority="251" text="검색 중이에요" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vMs-JY-Fai" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<accessibility key="accessibilityConfiguration" label="검색 중"/>
-</activityIndicatorView>
-<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="249" horizontalCompressionResistancePriority="749" verticalHuggingPriority="251" text="검색 중이에요" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vMs-JY-Fai" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
 <color key="textColor" systemColor="labelColor"/>
 <nil key="highlightedColor"/>
 </label>
-<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="trailing" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WaitActivityButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<stackView hidden="YES" distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="search-actions">
+<rect key="frame" x="0" y="0" width="300" height="44"/>
+<subviews>
+<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="center" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WaitActivityButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0" y="0" width="70" height="44"/>
 <state key="normal" title="활동 선택"/>
-<constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="WaitActivityHeight"/></constraints>
+<constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="WaitActivityHeight"/></constraints>
 </button>
-<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="trailing" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WaitCancelButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WaitCancelButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
 <state key="normal" title="뒤로">
@@ -149,7 +153,7 @@
 <accessibility key="accessibilityConfiguration" label="추천 취소"/>
 <constraints>
 <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="44" priority="999" id="WaitCancelWidth"/>
-<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="WaitCancelHeight"/>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="WaitCancelHeight"/>
 </constraints>
 <connections>
 <action selector="cancelRecommendationDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="WaitCancelAction"/>
@@ -158,7 +162,7 @@
 <userDefinedRuntimeAttribute type="boolean" keyPath="emphasizesTitle" value="YES"/>
 </userDefinedRuntimeAttributes>
 </button>
-<button opaque="NO" contentMode="scaleToFill" contentVerticalAlignment="center" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="trailing" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Y66-Am-YsB" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" contentMode="scaleToFill" contentVerticalAlignment="center" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Y66-Am-YsB" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
 <state key="normal" title="다시 시도">
@@ -172,14 +176,14 @@
 <userDefinedRuntimeAttribute type="boolean" keyPath="emphasizesTitle" value="YES"/>
 </userDefinedRuntimeAttributes>
 </button>
-<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="trailing" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EmptyKeywordButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="center" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EmptyKeywordButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="76" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
 <state key="normal" title="장소 검색">
 <color key="titleColor" name="BrandGreen"/>
 </state>
 <constraints>
-<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="EmptyKeywordButtonHeight"/>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="EmptyKeywordButtonHeight"/>
 </constraints>
 <connections>
 <action selector="searchDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="EmptyKeywordButtonSegue"/>
@@ -188,14 +192,14 @@
 <userDefinedRuntimeAttribute type="boolean" keyPath="emphasizesTitle" value="YES"/>
 </userDefinedRuntimeAttributes>
 </button>
-<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="trailing" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EmptyConditionsButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="center" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EmptyConditionsButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="76" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
 <state key="normal" title="조건 수정">
 <color key="titleColor" name="BrandGreen"/>
 </state>
 <constraints>
-<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="EmptyConditionsButtonHeight"/>
+<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="EmptyConditionsButtonHeight"/>
 </constraints>
 <connections>
 <action selector="conditionsDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="EmptyConditionsButtonSegue"/>
@@ -204,6 +208,8 @@
 <userDefinedRuntimeAttribute type="boolean" keyPath="emphasizesTitle" value="YES"/>
 </userDefinedRuntimeAttributes>
 </button>
+</subviews>
+</stackView>
 </subviews>
 </stackView>
 </subviews>
@@ -469,20 +475,20 @@
 <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="16" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="0QV-N5-nzX">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
-<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="location-permission-pin" translatesAutoresizingMaskIntoConstraints="NO" id="1Rl-gx-k1i">
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="explorer-location-permission" translatesAutoresizingMaskIntoConstraints="NO" id="1Rl-gx-k1i">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <accessibility key="accessibilityConfiguration" isElement="NO"/>
 <constraints>
-<constraint firstAttribute="height" constant="82" id="permission-pin-height"/>
+<constraint firstAttribute="height" constant="108" priority="999" id="permission-pin-height"/>
 </constraints>
 </imageView>
-<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="가까운 곳부터 둘러볼까요?" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="18j-nJ-yYU" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="내 주변을 탐색해 볼까요?" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="18j-nJ-yYU" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
 <color key="textColor" systemColor="labelColor"/>
 <nil key="highlightedColor"/>
 </label>
-<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="내 위치를 지도에 표시하고, 주변에 갈 만한 곳을 추천해 드려요.&#10;지역을 직접 골라 둘러볼 수도 있어요." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VnB-8D-7A4" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="가까운 장소를 찾고 길을 안내하려면&#10;현재 위치가 필요해요." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VnB-8D-7A4" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
 <color key="textColor" systemColor="secondaryLabelColor"/>
@@ -587,7 +593,8 @@
 <outlet property="waitActivityButton" destination="WaitActivityButton" id="WaitActivityOutlet"/>
 <outlet property="waitCancelButton" destination="WaitCancelButton" id="WaitCancelOutlet"/>
 <outlet property="statusBannerView" destination="QfG-RJ-kwm" id="OqZ-vR-EbB"/>
-<outlet property="statusSpinner" destination="jUe-Na-Gyb" id="dpY-Zl-e4l"/>
+<outlet property="statusExplorer" destination="search-explorer" id="dpY-Zl-e4l"/>
+<outlet property="statusActions" destination="search-actions" id="search-actions-outlet"/>
 <outlet property="statusLabel" destination="vMs-JY-Fai" id="Ncq-PD-Xhw"/>
 <outlet property="statusRetryButton" destination="Y66-Am-YsB" id="toT-PY-nqO"/>
 <outlet property="cardsStackView" destination="Ywp-p0-FE1" id="ceW-KE-c6o"/>
@@ -643,7 +650,8 @@
 </scenes>
 <resources>
 <image name="location-permission" width="353" height="492"/>
-<image name="location-permission-pin" width="132" height="82"/>
+<image name="explorer-location-permission" width="144" height="144"/>
+<image name="explorer-search-waiting" width="144" height="144"/>
 <image name="minus" catalog="system" width="128" height="128" />
 <image name="plus" catalog="system" width="128" height="128" />
 <image name="scope" catalog="system" width="128" height="128" />
