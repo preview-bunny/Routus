@@ -14,6 +14,8 @@ import UserNotifications
 class AppDelegate: UIResponder, UIApplicationDelegate {
   /// 지도 준비를 기다리는 알림의 실행 ID다.
   var pendingActivityID: UUID?
+  /// 장면 연결과 알림 센터가 함께 전달한 마지막 알림을 구분한다.
+  private var lastActivityNotification: (id: UUID, date: Date)?
   /// 알림을 눌렀을 때 현재 진행 상태를 다시 확인할 지도다.
   weak var activityMap: MainMapCoordinator?
 
@@ -130,6 +132,13 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     _ center: UNUserNotificationCenter,
     didReceive response: UNNotificationResponse
   ) async {
+    self.openActivityNotification(response)
+  }
+
+  /// 알림 센터와 장면 연결에서 받은 동일한 알림을 한 번만 지도에 전달한다.
+  ///
+  /// - Parameter response: 사용자가 누른 활동 알림이다.
+  func openActivityNotification(_ response: UNNotificationResponse) {
     guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
       let raw = response.notification.request.content.userInfo[ActivityReminder.executionIDKey]
         as? String,
@@ -137,6 +146,12 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
       response.notification.request.identifier == ActivityReminder.identifier(for: id) else {
       return
     }
+    /// 예약을 변경한 같은 활동의 알림도 전달 시각으로 구별한다.
+    let date = response.notification.date
+    if self.lastActivityNotification?.id == id, self.lastActivityNotification?.date == date {
+      return
+    }
+    self.lastActivityNotification = (id, date)
     self.pendingActivityID = id
     self.activityMap?.openPendingActivity()
   }

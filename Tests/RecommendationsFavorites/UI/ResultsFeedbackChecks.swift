@@ -90,12 +90,21 @@ extension IntegrationChecks {
       "관심 없음 접근성 동작 제공"
     )
     try self.captureFeedback(sheet, name: "before-hide")
+    model.selectPlace(id: places[0].id)
     hide.sendActions(for: .touchUpInside)
     try self.captureFeedback(sheet, name: "after-hide")
     self.record(
       reported?.hiddenPlaceIDs == [places[0].id]
         && reported?.visiblePlaceIDs == places[1...3].map(\.id),
       "관심 없음 후 4위 보충과 숨김 ID 전달"
+    )
+    self.record(
+      model.visiblePlaces.map(\.id) == places[1...3].map(\.id) && model.selectedPlaceID == nil,
+      "지도 마커도 2·3·4위로 교체되고 숨긴 선택 해제"
+    )
+    self.record(
+      model.recommendationContext(for: places[1])?.candidates == Array(places.dropFirst()),
+      "상세 절약 대안에서 숨긴 1위 제외"
     )
     /// 사용자 선호 점수만 바뀌고 하트는 보존되어야 한다.
     let after = try activities.preferredTypes(from: store, at: Date())
@@ -109,6 +118,12 @@ extension IntegrationChecks {
     /// 더보기는 숨긴 장소를 제외한 나머지만 표시한다.
     let more = sheet.value(forKey: "moreRecommendationsButton") as! UIButton
     more.sendActions(for: .touchUpInside)
+    model.prepareForDetailEntry()
+    model.restoreAfterDetail()
+    self.record(
+      model.recommendationPage == reported && model.visiblePlaces == Array(places.dropFirst()),
+      "상세 복귀 후 펼친 마커와 숨김 상태 유지"
+    )
     self.record(
       reported?.visiblePlaceIDs == places.dropFirst().map(\.id)
         && table.numberOfRows(inSection: 0) == 9,

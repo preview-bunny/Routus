@@ -98,6 +98,20 @@ extension Checks {
     map.onActivitySearchExpired = { _ in expired = true }
     map.retrySearch(at: input.deadline)
     try check(expired, "마감 이후 재시도 허용")
+    /// 실제 타이머가 만료될 때 닫아야 할 상세 복귀 상태다.
+    let imminent = ActivitySearchInput(
+      criteria: input.criteria,
+      deadline: Date().addingTimeInterval(0.3),
+      includedIDs: nil
+    )
+    map.beginRecommendationWait(for: imminent)
+    map.prepareForDetailEntry()
+    try await self.wait("만료 후 복귀 정보 잔존") {
+      map.statusBanner == .expiredRecommendation && map.detailEntrySnapshot == nil
+    }
+    map.restoreAfterDetail()
+    try check(map.visiblePlaces.isEmpty && !map.isResultsSheetVisible, "만료된 목록 복원")
+    try check(map.recommendationDeadline == imminent.deadline, "복귀 후 마감 연장")
   }
 }
 
@@ -159,7 +173,24 @@ extension Checks {
     try check(other.savings == 4500 && other.place == context.candidates[1], "최저가 동점 순서")
     try check(map.recommendationContext(for: other.place)?.budget == 10000, "대안 연결 누락")
     try check(detail.alternative(at: input.deadline) == nil, "만료된 대안 표시")
+    map.selectPlace(id: place.id)
+    /// 시트에서 1위를 숨긴 뒤 지도가 받아야 하는 공개 상태다.
+    var page = map.recommendationPage
+    page.hide(placeID: place.id)
+    page.recordExposure()
+    map.updateRecommendationPage(page)
+    try check(map.visiblePlaces == Array(context.candidates[1...3]), "숨김 후 지도 2·3·4위")
+    try check(map.selectedPlaceID == nil, "숨긴 마커 선택 잔존")
+    try check(map.recommendationContext(for: place) == nil, "숨긴 상세 재진입")
+    try check(
+      map.recommendationContext(for: other.place)?.candidates == page.eligiblePlaces,
+      "절약 대안에 숨긴 장소 잔존"
+    )
+    page.expand()
+    map.updateRecommendationPage(page)
+    map.prepareForDetailEntry()
     map.restoreAfterDetail()
+    try check(map.recommendationPage.hiddenPlaceIDs == page.hiddenPlaceIDs, "상세 복귀 후 숨김 유실")
     map.submitSearch(.nearby(center: self.end))
     try check(map.recommendationContext(for: place) == nil, "주변 검색에 이전 일정 노출")
   }
@@ -319,5 +350,65 @@ extension Checks {
     try check(context.schedule(place, now)?.isEstimated == false, "현재 위치 기준 누락")
     try check(context.schedule(place, now.addingTimeInterval(300)) != nil, "정시 도착 제외")
     try check(context.schedule(place, now.addingTimeInterval(301)) == nil, "마감 후 일정 허용")
+  }
+}
+
+/// 취소된 네트워크 요청에도 나중에 성공 또는 실패를 전달할 검색 서비스다.
+private final class DeferredActivitySearch: PlaceSearchService {
+  /// 호출 순서대로 테스트가 재개할 검색 응답이다.
+  var pending: [CheckedContinuation<PlaceSearchResponse, Error>] = []
+
+  /// 호출을 기록하고 테스트가 결정한 순서대로 결과를 반환한다.
+  ///
+  /// - Parameter request: 지도에서 제출한 검색이다.
+  /// - Returns: 테스트가 준비한 검색 응답이다.
+  /// - Throws: 지연 실패를 재현한 경우 해당 오류를 전달한다.
+  func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
+    try await withCheckedThrowingContinuation { self.pending.append($0) }
+  }
+}
+
+/// 이전 지역 응답이 도착하는 순서와 관계없이 최신 추천만 보존하는지 확인한다.
+extension Checks {
+  /// 새 지역이 먼저 성공한 뒤 취소된 이전 요청의 성공과 실패를 각각 전달한다.
+  ///
+  /// - Throws: 오래된 결과나 오류가 보이면 실패한다.
+  static func checkCancelledRegionRecommendation() async throws {
+    for fails in [false, true] {
+      /// 추천 검색을 요청 순서와 반대로 끝내는 서비스다.
+      let search = DeferredActivitySearch()
+      /// 두 지역의 추천을 표시할 지도다.
+      let map = MainMapViewModel(
+        placeSearchService: search,
+        walkingRouteService: Routes(),
+        tracker: Tracker()
+      )
+      /// 마감 시각을 공유하는 두 요청의 추천 조건이다.
+      let input = ActivitySearchInput(
+        criteria: .init(), deadline: Date().addingTimeInterval(1800), includedIDs: nil
+      )
+      /// 이전 요청의 비동기 작업 종료를 확인할 표식이다.
+      weak var pending: RequestToken?
+      self.token.withValue(RequestToken()) {
+        pending = self.token.get()
+        map.submitActivitySearch(input, center: self.start)
+      }
+      try await self.wait("첫 번째 요청 누락") { search.pending.count == 1 }
+      map.cancelRecommendationWait()
+      map.selectRegion(SearchRegion(id: "new", name: "새 지역", center: self.end), resuming: input)
+      try await self.wait("두 번째 요청 누락") { search.pending.count == 2 }
+      /// 두 번째 요청에서만 반환하는 장소다.
+      let places = ["A", "B"].map(DetailProbe(start: Date()).place)
+      search.pending[1].resume(returning: PlaceSearchResponse(places: places))
+      try await self.wait("새 지역 추천 누락") { map.isResultsSheetVisible }
+      if fails {
+        search.pending[0].resume(throwing: URLError(.timedOut))
+      } else {
+        search.pending[0].resume(returning: PlaceSearchResponse(places: []))
+      }
+      try await self.wait("취소 요청 미종료") { pending == nil }
+      try check(map.places == places && map.lastRequest?.center == self.end, "이전 지역으로 교체")
+      try check(map.statusBanner == nil && map.isResultsSheetVisible, "이전 오류 또는 빈 결과 표시")
+    }
   }
 }

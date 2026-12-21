@@ -12,6 +12,8 @@ nonisolated struct MapMarker: Equatable, Sendable {
   ///
   /// 대응하는 에셋이 없으면 `nil`이다.
   let pin: MapPlacePin?
+  /// 추천 결과 시트에 표시하는 행 번호다.
+  let number: Int?
   /// 선택된 마커인지 여부.
   let isSelected: Bool
 
@@ -20,7 +22,9 @@ nonisolated struct MapMarker: Equatable, Sendable {
   /// - Parameters:
   ///   - place: 지도에 표시할 장소다.
   ///   - isSelected: 선택 상태로 표시할지 여부다.
-  init(place: Place, isSelected: Bool) {
+  ///   - number: 추천 목록에서의 번호이며 일반 검색에서는 생략한다.
+  init(place: Place, isSelected: Bool, number: Int? = nil) {
+    self.number = number
     self.id = place.id
     self.coordinate = place.coordinate
     self.pin = MapPlacePin(category: place.category)

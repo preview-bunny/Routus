@@ -96,7 +96,7 @@ final class MainMapViewModel {
   /// 진행 중인 경로 조회 작업.
   private var routeTask: Task<Void, Never>?
   /// 검색 요청을 구분하는 번호. 최신 요청만 반영하는 데 쓴다.
-  private var searchGeneration = 0
+  private(set) var searchGeneration = 0
   /// 경로 요청을 구분하는 번호. 종료 뒤 늦은 응답을 무시하는 데 쓴다.
   private var routeGeneration = 0
   /// 직전에 성공한 요청과 응답이다. 같은 지역에서 실패했을 때 이전 결과로 보여준다.
@@ -195,11 +195,11 @@ final class MainMapViewModel {
     guard self.resultMode == .conditions, let success = self.lastSuccess,
       case let .conditions(origin, _, filters, preferences) = success.request,
       let deadline = preferences?.deadline, place.recommendation?.activityID != nil,
-      success.response.places.contains(place) else { return nil }
+      self.recommendationPage.eligiblePlaces.contains(place) else { return nil }
     /// 상세 진입 후에도 최초 검색 기준점의 종류를 유지한다.
     let estimated = self.region != nil
     return RecommendationDetailViewModel.Context(
-      candidates: success.response.places,
+      candidates: self.recommendationPage.eligiblePlaces,
       budget: filters.maxBudgetKRWPerPerson,
       hoursVerified: place.recommendation?.hoursVerified == true,
       explanation: success.session.map { RecommendationDetailBinding(session: $0, place: place) }
@@ -342,6 +342,14 @@ final class MainMapViewModel {
   var hasResultsSheetContent: Bool {
     guard self.waitStage == nil, !self.isRouteActive, !self.isResolvingKeyword else {
       return false
+    }
+    if self.currentActivitySearch != nil, !self.hasExpiredRecommendation {
+      switch self.searchState {
+      case .empty(.conditions), .walkingEvaluationIncomplete, .failed(_, nil, _):
+        return true
+      default:
+        break
+      }
     }
     return !self.places.isEmpty || self.isRecommendationExhausted
   }
@@ -494,6 +502,12 @@ final class MainMapViewModel {
     self.notify()
   }
 
+  /// 같은 마감으로 다시 요청한 대기 화면인지 나타낸다.
+  var isRepeatRecommendationWait: Bool {
+    guard let deadline = self.recommendationDeadline else { return false }
+    return self.searchReturn?.map.recommendationDeadline == deadline
+  }
+
   /// 현재 추천의 절대 마감이 지났는지 확인한다.
   private var hasExpiredRecommendation: Bool {
     self.recommendationDeadline.map { $0 <= Date() } ?? false
@@ -516,6 +530,7 @@ final class MainMapViewModel {
       guard let self, self.recommendationDeadline == deadline else { return }
       self.cancelPlaceSearch()
       self.searchReturn = nil
+      self.detailEntrySnapshot = nil
       self.searchState = .empty(mode: .conditions)
       self.recommendationPage = RecommendationResultsPage()
       self.lastSuccess = nil
@@ -587,9 +602,15 @@ final class MainMapViewModel {
       self.saveSearchReturn()
       self.setRecommendationDeadline(nil)
     }
+    if request.mode == .conditions {
+      self.searchGeneration += 1
+      self.searchTask?.cancel()
+    }
     /// 이번 검색 요청의 번호.
     let generation = self.searchGeneration
 
+    self.detailEntrySnapshot = nil
+    self.showDetailExplanation(nil)
     self.isResolvingKeyword = false
     self.lastRequest = request
     self.recommendationPage = RecommendationResultsPage()
@@ -797,7 +818,7 @@ final class MainMapViewModel {
   func handleBlankMapTap() {
     guard !self.isRouteActive, self.waitStage == nil else { return }
 
-    guard !self.places.isEmpty || self.isRecommendationExhausted else {
+    guard self.hasResultsSheetContent else {
       self.isChromeHidden.toggle()
       self.notify()
       return
@@ -1087,7 +1108,7 @@ final class MainMapViewModel {
         : .empty(mode: request.mode)
       self.lastSuccess = nil
       self.recommendationPage = RecommendationResultsPage()
-      self.isSheetOpen = false
+      self.isSheetOpen = self.hasResultsSheetContent
     } else {
       self.searchState = .results(mode: request.mode, response: response)
       self.recommendationPage = self.makeRecommendationPage(
@@ -1138,6 +1159,9 @@ final class MainMapViewModel {
     /// 마커와 목록에 표시할 장소가 달라졌는지 나타낸다.
     let changed = page.visiblePlaces != self.recommendationPage.visiblePlaces
     self.recommendationPage = page
+    if let id = self.selectedPlaceID, !page.visiblePlaceIDs.contains(id) {
+      self.selectedPlaceID = nil
+    }
     self.updateDetailPreferences(hiddenPlaceIDs: page.hiddenPlaceIDs)
     if changed { self.notify() }
   }
@@ -1160,6 +1184,9 @@ final class MainMapViewModel {
     page.removeExpiredPlaces(departureAt: now, deadline: deadline)
     guard page != self.recommendationPage else { return false }
     self.recommendationPage = page
+    if let id = self.selectedPlaceID, !page.visiblePlaceIDs.contains(id) {
+      self.selectedPlaceID = nil
+    }
     return true
   }
 
@@ -1238,15 +1265,22 @@ final class MainMapViewModel {
     }
     self.searchTask = nil
     self.stopWaitDisplay()
+    /// 재시도 직전에 공개한 같은 검색의 목록이다.
+    let saved = self.searchReturn?.map
     self.searchReturn = nil
     /// 같은 지역에서 직전에 성공한 결과.
     let previous: [Place]?
     if let success = self.lastSuccess, success.request.center == request.center {
       previous = success.response.places
-      self.recommendationPage = self.makeRecommendationPage(
-        request: success.request,
-        places: success.response.places
-      )
+      if let saved, saved.lastRequest == success.request {
+        self.recommendationPage = saved.recommendationPage
+        _ = self.expireRecommendations(at: Date())
+      } else {
+        self.recommendationPage = self.makeRecommendationPage(
+          request: success.request,
+          places: success.response.places
+        )
+      }
     } else {
       previous = nil
     }
@@ -1267,7 +1301,7 @@ final class MainMapViewModel {
       previousResults: previous,
       walkingRouteUnavailable: walkingRouteUnavailable
     )
-    self.isSheetOpen = previous != nil
+    self.isSheetOpen = self.hasResultsSheetContent
     self.notify()
   }
 

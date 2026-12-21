@@ -371,6 +371,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     for marker in markers {
       /// 마커에 적용할 스타일 ID.
       let styleID = self.placeStyleID(pin: marker.pin, isSelected: marker.isSelected)
+        + (marker.number.map { "-\($0)" } ?? "")
       if self.placeStyles.insert(styleID).inserted {
         /// 길찾기에서는 사용하지 않는 장소 핀 이미지를 첫 표시 시점에만 만든다.
         let style = MapMarkerImageFactory.placeMarker(
@@ -379,15 +380,29 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
         )
         self.addPoiStyle(
           styleID,
-          image: style.image,
-          anchor: style.anchor,
+          image: marker.number.flatMap {
+            UIImage(systemName: "\($0).circle.fill")?
+              .applyingSymbolConfiguration(.init(pointSize: marker.isSelected ? 30 : 24))?
+              .withTintColor(
+                marker.isSelected ? .systemOrange : .systemGreen,
+                renderingMode: .alwaysOriginal
+              )
+          } ?? style.image,
+          anchor: marker.number == nil ? style.anchor : CGPoint(x: 0.5, y: 0.5),
           to: map.getLabelManager()
         )
       }
       /// 동일한 장소 ID로 이전에 지도에 반영한 마커다.
       let previousMarker = previous[marker.id]
       if let existing = self.markerPois[marker.id] {
-        if previousMarker?.pin != marker.pin || previousMarker?.isSelected != marker.isSelected {
+        if previousMarker?.coordinate != marker.coordinate {
+          existing.moveAt(
+            MapPoint(longitude: marker.coordinate.longitude, latitude: marker.coordinate.latitude),
+            duration: 0
+          )
+        }
+        if previousMarker?.number != marker.number || previousMarker?.pin != marker.pin
+          || previousMarker?.isSelected != marker.isSelected {
           existing.changeStyle(styleID: styleID)
         }
         continue
