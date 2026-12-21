@@ -2,6 +2,8 @@
 
 [화면 기준](screens.md) · [공통 구현 계약](shared-contract.md) · [파일 담당과 통합 검증](integration.md) · [응답 10종](recommendation-cases.json)
 
+[개발용 지도 설정](map-configuration.md)은 별도 Lambda에서 개발자별 만료 토큰을 검사한다. 기존 검색 함수와 분리하며 iOS Keychain 연동과 지도 초기화 전환은 후속 작업이다.
+
 ## 소유 범위
 
 `backend/`의 검색·검증·테스트, `PlaceSearchModels.swift`, `URLSessionPlaceSearchService.swift`, `SamplePlaceSearchService.swift`, 공통 응답 10종. 세 검색 모드와 응답 모델, 오류·순서·시간 값을 ①에 전달한다.
