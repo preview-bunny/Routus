@@ -100,6 +100,8 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   /// 직접 지도 조작을 시작하기 전까지 화면 크기에 맞춰 유지할 전체 경로다.
   private var overview: WalkingViewport?
 
+  /// 현재 지도에서 실제로 표시한 장소 핀 스타일만 등록한다.
+  private var placeStyles: Set<String> = []
   /// 장소 ID별로 지도에 올린 마커 POI.
   private var markerPois: [String: Poi] = [:]
 
@@ -323,6 +325,19 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     for marker in markers {
       /// 마커에 적용할 스타일 ID.
       let styleID = self.placeStyleID(pin: marker.pin, isSelected: marker.isSelected)
+      if self.placeStyles.insert(styleID).inserted {
+        /// 길찾기에서는 사용하지 않는 장소 핀 이미지를 첫 표시 시점에만 만든다.
+        let style = MapMarkerImageFactory.placeMarker(
+          pin: marker.pin,
+          style: marker.isSelected ? .selected : .normal
+        )
+        self.addPoiStyle(
+          styleID,
+          image: style.image,
+          anchor: style.anchor,
+          to: map.getLabelManager()
+        )
+      }
       /// 동일한 장소 ID로 이전에 지도에 반영한 마커다.
       let previousMarker = previous[marker.id]
       if let existing = self.markerPois[marker.id] {
@@ -420,6 +435,14 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
       self.routeLayerID = "routeLayer-" + UUID().uuidString
     }
     self.routeLines = route?.lines ?? []
+
+    if let route, let previous = self.appliedContent.route,
+      previous.origin == route.origin, previous.destination == route.destination {
+      // 핀은 유지하고 서버에서 도착한 경로선을 먼저 표시한다.
+      self.restoreRouteLines(on: map)
+      self.updateDepartureArrow(for: route, on: map)
+      return
+    }
 
     /// 출발·도착 핀 레이어와 스타일을 관리하는 지도 객체다.
     let labelManager = map.getLabelManager()
@@ -570,24 +593,6 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
   private func prepareStylesAndLayers(on map: KakaoMap) {
     /// 마커 스타일과 레이어를 관리하는 레이블 관리자.
     let labelManager = map.getLabelManager()
-
-    /// 기본 핀과 카테고리별 핀을 같은 방식으로 등록한다.
-    let pins: [MapPlacePin?] = [nil] + MapPlacePin.allCases
-    for pin in pins {
-      for isSelected in [false, true] {
-        /// 선택 상태에 맞춘 장소 이미지와 핀 끝의 상대 위치다.
-        let marker = MapMarkerImageFactory.placeMarker(
-          pin: pin,
-          style: isSelected ? .selected : .normal
-        )
-        self.addPoiStyle(
-          self.placeStyleID(pin: pin, isSelected: isSelected),
-          image: marker.image,
-          anchor: marker.anchor,
-          to: labelManager
-        )
-      }
-    }
 
     self.addPoiStyle(
       Identifier.currentLocationStyle,
@@ -846,6 +851,7 @@ extension KakaoMapDisplay: MapControllerDelegate {
     self.departureArrowRotation = nil
     self.departureArrowStyleID = nil
     self.markerPois.removeAll()
+    self.placeStyles.removeAll()
     self.prepareStylesAndLayers(on: map)
 
     if let pending = self.pendingCamera {

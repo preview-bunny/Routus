@@ -45,7 +45,9 @@ func checkPreviewRetry() async throws {
     recommendation: nil
   )
   /// 두 번의 조회에 공통으로 사용하는 경로 상태다.
-  let preview = WalkingRoutePreview()
+  let recent = WalkingRoutePreview.RecentWalk()
+  /// 최초 길찾기에서 사용하는 미리보기다.
+  let preview = WalkingRoutePreview(recent: recent)
   /// 실패 후 재시도 요청을 기록할 서비스다.
   let service = PreviewService()
   /// 상세에서 확정한 좌표로 한 번만 조회한다.
@@ -58,6 +60,7 @@ func checkPreviewRetry() async throws {
     preconditionFailure("최초 요청이 실패해야 합니다.")
   } catch ServiceError.network {
     precondition(preview.route == nil)
+    precondition(recent.route(for: entry) == nil)
   }
 
   _ = try await preview.resolveEntry { preconditionFailure("재시도 시 위치 재조회") }
@@ -85,6 +88,14 @@ func checkPreviewRetry() async throws {
   precondition(preview.reusableRoute(from: origin, to: changed) == nil)
   precondition(preview.reusableRoute(from: nearby, to: place) == route)
   precondition(preview.reusableRoute(from: moved, to: place) == nil)
+  /// 같은 구간으로 바로 돌아왔을 때 지도에 적용할 경로다.
+  let reopened = WalkingRoutePreview(recent: recent)
+  reopened.prepare(entry, using: service)
+  precondition(reopened.route == route)
+  precondition(recent.route(for: entry, at: .now + .seconds(31)) == nil)
+  precondition(recent.route(for: WalkingRouteEntry(origin: nearby, destination: place)) == nil)
+  precondition(recent.route(for: WalkingRouteEntry(origin: origin, destination: changed)) == nil)
+  print("✅ 동일 구간 재진입과 30초 만료, 출발지·도착지 변경 시 재사용 방지")
   precondition(preview.mode == .walking)
   preview.select(.walking)
   precondition(preview.route == route)

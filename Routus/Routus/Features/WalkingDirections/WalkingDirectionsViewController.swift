@@ -93,13 +93,20 @@ final class WalkingDirectionsViewController: UIViewController {
   /// - Parameters:
   ///   - dependencies: 지도와 검색, 위치 및 경로 서비스입니다.
   ///   - destination: 상세에서 선택한 장소입니다.
+  ///   - preview: 전환 전에 조회를 시작했다면 그 요청을 이어받는다.
   ///   - map: 상세에서 준비한 지도이며 없는 경우 새 지도를 생성한다.
-  func configure(dependencies: AppDependencies, destination: Place?, map: MapDisplaying? = nil) {
+  func configure(
+    dependencies: AppDependencies,
+    destination: Place?,
+    preview: WalkingRoutePreview = WalkingRoutePreview(),
+    map: MapDisplaying? = nil
+  ) {
     self.viewModel = WalkingDirectionsViewModel(
       dependencies: dependencies,
-      destination: destination
+      destination: destination,
+      preview: preview
     )
-    if let origin = self.initialOrigin, let destination {
+    if preview.entry == nil, let origin = self.initialOrigin, let destination {
       self.viewModel.preview.prepare(
         WalkingRouteEntry(origin: origin, destination: destination),
         using: self.viewModel.routeService
@@ -227,7 +234,7 @@ final class WalkingDirectionsViewController: UIViewController {
       self.content.route = MapRoutePath(
         origin: origin,
         destination: place.coordinate,
-        points: nil
+        points: self.viewModel.preview.route?.coordinates
       )
       self.map.apply(self.content)
     } else {
@@ -238,7 +245,7 @@ final class WalkingDirectionsViewController: UIViewController {
       self.map.moveCamera(to: self.camera, animated: false)
       self.map.apply(self.content)
     }
-    if self.destinationLabel.text?.isEmpty == false {
+    if self.viewModel.preview.route == nil, self.destinationLabel.text?.isEmpty == false {
       self.loadRoute(showDetails: false, origin: origin)
     }
     self.fillCurrentAddress(origin: origin)
@@ -932,6 +939,9 @@ final class WalkingDirectionsViewController: UIViewController {
     self.startButton.configuration?.showsActivityIndicator = false
     self.startButton.isEnabled = self.canStartGuidance
     self.detailsButton.configuration?.showsActivityIndicator = false
+    if self.viewModel.preview.mode == .walking {
+      self.detailsButton.configuration?.title = "경로 상세"
+    }
     self.detailsButton.isEnabled = true
   }
 
@@ -949,6 +959,9 @@ final class WalkingDirectionsViewController: UIViewController {
     self.view.endEditing(true)
     self.cancelRequest()
     self.locateButton.isEnabled = false
+    if indicator === self.detailsButton, self.viewModel.preview.mode == .walking {
+      self.detailsButton.configuration?.title = "경로 찾는 중"
+    }
     indicator?.configuration?.showsActivityIndicator = true
     self.startButton.isEnabled = self.canStartGuidance && indicator === self.detailsButton
     self.detailsButton.isEnabled = false

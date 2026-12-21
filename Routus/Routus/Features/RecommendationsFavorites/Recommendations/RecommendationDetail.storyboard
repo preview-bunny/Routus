@@ -639,6 +639,9 @@
                                             <color key="baseBackgroundColor" name="RoutusAccent"/>
                                         </buttonConfiguration>
                                         <connections>
+                                            <action selector="beginWalkingPress" destination="screen-vc" eventType="touchDown" id="walking-press-begin"/>
+                                            <action selector="cancelWalkingPress" destination="screen-vc" eventType="touchCancel" id="walking-press-cancel"/>
+                                            <action selector="cancelWalkingPress" destination="screen-vc" eventType="touchUpOutside" id="walking-press-outside"/>
                                             <action selector="requestWalkingDirections" destination="screen-vc" eventType="touchUpInside" id="walking-origin-action"/>
                                         </connections>
                                     </button>

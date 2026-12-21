@@ -28,6 +28,7 @@ extension IntegrationChecks {
     try await self.checkReminderMenu()
     #endif
     try await self.checkPlace(place, store: store)
+    try await self.checkReopeningDirections(place)
     try await self.checkPreview(place, closeEarly: false)
     try await self.checkPreview(place, closeEarly: true)
     try await self.checkSavedPlace(place, store: store)
@@ -180,8 +181,29 @@ extension IntegrationChecks {
     screen.decisionCoordinator = ActivityDecisionCoordinator { item, date, plan in
       try model.decision(place: item, at: date, schedule: plan)
     }
+    /// 활동 결정과 별도로 길찾기 조회만 보류한다.
+    let walking = PendingPreviewService()
+    defer { walking.canRespond = true }
+    /// 추천 시 사용한 기준점과 다른 실제 출발지다.
+    let location = DecisionLocation()
+    /// 추천 상세의 실제 길찾기 전환을 담당한다.
+    let coordinator = MainMapCoordinator(
+      navigationController: self.navigation,
+      dependencies: AppDependencies(
+        walkingRouteService: walking,
+        locationService: location,
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    screen.walkingCoordinator = coordinator
+    screen.originService = location
     self.navigation.pushViewController(screen, animated: false)
-    try await self.wait { screen.viewIfLoaded?.window != nil }
+    try await self.wait { screen.preparedWalkingMap != nil }
+    try await self.checkRecommendationDirections(
+      screen,
+      service: walking,
+      coordinator: coordinator
+    )
     /// 절약 금액과 대안 가격이 구분되고 전체 버튼이 대안으로 연결되는지 확인한다.
     let alternative = screen.value(forKey: "alternativeButton") as! UIButton
     self.record(
@@ -659,6 +681,103 @@ extension IntegrationChecks {
 
 /// 길찾기 조회 중 발생하는 입력과 안내 화면의 지도 인계를 확인한다.
 extension IntegrationChecks {
+  /// 추천 상세에서 터치 취소와 같은 요청으로 길찾기 전환을 확인한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 실제 활동 결정 버튼과 길찾기 버튼이 있는 추천 상세다.
+  ///   - service: 도보 응답 시점을 제어하는 테스트 서비스다.
+  ///   - coordinator: 길찾기 화면을 여는 동안 유지할 지도 코디네이터다.
+  /// - Throws: 조회나 화면 전환이 제한 시간 안에 끝나지 않으면 실패한다.
+  private func checkRecommendationDirections(
+    _ screen: RecommendationDetailViewController,
+    service: PendingPreviewService,
+    coordinator: MainMapCoordinator
+  ) async throws {
+    guard let map = screen.preparedWalkingMap as? DetailMap else {
+      self.record(false, "추천 길찾기 지도 준비")
+      return
+    }
+    self.record(service.requests == 0, "추천 상세 진입만으로 경로를 요청하지 않음")
+    screen.originButton.sendActions(for: .touchDown)
+    try await self.wait { service.requests == 1 }
+    screen.originButton.sendActions(for: .touchUpOutside)
+    try await self.wait { service.cancelled }
+    self.record(self.navigation.topViewController === screen, "추천 길찾기 터치 취소 시 상세 유지")
+
+    screen.originButton.sendActions(for: .touchDown)
+    try await self.wait { service.requests == 2 }
+    self.record(self.navigation.topViewController === screen, "추천 상세에서 손을 떼기 전 조회 시작")
+    screen.originButton.sendActions(for: .touchUpInside)
+    try await self.wait {
+      self.navigation.topViewController is WalkingDirectionsViewController
+        && self.navigation.transitionCoordinator == nil
+    }
+    self.record(map.content.route?.points == nil, "추천 도보 시간만으로 가상 경로를 그리지 않음")
+    service.canRespond = true
+    try await self.wait { map.content.route?.points != nil }
+    self.record(
+      screen.walkingCoordinator === coordinator && service.requests == 2
+        && map.content.route?.origin == Coordinate(latitude: 37.541, longitude: 127.05)
+        && map.content.route?.destination == screen.viewModel?.place.coordinate,
+      "추천 길찾기 탭 확정 후 실제 출발지 경로를 추가 요청 없이 표시"
+    )
+    self.navigation.popViewController(animated: false)
+    try await self.wait { screen.preparedWalkingMap != nil }
+  }
+
+  /// 실제 상세 버튼과 화면 전환을 사용해 같은 곳을 두 번 열어 본다.
+  ///
+  /// - Parameter place: 두 번 모두 같은 좌표를 사용할 목적지다.
+  /// - Throws: 상세 복귀나 지도 표시가 지연되면 검사 오류를 전달한다.
+  private func checkReopeningDirections(_ place: Place) async throws {
+    /// 요청 횟수와 응답을 제어할 도보 서비스다.
+    let service = PendingPreviewService()
+    service.canRespond = true
+    /// 두 번 모두 같은 위치를 반환한다.
+    let location = DecisionLocation()
+    /// 실제 길찾기 세그웨이를 준비할 지도 코디네이터다.
+    let coordinator = MainMapCoordinator(
+      navigationController: self.navigation,
+      dependencies: AppDependencies(
+        walkingRouteService: service,
+        locationService: location,
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    /// 실제 하단 길찾기 버튼이 있는 장소 상세다.
+    let screen: PlaceDetailViewController = UIStoryboard(name: "PlaceDetail", bundle: nil)
+      .instantiateViewController(identifier: "PlaceDetail")
+    screen.walkingCoordinator = coordinator
+    screen.originService = location
+    screen.makeMapDisplay = { DetailMap() }
+    screen.configure(
+      with: place,
+      onToggleFavorite: { _ in false },
+      onStartWalkingRoute: { coordinator.startWalkingRoute(to: $0) }
+    )
+    self.navigation.pushViewController(screen, animated: false)
+    try await self.wait { screen.preparedWalkingMap != nil }
+    self.record(service.requests == 0, "상세만 열었을 때 도보 조회 없음")
+    for attempt in 1...2 {
+      /// 상세에서 준비한 길찾기 전용 지도다.
+      guard let map = screen.preparedWalkingMap as? DetailMap else {
+        self.record(false, "상세의 길찾기 지도 준비")
+        return
+      }
+      screen.originButton.sendActions(for: .touchUpInside)
+      try await self.wait {
+        map.content.route?.points != nil && self.navigation.transitionCoordinator == nil
+      }
+      self.record(
+        map.content.route?.destination == place.coordinate && service.requests == 1,
+        "길찾기 진입 \(attempt)회 · 도보 조회 총 한 번"
+      )
+      self.navigation.popViewController(animated: false)
+      try await self.wait { screen.preparedWalkingMap != nil }
+    }
+    self.navigation.popViewController(animated: false)
+  }
+
   /// 경로를 기다리는 동안 시작을 누르거나 상세로 돌아가는 두 가지 경우를 검사한다.
   ///
   /// - Parameters:

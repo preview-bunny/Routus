@@ -400,10 +400,10 @@ final class PlaceDetailViewController: UIViewController {
     super.prepare(for: segue, sender: sender)
     guard segue.identifier == self.walkingSegueID,
       let editor = segue.destination as? WalkingDirectionsViewController else { return }
-    if let entry = sender as? WalkingRouteEntry {
+    if let preview = sender as? WalkingRoutePreview {
       self.walkingCoordinator?.configureWalkingDirections(
         editor,
-        entry: entry,
+        preview: preview,
         map: self.takeWalkingMap(),
         from: self.navigationController
       )

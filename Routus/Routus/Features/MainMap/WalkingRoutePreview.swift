@@ -10,6 +10,57 @@ struct WalkingRouteEntry {
 
 /// 안내 시작 전 경로 조회에 사용한 좌표와 성공한 경로를 관리한다.
 final class WalkingRoutePreview {
+  /// 같은 두 지점을 다시 열 때만 마지막 도보 경로 한 건을 메모리에서 재사용한다.
+  final class RecentWalk {
+    /// 변경된 출발점이나 목적지에 이전 경로선을 표시하지 않도록 두 좌표를 비교한다.
+    private var last: (origin: Coordinate, destination: Coordinate, route: WalkingRoute)?
+    /// 앱이 백그라운드에서 멈춰 있어도 재사용 기한을 넘기지 않는다.
+    private var deadline = ContinuousClock.now
+    /// 새 경로를 받거나 30초가 지나면 이전 위치 정보를 해제한다.
+    private var expiry: Task<Void, Never>?
+
+    /// 첫 미리보기에서 확인한 실제 도보 경로만 보관한다.
+    ///
+    /// - Parameters:
+    ///   - route: 서버가 반환한 도보 경로다.
+    ///   - entry: 요청에 사용한 두 지점이다.
+    func store(_ route: WalkingRoute, for entry: WalkingRouteEntry) {
+      self.expiry?.cancel()
+      self.last = (entry.origin, entry.destination.coordinate, route)
+      self.deadline = .now + .seconds(30)
+      self.expiry = Task { [weak self] in
+        try? await Task.sleep(for: .seconds(30))
+        guard !Task.isCancelled else { return }
+        self?.last = nil
+      }
+    }
+
+    /// 위치 확인을 마친 동일 구간만 재사용한다.
+    ///
+    /// - Parameters:
+    ///   - entry: 방금 확인한 출발지와 목적지다.
+    ///   - now: 경로 재사용 기한을 확인할 시점이다.
+    /// - Returns: 두 좌표가 모두 일치할 때만 최근 경로를 반환한다.
+    func route(
+      for entry: WalkingRouteEntry,
+      at now: ContinuousClock.Instant = .now
+    ) -> WalkingRoute? {
+      guard now < self.deadline, let last = self.last, last.origin == entry.origin,
+        last.destination == entry.destination.coordinate else { return nil }
+      return last.route
+    }
+  }
+
+  /// 일반·추천 상세에서 같은 탐색 흐름을 공유하는 동안만 사용하는 최근 경로다.
+  private let recent: RecentWalk?
+
+  /// 화면마다 조회와 취소 상태를 독립적으로 관리한다.
+  ///
+  /// - Parameter recent: 반복 진입 시 공유할 성공 경로 한 건이다.
+  init(recent: RecentWalk? = nil) {
+    self.recent = recent
+  }
+
   /// 출발지와 도착지를 편집해도 유지할 이동 수단이다.
   private(set) var mode: RouteTransportMode = .walking
   /// 입력이 바뀌기 전까지 재사용할 출발지와 목적지다.
@@ -36,6 +87,11 @@ final class WalkingRoutePreview {
   func prepare(_ entry: WalkingRouteEntry, using service: RouteOptionsService) {
     guard self.mode == .walking, self.entry == nil else { return }
     self.entry = entry
+    if let route = self.recent?.route(for: entry) {
+      self.options = [route]
+      self.selectedIndex = 0
+      return
+    }
     self.initialRequest = Task.detached(priority: .userInitiated) {
       try Task.checkCancellation()
       return try await service.routes(from: entry.origin, to: entry.destination.coordinate)
@@ -126,6 +182,7 @@ final class WalkingRoutePreview {
     }
     try Task.checkCancellation()
     guard let route = routes.first else { throw ServiceError.noRoute }
+    if self.mode == .walking { self.recent?.store(route, for: entry) }
     self.options = routes
     self.selectedIndex = self.mode == .transit ? nil : 0
     return route

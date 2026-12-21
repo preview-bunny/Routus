@@ -29,7 +29,7 @@ final class WalkingDirectionsViewModel {
   /// 출발 위치를 확인하는 서비스입니다.
   let locationService: LocationService
   /// 경로 재시도와 안내 시작에서 공유할 미리보기 상태다.
-  let preview = WalkingRoutePreview()
+  let preview: WalkingRoutePreview
   /// 도보 경로를 조회하는 서비스입니다.
   private let walkingService: WalkingRouteService
   /// 자전거 경로를 조회하는 서비스다.
@@ -96,7 +96,9 @@ final class WalkingDirectionsViewModel {
   /// - Parameters:
   ///   - dependencies: 위치와 장소, 경로를 조회하는 서비스 모음입니다.
   ///   - destination: 상세 화면에서 선택한 목적지입니다.
-  init(dependencies: AppDependencies, destination: Place?) {
+  ///   - preview: 길찾기 화면 생성 전부터 진행 중인 조회 상태다.
+  init(dependencies: AppDependencies, destination: Place?, preview: WalkingRoutePreview) {
+    self.preview = preview
     self.history = dependencies.recentSearchStore
     self.locationService = dependencies.locationService
     self.walkingService = dependencies.walkingRouteService
