@@ -106,10 +106,10 @@
                                                         <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="56" id="hint-height"/>
                                                         <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="88" id="hint-width"/>
                                                     </constraints>
-                                                    <buttonConfiguration key="configuration" style="filled" image="recommendation-broken-heart" title="관심 없음" imagePlacement="top" imagePadding="3" cornerStyle="medium">
+                                                    <buttonConfiguration key="configuration" style="filled" title="관심 없음" cornerStyle="medium">
                                                         <fontDescription key="titleFontDescription" style="UICTFontTextStyleFootnote"/>
                                                         <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                        <color key="baseBackgroundColor" white="0.34" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <color key="baseBackgroundColor" white="0.46" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                     </buttonConfiguration>
                                                     <connections>
                                                         <action selector="hidePlace" destination="result-cell" eventType="touchUpInside" id="hide-tap"/>
@@ -169,7 +169,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="recommendation-broken-heart" width="22" height="22"/>
         <image name="arrow.clockwise" catalog="system" width="107" height="128"/>
         <namedColor name="RoutusCanvas">
             <color red="0.98039215686274506" green="0.96862745098039216" blue="0.92549019607843142" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>

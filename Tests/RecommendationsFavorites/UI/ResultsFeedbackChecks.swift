@@ -183,7 +183,7 @@ extension IntegrationChecks {
     }
     self.record(
       table.numberOfRows(inSection: 0) == 3 && hide.title == "관심 없음"
-        && !config.performsFirstActionWithFullSwipe,
+        && hide.image == nil && !config.performsFirstActionWithFullSwipe,
       "첫 세 후보와 직접 눌러야 실행되는 스와이프"
     )
     self.record(

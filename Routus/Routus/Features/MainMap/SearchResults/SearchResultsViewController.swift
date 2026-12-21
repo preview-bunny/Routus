@@ -732,8 +732,7 @@ extension SearchResultsViewController: UITableViewDelegate {
       done(true)
       self.hidePlace(place)
     }
-    hide.image = UIImage(named: "recommendation-broken-heart")
-    hide.backgroundColor = UIColor(white: 0.34, alpha: 1)
+    hide.backgroundColor = UIColor(white: 0.46, alpha: 1)
     /// 끝까지 밀어도 실수로 숨기지 않도록 한다.
     let actions = UISwipeActionsConfiguration(actions: [hide])
     actions.performsFirstActionWithFullSwipe = false
