@@ -31,6 +31,8 @@ extension IntegrationChecks {
     try await self.checkReopeningDirections(place)
     try await self.checkPreview(place, closeEarly: false)
     try await self.checkPreview(place, closeEarly: true)
+    try await self.checkInterruptedPreview(place)
+    try await self.checkModeLoading(place)
     try await self.checkSavedPlace(place, store: store)
     try await self.checkRecommendation(self.place(recommended: true), store: store)
     try await self.checkDecision(self.place(recommended: true, price: 9_000), store: store)
@@ -712,9 +714,23 @@ extension IntegrationChecks {
       self.navigation.topViewController is WalkingDirectionsViewController
         && self.navigation.transitionCoordinator == nil
     }
-    self.record(map.content.route?.points == nil, "추천 도보 시간만으로 가상 경로를 그리지 않음")
+    /// 지도 엔진이 경로보다 먼저 준비되는 추천 상세 진입이다.
+    let editor = self.navigation.topViewController as! WalkingDirectionsViewController
+    /// 화면에 노출되는 지도와 진행 상태를 실제 스토리보드에서 검사한다.
+    let host = editor.value(forKey: "mapView") as! UIView
+    /// 지도와 경로를 함께 준비할 때의 진행 표시기다.
+    let spinner = editor.value(forKey: "loadingSpinner") as! UIActivityIndicatorView
+    map.delegate?.mapDisplayDidBecomeReady(map)
+    self.record(
+      host.alpha == 0 && spinner.isAnimating && map.content.route?.points == nil,
+      "추천 길찾기에서 지도 준비 후에도 핀만 있는 화면 숨김"
+    )
     service.canRespond = true
     try await self.wait { map.content.route?.points != nil }
+    self.record(
+      host.alpha == 1 && !host.isHidden && !spinner.isAnimating,
+      "추천 경로 응답 직후 지도와 경로 함께 표시"
+    )
     self.record(
       screen.walkingCoordinator === coordinator && service.requests == 2
         && map.content.route?.origin == Coordinate(latitude: 37.541, longitude: 127.05)
@@ -768,13 +784,131 @@ extension IntegrationChecks {
       try await self.wait {
         map.content.route?.points != nil && self.navigation.transitionCoordinator == nil
       }
+      /// 최초 응답과 재사용 경로가 모두 지도보다 먼저 준비된 경우다.
+      let editor = self.navigation.topViewController as! WalkingDirectionsViewController
+      /// 실제 지도 준비 이벤트 전후의 표시 상태를 확인한다.
+      let host = editor.value(forKey: "mapView") as! UIView
+      self.record(host.alpha == 0, "일반 상세 진입 시 지도 준비 전까지 대기")
+      map.delegate?.mapDisplayDidBecomeReady(map)
       self.record(
-        map.content.route?.destination == place.coordinate && service.requests == 1,
+        host.alpha == 1 && !host.isHidden && map.content.route?.destination == place.coordinate
+          && service.requests == 1,
         "길찾기 진입 \(attempt)회 · 도보 조회 총 한 번"
       )
       self.navigation.popViewController(animated: false)
       try await self.wait { screen.preparedWalkingMap != nil }
     }
+    self.navigation.popViewController(animated: false)
+  }
+
+  /// 응답을 보류한 채 탭을 바꿔 이전 경로가 노출되지 않는지 확인한다.
+  ///
+  /// - Parameter place: 네 이동 수단에서 유지할 목적지다.
+  /// - Throws: 지도 전환이나 모의 서비스 응답이 지연되면 오류를 전달한다.
+  private func checkModeLoading(_ place: Place) async throws {
+    /// 각 탭의 응답을 한 번씩 허용하는 서비스다.
+    let service = PendingPreviewService()
+    defer { service.canRespond = true }
+    /// 네 이동 수단이 공유하는 지도다.
+    let map = DetailMap()
+    /// 고정된 출발 위치를 제공한다.
+    let location = DecisionLocation()
+    /// 이동 수단별 실제 버튼과 조회 흐름을 확인할 화면이다.
+    let editor: WalkingDirectionsViewController = UIStoryboard(
+      name: "WalkingDirections",
+      bundle: nil
+    ).instantiateViewController(identifier: "WalkingDirections")
+    editor.initialOrigin = try await location.currentCoordinate()
+    editor.configure(
+      dependencies: AppDependencies(
+        walkingRouteService: service,
+        bicycleRouteService: service,
+        drivingRouteService: service,
+        transitRouteService: service,
+        locationService: location
+      ),
+      destination: place,
+      map: map
+    )
+    self.navigation.pushViewController(editor, animated: false)
+    defer { self.navigation.popViewController(animated: false) }
+    try await self.wait { editor.viewIfLoaded?.window != nil && map.content.route != nil }
+    map.delegate?.mapDisplayDidBecomeReady(map)
+    /// 실제 이동 수단 버튼을 포함하는 영역이다.
+    let tabs = editor.value(forKey: "transportControl") as! UIStackView
+    /// 이전 지도가 노출되는지 검사할 영역이다.
+    let host = editor.value(forKey: "mapView") as! UIView
+    /// 네 탭에서 같은 진행 표시기를 사용한다.
+    let spinner = editor.value(forKey: "loadingSpinner") as! UIActivityIndicatorView
+    /// 대중교통의 빈 결과를 알리는 영역이다.
+    let empty = editor.value(forKey: "transitEmptyView") as! UIView
+    /// 자전거 응답을 기다리지 않고 자동차로 바꾼 뒤 대중교통에서 도보로 복귀한다.
+    let modes: [RouteTransportMode] = [.walking, .bicycle, .driving, .bicycle, .transit, .walking]
+    for (index, mode) in modes.enumerated() {
+      service.canRespond = false
+      service.returnsNoRoute = mode == .transit
+      if index > 0 {
+        /// 스토리보드에 연결된 해당 이동 수단 탭이다.
+        let tab = tabs.arrangedSubviews.first { $0.tag == mode.rawValue } as! UIButton
+        tab.sendActions(for: .touchUpInside)
+      }
+      try await self.wait { service.requests == index + 1 }
+      self.record(
+        spinner.isAnimating && spinner.accessibilityLabel?.contains(mode.title) == true
+          && host.alpha == 0 && !tabs.isHidden && empty.isHidden,
+        "\(mode.title) 조회 중 이전 지도 숨김과 공통 진행 표시"
+      )
+      if index == 1 { continue }
+      service.canRespond = true
+      try await self.wait { !spinner.isAnimating }
+      if mode == .transit {
+        self.record(!empty.isHidden && host.isHidden, "대중교통 빈 결과로 전환")
+      } else {
+        self.record(
+          !host.isHidden && host.alpha == 1 && map.content.route?.mode == mode
+            && map.content.route?.points != nil
+            && map.content.route?.destination == place.coordinate,
+          "\(mode.title) 응답 후 선택한 경로만 표시"
+        )
+      }
+    }
+  }
+
+  /// 화면 이탈로 취소된 도보 조회는 같은 화면으로 돌아온 경우에만 다시 시작한다.
+  ///
+  /// - Parameter place: 경로 응답을 기다리는 목적지다.
+  /// - Throws: 위치 확인이나 화면 복귀가 완료되지 않으면 검사 오류를 전달한다.
+  private func checkInterruptedPreview(_ place: Place) async throws {
+    /// 응답을 보류해 길찾기 화면이 가려지는 상황을 재현한다.
+    let service = PendingPreviewService()
+    defer { service.canRespond = true }
+    /// 준비 완료를 직접 전달할 지도다.
+    let map = DetailMap()
+    /// 현재 위치를 고정하는 서비스다.
+    let location = DecisionLocation()
+    /// 다른 화면을 닫고 다시 표시할 도보 미리보기다.
+    let editor: WalkingDirectionsViewController = UIStoryboard(
+      name: "WalkingDirections",
+      bundle: nil
+    ).instantiateViewController(identifier: "WalkingDirections")
+    editor.initialOrigin = try await location.currentCoordinate()
+    editor.configure(
+      dependencies: AppDependencies(walkingRouteService: service, locationService: location),
+      destination: place,
+      map: map
+    )
+    self.navigation.pushViewController(editor, animated: false)
+    try await self.wait { service.requests == 1 && map.content.route != nil }
+    map.delegate?.mapDisplayDidBecomeReady(map)
+    self.navigation.pushViewController(UIViewController(), animated: false)
+    try await self.wait { service.cancelled }
+    self.navigation.popViewController(animated: false)
+    try await self.wait { service.requests == 2 }
+    service.canRespond = true
+    try await self.wait { map.content.route?.points != nil }
+    /// 중단된 진행 화면 대신 완성된 경로가 표시되는지 확인한다.
+    let host = editor.value(forKey: "mapView") as! UIView
+    self.record(host.alpha == 1 && !host.isHidden, "도보 조회 중단 후 복귀 시 경로 표시")
     self.navigation.popViewController(animated: false)
   }
 

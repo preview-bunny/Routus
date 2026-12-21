@@ -23,7 +23,7 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 상세 화면에서 선택하거나 교환한 도착지를 표시합니다.
   @IBOutlet private weak var destinationLabel: UILabel!
 
-  /// 첫 지도 준비와 대중교통 조회 중에 사용하는 진행 표시기다.
+  /// 지도 준비와 모든 이동 수단의 경로 조회에 사용하는 공통 진행 표시기다.
   @IBOutlet private weak var loadingSpinner: UIActivityIndicatorView!
   /// 대중교통 후보가 없을 때 지도 대신 보여 주는 도보 전환 안내다.
   @IBOutlet private weak var transitEmptyView: UIStackView!
@@ -65,7 +65,9 @@ final class WalkingDirectionsViewController: UIViewController {
   private var content = MapContent()
   /// 화면에 처음 진입할 때만 전체 경로를 자동으로 조회합니다.
   private var needsInitialRoute = true
-  /// 첫 지도 준비가 끝나기 전까지만 진행 표시기를 사용한다.
+  /// 지도 준비 이벤트가 먼저 와도 진행 중인 경로 조회나 대중교통 화면을 유지한다.
+  private var surface = Surface.loading
+  /// 지도 엔진의 초기 준비가 끝날 때까지 지도와 조작 버튼을 가린다.
   private var isMapLoading = true
   /// 첫 화면 전환 도중 발생한 오류는 화면이 나타난 뒤 한 번만 알린다.
   private var initialAlert: UIAlertController?
@@ -160,12 +162,13 @@ final class WalkingDirectionsViewController: UIViewController {
     self.originLabel.text = WalkingDirectionsViewModel.currentLocation
     self.destinationLabel.text = self.viewModel.destination == nil
       ? self.destinationAddress : self.viewModel.destinationText
+    self.showSurface(.loading)
     self.map.delegate = self
     self.map.attach(to: self.mapView)
     self.renderZoomButtons()
   }
 
-  /// 화면 전환 방식에 맞춰 뒤로 가기 버튼과 지도 렌더링을 설정합니다.
+  /// 지도 렌더링을 재개하고 화면 이탈로 중단된 경로 조회만 다시 시작한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 나타냅니다.
   override func viewWillAppear(_ animated: Bool) {
@@ -182,6 +185,9 @@ final class WalkingDirectionsViewController: UIViewController {
         self.map.apply(self.content)
       }
       self.resumeMap()
+      if self.surface == .loading, self.request == nil {
+        self.loadRoute(showDetails: false, origin: self.content.route?.origin)
+      }
     }
     NotificationCenter.default.addObserver(
       self,
@@ -197,7 +203,7 @@ final class WalkingDirectionsViewController: UIViewController {
     )
   }
 
-  /// 첫 레이아웃에서 두 핀의 위치를 실제 지도 영역에 맞춘다.
+  /// 첫 레이아웃에서 지도 범위를 맞추고 재사용한 경로는 즉시 표시한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용하는지 나타낸다.
   override func viewIsAppearing(_ animated: Bool) {
@@ -205,6 +211,9 @@ final class WalkingDirectionsViewController: UIViewController {
     guard self.needsInitialRoute, self.content.route != nil else { return }
     self.needsInitialRoute = false
     self.showOverview()
+    if self.surface == .loading, self.content.route?.points != nil {
+      self.showSurface(.map)
+    }
   }
 
   /// 추가 위치 확인이나 장소 선택이 필요한 경우 화면이 열린 뒤 조회한다.
@@ -222,13 +231,12 @@ final class WalkingDirectionsViewController: UIViewController {
     }
   }
 
-  /// 최초 지도에 도착지 단독 마커를 거치지 않고 출발·도착 핀을 함께 배치한다.
+  /// 첫 화면을 열기 전에 양쪽 핀을 준비하고 재사용할 경로가 없으면 조회를 이어간다.
   private func prepareInitialPreview() {
     /// 최초 경로와 출발지 주소에 사용할 동일한 좌표다.
     let origin = self.initialOrigin
     self.initialOrigin = nil
     self.viewModel.prepareInitialEndpoints(origin: origin)
-    self.showSurface(.map)
     if let origin, let place = self.viewModel.destination {
       self.content.currentLocation = origin
       self.content.route = MapRoutePath(
@@ -247,6 +255,8 @@ final class WalkingDirectionsViewController: UIViewController {
     }
     if self.viewModel.preview.route == nil, self.destinationLabel.text?.isEmpty == false {
       self.loadRoute(showDetails: false, origin: origin)
+    } else if self.content.route == nil {
+      self.showSurface(.map)
     }
     self.fillCurrentAddress(origin: origin)
     self.resumeMap()
@@ -646,7 +656,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.transitPicker.isHidden = true
     /// 경로 후보가 확인될 때까지 주소와 이동 수단 탭을 그대로 둔다.
     let isTransit = self.viewModel.preview.mode == .transit
-    self.showSurface(isTransit ? .loading : .map)
+    self.showSurface(.loading)
     self.detailsButton.configuration?.title = isTransit ? "경로 선택" : "경로 상세"
     self.detailsButton.configuration?.subtitle = nil
     self.performRequest(indicator: self.detailsButton, showDetails: showDetails) {
@@ -697,6 +707,7 @@ final class WalkingDirectionsViewController: UIViewController {
           return
         }
         self.renderPreview(route)
+        if self.surface == .loading { self.showSurface(.map) }
         if self.startAfterPreview {
           self.startDirections()
         } else if showDetails {
@@ -714,7 +725,7 @@ final class WalkingDirectionsViewController: UIViewController {
   private enum Surface {
     /// 경로 미리보기 지도다.
     case map
-    /// 주소와 탭 아래에 대중교통 조회 진행 상태만 표시한다.
+    /// 주소와 탭을 유지한 채 선택한 이동 수단의 경로를 준비한다.
     case loading
     /// 대중교통 후보를 선택하는 전체 화면이다.
     case list
@@ -722,13 +733,20 @@ final class WalkingDirectionsViewController: UIViewController {
     case empty
   }
 
-  /// 전체 화면 목록 아래의 글래스 버튼과 이동 수단 탭이 비치지 않게 함께 숨긴다.
+  /// 경로 조회 중에는 이전 지도를 가리고 결과에 맞춰 지도, 대중교통 목록 또는 빈 화면을 표시한다.
   ///
   /// - Parameter surface: 조회 또는 선택 결과에 따라 보여 줄 화면이다.
   private func showSurface(_ surface: Surface) {
+    self.surface = surface
+    /// 대중교통은 목록이 먼저 열리므로 조회 중 하단 경로 패널을 숨긴다.
+    let mode = self.viewModel.preview.mode
+    /// 지도 미리보기는 실제 크기로 배치한 상태에서 경로 전체를 맞춘다.
+    let usesMap = surface == .map || (surface == .loading && mode != .transit)
+    /// 지도와 경로가 모두 준비됐을 때만 핀과 경로선을 함께 보여 준다.
+    let showsMap = surface == .map && !self.isMapLoading
     if surface == .loading || (surface == .map && self.isMapLoading) {
       self.loadingSpinner.accessibilityLabel = surface == .loading
-        ? "대중교통 경로를 찾고 있어요." : "지도를 준비하고 있어요."
+        ? "\(mode.title) 경로를 찾고 있어요." : "지도를 준비하고 있어요."
       self.loadingSpinner.startAnimating()
     } else {
       self.loadingSpinner.stopAnimating()
@@ -739,9 +757,10 @@ final class WalkingDirectionsViewController: UIViewController {
     self.transportControl.isHidden = surface == .list
     self.transitList.isHidden = surface != .list
     self.transitEmptyView.isHidden = surface != .empty
-    self.mapView.isHidden = surface != .map
-    self.mapControls.isHidden = surface != .map || self.isMapLoading
-    self.routePanel.isHidden = surface != .map
+    self.mapView.isHidden = !usesMap
+    self.mapView.alpha = showsMap ? 1 : 0
+    self.mapControls.isHidden = !showsMap
+    self.routePanel.isHidden = !usesMap
     if surface == .empty {
       UIAccessibility.post(notification: .screenChanged, argument: self.transitEmptyView)
     }
@@ -939,7 +958,8 @@ final class WalkingDirectionsViewController: UIViewController {
     self.startButton.configuration?.showsActivityIndicator = false
     self.startButton.isEnabled = self.canStartGuidance
     self.detailsButton.configuration?.showsActivityIndicator = false
-    if self.viewModel.preview.mode == .walking {
+    if self.viewModel.preview.mode != .transit,
+      self.viewModel.preview.mode == .walking || self.viewModel.preview.route == nil {
       self.detailsButton.configuration?.title = "경로 상세"
     }
     self.detailsButton.isEnabled = true
@@ -959,7 +979,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.view.endEditing(true)
     self.cancelRequest()
     self.locateButton.isEnabled = false
-    if indicator === self.detailsButton, self.viewModel.preview.mode == .walking {
+    if indicator === self.detailsButton, self.viewModel.preview.mode != .transit {
       self.detailsButton.configuration?.title = "경로 찾는 중"
     }
     indicator?.configuration?.showsActivityIndicator = true
@@ -1031,15 +1051,13 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
   /// - Parameter map: 사용자가 조작한 지도다.
   func mapDisplayWillMoveByUser(_ map: MapDisplaying) {}
 
-  /// 지도가 준비되는 즉시 현재 화면에 필요한 지도 조작 버튼을 표시한다.
+  /// 지도 준비가 끝나도 선택한 경로가 도착하기 전에는 진행 화면을 유지한다.
   ///
   /// - Parameter map: 준비된 지도다.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
     self.isMapLoading = false
     self.renderZoomButtons()
-    guard !self.mapView.isHidden else { return }
-    self.loadingSpinner.stopAnimating()
-    self.mapControls.isHidden = false
+    if self.surface == .map { self.showSurface(.map) }
   }
 
   /// 위치 표시를 누르면 키보드를 닫습니다.
@@ -1075,7 +1093,7 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
   ///   - message: 사용자에게 표시할 오류입니다.
   func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
     self.isMapLoading = false
-    if !self.mapView.isHidden { self.loadingSpinner.stopAnimating() }
+    if !self.mapView.isHidden { self.showSurface(.map) }
     self.showMessage(message)
   }
 }
