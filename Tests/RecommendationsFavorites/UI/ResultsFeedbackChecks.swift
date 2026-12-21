@@ -27,7 +27,7 @@ extension IntegrationChecks {
     let places = (1...10).map { rank in
       Place(
         id: "test-\(rank)",
-        name: "테스트 카페 \(rank)",
+        name: rank == 3 ? "여러 줄로 표시되는 긴 장소 이름을 가진 테스트 카페" : "테스트 카페 \(rank)",
         category: "카페",
         coordinate: SamplePlaceSearchService.center,
         distanceMeters: 100,
@@ -44,6 +44,18 @@ extension IntegrationChecks {
         )
       )
     }
+    for height in [BottomSheetTransition.Height.medium, .large] {
+      for rank in [2, 5] {
+        try await self.checkScroll(
+          height: height,
+          rank: rank,
+          places: places,
+          deadline: deadline,
+          store: store
+        )
+      }
+    }
+
     /// 결과 시트가 쓰는 시뮬레이터 전용 활동 기록이다.
     let activities = try FileActivityStore.shared.get()
     try activities.setPreferencesEnabled(true)
@@ -149,6 +161,136 @@ extension IntegrationChecks {
     model.handleBlankMapTap()
     model.handleBlankMapTap()
     self.record(model.isResultsSheetVisible, "후보 소진 후 빈 곳 탭으로 시트 접기와 열기")
+  }
+
+  /// 상세 복귀와 숨김 전후에 같은 순번의 카드가 화면에서 움직이지 않는지 확인한다.
+  ///
+  /// - Parameters:
+  ///   - height: 표시할 시트 높이다.
+  ///   - rank: 상세로 열고 숨길 추천 순번이다.
+  ///   - places: 순위가 고정된 추천 장소다.
+  ///   - deadline: 활동 마감 시각이다.
+  ///   - store: 상세 화면의 테스트 저장소다.
+  /// - Throws: 시트가 열리지 않거나 카드에 접근할 수 없으면 오류를 전달한다.
+  private func checkScroll(
+    height: BottomSheetTransition.Height,
+    rank: Int,
+    places: [Place],
+    deadline: Date,
+    store: CoreDataFavoritesStore
+  ) async throws {
+    /// 상세 화면과 재생성한 시트가 공유하는 탐색 상태다.
+    let model = MainMapViewModel(
+      placeSearchService: FeedbackSearch(places: places),
+      walkingRouteService: DecisionRoute()
+    )
+
+    model.submitActivitySearch(
+      ActivitySearchInput(criteria: .init(), deadline: deadline, includedIDs: nil),
+      center: SamplePlaceSearchService.center
+    )
+    try await self.wait { model.showsRecommendationPages && !model.places.isEmpty }
+    if rank > 3 {
+      model.showMoreRecommendations()
+    }
+
+    /// 지도에서 사용하는 시트 전환 방식이다.
+    let transition = BottomSheetTransition()
+
+    /// 같은 높이로 결과 시트를 다시 생성한다.
+    ///
+    /// - Returns: 표시된 시트의 결과 목록이다.
+    /// - Throws: 목록 표시 대기가 취소되면 오류를 전달한다.
+    func presentResults() async throws -> UITableView {
+      /// 복귀할 때마다 새로 생성되는 결과 화면이다.
+      let sheet = UIStoryboard(name: "SearchResults", bundle: nil)
+        .instantiateViewController(identifier: "SearchResults") as SearchResultsViewController
+
+      sheet.viewModel = model
+      transition.configure(sheet, height: height)
+      self.navigation.present(sheet, animated: false)
+      try await self.wait { sheet.viewIfLoaded?.window != nil }
+      try await Task.sleep(for: .milliseconds(150))
+      sheet.view.layoutIfNeeded()
+      return sheet.value(forKey: "resultsTableView") as! UITableView
+    }
+
+    /// 상세 화면을 열기 전의 결과 목록이다.
+    let table = try await presentResults()
+    /// 상세로 열고 다시 숨길 대상의 위치다.
+    let index = IndexPath(row: rank - 1, section: 0)
+
+    for row in 0...index.row {
+      table.scrollToRow(at: IndexPath(row: row, section: 0), at: .top, animated: false)
+      table.layoutIfNeeded()
+    }
+
+    /// 시트가 클 때는 목록 끝을 넘어 당긴 상태에서 상세로 진입하지 않는다.
+    let bottom = table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom
+
+    table.contentOffset.y = max(
+      -table.adjustedContentInset.top,
+      min(table.contentOffset.y + 24, bottom)
+    )
+    table.layoutIfNeeded()
+
+    /// 목록 상단 기준 카드의 세로 위치다(포인트).
+    let before = table.rectForRow(at: index).minY - table.contentOffset.y
+
+    table.delegate?.tableView?(table, didSelectRowAt: index)
+    self.navigation.dismiss(animated: false)
+    model.prepareForDetailEntry()
+
+    /// 실제 상세 스토리보드에서 지도만 모의 객체로 교체한다.
+    let detail = UIStoryboard(name: "RecommendationDetail", bundle: nil)
+      .instantiateViewController(withIdentifier: "RecommendationDetail")
+      as! RecommendationDetailViewController
+    /// 선택한 추천 장소다.
+    let place = places[index.row]
+
+    detail.viewModel = .init(
+      place: place,
+      store: store,
+      context: model.recommendationContext(for: place)
+    )
+    detail.makeMapDisplay = { DetailMap() }
+    self.navigation.pushViewController(detail, animated: false)
+    try await self.wait { detail.viewIfLoaded?.window != nil }
+    self.navigation.popViewController(animated: false)
+    model.restoreAfterDetail()
+
+    /// 복귀한 결과 목록이다.
+    let restored = try await presentResults()
+    defer { self.navigation.dismiss(animated: false) }
+
+    /// 상세 복귀 후 카드의 세로 위치다(포인트).
+    let after = restored.rectForRow(at: index).minY - restored.contentOffset.y
+    self.record(
+      abs(before - after) < 1 && restored.cellForRow(at: index) != nil,
+      "\(height) \(rank)번 상세 복귀 위치 \(before) → \(after)"
+    )
+
+    restored.scrollToRow(at: index, at: .top, animated: false)
+    restored.layoutIfNeeded()
+    guard
+      let cell = restored.cellForRow(at: index),
+      let hide = cell.value(forKey: "hidePlaceButton") as? UIButton
+    else {
+      throw CocoaError(.fileReadUnknown)
+    }
+
+    /// 관심 없음 처리 직전 카드 위치다(포인트).
+    let original = cell.frame.minY - restored.contentOffset.y
+    hide.sendActions(for: .touchUpInside)
+    try await Task.sleep(for: .milliseconds(150))
+    restored.layoutIfNeeded()
+
+    /// 다음 후보가 채운 자리의 세로 위치다(포인트).
+    let replacement = restored.rectForRow(at: index).minY - restored.contentOffset.y
+    self.record(
+      abs(original - replacement) < 1 && model.places[index.row].id == places[index.row + 1].id,
+      "\(height) \(rank)번 관심 없음 위치 \(original) → \(replacement)"
+    )
   }
 
   /// 테스트 앱에 표시된 목록의 저장과 숨김 전후를 기록한다.

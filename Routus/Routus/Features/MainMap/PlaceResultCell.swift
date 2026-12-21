@@ -86,35 +86,20 @@ final class PlaceResultCell: UITableViewCell {
     onFavorite: (() -> Void)?
   ) {
     self.onHidePlace = onHidePlace
-    self.hidePlaceButton.isHidden = onHidePlace == nil
     self.onFavorite = onFavorite
-    /// 활동이 포함된 추천 행에만 표시할 정보다.
-    let activity = number == nil ? nil : place.recommendation
-    self.cardView.isHidden = activity == nil
-    self.rankLabel.isHidden = activity == nil
-    self.activityLabel.isHidden = activity == nil
-    self.metricsStack.isHidden = activity == nil
-    if let activity, let number {
-      self.rankLabel.text = number == 1 ? "1 · 대표 추천" : "\(number) · 대안"
-      self.activityLabel.text = activity.activityName
-      self.configureMetrics(for: place, activity: activity, context: context)
-    }
-
-    self.favoriteButton.isHidden = onFavorite == nil
+    self.configureContent(
+      with: place,
+      number: number,
+      context: context,
+      showsHide: onHidePlace != nil,
+      showsFavorite: onFavorite != nil
+    )
     self.showFavorite(isSaved: isSaved)
-    self.nameLabel.text = place.name
     self.loadPhoto(for: place)
-
-    /// 검색 기준점에서의 직선거리와 카테고리를 담는다.
-    var meta = [place.category]
-    if let distance = place.distanceMeters {
-      meta.append("직선 \(PlaceFormatters.distanceText(meters: distance))")
-    }
-    self.metaLabel.text = meta.joined(separator: " · ")
-    self.addressLabel.text = place.details?.address
-    self.addressLabel.isHidden = place.details?.address == nil
     self.setMarkerSelected(isSelected)
 
+    /// 추천 카드에 표시된 활동이다.
+    let activity = number == nil ? nil : place.recommendation
     /// VoiceOver에서 읽어 줄 장소와 활동 정보다.
     var labels: [UILabel] = [self.nameLabel, self.metaLabel, self.addressLabel]
     if activity != nil {
@@ -127,6 +112,48 @@ final class PlaceResultCell: UITableViewCell {
       .joined(separator: ", ")
     self.accessibilityHint = activity == nil ? "장소 상세를 엽니다" : "추천 상세를 엽니다"
     self.isAccessibilityElement = true
+  }
+
+  /// 카드의 표시와 높이 측정에 같은 문구와 버튼 배치를 적용한다.
+  ///
+  /// - Parameters:
+  ///   - place: 표시할 장소다.
+  ///   - number: 추천 순번이며 일반 검색에서는 nil이다.
+  ///   - context: 추천 시간과 예산을 계산할 기준이다.
+  ///   - showsHide: 관심 없음 버튼을 표시할지 나타낸다.
+  ///   - showsFavorite: 즐겨찾기 버튼을 표시할지 나타낸다.
+  func configureContent(
+    with place: Place,
+    number: Int?,
+    context: RecommendationDetailViewModel.Context?,
+    showsHide: Bool,
+    showsFavorite: Bool
+  ) {
+    self.hidePlaceButton.isHidden = !showsHide
+    self.favoriteButton.isHidden = !showsFavorite
+
+    /// 활동이 포함된 추천 행에만 표시할 정보다.
+    let activity = number == nil ? nil : place.recommendation
+    self.cardView.isHidden = activity == nil
+    self.rankLabel.isHidden = activity == nil
+    self.activityLabel.isHidden = activity == nil
+    self.metricsStack.isHidden = activity == nil
+    if let activity, let number {
+      self.rankLabel.text = number == 1 ? "1 · 대표 추천" : "\(number) · 대안"
+      self.activityLabel.text = activity.activityName
+      self.configureMetrics(for: place, activity: activity, context: context)
+    }
+
+    self.nameLabel.text = place.name
+
+    /// 검색 기준점에서의 직선거리와 카테고리를 담는다.
+    var meta = [place.category]
+    if let distance = place.distanceMeters {
+      meta.append("직선 \(PlaceFormatters.distanceText(meters: distance))")
+    }
+    self.metaLabel.text = meta.joined(separator: " · ")
+    self.addressLabel.text = place.details?.address
+    self.addressLabel.isHidden = place.details?.address == nil
   }
 
   /// 추천 상세와 같은 일정 판정으로 종료 시각과 여유를 표시한다.
