@@ -82,8 +82,16 @@ struct WalkingRouteProgress {
         cursor = match + 1
       }
     }
-    if origin != nil, let last = points.last,
-      path.connections.contains([last, destination]) {
+    /// 지도에서 허용한 점선만 이동과 이탈 판정에 포함한다.
+    let connections = origin == nil ? [] : path.connections
+    /// 출발 핀을 추가하면 기존 도로 안내의 순번도 한 칸씩 이동한다.
+    var hasDeparture = false
+    if let origin, let first = points.first, connections.contains([origin, first]) {
+      points.insert(origin, at: 0)
+      guidance = Dictionary(uniqueKeysWithValues: guidance.map { ($0.key + 1, $0.value) })
+      hasDeparture = true
+    }
+    if let last = points.last, connections.contains([last, destination]) {
       points.append(destination)
       hasApproach = true
     }
@@ -93,7 +101,11 @@ struct WalkingRouteProgress {
       expectedTravelTimeSeconds: route.expectedTravelTimeSeconds,
       guidanceByIndex: guidance
     )
-    self.instructions = WalkingInstructions(route: self.route, hasApproach: hasApproach)
+    self.instructions = WalkingInstructions(
+      route: self.route,
+      hasDeparture: hasDeparture,
+      hasApproach: hasApproach
+    )
     self.upcoming = self.instructions.remaining(fraction: 1)
   }
 

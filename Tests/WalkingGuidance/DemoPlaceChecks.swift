@@ -225,6 +225,21 @@ extension Checks {
     model.setMapActive(true)
     model.showRouteOverview()
     try check(model.routeState.mapPath?.lines == lines, "전체 경로 누락 \(place.name)")
+    model.controlSimulation(.play)
+    guard var simulation = model.simulation, var progress = model.progress else {
+      throw Failure(description: "이동 시작 실패 \(place.name)")
+    }
+    try check(model.userCoordinate == path.origin, "출발 핀 건너뜀 \(place.name)")
+    /// 실제 재생과 같은 1초 간격으로 대기 없이 위치를 입력한다.
+    var time = Date()
+    for _ in 0..<5_000 {
+      try check(!progress.isOffRoute, "모의 이동 중 이탈 \(place.name)")
+      if progress.hasArrived || (simulation.atEnd && !progress.isConfirmingArrival) { break }
+      simulation.advance(1.5)
+      time.addTimeInterval(1)
+      progress.update(at: simulation.position, accuracy: 5, date: time)
+    }
+    try check(progress.hasArrived, "모의 이동 미도착 \(place.name)")
     model.endWalkingRoute()
     try check(model.routeState.mapPath == nil, "안내 종료 후 경로 잔존 \(place.name)")
   }
