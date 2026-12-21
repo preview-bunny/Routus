@@ -3,8 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 app=Routus/Routus
-feature="$app/Features/RecommendationsFavorites"
-store="$feature/Activity"
+features="$app/Features"
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 extra=()
@@ -18,22 +17,39 @@ elif [[ $# != 0 ]]; then
   exit 2
 fi
 
+# 폴더 개편 전 커밋도 --store-ref로 검사할 수 있다.
+model="$features/Activity/Model"
+store="$features/Activity/Data"
+favorites="$features/Favorites/Data"
+sample="$app/Services/Mock/SamplePlaceSearchService.swift"
+categories="$app/Shared/Models/PlaceCategoryGroup.swift"
+conditions="$features/Recommendations/QuickSearchConditions/ViewModel/QuickSearchConditionsViewModel.swift"
+legacy="$features/RecommendationsFavorites"
+if [[ -n "$ref" ]] && git cat-file -e "$ref:$legacy/Activity/FileActivityStore.swift" 2>/dev/null; then
+  model="$legacy/Activity"
+  store="$legacy/Activity"
+  favorites="$legacy/Data"
+  sample="$legacy/Data/SamplePlaceSearchService.swift"
+  categories="$legacy/Resources/PlaceCategoryGroup.swift"
+  conditions="$legacy/Recommendations/QuickSearchConditionsViewModel.swift"
+fi
+
 if [[ -n "$ref" || -f "$store/FileActivityStore.swift" ]]; then
-  sources=("$store"/{ActivityCompletion,ActivityExecution,ActivityStore,FileActivityStore,MonthlySummary}.swift)
-  # 취향 기능 도입 전 커밋도 검사할 수 있도록 지정한 버전에서 의존성을 판별한다.
+  sources=(
+    "$model"/{ActivityCompletion,ActivityExecution,MonthlySummary}.swift
+    "$store"/{ActivityStore,FileActivityStore}.swift
+  )
+  preferences="$model/ActivityPreferences.swift"
   if [[ -n "$ref" ]]; then
-    preferences="$(git ls-tree --name-only "$ref" -- "$store/ActivityPreferences.swift")"
-  elif [[ -f "$store/ActivityPreferences.swift" ]]; then
-    preferences="$store/ActivityPreferences.swift"
-  else
+    preferences="$(git ls-tree --name-only "$ref" -- "$preferences")"
+  elif [[ ! -f "$preferences" ]]; then
     preferences=""
   fi
   if [[ -n "$preferences" ]]; then
     sources+=(
       "$preferences"
-      "$feature"/Data/{CoreDataFavoritesStore,FavoritesEditingStore,SamplePlaceSearchService}.swift
-      "$feature/Resources/PlaceCategoryGroup.swift"
-      "$feature/Recommendations/QuickSearchConditionsViewModel.swift"
+      "$favorites"/{CoreDataFavoritesStore,FavoritesEditingStore}.swift
+      "$sample" "$categories" "$conditions"
     )
   fi
   extra=(-D ACTIVITY_STORE Tests/ActivityIntegration/StoreChecks.swift)
@@ -41,7 +57,8 @@ if [[ -n "$ref" || -f "$store/FileActivityStore.swift" ]]; then
     extra+=(
       -D ACTIVITY_NAVIGATION
       "$app/Features/WalkingDirections/Model/ActivityNavigationModel.swift"
-      "$store"/{ActivityDecisionViewModel,ActivityReviewViewModel}.swift
+      "$features/Activity/Decision/ViewModel/ActivityDecisionViewModel.swift"
+      "$features/Activity/Review/ViewModel/ActivityReviewViewModel.swift"
       Tests/ActivityIntegration/NavigationChecks.swift
     )
   fi
@@ -61,7 +78,8 @@ xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   "$app/Shared/Models/"{PlaceModels,ActivityTiming,ActivityReminder}.swift \
   "$app/Shared/Protocols/"{ServiceProtocols,ActivityNotificationService}.swift \
   "$app/Services/Network/Place/URLSessionPlaceSearchService.swift" \
-  $app/Shared/Models/RecommendationDetail.swift $app/Services/Network/Recommendation/URLSessionRecommendationDetailService.swift \
+  "$app/Shared/Models/RecommendationDetail.swift" \
+  "$app/Services/Network/Recommendation/URLSessionRecommendationDetailService.swift" \
   "$app/Services/Notifications/LocalActivityNotificationService.swift" \
   "$app/Features/WalkingDirections/Navigation/"{ActivityRouteValidator,ActivityRouteRescheduler}.swift \
   Tests/ActivityRouteRescheduling/Stubs.swift Tests/ActivityIntegration/Checks.swift \

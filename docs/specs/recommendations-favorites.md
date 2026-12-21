@@ -8,7 +8,7 @@
 
 ## 선행 작업
 
-①의 탐색·화면 연결과 진행 카드, ②의 공개 목록·월간 요약 화면, ④의 `ActivityTiming`과 `ActivityNotificationService`를 사용한다. `RecommendationResultsPage.swift`는 같은 추천 폴더에 있어도 ②가 관리한다. 스토리보드와 해당 화면의 상태·입력 처리 코드를 함께 관리한다.
+①의 탐색·화면 연결과 진행 카드, ②의 공개 목록·월간 요약 화면, ④의 `ActivityTiming`과 `ActivityNotificationService`를 사용한다. `MainMap/SearchResults/Model/RecommendationResultsPage.swift`는 ②가 관리한다. 스토리보드와 해당 화면의 상태·입력 처리 코드를 함께 관리한다.
 
 ## 작업 단위 구현 계획
 

@@ -1,57 +1,5 @@
 import UIKit
 
-/// 이달 집계와 방문별 완료 내역을 표시하는 공통 행이다.
-final class ActivityHistoryCell: UITableViewCell {
-  /// 완료 횟수 또는 활동명이다.
-  @IBOutlet weak var titleLabel: UILabel!
-  /// 평균 시간 또는 장소와 완료 시각이다.
-  @IBOutlet weak var subtitleLabel: UILabel!
-  /// 지출과 현장 시간 내역이다.
-  @IBOutlet weak var detailLabel: UILabel!
-  /// 활동 유형별 횟수 또는 현재 평가다.
-  @IBOutlet weak var ratingLabel: UILabel!
-}
-
-/// 마이페이지와 기록 목록에서 같은 실행 저장소를 사용하게 한다.
-final class ActivityHistoryCoordinator {
-  /// 활동 기록에서 선택한 월간 집계를 스토리보드 전환에 전달한다.
-  ///
-  /// - Parameters:
-  ///   - screen: 내 활동 기록 화면이다.
-  ///   - store: 마이페이지의 활동 저장소다.
-  ///   - onFindFirstActivity: 완료 기록이 없는 달에 추천 조건을 여는 동작이다.
-  func prepare(
-    _ screen: ActivityHistoryViewController,
-    store: FileActivityStore,
-    onFindFirstActivity: (() -> Void)?
-  ) {
-    screen.viewModel = ActivityHistoryViewModel(store: store, date: Date())
-    screen.onFindFirstActivity = onFindFirstActivity
-    screen.onShowMonth = { [weak screen] summary, _ in
-      screen?.performSegue(withIdentifier: "showMonth", sender: summary)
-    }
-    screen.hidesBottomBarWhenPushed = true
-  }
-
-  /// 처음 전달한 월과 같은 달의 기록을 화면 복귀 시 다시 집계한다.
-  ///
-  /// - Parameters:
-  ///   - screen: 스토리보드에서 연결한 월간 요약 화면이다.
-  ///   - summary: 기록 목록에서 선택한 월의 집계다.
-  ///   - store: 기록 목록과 공유하는 저장소다.
-  ///   - onFindFirstActivity: 빈 화면에서 추천 조건을 여는 동작이다.
-  static func prepareMonth(
-    _ screen: MonthlySummaryViewController,
-    summary: MonthlySummary,
-    store: FileActivityStore,
-    onFindFirstActivity: (() -> Void)?
-  ) {
-    screen.summaryForMonth = { store.monthlySummary(containing: $0) }
-    screen.onFindFirstActivity = onFindFirstActivity
-    screen.configure(with: summary)
-  }
-}
-
 /// 이번 달 요약과 최신순 완료 기록을 표시한다.
 final class ActivityHistoryViewController: UITableViewController {
   /// 전체 기록이 비었을 때 월간 요약 아래에 표시할 탐험가 영역이다.
