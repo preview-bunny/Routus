@@ -60,11 +60,11 @@
                                         <subviews>
                                             <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-paper-fill">
                                                 <rect key="frame" x="0.0" y="97.999999999999943" width="393" height="661.33333333333326"/>
-                                                <color key="backgroundColor" name="CardPaper"/>
+                                                <color key="backgroundColor" name="PlaceDetailPaper"/>
                                             </view>
                                             <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="place-information" translatesAutoresizingMaskIntoConstraints="NO" id="recommendation-paper-image">
                                                 <rect key="frame" x="0.0" y="0.0" width="393" height="594"/>
-                                                <color key="tintColor" name="CardPaper"/>
+                                                <color key="tintColor" name="PlaceDetailPaper"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" secondItem="recommendation-paper-image" secondAttribute="width" multiplier="594:393" id="recommendation-paper-ratio"/>
                                                 </constraints>
@@ -804,7 +804,7 @@
                             </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="screen-safe"/>
-                        <color key="backgroundColor" name="CardPaper"/>
+                        <color key="backgroundColor" name="PlaceDetailPaper"/>
                         <constraints>
                             <constraint firstItem="detail-actions" firstAttribute="bottom" secondItem="screen-safe" secondAttribute="bottom" constant="-8" id="actions-bottom"/>
                             <constraint firstItem="detail-actions" firstAttribute="leading" secondItem="screen-safe" secondAttribute="leading" constant="17" id="actions-leading"/>
@@ -916,8 +916,8 @@
         <namedColor name="CardLightGreen">
             <color red="0.90980392156862744" green="0.93725490196078431" blue="0.79607843137254897" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
-        <namedColor name="CardPaper">
-            <color red="1" green="0.99215686274509807" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        <namedColor name="PlaceDetailPaper">
+            <color red="0.9803921568627451" green="0.9686274509803922" blue="0.9254901960784314" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <namedColor name="RoutusAccent">
             <color red="0.29019610000000001" green="0.46274510000000002" blue="0.1176471" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
