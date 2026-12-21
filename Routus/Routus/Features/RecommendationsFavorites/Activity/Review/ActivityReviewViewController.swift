@@ -382,7 +382,8 @@ final class ActivityReviewViewController: UIViewController {
             at: now
           )
         }
-        /// 시트가 닫힌 뒤 현재 창에 저장 결과를 한 번만 표시한다.
+
+        /// 시트가 닫힌 뒤 저장 결과를 표시할 창이다.
         let window = self.view.window
         self.dismiss(animated: true) {
           guard let window else { return }
@@ -392,7 +393,7 @@ final class ActivityReviewViewController: UIViewController {
             symbol: cancelling ? "xmark.circle" : "checkmark.circle.fill",
             tint: cancelling ? .secondaryLabel : .routusAccent
           )
-            .show(in: window)
+            .show(in: window, isActivityComplete: !cancelling)
         }
       } catch ActivityReviewViewModel.Issue.minutes {
         self.showRoutusMessage("활동 시간을 1~180분 사이의 정수로 입력해 주세요.")

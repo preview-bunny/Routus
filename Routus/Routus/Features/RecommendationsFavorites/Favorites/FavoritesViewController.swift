@@ -6,6 +6,10 @@ final class FavoritesViewController: UIViewController {
   @IBOutlet private weak var tableView: UITableView!
   /// 가로로 스크롤할 카테고리 필터를 표시한다.
   @IBOutlet private weak var categoryView: UICollectionView!
+  /// 즐겨찾기가 비었거나 조회에 실패하면 캐릭터와 문구를 함께 표시한다.
+  @IBOutlet private weak var statusStack: UIStackView!
+  /// 빈 목록에는 하트를, 조회 실패에는 공구를 든 탐험가를 표시한다.
+  @IBOutlet private weak var statusExplorer: UIImageView!
   /// 빈 목록이나 조회 실패를 안내한다.
   @IBOutlet private weak var statusLabel: UILabel!
   /// 목록 편집을 시작하거나 끝낸다.
@@ -169,10 +173,15 @@ final class FavoritesViewController: UIViewController {
     if error != nil {
       self.savedButton.isHidden = true
     }
-    self.statusLabel.isHidden = error == nil && !self.favorites.isEmpty
+
+    self.statusStack.isHidden = error == nil && !self.favorites.isEmpty
+    self.statusExplorer.image = UIImage(
+      named: error == nil ? "explorer-favorites-empty" : "explorer-error"
+    )
     self.statusLabel.text = error ?? (self.viewModel?.category == nil
       ? "아직 저장한 장소가 없어요\n장소의 하트를 눌러 저장해 보세요."
       : "이 카테고리에 저장한 장소가 없어요")
+
     if reloadsCategories {
       self.categoryView.reloadData()
     }

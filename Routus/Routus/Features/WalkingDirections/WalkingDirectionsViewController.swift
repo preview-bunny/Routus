@@ -154,7 +154,6 @@ final class WalkingDirectionsViewController: UIViewController {
       self?.selectTransitRoute(at: index)
     }
     self.loadingSpinner.color = DirectionsPalette.textGreen
-    self.transitEmptyView.tintColor = DirectionsPalette.textGreen
     self.transitPicker.tintColor = DirectionsPalette.textGreen
     self.transitPicker.configuration?.titleLineBreakMode = .byWordWrapping
     self.transitPicker.configuration?.titleAlignment = .center

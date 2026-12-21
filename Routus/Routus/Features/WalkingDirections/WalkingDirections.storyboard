@@ -323,22 +323,23 @@
                                 <accessibility key="accessibilityConfiguration" label="지도를 준비하고 있어요."/>
                             </activityIndicatorView>
                             <stackView id="transit-empty" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" axis="vertical" alignment="center" spacing="10" userLabel="대중교통 결과 없음">
-                                <rect key="frame" x="20" y="463" width="353" height="111"/>
+                                <rect key="frame" x="20" y="409.5" width="353" height="218"/>
                                 <subviews>
-                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="figure.walk" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="transit-walk-icon">
-                                        <rect key="frame" x="154" y="0" width="45" height="45"/>
+                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="explorer-no-results" translatesAutoresizingMaskIntoConstraints="NO" id="transit-explorer-icon">
+                                        <rect key="frame" x="100.5" y="0" width="152" height="152"/>
+                                        <accessibility key="accessibilityConfiguration" isElement="NO"/>
                                         <constraints>
-                                            <constraint firstAttribute="height" constant="45" id="transit-walk-height"/>
-                                            <constraint firstAttribute="width" constant="45" id="transit-walk-width"/>
+                                            <constraint firstAttribute="height" constant="152" id="transit-explorer-height"/>
+                                            <constraint firstAttribute="width" constant="152" id="transit-explorer-width"/>
                                         </constraints>
                                     </imageView>
                                     <label opaque="NO" id="transit-empty-title" text="길찾기 결과가 없습니다." textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-                                        <rect key="frame" x="80" y="55" width="193" height="24"/>
+                                        <rect key="frame" x="80" y="162" width="193" height="24"/>
                                         <color key="textColor" systemColor="labelColor"/>
                                         <fontDescription key="fontDescription" style="UICTFontTextStyleTitle3"/>
                                     </label>
                                     <label opaque="NO" id="transit-empty-hint" text="가까운 거리는 도보 길찾기를 이용하세요." textAlignment="center" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-                                        <rect key="frame" x="38" y="89" width="277" height="22"/>
+                                        <rect key="frame" x="38" y="196" width="277" height="22"/>
                                         <color key="textColor" systemColor="secondaryLabelColor"/>
                                         <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
                                     </label>
@@ -569,7 +570,7 @@
         </scene>
     </scenes>
     <resources>
-        <image name="figure.walk" catalog="system" width="90" height="128"/>
+        <image name="explorer-no-results" width="144" height="144"/>
         <image name="list.bullet" catalog="system" width="128" height="72"/>
         <image name="arrow.up.arrow.down" catalog="system" width="128" height="128" />
         <image name="xmark" catalog="system" width="128" height="128"/>

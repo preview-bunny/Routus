@@ -235,12 +235,22 @@
                                                     <outlet property="delegate" destination="screen-vc" id="favorites-table-delegate"/>
                                                 </connections>
                                             </tableView>
-                                            <label opaque="NO" contentMode="scaleToFill" text="아직 저장한 장소가 없어요" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="favorite-status" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
-                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
-                                                <color key="textColor" name="RoutusSecondaryText"/>
-                                            </label>
+                                            <stackView axis="vertical" spacing="12" userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="favorites-message">
+                                                <rect key="frame" x="0" y="0" width="300" height="200"/>
+                                                <subviews>
+                                                    <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="explorer-favorites-empty" translatesAutoresizingMaskIntoConstraints="NO" id="favorites-explorer">
+                                                    <rect key="frame" x="0" y="0" width="144" height="144"/>
+                                                    <accessibility key="accessibilityConfiguration" isElement="NO"/>
+                                                    <constraints><constraint firstAttribute="height" constant="144" priority="999" id="favorites-explorer-height"/></constraints>
+                                                    </imageView>
+                                                    <label opaque="NO" contentMode="scaleToFill" text="아직 저장한 장소가 없어요" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="favorite-status" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+                                                        <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
                                         </subviews>
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <constraints>
@@ -248,9 +258,9 @@
                                             <constraint firstItem="favorites-table" firstAttribute="leading" secondItem="favorites-table-area" secondAttribute="leading" id="rts-039-id"/>
                                             <constraint firstAttribute="bottom" secondItem="favorites-table" secondAttribute="bottom" id="rts-040-id"/>
                                             <constraint firstAttribute="trailing" secondItem="favorites-table" secondAttribute="trailing" id="rts-041-id"/>
-                                            <constraint firstItem="favorite-status" firstAttribute="leading" secondItem="favorites-table-area" secondAttribute="leading" constant="24" id="rts-042-id"/>
-                                            <constraint firstAttribute="trailing" secondItem="favorite-status" secondAttribute="trailing" constant="24" id="rts-043-id"/>
-                                            <constraint firstItem="favorite-status" firstAttribute="centerY" secondItem="favorites-table-area" secondAttribute="centerY" id="rts-044-id"/>
+                                            <constraint firstItem="favorites-message" firstAttribute="leading" secondItem="favorites-table-area" secondAttribute="leading" constant="24" id="rts-042-id"/>
+                                            <constraint firstAttribute="trailing" secondItem="favorites-message" secondAttribute="trailing" constant="24" id="rts-043-id"/>
+                                            <constraint firstItem="favorites-message" firstAttribute="centerY" secondItem="favorites-table-area" secondAttribute="centerY" id="rts-044-id"/>
                                         </constraints>
                                     </view>
                                     <view opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="favorites-editing-bar">
@@ -316,6 +326,8 @@
                         <outlet property="editButton" destination="favorites-edit" id="rts-059-id"/>
                         <outlet property="editingBar" destination="favorites-editing-bar" id="rts-060-id"/>
                         <outlet property="selectionLabel" destination="favorites-count" id="rts-061-id"/>
+                        <outlet property="statusStack" destination="favorites-message" id="favorites-message-outlet"/>
+                        <outlet property="statusExplorer" destination="favorites-explorer" id="favorites-explorer-outlet"/>
                         <outlet property="statusLabel" destination="favorite-status" id="rts-058-id"/>
                         <outlet property="tableView" destination="favorites-table" id="rts-056-id"/>
                         <segue destination="favorite-place-detail-reference" kind="show" identifier="ShowFavoritePlaceDetail" id="favorite-place-detail-segue"/>
@@ -334,6 +346,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="explorer-favorites-empty" width="144" height="144"/>
         <image name="square" catalog="system" width="128" height="119"/>
         <image name="trash" catalog="system" width="113" height="128"/>
         <namedColor name="RoutusCanvas">

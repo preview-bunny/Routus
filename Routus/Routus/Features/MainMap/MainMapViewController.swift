@@ -49,8 +49,10 @@ final class MainMapViewController: UIViewController {
   @IBOutlet private weak var waitActivityButton: UIButton!
   /// 추천 대기 중 이전 지도로 돌아가는 버튼이다.
   @IBOutlet private weak var waitCancelButton: UIButton!
-  /// 검색이 진행 중임을 표시한다.
-  @IBOutlet private weak var statusSpinner: UIActivityIndicatorView!
+  /// 검색 진행과 빈 결과, 오류에 맞는 탐험가를 표시한다.
+  @IBOutlet private weak var statusExplorer: ExplorerStatusImageView!
+  /// 현재 상태에서 사용할 수 있는 버튼을 묶어 표시한다.
+  @IBOutlet private weak var statusActions: UIStackView!
   /// 지도 위에 검색 상태와 대기 안내를 표시한다.
   @IBOutlet private weak var statusLabel: UILabel!
   /// 실패하거나 도보 평가가 끝나지 않은 요청을 다시 시도한다.
@@ -490,7 +492,6 @@ final class MainMapViewController: UIViewController {
     self.cardsStackView.arrangedSubviews.forEach { Self.applyShadow(to: $0) }
 
     self.routeSpinner.startAnimating()
-    self.statusSpinner.stopAnimating()
   }
 
   /// 뷰에 공통 그림자를 입힌다.
@@ -761,7 +762,7 @@ final class MainMapViewController: UIViewController {
       self.viewModel.isChromeVisible
     else {
       self.statusBannerView.isHidden = true
-      self.statusSpinner.stopAnimating()
+      self.statusExplorer.display(nil)
       self.lastAnnouncedBanner = nil
       return
     }
@@ -772,20 +773,22 @@ final class MainMapViewController: UIViewController {
     self.statusRetryButton.isHidden = true
     self.statusSearchButton.isHidden = true
     self.statusConditionsButton.isHidden = true
-    self.statusSpinner.stopAnimating()
+
+    /// 결과 시트가 같은 상태를 표시하는 경우 지도에서는 그림을 생략한다.
+    let illustration: ExplorerStatusImageView.State?
 
     switch banner {
     case .loading:
-      self.statusSpinner.startAnimating()
-      self.statusLabel.text = "검색 중이에요"
+      illustration = .searching
+      self.statusLabel.text = "주변을 살펴보고 있어요"
     case let .recommendationWait(stage):
+      illustration = stage == .submitted ? nil : .searching
       self.waitCancelButton.isHidden = false
       self.waitCancelButton.setTitle(stage == .delayed ? "취소" : "뒤로", for: .normal)
       switch stage {
       case .submitted:
         self.statusLabel.text = self.recommendationScope
       case .searching:
-        self.statusSpinner.startAnimating()
         self.statusLabel.text = self.recommendationScope + "\n활동을 찾고 있어요"
       case .conversion:
         self.renderWaitActivity()
@@ -793,6 +796,7 @@ final class MainMapViewController: UIViewController {
         self.statusLabel.text = self.recommendationScope + "\n추천에 시간이 조금 더 걸려요"
       }
     case let .empty(mode):
+      illustration = .empty
       self.statusSearchButton.isHidden = mode == .conditions
       self.statusConditionsButton.isHidden = mode != .conditions
       switch mode {
@@ -806,23 +810,31 @@ final class MainMapViewController: UIViewController {
         self.statusLabel.text = "근처에 표시할 장소가 없어요."
       }
     case .expiredRecommendation:
+      illustration = nil
       self.statusConditionsButton.isHidden = false
       self.statusLabel.text = "추천 시간이 지났어요. 남은 시간을 다시 선택해 주세요."
     case .walkingEvaluationIncomplete:
+      illustration = .failure
       self.statusRetryButton.isHidden = false
       self.statusConditionsButton.isHidden = false
       self.statusLabel.text = "확인한 장소 중에는 조건에 맞는 곳이 없어요."
     case let .walkingRouteUnavailable(hasPreviousResults):
+      illustration = .failure
       self.statusRetryButton.isHidden = false
       self.statusLabel.text = hasPreviousResults
         ? "도보 시간을 확인하지 못했어요. 이전 검색 결과를 보여드려요."
         : "도보 시간을 확인하지 못했어요."
     case let .failed(message, hasPreviousResults):
+      illustration = .failure
       self.statusRetryButton.isHidden = false
       self.statusLabel.text = hasPreviousResults
         ? "검색 결과를 불러오지 못했어요. 이전 검색 결과를 보여드려요.\n\(message)"
         : "검색 결과를 불러오지 못했어요\n\(message)"
     }
+
+    self.statusExplorer.display(self.viewModel.isResultsSheetVisible ? nil : illustration)
+    self.statusActions.isHidden = self.statusActions.arrangedSubviews.allSatisfy { $0.isHidden }
+
     if banner != self.lastAnnouncedBanner {
       self.lastAnnouncedBanner = banner
       UIAccessibility.post(notification: .announcement, argument: self.statusLabel.text)

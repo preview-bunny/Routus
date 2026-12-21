@@ -13,6 +13,24 @@
                         <rect key="frame" x="0" y="0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <color key="backgroundColor" name="RoutusCanvas"/>
+                        <view key="tableFooterView" userInteractionEnabled="NO" id="history-empty" userLabel="활동 기록 없음">
+                            <rect key="frame" x="0" y="0" width="393" height="244"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES"/>
+                            <subviews>
+                                <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="explorer-map" translatesAutoresizingMaskIntoConstraints="NO" id="history-explorer">
+                                    <rect key="frame" x="104.5" y="30" width="184" height="184"/>
+                                    <accessibility key="accessibilityConfiguration" isElement="NO"/>
+                                    <constraints>
+                                        <constraint firstAttribute="height" constant="184" id="history-height"/>
+                                        <constraint firstAttribute="width" constant="184" id="history-width"/>
+                                    </constraints>
+                                </imageView>
+                            </subviews>
+                            <constraints>
+                                <constraint firstItem="history-explorer" firstAttribute="centerX" secondItem="history-empty" secondAttribute="centerX" id="history-center-x"/>
+                                <constraint firstItem="history-explorer" firstAttribute="centerY" secondItem="history-empty" secondAttribute="centerY" id="history-center-y"/>
+                            </constraints>
+                        </view>
                         <prototypes>
                             <tableViewCell contentMode="scaleToFill" reuseIdentifier="Record" id="row" customClass="ActivityHistoryCell" customModule="Routus">
                                 <tableViewCellContentView key="contentView" opaque="NO" tableViewCell="row" id="copy">
@@ -71,6 +89,7 @@
                         </label>
                     </navigationItem>
                     <connections>
+                        <outlet property="emptyHistoryFooter" destination="history-empty" id="empty-history-out"/>
                         <segue destination="monthly-ref" kind="show" identifier="showMonth" id="history-month"/>
                     </connections>
                 </tableViewController>
@@ -86,6 +105,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="explorer-map" width="144" height="144"/>
         <namedColor name="RoutusCard">
             <color red="1" green="0.99215686274509807" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

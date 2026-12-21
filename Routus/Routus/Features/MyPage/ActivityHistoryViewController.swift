@@ -54,6 +54,9 @@ final class ActivityHistoryCoordinator {
 
 /// 이번 달 요약과 최신순 완료 기록을 표시한다.
 final class ActivityHistoryViewController: UITableViewController {
+  /// 전체 기록이 비었을 때 월간 요약 아래에 표시할 탐험가 영역이다.
+  @IBOutlet private var emptyHistoryFooter: UIView!
+
   /// 기록을 다시 조회하고 평가를 수정하는 상태다.
   var viewModel: ActivityHistoryViewModel?
   /// 월간 요약을 담당 화면에 전달한다.
@@ -106,9 +109,10 @@ final class ActivityHistoryViewController: UITableViewController {
     self.refresh()
   }
 
-  /// 전체 기록을 한 번만 읽고 최신순으로 표시한다.
+  /// 전체 기록을 최신순으로 표시하고 기록이 없으면 탐험가를 보여 준다.
   private func refresh() {
     self.records = self.viewModel?.store.records() ?? []
+    self.tableView.tableFooterView = self.records.isEmpty ? self.emptyHistoryFooter : nil
     self.tableView.reloadData()
   }
 

@@ -9,6 +9,10 @@ final class SearchResultsViewController: UIViewController {
   @IBOutlet private weak var sheetCloseButton: UIButton!
   /// 검색 결과 장소 목록이다.
   @IBOutlet private weak var resultsTableView: UITableView!
+  /// 목록에서 분리되더라도 다음 조회에 재사용할 탐험가 헤더다.
+  @IBOutlet private var statusHeader: UIView!
+  /// 검색 진행과 결과 상태를 나타내는 탐험가다.
+  @IBOutlet private weak var statusExplorer: ExplorerStatusImageView!
   /// 추천 응답과 남은 시간에 따라 장소 목록 위에 표시할 안내다.
   @IBOutlet private weak var recommendationNoticeLabel: UILabel!
   /// 아직 공개하지 않은 추천 개수를 표시하는 더보기 버튼이다.
@@ -120,6 +124,29 @@ final class SearchResultsViewController: UIViewController {
     self.restoreScrollOffset()
   }
 
+  /// 시트 높이가 바뀌면 안내 문구와 하단 버튼 사이의 공간을 헤더에 배정한다.
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+
+    guard
+      let table = self.resultsTableView,
+      table.tableHeaderView === self.statusHeader
+    else {
+      return
+    }
+
+    /// 목록 안에서 버튼과 스크롤 여백을 제외한 높이다. 단위는 포인트다.
+    let available = table.bounds.height - table.adjustedContentInset.top
+      - table.adjustedContentInset.bottom - (table.tableFooterView?.bounds.height ?? 0)
+
+    /// 시트가 작을 때도 그림을 표시하기 위한 헤더 높이다. 단위는 포인트다.
+    let height = max(120, available.rounded(.down))
+    guard self.statusHeader.frame.height != height else { return }
+
+    self.statusHeader.frame.size.height = height
+    table.tableHeaderView = self.statusHeader
+  }
+
   /// 시트 전환이 끝난 뒤부터 스크롤을 기록한다.
   ///
   /// - Parameter animated: 나타날 때 애니메이션을 사용할지 여부.
@@ -196,6 +223,19 @@ final class SearchResultsViewController: UIViewController {
 
   // MARK: - 길찾기 지점 선택
 
+  /// 표시할 장소가 생기면 캐릭터가 차지한 공간도 함께 제거한다.
+  ///
+  /// - Parameter state: 결과 목록 위에 표시할 상태다. nil이면 헤더를 제거한다.
+  private func showExplorer(_ state: ExplorerStatusImageView.State?) {
+    self.statusExplorer.display(state)
+
+    /// 기존 헤더를 다시 지정하며 스크롤 위치가 변하지 않도록 비교한다.
+    let header = state == nil ? nil : self.statusHeader
+    if self.resultsTableView.tableHeaderView !== header {
+      self.resultsTableView.tableHeaderView = header
+    }
+  }
+
   /// 추천 버튼 자리에 진행 상태와 재시도를 표시하고 선택 가능한 장소를 불러온다.
   private func loadEndpointRows() {
     guard let load = self.loadEndpoints else { return }
@@ -203,6 +243,8 @@ final class SearchResultsViewController: UIViewController {
     self.recommendationNoticeLabel.isHidden = true
     self.sheetConditionsButton.isEnabled = false
     self.sheetConditionsButton.setTitle("검색 중…", for: .normal)
+    self.showExplorer(.searching)
+
     self.endpointTask?.cancel()
     self.endpointTask = Task { [weak self] in
       do {
@@ -211,14 +253,17 @@ final class SearchResultsViewController: UIViewController {
 
         guard let self, !Task.isCancelled else { return }
 
+        self.showExplorer(places.isEmpty ? .empty : nil)
         self.renderedPlaces = places
         self.resultsTableView.reloadData()
+
         /// 검색 결과 유무와 선택 방법을 알리는 문구다.
         let title = places.isEmpty ? "검색 결과가 없어요" : "장소 선택 · \(places.count)곳"
         self.sheetConditionsButton.setTitle(title, for: .normal)
       } catch {
         guard let self, !Task.isCancelled else { return }
 
+        self.showExplorer(.failure)
         self.sheetConditionsButton.isEnabled = true
         self.sheetConditionsButton.setTitle("다시 시도", for: .normal)
         self.recommendationNoticeLabel.isHidden = false
@@ -260,6 +305,19 @@ final class SearchResultsViewController: UIViewController {
     } else if selectedID != self.renderedSelectedPlaceID {
       self.updateSelection(from: self.renderedSelectedPlaceID, to: selectedID)
       self.renderedSelectedPlaceID = selectedID
+    }
+
+    if places.isEmpty {
+      switch self.viewModel.searchState {
+      case .failed, .walkingEvaluationIncomplete:
+        self.showExplorer(.failure)
+      case .loading:
+        self.showExplorer(.searching)
+      default:
+        self.showExplorer(.empty)
+      }
+    } else {
+      self.showExplorer(nil)
     }
 
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
