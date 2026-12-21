@@ -130,6 +130,25 @@ extension IntegrationChecks {
     /// 네 곳 저장과 최초 숨김만 계산하면 휴식 점수가 1점 남는다.
     let restored = try activities.preferredTypes(from: store, at: Date())
     self.record(restored == ["rest"], "재동의 후 미동의 기간의 숨김은 감점하지 않음")
+
+    // 남은 후보를 모두 숨겨도 마감 전에는 시트가 유지되고 새로운 곳 추천을 안내한다.
+    for _ in 0..<places.count {
+      table.layoutIfNeeded()
+      guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+        let hide = cell.value(forKey: "hidePlaceButton") as? UIButton else { break }
+      hide.sendActions(for: .touchUpInside)
+    }
+    sheet.view.layoutIfNeeded()
+    /// 모든 후보를 숨긴 뒤 보여야 하는 새 추천 요청 버튼이다.
+    let newPlaces = sheet.value(forKey: "newPlacesButton") as! UIButton
+    self.record(
+      table.numberOfRows(inSection: 0) == 0 && model.isResultsSheetVisible,
+      "모든 후보를 숨겨도 결과 시트 유지"
+    )
+    self.record(!newPlaces.isHidden, "모든 후보를 숨기면 새로운 곳 추천 표시")
+    model.handleBlankMapTap()
+    model.handleBlankMapTap()
+    self.record(model.isResultsSheetVisible, "후보 소진 후 빈 곳 탭으로 시트 접기와 열기")
   }
 
   /// 테스트 앱에 표시된 목록의 저장과 숨김 전후를 기록한다.

@@ -26,7 +26,7 @@ extension PreviewService: WalkingRouteService {
   }
 }
 
-/// 경로 조회 실패 뒤 위치가 달라져도 같은 좌표로 재시도하는지 검증한다.
+/// 화면 전환 중 시작한 요청이 실패해도 같은 좌표로 새 요청을 한 번만 보내는지 검증한다.
 ///
 /// - Throws: 최초 통신 오류 외에 예상하지 않은 오류가 발생하면 실패한다.
 func checkPreviewRetry() async throws {
@@ -45,15 +45,22 @@ func checkPreviewRetry() async throws {
     recommendation: nil
   )
   /// 두 번의 조회에 공통으로 사용하는 경로 상태다.
-  let preview = WalkingRoutePreview()
+  let recent = WalkingRoutePreview.RecentWalk()
+  /// 최초 길찾기에서 사용하는 미리보기다.
+  let preview = WalkingRoutePreview(recent: recent)
   /// 실패 후 재시도 요청을 기록할 서비스다.
   let service = PreviewService()
-  _ = try await preview.resolveEntry { WalkingRouteEntry(origin: origin, destination: place) }
+  /// 상세에서 확정한 좌표로 한 번만 조회한다.
+  let entry = WalkingRouteEntry(origin: origin, destination: place)
+  preview.prepare(entry, using: service)
+  preview.prepare(entry, using: service)
+  _ = try await preview.resolveEntry { preconditionFailure("상세 좌표 재조회") }
   do {
     _ = try await preview.load(using: service)
     preconditionFailure("최초 요청이 실패해야 합니다.")
   } catch ServiceError.network {
     precondition(preview.route == nil)
+    precondition(recent.route(for: entry) == nil)
   }
 
   _ = try await preview.resolveEntry { preconditionFailure("재시도 시 위치 재조회") }
@@ -81,6 +88,14 @@ func checkPreviewRetry() async throws {
   precondition(preview.reusableRoute(from: origin, to: changed) == nil)
   precondition(preview.reusableRoute(from: nearby, to: place) == route)
   precondition(preview.reusableRoute(from: moved, to: place) == nil)
+  /// 같은 구간으로 바로 돌아왔을 때 지도에 적용할 경로다.
+  let reopened = WalkingRoutePreview(recent: recent)
+  reopened.prepare(entry, using: service)
+  precondition(reopened.route == route)
+  precondition(recent.route(for: entry, at: .now + .seconds(31)) == nil)
+  precondition(recent.route(for: WalkingRouteEntry(origin: nearby, destination: place)) == nil)
+  precondition(recent.route(for: WalkingRouteEntry(origin: origin, destination: changed)) == nil)
+  print("✅ 동일 구간 재진입과 30초 만료, 출발지·도착지 변경 시 재사용 방지")
   precondition(preview.mode == .walking)
   preview.select(.walking)
   precondition(preview.route == route)

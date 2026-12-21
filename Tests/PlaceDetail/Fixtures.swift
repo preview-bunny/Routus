@@ -187,3 +187,43 @@ extension DelayedReminderCancellation: ActivityNotificationService {
     return []
   }
 }
+
+/// 안내 시작을 누르기 전까지 경로 응답을 보류하는 테스트 서비스다.
+@MainActor
+final class PendingPreviewService {
+  /// 서버에 전달됐을 요청 수다.
+  private(set) var requests = 0
+  /// 검사가 지도를 확인한 뒤 응답을 허용한다.
+  var canRespond = false
+  /// 응답을 허용한 뒤 후보가 없는 대중교통 조회를 재현한다.
+  var returnsNoRoute = false
+  /// 사용자가 미리보기를 닫았을 때 조회 취소를 확인한다.
+  private(set) var cancelled = false
+
+  /// 화면 검사와 같은 실행 흐름에서 요청을 기록하고 응답 허용을 기다린다.
+  ///
+  /// - Throws: 조회를 취소하거나 빈 결과를 요청하면 오류를 전달한다.
+  private func waitForResponse() async throws {
+    self.requests += 1
+    defer { self.cancelled = Task.isCancelled }
+    while !self.canRespond {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    if self.returnsNoRoute { throw ServiceError.noRoute }
+  }
+}
+
+/// 첫 경로가 준비되기 전에 안내 시작 또는 뒤로가기를 재현한다.
+extension PendingPreviewService: WalkingRouteService {
+  /// 응답이 허용되면 고정 경로를 한 번 반환한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 테스트 출발지다.
+  ///   - destination: 테스트 목적지다.
+  /// - Returns: 실제 센서나 네트워크를 사용하지 않는 경로다.
+  /// - Throws: 화면 전환으로 조회가 취소되거나 경로가 없으면 오류를 전달한다.
+  func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
+    try await self.waitForResponse()
+    return try await DecisionRoute().route(from: origin, to: destination)
+  }
+}

@@ -333,8 +333,25 @@ final class MainMapViewModel {
 
   /// 결과 시트를 보여줄지 여부.
   var isResultsSheetVisible: Bool {
-    return self.waitStage == nil && !self.isRouteActive && !self.isResolvingKeyword
-      && self.isSheetOpen && !self.places.isEmpty
+    return self.isSheetOpen && self.hasResultsSheetContent
+  }
+
+  /// 결과 시트에 보여줄 장소나 안내가 있는지 나타낸다.
+  ///
+  /// 추천 후보를 모두 숨기거나 만료했어도 마감이 남아 있으면 새 추천 요청을 안내해야 한다.
+  var hasResultsSheetContent: Bool {
+    guard self.waitStage == nil, !self.isRouteActive, !self.isResolvingKeyword else {
+      return false
+    }
+    return !self.places.isEmpty || self.isRecommendationExhausted
+  }
+
+  /// 추천 후보를 모두 숨기거나 만료했지만 마감이 남아 있어 다음 행동을 안내해야 하는지 나타낸다.
+  private var isRecommendationExhausted: Bool {
+    self.showsRecommendationPages && !self.hasExpiredRecommendation
+      && self.recommendationPage.eligiblePlaces.isEmpty
+      && !(self.recommendationPage.hiddenPlaceIDs.isEmpty
+        && self.recommendationPage.expiredPlaceIDs.isEmpty)
   }
 
   /// 검색창과 탐색 버튼을 보여줄지 여부.
@@ -780,7 +797,7 @@ final class MainMapViewModel {
   func handleBlankMapTap() {
     guard !self.isRouteActive, self.waitStage == nil else { return }
 
-    guard !self.places.isEmpty else {
+    guard !self.places.isEmpty || self.isRecommendationExhausted else {
       self.isChromeHidden.toggle()
       self.notify()
       return
