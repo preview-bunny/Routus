@@ -54,11 +54,11 @@
                                                 <subviews>
                                                     <view userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="place-information-fill">
                                                         <rect key="frame" x="0.0000" y="58.6667" width="393.0000" height="507.6667"/>
-                                                        <color key="backgroundColor" name="PlaceDetailPaper"/>
+                                                        <color key="backgroundColor" name="RoutusPaper"/>
                                                     </view>
                                                     <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="place-information" translatesAutoresizingMaskIntoConstraints="NO" id="place-information-background">
                                                         <rect key="frame" x="0.0000" y="0.0000" width="393.0000" height="594.0000"/>
-                                                        <color key="tintColor" name="PlaceDetailPaper"/>
+                                                        <color key="tintColor" name="RoutusPaper"/>
                                                     </imageView>
                                                     <stackView contentMode="scaleToFill" axis="vertical" spacing="15" translatesAutoresizingMaskIntoConstraints="NO" id="detail-body">
                                                         <rect key="frame" x="22.0000" y="30.0000" width="349.0000" height="450.3333"/>
@@ -76,7 +76,7 @@
                                                                         <subviews>
                                                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="star.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="rating-star">
                                                                                 <rect key="frame" x="0.0000" y="-0.6667" width="17.0000" height="17.3333"/>
-                                                                                <color key="tintColor" systemColor="systemOrangeColor"/>
+                                                                                <color key="tintColor" name="RoutusStar"/>
                                                                                 <constraints>
                                                                                     <constraint firstAttribute="height" constant="17" id="rating-star-height"/>
                                                                                     <constraint firstAttribute="width" constant="17" id="rating-star-width"/>
@@ -90,7 +90,7 @@
                                                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" text="·  카페" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-category" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="132.6667" y="0.0000" width="38.3333" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-                                                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                                                <color key="textColor" name="RoutusCaption"/>
                                                                                 <nil key="highlightedColor"/>
                                                                             </label>
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="meta-spacer">
@@ -146,7 +146,7 @@
                                                                         <subviews>
                                                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="mappin.and.ellipse" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="address-icon">
                                                                                 <rect key="frame" x="0.0000" y="-1.6667" width="18.0000" height="20.0000"/>
-                                                                                <color key="tintColor" systemColor="secondaryLabelColor"/>
+                                                                                <color key="tintColor" name="RoutusCaption"/>
                                                                                 <constraints>
                                                                                     <constraint firstAttribute="height" constant="18" id="address-icon-height"/>
                                                                                     <constraint firstAttribute="width" constant="18" id="address-icon-width"/>
@@ -164,7 +164,7 @@
                                                                         <subviews>
                                                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="clock" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="hours-icon">
                                                                                 <rect key="frame" x="0.0000" y="0.3333" width="18.0000" height="17.3333"/>
-                                                                                <color key="tintColor" systemColor="secondaryLabelColor"/>
+                                                                                <color key="tintColor" name="RoutusCaption"/>
                                                                                 <constraints>
                                                                                     <constraint firstAttribute="height" constant="18" id="hours-icon-height"/>
                                                                                     <constraint firstAttribute="width" constant="18" id="hours-icon-width"/>
@@ -182,7 +182,7 @@
                                                                         <subviews>
                                                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="fork.knife" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="price-icon">
                                                                                 <rect key="frame" x="0.0000" y="-1.3333" width="18.0000" height="19.6667"/>
-                                                                                <color key="tintColor" systemColor="secondaryLabelColor"/>
+                                                                                <color key="tintColor" name="RoutusCaption"/>
                                                                                 <constraints>
                                                                                     <constraint firstAttribute="height" constant="18" id="price-icon-height"/>
                                                                                     <constraint firstAttribute="width" constant="18" id="price-icon-width"/>
@@ -200,7 +200,7 @@
                                                                         <subviews>
                                                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="ruler" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="distance-icon">
                                                                                 <rect key="frame" x="0.0000" y="-4.0000" width="18.0000" height="8.6667"/>
-                                                                                <color key="tintColor" systemColor="secondaryLabelColor"/>
+                                                                                <color key="tintColor" name="RoutusCaption"/>
                                                                                 <constraints>
                                                                                     <constraint firstAttribute="height" priority="999" constant="18" id="distance-icon-height"/>
                                                                                     <constraint firstAttribute="width" constant="18" id="distance-icon-width"/>
@@ -231,7 +231,7 @@
                                                                         <subviews>
                                                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="map" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="map-icon">
                                                                                 <rect key="frame" x="0.0000" y="0.6667" width="21.0000" height="19.0000"/>
-                                                                                <color key="tintColor" systemColor="secondaryLabelColor"/>
+                                                                                <color key="tintColor" name="RoutusCaption"/>
                                                                                 <constraints>
                                                                                     <constraint firstAttribute="height" constant="20" id="map-icon-height"/>
                                                                                     <constraint firstAttribute="width" constant="21" id="map-icon-width"/>
@@ -240,7 +240,7 @@
                                                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="위치 정보 없음" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="map-message-label" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                 <rect key="frame" x="28.0000" y="1.0000" width="136.6667" height="18.0000"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-                                                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                                                <color key="textColor" name="RoutusCaption"/>
                                                                                 <nil key="highlightedColor"/>
                                                                             </label>
                                                                         </subviews>
@@ -251,7 +251,7 @@
                                                                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="retry-min-height"/>
                                                                         </constraints>
                                                                         <buttonConfiguration key="configuration" style="filled" title="지도 다시 불러오기" cornerStyle="capsule">
-                                                                            <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                            <color key="baseForegroundColor" name="RoutusOnAccent"/>
                                                                             <color key="baseBackgroundColor" name="RoutusAccent"/>
                                                                         </buttonConfiguration>
                                                                         <connections>
@@ -259,7 +259,7 @@
                                                                         </connections>
                                                                     </button>
                                                                 </subviews>
-                                                                <color key="backgroundColor" red="0.91000000000000003" green="0.93000000000000005" blue="0.84999999999999998" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                                <color key="backgroundColor" name="RoutusMapPlaceholder"/>
                                                                 <constraints>
                                                                     <constraint firstItem="map-retry" firstAttribute="centerX" secondItem="detail-map" secondAttribute="centerX" id="retry-center-x"/>
                                                                     <constraint firstItem="map-retry" firstAttribute="centerY" secondItem="detail-map" secondAttribute="centerY" id="retry-center-y"/>
@@ -332,7 +332,7 @@
                                 </constraints>
                                 <state key="normal" title="길찾기"/>
                                 <buttonConfiguration key="configuration" style="plain" image="arrow.turn.up.right" catalog="system" title="길찾기" imagePadding="8" cornerStyle="capsule">
-                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <color key="baseForegroundColor" name="RoutusOnAccent"/>
                                     <color key="baseBackgroundColor" name="RoutusAccent"/>
                                     <directionalEdgeInsets key="contentInsets" top="13" leading="18" bottom="13" trailing="18"/>
                                 </buttonConfiguration>
@@ -347,7 +347,7 @@
                                     <constraint firstAttribute="width" constant="44" id="detail-back-width"/>
                                 </constraints>
                                 <buttonConfiguration key="configuration" style="plain" image="chevron.backward" catalog="system" cornerStyle="capsule">
-                                    <color key="baseForegroundColor" systemColor="labelColor"/>
+                                    <color key="baseForegroundColor" name="RoutusLabel"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="goBack" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-back-action"/>
@@ -361,7 +361,7 @@
                                     <constraint firstAttribute="width" constant="44" id="detail-share-width"/>
                                 </constraints>
                                 <buttonConfiguration key="configuration" style="plain" image="square.and.arrow.up" catalog="system" cornerStyle="capsule">
-                                    <color key="baseForegroundColor" systemColor="labelColor"/>
+                                    <color key="baseForegroundColor" name="RoutusLabel"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="sharePlace:" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-share-action"/>
@@ -374,7 +374,7 @@
                                     <constraint firstAttribute="width" constant="44" id="detail-favorite-width"/>
                                 </constraints>
                                 <buttonConfiguration key="configuration" style="plain" image="heart" catalog="system" cornerStyle="capsule">
-                                    <color key="baseForegroundColor" systemColor="systemRedColor"/>
+                                    <color key="baseForegroundColor" name="RoutusFavorite"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="saveFavorite" destination="Y6W-OH-hqX" eventType="touchUpInside" id="detail-favorite-action"/>
@@ -382,7 +382,7 @@
                             </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="detail-safe-area"/>
-                        <color key="backgroundColor" name="PlaceDetailPaper"/>
+                        <color key="backgroundColor" name="RoutusPaper"/>
                         <constraints>
                             <constraint firstItem="detail-back" firstAttribute="leading" secondItem="detail-safe-area" secondAttribute="leading" constant="16" id="detail-back-leading"/>
                             <constraint firstItem="detail-back" firstAttribute="top" secondItem="detail-safe-area" secondAttribute="top" constant="8" id="detail-back-top"/>
@@ -452,7 +452,7 @@
         <image name="mappin.and.ellipse" catalog="system" width="106" height="128"/>
         <image name="ruler" catalog="system" width="128" height="61"/>
         <image name="star.fill" catalog="system" width="128" height="120"/>
-        <namedColor name="PlaceDetailPaper">
+        <namedColor name="RoutusPaper">
             <color red="0.9803921568627451" green="0.9686274509803922" blue="0.9254901960784314" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <systemColor name="secondaryLabelColor">
@@ -471,5 +471,23 @@
             <color red="1" green="0.23137254901960785" blue="0.18823529411764706" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     <namedColor name="RoutusAccent"><color red="0.28" green="0.44" blue="0.12" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
-</resources>
+        <namedColor name="RoutusFavorite">
+            <color red="1.0" green="0.23137254901960785" blue="0.18823529411764706" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusMapPlaceholder">
+            <color red="0.91" green="0.93" blue="0.85" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusOnAccent">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusStar">
+            <color red="1.0" green="0.5843137254901961" blue="0.0" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusLabel">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusCaption">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.600" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
 </document>
