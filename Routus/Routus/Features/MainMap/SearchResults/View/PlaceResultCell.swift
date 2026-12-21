@@ -166,7 +166,7 @@ final class PlaceResultCell: UITableViewCell {
   func showFavorite(isSaved: Bool) {
     /// 빨간색으로 표시할 현재 저장 상태의 하트 이미지다.
     let image = UIImage(systemName: isSaved ? "heart.fill" : "heart")?
-      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+      .withTintColor(.routusFavorite, renderingMode: .alwaysOriginal)
 
     self.favoriteButton.setImage(image, for: .normal)
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 추가"

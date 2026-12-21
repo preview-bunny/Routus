@@ -19,20 +19,20 @@
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="검색 결과" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="uYx-yY-kS3" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
-<color key="textColor" systemColor="labelColor"/>
+<color key="textColor" name="RoutusLabel"/>
 <nil key="highlightedColor"/>
 </label>
 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="PP7-kf-zun" customClass="GlassButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <state key="normal">
-<color key="titleColor" systemColor="labelColor"/>
+<color key="titleColor" name="RoutusLabel"/>
 </state>
 <constraints>
 <constraint firstItem="PP7-kf-zun" firstAttribute="width" constant="44" id="bLf-5j-erZ"/>
 <constraint firstItem="PP7-kf-zun" firstAttribute="height" constant="44" id="Nhh-lb-Ee5"/>
 </constraints>
 <buttonConfiguration key="configuration" style="plain" image="xmark" catalog="system" cornerStyle="capsule">
-    <color key="baseForegroundColor" systemColor="labelColor"/>
+    <color key="baseForegroundColor" name="RoutusLabel"/>
     <directionalEdgeInsets key="contentInsets" top="0" leading="0" bottom="0" trailing="0"/>
 </buttonConfiguration>
 <accessibility key="accessibilityConfiguration" label="결과 목록 닫기" hint="목록만 접고 지도의 마커는 유지합니다"/>
@@ -46,7 +46,7 @@
 <button hidden="YES" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="SheetConditionsButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="20" y="64" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<state key="normal" title="조건 수정"><color key="titleColor" name="BrandGreen"/></state>
+<state key="normal" title="조건 수정"><color key="titleColor" name="RoutusBrand"/></state>
 <constraints>
 <constraint firstAttribute="height" constant="44" priority="999" id="SheetConditionsHeight"/>
 </constraints>
@@ -55,7 +55,7 @@
 <label hidden="YES"  opaque="NO" userInteractionEnabled="NO" contentMode="left" text="AI 추천을 불러오지 못했어요. 조건에 맞는 장소를 먼저 보여드려요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RecommendationNoticeLabel" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="353" height="0.0"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<color key="textColor" systemColor="labelColor"/>
+<color key="textColor" name="RoutusLabel"/>
 </label>
 </subviews>
 </stackView>
@@ -91,7 +91,7 @@
 <rect key="frame" x="16" y="0.0" width="361" height="48"/>
 <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" priority="999" id="ExpandHeight"/></constraints>
 <buttonConfiguration key="configuration" style="tinted" image="chevron.down" catalog="system" title="더보기" imagePadding="7" cornerStyle="capsule">
-<color key="baseForegroundColor" name="BrandGreen"/>
+<color key="baseForegroundColor" name="RoutusBrand"/>
 </buttonConfiguration>
 <connections>
 <action selector="moreRecommendationsDidTap:" destination="ResultsController" eventType="touchUpInside" id="MoreRecommendationsAction"/>
@@ -102,7 +102,7 @@
 <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="newPlacesHeight"/>
 </constraints>
 <buttonConfiguration key="configuration" style="plain" title="새로운 곳 추천" cornerStyle="capsule">
-<color key="baseForegroundColor" name="BrandGreen"/>
+<color key="baseForegroundColor" name="RoutusBrand"/>
 </buttonConfiguration>
 <connections>
 <action selector="newPlacesDidTap:" destination="ResultsController" eventType="touchUpInside" id="newPlacesAction"/>
@@ -113,7 +113,7 @@
 <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="revisitHeight"/>
 </constraints>
 <buttonConfiguration key="configuration" style="plain" title="이전에 본 곳 다시 보기" cornerStyle="capsule">
-<color key="baseForegroundColor" name="BrandGreen"/>
+<color key="baseForegroundColor" name="RoutusBrand"/>
 </buttonConfiguration>
 <connections>
 <action selector="revisitDidTap:" destination="ResultsController" eventType="touchUpInside" id="revisitAction"/>
@@ -124,7 +124,7 @@
 <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="allPlacesHeight"/>
 </constraints>
 <buttonConfiguration key="configuration" style="plain" title="전체 장소에서 찾기" cornerStyle="capsule">
-<color key="baseForegroundColor" name="BrandGreen"/>
+<color key="baseForegroundColor" name="RoutusBrand"/>
 </buttonConfiguration>
 <connections>
 <action selector="allPlacesDidTap:" destination="ResultsController" eventType="touchUpInside" id="allPlacesAction"/>
@@ -135,7 +135,7 @@
 <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="retryHeight"/>
 </constraints>
 <buttonConfiguration key="configuration" style="plain" title="다시 시도" cornerStyle="capsule">
-<color key="baseForegroundColor" name="BrandGreen"/>
+<color key="baseForegroundColor" name="RoutusBrand"/>
 </buttonConfiguration>
 <connections>
 <action selector="retryDidTap:" destination="ResultsController" eventType="touchUpInside" id="retryAction"/>
@@ -163,12 +163,12 @@
 <subviews>
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultCard">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="backgroundColor" systemColor="secondarySystemGroupedBackgroundColor"/>
+<color key="backgroundColor" name="RoutusFloating"/>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
 <view contentMode="scaleToFill" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cjB-cl-fMU">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="backgroundColor" name="CardLightGreen"/>
+<color key="backgroundColor" name="RoutusHighlight"/>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
 <button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="SwipeHint">
@@ -190,11 +190,11 @@
 <subviews>
 <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="mappin.and.ellipse" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="OWX-0U-P4e">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="tintColor" name="BrandGreen"/>
+<color key="tintColor" name="RoutusBrand"/>
 <accessibility key="accessibilityConfiguration" isElement="NO"/>
 </imageView>
 </subviews>
-<color key="backgroundColor" name="CardLightGreen"/>
+<color key="backgroundColor" name="RoutusHighlight"/>
 <constraints>
 <constraint firstItem="OWX-0U-P4e" firstAttribute="width" secondItem="52x-7b-qXt" secondAttribute="width" id="Photowidth"/>
 <constraint firstItem="OWX-0U-P4e" firstAttribute="height" secondItem="52x-7b-qXt" secondAttribute="height" id="Photoheight"/>
@@ -210,35 +210,35 @@
 <subviews>
 <label opaque="NO" userInteractionEnabled="NO" text="추천 활동" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultActivityLabel" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
-<color key="textColor" systemColor="labelColor"/>
+<color key="textColor" name="RoutusLabel"/>
 </label>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="장소 이름" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="SLO-nM-liu" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
-<color key="textColor" systemColor="labelColor"/>
+<color key="textColor" name="RoutusLabel"/>
 <nil key="highlightedColor"/>
 </label>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="카테고리 · 거리" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sff-R8-EF2" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<color key="textColor" systemColor="secondaryLabelColor"/>
+<color key="textColor" name="RoutusCaption"/>
 <nil key="highlightedColor"/>
 </label>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="주소" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="28N-nY-Ppd" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
-<color key="textColor" systemColor="secondaryLabelColor"/>
+<color key="textColor" name="RoutusCaption"/>
 <nil key="highlightedColor"/>
 </label>
 <label opaque="NO" userInteractionEnabled="NO" text="총 25분 · 1인 4,500원" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultPrice" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<color key="textColor" name="BrandGreen"/>
+<color key="textColor" name="RoutusBrand"/>
 </label>
 </subviews>
 </stackView>
 <button opaque="NO" contentMode="scaleToFill" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultFavoriteButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
-<color key="tintColor" name="BrandGreen"/>
+<color key="tintColor" name="RoutusBrand"/>
 <constraints>
 <constraint firstAttribute="height" constant="44" id="ResultFavoriteHeight"/>
 <constraint firstAttribute="width" constant="44" priority="999" id="ResultFavoriteWidth"/>
@@ -289,7 +289,7 @@
 </tableView>
 </subviews>
 <viewLayoutGuide key="safeArea" id="ResultsSafe"/>
-<color key="backgroundColor" name="CardPaper"/>
+<color key="backgroundColor" name="RoutusSheet"/>
 <constraints>
 <constraint firstItem="PP7-kf-zun" firstAttribute="top" secondItem="ResultsSafe" secondAttribute="top" constant="20" id="ResultsConstraint0"/>
 <constraint firstItem="PP7-kf-zun" firstAttribute="trailing" secondItem="ResultsSafe" secondAttribute="trailing" constant="-12" id="ResultsConstraint1"/>
@@ -330,9 +330,18 @@
 <image name="xmark" catalog="system" width="128" height="128"/>
 <image name="chevron.down" catalog="system" width="128" height="128"/>
 <image name="mappin.and.ellipse" catalog="system" width="128" height="128"/>
-<namedColor name="BrandGreen"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
-<namedColor name="CardLightGreen"><color red="0.91" green="0.937" blue="0.796" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
-<namedColor name="CardPaper"><color red="1.0" green="0.992" blue="0.965" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="RoutusBrand"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="RoutusHighlight"><color red="0.91" green="0.937" blue="0.796" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="RoutusSheet"><color red="1.0" green="0.992" blue="0.965" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
 <namedColor name="RoutusAccent"><color red="0.29" green="0.463" blue="0.118" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
-</resources>
+        <namedColor name="RoutusFloating">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusLabel">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusCaption">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.600" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
 </document>

@@ -171,6 +171,12 @@ extension KakaoMapDisplay: MapDisplaying {
     /// 길찾기 사전 준비라면 화면에 붙이지 않고 엔진만 시작한다.
     let mapView = KMViewContainer()
     self.viewContainer = mapView
+    mapView.registerForTraitChanges([UITraitUserInterfaceStyle.self]) {
+      [weak self] (_: KMViewContainer, _: UITraitCollection) in
+      guard let self, let map = self.kakaoMap else { return }
+
+      self.applyMarkers(self.appliedContent.markers, to: map, refreshingTheme: true)
+    }
     if let host = self.host {
       self.install(mapView, in: host)
     }
@@ -388,7 +394,12 @@ extension KakaoMapDisplay: MapDisplaying {
   /// - Parameters:
   ///   - markers: 반영할 마커 목록.
   ///   - map: 반영할 대상 카카오맵.
-  private func applyMarkers(_ markers: [MapMarker], to map: KakaoMap) {
+  ///   - refreshingTheme: 모드 전환으로 선택된 마커 이미지를 다시 적용할지 나타낸다.
+  private func applyMarkers(
+    _ markers: [MapMarker],
+    to map: KakaoMap,
+    refreshingTheme: Bool = false
+  ) {
     guard
       let layer = map.getLabelManager().getLabelLayer(layerID: Identifier.markerLayer)
     else {
@@ -412,9 +423,15 @@ extension KakaoMapDisplay: MapDisplaying {
       removedIDs.forEach { self.markerPois[$0] = nil }
     }
 
+    /// 지도에 실제 적용된 화면 모드다.
+    let traits = self.viewContainer?.traitCollection ?? .current
+
     for marker in markers {
+      /// 선택한 핀만 다크 모드용 외곽선을 적용한다.
+      let highlighted = marker.isSelected && traits.userInterfaceStyle == .dark
       /// 마커에 적용할 스타일 ID다.
       let styleID = self.placeStyleID(pin: marker.pin, isSelected: marker.isSelected)
+        + (highlighted ? "-sage" : "")
         + (marker.number.map { "-\($0)" } ?? "")
 
       if self.placeStyles.insert(styleID).inserted {
@@ -424,16 +441,19 @@ extension KakaoMapDisplay: MapDisplaying {
           style: marker.isSelected ? .selected : .normal
         )
 
+        /// 번호가 있는 추천은 카테고리 대신 번호 심볼을 쓴다.
+        let image = marker.number.flatMap { number in
+          UIImage(systemName: "\(number).circle.fill")?
+            .applyingSymbolConfiguration(.init(pointSize: marker.isSelected ? 30 : 24))?
+            .withTintColor(
+              marker.isSelected ? .systemOrange : .systemGreen,
+              renderingMode: .alwaysOriginal
+            )
+        } ?? style.image
+
         self.addPoiStyle(
           styleID,
-          image: marker.number.flatMap { number in
-            UIImage(systemName: "\(number).circle.fill")?
-              .applyingSymbolConfiguration(.init(pointSize: marker.isSelected ? 30 : 24))?
-              .withTintColor(
-                marker.isSelected ? .systemOrange : .systemGreen,
-                renderingMode: .alwaysOriginal
-              )
-          } ?? style.image,
+          image: highlighted ? MapMarkerImageFactory.highlight(image, traits: traits) : image,
           anchor: marker.number == nil ? style.anchor : CGPoint(x: 0.5, y: 0.5),
           to: map.getLabelManager()
         )
@@ -448,7 +468,8 @@ extension KakaoMapDisplay: MapDisplaying {
           )
         }
         if previousMarker?.number != marker.number || previousMarker?.pin != marker.pin
-          || previousMarker?.isSelected != marker.isSelected {
+          || previousMarker?.isSelected != marker.isSelected
+          || (refreshingTheme && marker.isSelected) {
           existing.changeStyle(styleID: styleID)
         }
         continue

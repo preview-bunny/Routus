@@ -484,7 +484,7 @@ final class MainMapViewController: UIViewController {
     self.directionsMessage.adjustsFontSizeToFitWidth = true
     self.directionsHeader.adjustsFontSizeToFitWidth = true
     self.directionsIcon.isAccessibilityElement = false
-    self.routePanelView.backgroundColor = DirectionsPalette.paper
+    self.routePanelView.backgroundColor = UIColor.routusTravelBackground
     self.routePanelView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
 
     [self.searchBarView, self.statusBannerView]
@@ -498,8 +498,8 @@ final class MainMapViewController: UIViewController {
   ///
   /// - Parameter view: 그림자를 입힐 뷰.
   private static func applyShadow(to view: UIView) {
+    view.applyRoutusBorder()
     view.layer.shadowColor = UIColor.black.cgColor
-    view.layer.shadowOpacity = 0.12
     view.layer.shadowRadius = 8
     view.layer.shadowOffset = CGSize(width: 0, height: 2)
   }
