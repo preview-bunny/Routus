@@ -139,6 +139,20 @@ final class FileActivityStore {
     self.state.history.sorted { $0.completion.completedAt > $1.completion.completedAt }
   }
 
+  /// 진행 중인 활동과 취향 설정을 유지하고 완료한 실행 한 건만 삭제한다.
+  ///
+  /// - Parameter executionID: 삭제를 확인한 방문의 실행 식별자다.
+  /// - Throws: 이미 삭제된 기록이거나 파일 교체에 실패하면 발생한다.
+  func deleteRecord(executionID: UUID) throws {
+    guard let index = self.state.history.firstIndex(where: {
+      $0.completion.executionID == executionID
+    }) else { throw StoreError.staleExecution }
+    /// 파일 저장이 끝날 때까지 기존 기록과 통계를 유지할 복사본이다.
+    var next = self.state
+    next.history.remove(at: index)
+    try self.persist(next)
+  }
+
   /// 완료 시각과 금액을 유지하고 선택한 실행의 평가만 교체한다.
   ///
   /// - Parameters:
