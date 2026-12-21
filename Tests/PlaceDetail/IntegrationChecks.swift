@@ -691,6 +691,14 @@ extension IntegrationChecks {
     self.record(DetailProtocol.requests == expected, "연속 재시도 중복 및 추가 HTTP 요청 없음")
     try await self.wait { !maps[1].active && maps[1].delegate == nil }
     self.record(map.isHidden && !photo.isUserInteractionEnabled, "종료 후 사진 취소와 지도 정리")
+
+    /// 원격 사진을 쓰던 뷰에 기본 이미지를 표시하면 이전 안내가 남지 않아야 한다.
+    let hero = screen.value(forKey: "heroImageView") as! PlaceDetailPhotoView
+    hero.configure(name: place.name, category: place.category, url: nil)
+    self.record(
+      hero.image != nil && photo.isHidden && !hero.isAccessibilityElement,
+      "기본 사진은 상태 버튼과 별도 음성 안내 없이 표시"
+    )
   }
 
   /// 저장소에서 다시 읽은 장소가 같은 하트와 길찾기 목적지로 연결되는지 확인한다.

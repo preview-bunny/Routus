@@ -28,15 +28,13 @@ final class PlaceDetailPhotoView: UIImageView {
     self.cancelLoading()
     self.placeName = name
     self.image = PlacePhoto.bundled(category: category, url: url, defaultAsset: defaultAsset)
-    self.isAccessibilityElement = true
-    self.accessibilityLabel = "\(name) 예시 사진"
+    self.statusButton.isHidden = true
+    self.isAccessibilityElement = false
+    self.accessibilityLabel = nil
     self.remoteURL = nil
 
     guard let url, let scheme = url.scheme?.lowercased(),
-      ["http", "https"].contains(scheme), url.host?.isEmpty == false else {
-      self.showStatus("예시 사진")
-      return
-    }
+      ["http", "https"].contains(scheme), url.host?.isEmpty == false else { return }
     self.remoteURL = url
     self.loadPhoto()
   }
@@ -62,6 +60,7 @@ final class PlaceDetailPhotoView: UIImageView {
       }
       self.statusButton.isHidden = true
       self.image = photo
+      self.isAccessibilityElement = true
       self.accessibilityLabel = "\(self.placeName) 대표 사진"
     }
   }
@@ -92,6 +91,7 @@ final class PlaceDetailPhotoView: UIImageView {
     self.statusButton.isHidden = false
     self.statusButton.isUserInteractionEnabled = retry
     self.statusButton.isAccessibilityElement = retry
-    self.accessibilityLabel = loading ? "\(self.placeName) 사진 불러오는 중" : "\(self.placeName) 예시 사진"
+    self.isAccessibilityElement = loading
+    self.accessibilityLabel = loading ? "\(self.placeName) 사진 불러오는 중" : nil
   }
 }
