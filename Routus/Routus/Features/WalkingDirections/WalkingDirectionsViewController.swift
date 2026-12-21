@@ -63,12 +63,6 @@ final class WalkingDirectionsViewController: UIViewController {
   private var camera = MapCamera.default
   /// 지도에 표시할 현재 위치와 경로입니다.
   private var content = MapContent()
-  /// 안내 화면에 넘길 지도와 마지막 화면 범위, 경로의 고정 출발점이다.
-  var guidanceMap: (display: MapDisplaying, camera: MapCamera, origin: Coordinate)? {
-    guard let origin = self.content.route?.origin else { return nil }
-    return (self.map, self.camera, origin)
-  }
-
   /// 화면에 처음 진입할 때만 전체 경로를 자동으로 조회합니다.
   private var needsInitialRoute = true
   /// 첫 지도 준비가 끝나기 전까지만 진행 표시기를 사용한다.
@@ -77,6 +71,8 @@ final class WalkingDirectionsViewController: UIViewController {
   private var initialAlert: UIAlertController?
   /// 입력 변경이나 화면 이탈 시 취소할 요청입니다.
   private var request: Task<Void, Never>?
+  /// 경로 조회 중 누른 안내 시작을 같은 요청의 성공 시점까지 보류한다.
+  private var startAfterPreview = false
   /// 출발지 교환과 독립적으로 진행하는 현재 위치 주소 조회입니다.
   private var addressTask: Task<Void, Never>?
 
@@ -92,7 +88,7 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 단독으로 연 화면에서 사용할 초기 도착 주소입니다.
   var destinationAddress: String?
 
-  /// 메인 지도와 동일한 서비스로 입력 화면을 구성합니다.
+  /// 상세에서 두 지점을 확인한 경우 지도 생성 전에 도보 경로 조회를 시작한다.
   ///
   /// - Parameters:
   ///   - dependencies: 지도와 검색, 위치 및 경로 서비스입니다.
@@ -103,7 +99,30 @@ final class WalkingDirectionsViewController: UIViewController {
       dependencies: dependencies,
       destination: destination
     )
+    if let origin = self.initialOrigin, let destination {
+      self.viewModel.preview.prepare(
+        WalkingRouteEntry(origin: origin, destination: destination),
+        using: self.viewModel.routeService
+      )
+    }
     self.map = map ?? dependencies.makeMapDisplay()
+  }
+
+  /// 같은 경로를 이어받을 때만 기존 출발 핀과 지도 범위를 유지한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 안내 직전에 확인한 기기 위치다.
+  ///   - destination: 실제 안내가 시작될 목적지다.
+  /// - Returns: 안내 지도와 출발점이며 새 경로라면 카메라를 다시 맞춘다.
+  func guidanceMap(
+    from origin: Coordinate,
+    to destination: Place
+  ) -> (display: MapDisplaying, camera: MapCamera?, origin: Coordinate) {
+    guard let start = self.content.route?.origin,
+      self.viewModel.preview.reusableRoute(from: origin, to: destination) != nil else {
+      return (self.map, nil, origin)
+    }
+    return (self.map, self.camera, start)
   }
 
   /// 입력 화면에서 하단 탭을 숨깁니다.
@@ -234,6 +253,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.initialAlert = nil
     self.addressTask?.cancel()
     self.destinationAddressTask?.cancel()
+    self.viewModel.preview.cancelPreparation()
     self.cancelRequest()
     self.pauseMap()
     NotificationCenter.default.removeObserver(
@@ -504,10 +524,16 @@ final class WalkingDirectionsViewController: UIViewController {
     }
   }
 
-  /// 현재 지도 범위를 유지하며 출발지를 확인하고 재사용할 수 있는 경로를 전달한다.
+  /// 조회 중에는 안내 시작을 한 번만 예약하고, 경로가 준비되면 출발지를 재확인한다.
   @IBAction private func startDirections() {
     self.view.endEditing(true)
     guard self.canStartGuidance, let onStartGuidance = self.onStartGuidance else { return }
+    if self.viewModel.preview.route == nil, self.request != nil {
+      self.startAfterPreview = true
+      self.startButton.isEnabled = false
+      self.startButton.configuration?.showsActivityIndicator = true
+      return
+    }
     /// 상세에서 넘겨받은 주소는 경로 조회가 끝나기 전에도 사용할 수 있다.
     let address = self.destinationLabel.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     self.performRequest(indicator: self.startButton) {
@@ -664,7 +690,11 @@ final class WalkingDirectionsViewController: UIViewController {
           return
         }
         self.renderPreview(route)
-        if showDetails { self.showRouteDetails() }
+        if self.startAfterPreview {
+          self.startDirections()
+        } else if showDetails {
+          self.showRouteDetails()
+        }
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
         try Task.checkCancellation()
         self.showSurface(.map)
@@ -893,9 +923,10 @@ final class WalkingDirectionsViewController: UIViewController {
     self.finishRequest()
   }
 
-  /// 조회가 끝나면 진행 표시를 지우고 버튼을 복구합니다.
+  /// 조회 종료 또는 취소 시 보류한 안내 시작과 진행 표시를 지우고 버튼을 복구한다.
   private func finishRequest() {
     self.request = nil
+    self.startAfterPreview = false
     self.locateButton.configuration?.showsActivityIndicator = false
     self.locateButton.isEnabled = true
     self.startButton.configuration?.showsActivityIndicator = false
@@ -919,7 +950,7 @@ final class WalkingDirectionsViewController: UIViewController {
     self.cancelRequest()
     self.locateButton.isEnabled = false
     indicator?.configuration?.showsActivityIndicator = true
-    self.startButton.isEnabled = self.canStartGuidance && indicator !== self.startButton
+    self.startButton.isEnabled = self.canStartGuidance && indicator === self.detailsButton
     self.detailsButton.isEnabled = false
     self.request = Task {
       defer {

@@ -28,6 +28,8 @@ extension IntegrationChecks {
     try await self.checkReminderMenu()
     #endif
     try await self.checkPlace(place, store: store)
+    try await self.checkPreview(place, closeEarly: false)
+    try await self.checkPreview(place, closeEarly: true)
     try await self.checkSavedPlace(place, store: store)
     try await self.checkRecommendation(self.place(recommended: true), store: store)
     try await self.checkDecision(self.place(recommended: true, price: 9_000), store: store)
@@ -652,5 +654,79 @@ extension IntegrationChecks {
     self.record(self.tappable(back, in: screen.view), "뒤로가기 터치 가능")
     back.sendActions(for: .touchUpInside)
     self.record(self.navigation.viewControllers.count == 1, "상세 종료 및 이전 화면 복귀")
+  }
+}
+
+/// 길찾기 조회 중 발생하는 입력과 안내 화면의 지도 인계를 확인한다.
+extension IntegrationChecks {
+  /// 경로를 기다리는 동안 시작을 누르거나 상세로 돌아가는 두 가지 경우를 검사한다.
+  ///
+  /// - Parameters:
+  ///   - place: 상세에서 선택한 목적지다.
+  ///   - closeEarly: 응답 전에 미리보기를 닫으면 참이다.
+  /// - Throws: 화면 전환이나 경로 조회가 끝나지 않으면 검사 오류를 전달한다.
+  private func checkPreview(_ place: Place, closeEarly: Bool) async throws {
+    /// 사용자가 시작을 누른 뒤 응답을 허용하는 모의 서비스다.
+    let service = PendingPreviewService()
+    defer { service.canRespond = true }
+    /// 미리보기에서 안내로 전달할 지도다.
+    let display = DetailMap()
+    /// 고정 좌표를 사용하는 위치 서비스다.
+    let location = DecisionLocation()
+    /// 앱과 같은 방식으로 미리보기와 안내가 서비스를 공유한다.
+    let dependencies = AppDependencies(
+      walkingRouteService: service,
+      locationService: location,
+      mapDisplayFactory: { DetailMap() }
+    )
+    /// 상세에서 전환할 길찾기 화면이다.
+    let editor: WalkingDirectionsViewController = UIStoryboard(
+      name: "WalkingDirections",
+      bundle: nil
+    ).instantiateViewController(identifier: "WalkingDirections")
+    editor.initialOrigin = try await location.currentCoordinate()
+    editor.configure(dependencies: dependencies, destination: place, map: display)
+    /// 안내가 시작되면 전달받은 경로를 보관한다.
+    var received: WalkingRoute?
+    editor.onStartGuidance = { _, _, route in received = route }
+    try await self.wait { service.requests == 1 }
+    self.record(!editor.isViewLoaded, "지도 연결 전 도보 조회 시작")
+    self.navigation.pushViewController(editor, animated: false)
+    try await self.wait { editor.viewIfLoaded?.window != nil && display.content.route != nil }
+    /// 실제 스토리보드의 안내 시작 버튼이다.
+    let start = editor.value(forKey: "startButton") as! UIButton
+    start.sendActions(for: .touchUpInside)
+    self.record(!start.isEnabled && received == nil, "조회 중 안내 시작 한 번만 대기")
+    if closeEarly {
+      self.navigation.popViewController(animated: false)
+      try await self.wait { service.cancelled }
+      self.record(received == nil && service.requests == 1, "복귀 시 보류한 안내와 조회 취소")
+      return
+    }
+
+    service.canRespond = true
+    try await self.wait { received != nil }
+    self.record(service.requests == 1 && !service.cancelled, "첫 경로를 재조회 없이 전달")
+    /// 미리보기 전부터 표시하던 홈 지도 화면이다.
+    let home: MainMapViewController = UIStoryboard(name: "MainMap", bundle: nil)
+      .instantiateViewController(identifier: "MainMapViewController")
+    home.viewModel = MainMapViewModel(
+      placeSearchService: dependencies.placeSearchService,
+      walkingRouteService: service
+    )
+    home.mapDisplay = DetailMap()
+    home.loadViewIfNeeded()
+    home.startGuidance(
+      from: editor,
+      currentLocation: try await location.currentCoordinate(),
+      destination: place,
+      route: received
+    )
+    self.record(
+      home.mapDisplay === display && display.camera == nil
+        && display.content.route?.points == received?.coordinates && service.requests == 1,
+      "안내 전환 시 지도와 경로 유지 및 홈 카메라 이동 방지"
+    )
+    self.navigation.popViewController(animated: false)
   }
 }

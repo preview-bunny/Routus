@@ -151,7 +151,9 @@ final class MainMapViewController: UIViewController {
 
     self.mapDisplay.delegate = self
     self.mapDisplay.attach(to: self.mapContainerView)
-    self.mapDisplay.moveCamera(to: self.viewModel.camera, animated: false)
+    if self.viewModel.routeCamera == nil {
+      self.mapDisplay.moveCamera(to: self.viewModel.camera, animated: false)
+    }
 
     self.viewModel.onChange = { [weak self] in
       self?.render()
@@ -547,24 +549,26 @@ final class MainMapViewController: UIViewController {
     return self.viewModel.guidanceHeading
   }
 
-  /// 경로를 재사용할 때 미리보기 지도를 이어받고 최초 자동 확대를 건너뛴다.
+  /// 미리보기 지도를 이어받고 같은 경로라면 카메라 이동과 최초 자동 확대를 건너뛴다.
   ///
   /// - Parameters:
   ///   - editor: 안내를 시작한 길찾기 화면이다.
   ///   - currentLocation: 안내 직전에 확인한 기기 위치다.
   ///   - destination: 안내할 장소다.
-  ///   - route: 미리보기에서 재사용할 수 있는 도보 경로다.
+  ///   - route: 미리보기에서 재사용하거나 활동 일정 검증에서 새로 조회한 경로다.
   func startGuidance(
     from editor: WalkingDirectionsViewController,
     currentLocation: Coordinate,
     destination: Place,
     route: WalkingRoute?
   ) {
-    guard let route, let preview = editor.guidanceMap else {
+    guard let route else {
       self.viewModel.beginWalkingRoute(origin: currentLocation, destination: destination)
       return
     }
 
+    /// 미리보기에서 이미 표시 중인 지도와 안내에 사용할 출발점이다.
+    let preview = editor.guidanceMap(from: currentLocation, to: destination)
     self.mapDisplay?.delegate = nil
     self.mapDisplay?.setActive(false)
     self.mapDisplay = preview.display
@@ -573,10 +577,9 @@ final class MainMapViewController: UIViewController {
       self.mapMessageLabel = nil
       self.mapContainerView.subviews.forEach { $0.removeFromSuperview() }
       self.mapDisplay.attach(to: self.mapContainerView)
-    self.mapDisplay.moveCamera(to: self.viewModel.camera, animated: false)
     }
 
-    self.fittedRouteKey = "loaded-" + destination.id
+    self.fittedRouteKey = preview.camera == nil ? nil : "loaded-" + destination.id
     self.viewModel.beginWalkingRoute(
       origin: preview.origin,
       destination: destination,

@@ -25,6 +25,29 @@ final class WalkingRoutePreview {
   /// 지도와 상세에서 공유할 선택 순번이다.
   private(set) var selectedIndex: Int?
 
+  /// 화면 전환과 동시에 시작하고 첫 미리보기에서 한 번만 이어받는 요청이다.
+  private var initialRequest: Task<[WalkingRoute], Error>?
+
+  /// 길찾기를 선택한 뒤 두 좌표가 확정되면 지도 준비와 나란히 도보 조회를 시작한다.
+  ///
+  /// - Parameters:
+  ///   - entry: 상세에서 위치 확인을 마친 출발지와 목적지다.
+  ///   - service: 최초 도보 경로를 조회할 서비스다.
+  func prepare(_ entry: WalkingRouteEntry, using service: RouteOptionsService) {
+    guard self.mode == .walking, self.entry == nil else { return }
+    self.entry = entry
+    self.initialRequest = Task.detached(priority: .userInitiated) {
+      try Task.checkCancellation()
+      return try await service.routes(from: entry.origin, to: entry.destination.coordinate)
+    }
+  }
+
+  /// 지도에 연결되기 전에 취소한 도보 조회를 정리한다.
+  func cancelPreparation() {
+    self.initialRequest?.cancel()
+    self.initialRequest = nil
+  }
+
   /// 현재 위치가 미리보기 출발지에서 30m 이내이면 선택한 도보 경로를 유지한다.
   ///
   /// - Parameters:
@@ -51,6 +74,7 @@ final class WalkingRoutePreview {
   /// - Parameter mode: 새로 선택한 이동 수단이다.
   func select(_ mode: RouteTransportMode) {
     guard self.mode != mode else { return }
+    self.cancelPreparation()
     self.mode = mode
     self.options = []
     self.selectedIndex = nil
@@ -58,6 +82,7 @@ final class WalkingRoutePreview {
 
   /// 직접 선택한 출발지나 목적지가 바뀌면 이전 요청을 비운다.
   func reset() {
+    self.cancelPreparation()
     self.entry = nil
     self.options = []
     self.selectedIndex = nil
@@ -88,7 +113,17 @@ final class WalkingRoutePreview {
     guard let entry = self.entry else { throw ServiceError.noRoute }
     try Task.checkCancellation()
     /// 한 요청으로 받은 후보를 서버 순서대로 보관한다.
-    let routes = try await service.routes(from: entry.origin, to: entry.destination.coordinate)
+    let routes: [WalkingRoute]
+    if let request = self.initialRequest {
+      self.initialRequest = nil
+      routes = try await withTaskCancellationHandler {
+        try await request.value
+      } onCancel: {
+        request.cancel()
+      }
+    } else {
+      routes = try await service.routes(from: entry.origin, to: entry.destination.coordinate)
+    }
     try Task.checkCancellation()
     guard let route = routes.first else { throw ServiceError.noRoute }
     self.options = routes

@@ -150,7 +150,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     if mapView.superview == nil { controller.activateEngine() }
   }
 
-  /// 컨테이너 뷰 안에 카카오맵 뷰를 붙이고 엔진을 준비한다.
+  /// 지도를 새 화면에 붙이고 엔진 준비 전이라면 대기 중인 경로 범위를 유지한다.
   ///
   /// - Parameter containerView: 지도를 붙일 컨테이너 뷰.
   func attach(to containerView: UIView) {
@@ -160,7 +160,7 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     /// 상세에서 지도 레이어까지 준비했다면 새 화면에 준비 완료를 전달한다.
     let prepared = mapView.superview == nil && self.kakaoMap != nil
     if mapView.superview != nil {
-      self.overview = nil
+      if self.kakaoMap != nil { self.overview = nil }
       mapView.removeFromSuperview()
     }
     mapView.translatesAutoresizingMaskIntoConstraints = false
