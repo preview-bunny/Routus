@@ -74,6 +74,7 @@ struct Runner {
       ("세 검색의 공통 기준과 내 위치 복귀", Checks.checkBrowsingLocation),
       ("위치 미확인 시 검색 보류와 지역 선택", Checks.checkSearchWithoutLocation),
       ("지도 확대 범위와 검색 상태 유지", Checks.checkMapZoom),
+      ("가까운 곳 버튼과 마커·목록 선택 확대", Checks.checkNearbyZoom),
       ("도착 시간 경계와 중복 좌표", Checks.checkArrival),
       ("장소 상세 누락 정보와 근사 좌표", Checks.checkMissing),
       ("장소 평점, 가격, 직선거리와 목적지", Checks.checkDetails),
