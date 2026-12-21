@@ -58,6 +58,7 @@ private enum Checks {
     for status in [CLAuthorizationStatus.notDetermined, .denied, .restricted] {
       service.authorizationStatus = status
       request.prepare(using: service)
+      request.beginPress(using: service) { _ in preconditionFailure("권한 없는 경로 조회") }
       await Task.yield()
       precondition(service.count == 0 && !request.isChecking)
       request.cancel()
@@ -70,6 +71,12 @@ private enum Checks {
     precondition(service.count == 1 && !request.isChecking)
     request.cancel()
     service.pending.removeFirst().resume(throwing: LocationError.unavailable)
+    request.beginPress(using: service) { _ in preconditionFailure("취소한 터치로 경로 조회") }
+    await self.wait { !service.pending.isEmpty }
+    request.cancelPress()
+    service.pending.removeFirst().resume(returning: Coordinate(latitude: 37.54, longitude: 127.05))
+    await Task.yield()
+    print("✅ 길찾기 터치 취소 후 도착한 위치 무시")
     print("✅ 위치 권한 확인 후 한 번만 준비하고 길찾기 버튼 유지")
   }
 
