@@ -316,6 +316,7 @@ private enum Checks {
     precondition(Stub.state.withLock { $0.requests.count } == 1)
     print("PASS 10. 동시 호출 20건에 요청 한 번")
     try await Self.checkRegistration()
+    try await Self.checkBootstrap()
   }
 
   /// 각 서비스 재생성으로 개인 스킴 실행과 홈 화면 실행을 번갈아 재현한다.
@@ -398,5 +399,67 @@ private enum Checks {
     precondition(store.item.withLock { $0 == nil })
     try await Self.expect(.invalidCredentials, Self.service(store, token: nil))
     print("PASS 17. 토큰 쓰기 실패 시 불완전한 최초 등록 방지")
+  }
+
+  /// 실제 SDK 대신 초기화 횟수를 관찰해 앱 단위 실행과 실패 복구를 검사한다.
+  ///
+  /// - Throws: 예상하지 않은 초기화 오류를 전달한다.
+  @MainActor
+  static func checkBootstrap() async throws {
+    /// 설정이 정상이어도 지도 수에 따라 중복 조회하지 않아야 한다.
+    var loads = 0
+    /// SDK에 전달된 가상 키 목록이다.
+    var initialized: [String] = []
+    /// 여러 화면에서 같은 초기화 작업을 기다리는 상황을 만든다.
+    let shared = MapSDKBootstrapper(load: {
+      loads += 1
+      await Task.yield()
+      return "sample"
+    }, initialize: { initialized.append($0) })
+    /// 상세 화면 하나가 닫혀도 나머지 지도는 초기화할 수 있다.
+    let requests = (0..<20).map { _ in Task { try await shared.prepare() } }
+    requests[0].cancel()
+    do {
+      try await requests[0].value
+      fatalError("취소된 호출이 성공함")
+    } catch is CancellationError {}
+    for request in requests.dropFirst() { try await request.value }
+    try await shared.prepare()
+    precondition(loads == 1 && initialized == ["sample"])
+    print("PASS 18. 동시 지도 준비와 개별 취소, SDK 초기화 한 번")
+
+    /// 서비스가 처음 실패한 후 같은 인스턴스에서 다시 요청한다.
+    let store = Storage()
+    /// 첫 요청을 실패시키고 두 번째 요청은 성공시킬 설정 서비스다.
+    let service = Self.service(store)
+    Self.prepare([(0, ""), (200, Self.first)])
+    initialized.removeAll()
+    /// 실제 설정 서비스의 통신 실패를 모의 응답으로 유도한다.
+    let retry = MapSDKBootstrapper(
+      load: { try await service.nativeAppKey() },
+      initialize: { initialized.append($0) }
+    )
+    do {
+      try await retry.prepare()
+      fatalError("통신 실패가 전달되지 않음")
+    } catch MapConfigurationError.network {}
+    precondition(initialized.isEmpty)
+    try await retry.prepare()
+    try await retry.prepare()
+    precondition(initialized == ["sample"] && Stub.state.withLock { $0.requests.count == 2 })
+    print("PASS 19. 설정 실패 후 재시도와 성공 이후 추가 요청 차단")
+
+    /// 유효하지 않은 키를 초기화 함수로 전달하지 않는다.
+    let invalid = MapSDKBootstrapper(load: { " " }, initialize: { _ in
+      fatalError("유효하지 않은 키로 SDK 초기화")
+    })
+    do {
+      try await invalid.prepare()
+      fatalError("잘못된 키를 허용함")
+    } catch MapConfigurationError.invalidResponse {}
+    precondition(MapConfigurationError.accessDenied(401).mapMessage.contains("스킴"))
+    precondition(MapConfigurationError.http(429).mapMessage.contains("잠시 후"))
+    precondition(MapConfigurationError.network.mapMessage.contains("네트워크"))
+    print("PASS 20. 잘못된 키 차단과 오류별 복구 안내")
   }
 }
