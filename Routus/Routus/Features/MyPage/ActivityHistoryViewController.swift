@@ -272,6 +272,11 @@ final class ActivityHistoryViewController: UITableViewController {
     guard let model = self.viewModel else { return }
     do {
       try model.store.deleteRecord(executionID: executionID)
+      ResultBanner(
+        message: "활동 기록을 삭제했어요",
+        symbol: "trash",
+        tint: .secondaryLabel
+      ).show(in: self.view)
     } catch {
       self.showRoutusMessage("기록을 삭제하지 못했어요. 다시 시도해 주세요.")
     }
@@ -306,6 +311,13 @@ final class ActivityHistoryViewController: UITableViewController {
     alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
       do {
         try model.store.updateRating(next, executionID: item.completion.executionID)
+        if let view = self?.viewIfLoaded {
+          ResultBanner(
+            message: "평가를 변경했어요",
+            symbol: "checkmark.circle.fill",
+            tint: .routusAccent
+          ).show(in: view)
+        }
       } catch {
         self?.showRoutusMessage("평가를 변경하지 못했어요. 다시 시도해 주세요.")
       }

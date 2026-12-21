@@ -45,7 +45,7 @@ final class PlaceResultCell: UITableViewCell {
   /// 현재 탐색에서 추천 장소를 숨기는 버튼이다.
   @IBOutlet private weak var hidePlaceButton: UIButton!
   /// 결과 행의 장소를 즐겨찾기에 추가하거나 취소한다.
-  @IBOutlet private weak var favoriteButton: UIButton!
+  @IBOutlet private(set) weak var favoriteButton: UIButton!
 
   /// 현재 장소에 대한 관심 없음 선택을 시트에 전달한다.
   private var onHidePlace: (() -> Void)?
@@ -57,6 +57,7 @@ final class PlaceResultCell: UITableViewCell {
   /// 재사용 전에 이전 장소의 하트 동작과 사진 조회를 해제한다.
   override func prepareForReuse() {
     super.prepareForReuse()
+    FavoriteToast.stopFeedback(on: self.favoriteButton)
     self.onFavorite = nil
     self.onHidePlace = nil
     self.photoTask?.cancel()

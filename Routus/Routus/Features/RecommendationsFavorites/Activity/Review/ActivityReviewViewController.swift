@@ -378,21 +378,15 @@ final class ActivityReviewViewController: UIViewController {
             at: now
           )
         }
-        /// 기록과 취소를 다른 결과로 안내한다.
-        let message = cancelling ? "활동을 취소했어요" : "내 활동 기록에 저장했어요"
-        /// 시트가 사라진 뒤에도 결과가 표시될 화면이다.
-        let presenter = self.presentingViewController
+        /// 시트가 닫힌 뒤 현재 창에 저장 결과를 한 번만 표시한다.
+        let window = self.view.window
         self.dismiss(animated: true) {
-          guard let view = presenter?.viewIfLoaded else { return }
-          ResultBanner.show(message, in: view) { icon in
-            /// 완료와 취소의 결과를 구분하는 상징이다.
-            let image = UIImageView(image: UIImage(systemName: cancelling ? "xmark" : "checkmark"))
-            image.tintColor = .label
-            image.contentMode = .scaleAspectFit
-            image.frame = icon.bounds
-            image.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            icon.addSubview(image)
-          }
+          guard let window else { return }
+          ResultBanner(
+            message: cancelling ? "활동을 취소했어요" : "내 활동 기록에 저장했어요",
+            symbol: cancelling ? "xmark.circle" : "checkmark.circle.fill",
+            tint: cancelling ? .secondaryLabel : .routusAccent
+          ).show(in: window)
         }
       } catch ActivityReviewViewModel.Issue.minutes {
         self.showRoutusMessage("활동 시간을 1~180분 사이의 정수로 입력해 주세요.")

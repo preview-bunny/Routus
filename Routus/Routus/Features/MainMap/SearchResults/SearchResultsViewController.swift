@@ -515,8 +515,10 @@ final class SearchResultsViewController: UIViewController {
 
   /// 선택한 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
   ///
-  /// - Parameter place: 즐겨찾기에 추가하거나 삭제할 장소.
-  private func toggleFavorite(_ place: Place) {
+  /// - Parameters:
+  ///   - place: 즐겨찾기에 추가하거나 삭제할 장소다.
+  ///   - button: 사용자가 직접 선택한 행의 하트다.
+  private func toggleFavorite(_ place: Place, button: UIButton?) {
     do {
       guard let saved = try self.coordinator?.toggleFavorite(place) else { return }
       self.savedFavorites.removeAll { $0.place.id == place.id }
@@ -535,7 +537,7 @@ final class SearchResultsViewController: UIViewController {
         let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell
         cell?.showFavorite(isSaved: self.savedFavorites.contains { $0.includes(candidate) })
       }
-      self.favoriteToast.show(saved: saved, in: self.view)
+      self.favoriteToast.show(saved: saved, in: self.view, feedbackView: button)
     } catch {
       /// 저장소에서 변경에 실패했을 때 표시하는 안내다.
       let alert = UIAlertController(
@@ -623,7 +625,9 @@ extension SearchResultsViewController: UITableViewDataSource {
       onHidePlace: self.recommendationPage == nil ? nil : { [weak self] in
         self?.hidePlace(place)
       },
-      onFavorite: { [weak self] in self?.toggleFavorite(place) }
+      onFavorite: { [weak self, weak cell] in
+        self?.toggleFavorite(place, button: cell?.favoriteButton)
+      }
     )
     return cell
   }

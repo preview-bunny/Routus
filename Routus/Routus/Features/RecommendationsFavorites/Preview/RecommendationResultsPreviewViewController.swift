@@ -176,7 +176,11 @@ extension RecommendationResultsPreviewViewController: UITableViewDataSource {
             self.savedIDs.remove(place.id)
           }
           cell?.displayFavorite(saved)
-          self.favoriteToast.show(saved: saved, in: self.view)
+          self.favoriteToast.show(
+            saved: saved,
+            in: self.view,
+            feedbackView: cell?.favoriteButton
+          )
         } catch {
           self.showRoutusMessage("즐겨찾기를 변경하지 못했어요")
         }

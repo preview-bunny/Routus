@@ -3,8 +3,51 @@ import UIKit
 /// 활동 결정을 확인하고 종료 알림을 한 번 설정하는 시트다.
 final class ActivityDecisionViewController: UIViewController {
   /// 저장 전 취소는 상세에 남고 저장 후에는 진행 카드를 연다.
-  private func closeSheet() {
-    self.dismiss(animated: true, completion: self.viewModel?.saved == nil ? nil : self.onSaved)
+  ///
+  /// - Parameter banner: 저장과 알림 처리가 성공한 경우에만 표시할 안내다.
+  private func closeSheet(banner: ResultBanner? = nil) {
+    /// 지도 복귀로 상세 화면이 사라져도 안내를 유지할 창이다.
+    let window = self.view.window
+    /// 알림 실패 뒤 닫기를 눌러도 저장된 활동은 지도에 반영한다.
+    let completion = self.viewModel?.saved == nil ? nil : self.onSaved
+    self.dismiss(animated: true) {
+      completion?()
+      if let window { banner?.show(in: window) }
+    }
+  }
+
+  /// 저장된 알림 기준에 맞춰 활동과 예약 결과를 한 번에 안내한다.
+  ///
+  /// - Parameter model: 저장과 예약이 끝난 활동 결정 상태다.
+  /// - Returns: 예약 실패나 미확정 상태에서는 성공 안내를 생략한다.
+  private func successBanner(for model: ActivityDecisionViewModel) -> ResultBanner? {
+    guard let reminder = model.saved?.reminder,
+      let choice = ReminderChoice(rawValue: reminder.mode) else { return nil }
+    if choice == .off {
+      return ResultBanner(
+        message: model.isEditing ? "알림을 껐어요" : "활동을 시작했어요",
+        symbol: model.isEditing ? "bell.slash" : "checkmark.circle.fill",
+        tint: model.isEditing ? .secondaryLabel : .routusAccent
+      )
+    }
+    guard reminder.status == "scheduled", let fire = reminder.fireAt else { return nil }
+    /// 종료 기준과 자투리 시간 마감 기준을 구분한다.
+    let timing: String
+    switch choice {
+    case .end: timing = "종료 시각"
+    case .tenBefore: timing = "종료 10분 전"
+    case .fiveBefore: timing = "종료 5분 전"
+    case .deadlineFiveBefore: timing = "마감 5분 전"
+    case .custom: timing = self.clock.string(from: fire)
+    case .off: return nil
+    }
+    /// 미리보기에서는 기기에 실제 알림이 예약된 것으로 안내하지 않는다.
+    let prefix = model.isEditing ? "알림을 변경했어요" : "활동을 시작했어요"
+    return ResultBanner(
+      message: model.isPreview ? "미리보기 저장 · 실제 알림 없음" : "\(prefix) · \(timing) 알림",
+      symbol: model.isPreview ? "checkmark.circle.fill" : "bell.fill",
+      tint: .routusAccent
+    )
   }
 
   /// 장소와 선택한 활동을 표시한다.
@@ -189,6 +232,7 @@ final class ActivityDecisionViewController: UIViewController {
         case "denied":
           self.finish("활동은 저장했어요. 지도에서 진행 카드를 눌러 알림 권한을 허용하고 다시 설정해 주세요.")
         case "elapsed": self.finish("활동은 저장했어요. 알림 시각이 지났어요.")
+        case "scheduled", "off": self.closeSheet(banner: self.successBanner(for: model))
         default: self.closeSheet()
         }
       } catch ActivityDecisionViewModel.Issue.expired {

@@ -1,144 +1,106 @@
 import UIKit
 
-/// 즐겨찾기 변경 결과를 현재 창의 안전 영역 상단에 잠시 표시한다.
+/// 저장에 성공한 하트 버튼과 창 상단에 즐겨찾기 변경 결과를 표시한다.
 @MainActor
 final class FavoriteToast {
-  /// 저장 상태를 안내하고, 연속으로 눌렀을 때는 최신 결과로 교체한다.
+  /// 재사용되거나 다시 누른 버튼에서 이전 효과만 제거하는 데 쓰는 레이어 이름이다.
+  private static let effectKey = "routus.favorite"
+
+  /// 저장 상태를 안내하고 연속으로 눌렀을 때는 최신 결과로 교체한다.
   ///
   /// - Parameters:
-  ///   - saved: 변경 후 장소가 즐겨찾기에 저장되어 있으면 참.
-  ///   - view: 변경을 요청한 화면의 루트 뷰.
-  ///   - feedbackView: 성공 시 진동을 전달할 뷰다. 생략하면 안내만 표시한다.
-  func show(saved: Bool, in view: UIView, feedbackView: UIView? = nil) {
-    guard view.window != nil else { return }
-    if let feedbackView {
-      /// 저장은 가볍게, 해제는 부드럽게 구분해 한 번만 진동한다.
-      let feedback = UIImpactFeedbackGenerator(style: saved ? .light : .soft, view: feedbackView)
-      feedback.impactOccurred()
-    }
-
-    /// 즐겨찾기 상태를 알리는 문구다.
-    let message = saved ? "즐겨찾기에 추가했어요" : "즐겨찾기를 취소했어요"
-    ResultBanner.show(message, in: view) { self.showHeart(in: $0, saved: saved) }
-  }
-
-  /// 저장 시 하트가 커졌다 돌아오고 해제 시 중앙을 따라 두 조각으로 벌어진다.
-  ///
-  /// - Parameters:
-  ///   - icon: 하트를 그릴 24포인트 정사각형 영역.
-  ///   - saved: 즐겨찾기 추가이면 참, 해제이면 거짓.
-  private func showHeart(in icon: UIView, saved: Bool) {
-    /// 동작 줄이기를 사용하면 정지된 최종 상태만 표시한다.
-    let reduceMotion = UIAccessibility.isReduceMotionEnabled
-    /// 두 조각이 같은 윤곽을 공유하도록 한 심벌을 사용한다.
-    let image = UIImage(systemName: "heart.fill")
-    for side: CGFloat in saved ? [0] : [-1, 1] {
-      /// 추가 시 전체 하트, 해제 시 왼쪽 또는 오른쪽 조각이다.
-      let heart = UIImageView(image: image)
-      heart.frame = CGRect(x: 1, y: 1, width: 22, height: 22)
-      heart.contentMode = .scaleAspectFit
-      heart.tintColor = .systemRed
-      icon.addSubview(heart)
-      if saved {
-        if !reduceMotion { heart.addSymbolEffect(.bounce) }
-        return
-      }
-
-      /// 두 조각이 처음에는 빈틈없이 맞닿는 지그재그 경계다.
-      let path = UIBezierPath()
-      path.move(to: CGPoint(x: 12, y: 0))
-      path.addLine(to: CGPoint(x: 9, y: 10))
-      path.addLine(to: CGPoint(x: 13, y: 13))
-      path.addLine(to: CGPoint(x: 10, y: 22))
-      /// 조각의 바깥쪽 경계다.
-      let edge: CGFloat = side < 0 ? 0 : 22
-      path.addLine(to: CGPoint(x: edge, y: 22))
-      path.addLine(to: CGPoint(x: edge, y: 0))
-      path.close()
-      /// 하트에서 해당 조각만 드러내는 마스크다.
-      let mask = CAShapeLayer()
-      mask.frame = heart.bounds
-      mask.path = path.cgPath
-      heart.layer.mask = mask
-
-      /// 가운데 틈을 열고 각 조각을 바깥쪽으로 살짝 기울인다.
-      let split = {
-        heart.transform = CGAffineTransform(translationX: side * 2, y: 0)
-          .rotated(by: side * 0.12)
-      }
-      if reduceMotion {
-        split()
-      } else {
-        UIView.animate(withDuration: 0.32, delay: 0.18, options: .curveEaseOut, animations: split)
-      }
-    }
-  }
-}
-
-/// 즐겨찾기와 활동 처리 결과를 같은 위치와 모양으로 잠시 보여 준다.
-@MainActor
-enum ResultBanner {
-  /// 서로 다른 화면에서 요청해도 같은 창에 하나만 남기는 안내 뷔다.
-  private final class Banner: UIStackView {}
-
-  /// 현재 창에 최신 결과만 남기고 음성으로도 전달한다.
-  ///
-  /// - Parameters:
-  ///   - message: 처리 결과를 설명하는 문구다.
-  ///   - view: 결과를 표시할 창에 연결된 화면이다.
-  ///   - configureIcon: 아이콘 영역에 동작별 그림을 넣는다.
-  static func show(_ message: String, in view: UIView, configureIcon: (UIView) -> Void) {
+  ///   - saved: 변경 후 장소가 즐겨찾기에 저장되어 있으면 참이다.
+  ///   - view: 변경을 요청한 화면의 루트 뷰다.
+  ///   - feedbackView: 즐겨찾기를 변경한 하트 버튼이다.
+  func show(saved: Bool, in view: UIView, feedbackView: UIButton?) {
     guard let window = view.window else { return }
-    window.subviews.compactMap { $0 as? Banner }.forEach { $0.removeFromSuperview() }
-
-    /// 시스템의 글자 크기 설정을 따르는 안내 레이블이다.
-    let label = UILabel()
-    label.text = message
-    label.textColor = .label
-    label.font = AppFont.preferred(.subheadline)
-    label.adjustsFontForContentSizeCategory = true
-    label.numberOfLines = 0
-    label.isAccessibilityElement = false
-
-    /// 그림이 움직여도 안내 문구의 위치를 고정하는 영역이다.
-    let icon = UIView()
-    /// 지도와 사진 위에서도 읽을 수 있는 밝거나 어두운 시스템 배경의 안내다.
-    let toast = Banner(arrangedSubviews: [icon, label])
-    toast.alignment = .center
-    toast.spacing = 8
-    toast.backgroundColor = .secondarySystemGroupedBackground
-    toast.isLayoutMarginsRelativeArrangement = true
-    toast.directionalLayoutMargins = .init(top: 10, leading: 16, bottom: 10, trailing: 18)
-    toast.layer.cornerRadius = 22
-    toast.layer.shadowOpacity = 0.16
-    toast.layer.shadowOffset = CGSize(width: 0, height: 3)
-    toast.layer.shadowRadius = 10
-    toast.isUserInteractionEnabled = false
-    toast.translatesAutoresizingMaskIntoConstraints = false
-
-    /// 모달 시트 높이와 무관하게 현재 창의 안전 영역을 사용한다.
-    let guide = window.safeAreaLayoutGuide
-    window.addSubview(toast)
-    NSLayoutConstraint.activate([
-      icon.widthAnchor.constraint(equalToConstant: 24),
-      icon.heightAnchor.constraint(equalToConstant: 24),
-      toast.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
-      toast.leadingAnchor.constraint(greaterThanOrEqualTo: guide.leadingAnchor, constant: 16),
-      toast.topAnchor.constraint(equalTo: guide.topAnchor, constant: 8),
-    ])
-    configureIcon(icon)
-    UIAccessibility.post(notification: .announcement, argument: message)
-
-    toast.alpha = 0
-    UIView.animate(withDuration: 0.15) { toast.alpha = 1 }
-    Task { [weak toast] in
-      try? await Task.sleep(for: .seconds(1.65))
-      guard let toast, toast.superview != nil else { return }
-      UIView.animate(withDuration: 0.2) {
-        toast.alpha = 0
-      } completion: { _ in
-        toast.removeFromSuperview()
+    if let button = feedbackView, button.window === window {
+      Self.stopFeedback(on: button)
+      /// 저장과 해제를 서로 다른 강도로 한 번만 알린다.
+      let feedback = UIImpactFeedbackGenerator(style: saved ? .light : .soft, view: button)
+      feedback.impactOccurred()
+      if !UIAccessibility.isReduceMotionEnabled {
+        self.animateHeart(on: button, saved: saved)
       }
     }
+
+    /// 창 상단과 VoiceOver에 같은 문구를 제공한다.
+    let message = saved ? "즐겨찾기에 추가했어요" : "즐겨찾기에서 삭제했어요"
+    ResultBanner(
+      message: message,
+      symbol: saved ? "heart.fill" : "heart",
+      tint: saved ? .systemRed : .secondaryLabel
+    ).show(in: view)
+  }
+
+  /// 이전 하트 효과를 지우되 버튼의 기본 터치 효과는 유지한다.
+  ///
+  /// - Parameter button: 다른 장소에 재사용하거나 다시 누른 버튼이다.
+  static func stopFeedback(on button: UIButton) {
+    button.imageView?.layer.removeAnimation(forKey: Self.effectKey)
+    button.layer.sublayers?.filter { $0.name == Self.effectKey }.forEach {
+      $0.removeFromSuperlayer()
+    }
+  }
+
+  /// 저장할 때만 하트가 살짝 튀어 오르고 해제하면 작아졌다 돌아온다.
+  ///
+  /// - Parameters:
+  ///   - button: 상태 변경을 반영한 버튼이다.
+  ///   - saved: 저장 여부다.
+  private func animateHeart(on button: UIButton, saved: Bool) {
+    button.layoutIfNeeded()
+    guard let image = button.imageView else { return }
+    /// 글래스 배경과 터치 영역은 그대로 두고 아이콘 크기만 바꾼다.
+    let pop = CAKeyframeAnimation(keyPath: "transform.scale")
+    pop.values = saved ? [1, 0.78, 1.2, 0.97, 1] : [1, 0.8, 1]
+    pop.keyTimes = saved ? [0, 0.2, 0.51, 0.82, 1] : [0, 0.4, 1]
+    pop.calculationMode = .cubic
+    pop.duration = saved ? 0.48 : 0.28
+    image.layer.add(pop, forKey: Self.effectKey)
+    guard saved else { return }
+
+    /// 아이콘 중심에서 여섯 방향으로 퍼지는 작은 점들을 담는다.
+    let burst = CALayer()
+    burst.name = Self.effectKey
+    burst.frame = button.bounds
+    button.layer.addSublayer(burst)
+    /// 버튼 안쪽에서 입자가 사라지도록 이동 거리를 제한한다.
+    let radius = min(button.bounds.width, button.bounds.height) / 2 - 2
+    CATransaction.begin()
+    CATransaction.setCompletionBlock { [weak burst] in
+      burst?.removeFromSuperlayer()
+    }
+    for index in 0..<6 {
+      /// 하트 주변에 고르게 배치할 각도다.
+      let angle = CGFloat(index) * .pi / 3 - .pi / 2
+      /// 붉은색과 연분홍색을 번갈아 표시하는 원이다.
+      let dot = CALayer()
+      dot.bounds = CGRect(x: 0, y: 0, width: 4, height: 4)
+      dot.cornerRadius = 2
+      dot.backgroundColor = index.isMultiple(of: 2)
+        ? UIColor.systemRed.cgColor : UIColor(red: 1, green: 0.56, blue: 0.65, alpha: 1).cgColor
+      dot.position = CGPoint(x: burst.bounds.midX, y: burst.bounds.midY)
+      dot.opacity = 0
+      burst.addSublayer(dot)
+
+      /// 하트 가장자리에서 바깥쪽으로 퍼지는 이동이다.
+      let move = CABasicAnimation(keyPath: "position")
+      move.isAdditive = true
+      move.fromValue = CGPoint(x: cos(angle) * 10, y: sin(angle) * 10)
+      move.toValue = CGPoint(x: cos(angle) * radius, y: sin(angle) * radius)
+      move.timingFunction = CAMediaTimingFunction(name: .easeOut)
+      /// 하트가 커지는 순간 나타난 뒤 사라지는 밝기 변화다.
+      let fade = CAKeyframeAnimation(keyPath: "opacity")
+      fade.values = [0, 1, 0.9, 0]
+      fade.keyTimes = [0, 0.16, 0.52, 1]
+      /// 이동과 밝기가 같은 시간에 끝나도록 묶는다.
+      let group = CAAnimationGroup()
+      group.animations = [move, fade]
+      group.beginTime = CACurrentMediaTime() + 0.1
+      group.duration = 0.4
+      dot.add(group, forKey: Self.effectKey)
+    }
+    CATransaction.commit()
   }
 }
