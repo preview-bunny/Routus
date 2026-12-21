@@ -81,15 +81,6 @@ final class ActivityReviewViewController: UIViewController {
       lessThanOrEqualTo: self.view.keyboardLayoutGuide.topAnchor,
       constant: -12
     ).isActive = true
-    /// 숫자 키보드를 입력 완료 전에 내릴 수 있는 도구 막대다.
-    let toolbar = UIToolbar()
-    toolbar.items = [
-      UIBarButtonItem(systemItem: .flexibleSpace),
-      UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(self.endInput))
-    ]
-    toolbar.sizeToFit()
-    self.minutesField.inputAccessoryView = toolbar
-    self.costField.inputAccessoryView = toolbar
   }
 
   /// 일정을 기준으로 빠른 입력 버튼을 준비하며 실제 값은 비워 둔다.
@@ -206,7 +197,7 @@ final class ActivityReviewViewController: UIViewController {
   }
 
   /// 현재 입력을 유지한 채 키보드만 닫는다.
-  @objc private func endInput() {
+  private func endInput() {
     self.view.endEditing(true)
   }
 
@@ -252,10 +243,10 @@ final class ActivityReviewViewController: UIViewController {
     self.refreshForm()
   }
 
-  /// 시간과 평가를 체크 표시와 음성으로 구분한다.
+  /// 시간, 평가와 무료 선택을 강조색과 화면 읽기 상태로 구분한다.
   ///
   /// - Parameters:
-  ///   - button: 시간 또는 평가 선택지다.
+  ///   - button: 활동 완료 화면의 입력 버튼이다.
   ///   - selected: 현재 입력과 일치하는지 나타낸다.
   private func style(_ button: UIButton, selected: Bool) {
     /// 공통 선택 버튼의 색상과 간격을 사용한다.
@@ -264,8 +255,7 @@ final class ActivityReviewViewController: UIViewController {
       isSelected: selected
     )
     configuration.titleLineBreakMode = .byWordWrapping
-    configuration.image = selected ? UIImage(systemName: "checkmark") : nil
-    configuration.imagePadding = 4
+    button.contentHorizontalAlignment = .center
     button.configuration = configuration
     if selected {
       button.accessibilityTraits.insert(.selected)

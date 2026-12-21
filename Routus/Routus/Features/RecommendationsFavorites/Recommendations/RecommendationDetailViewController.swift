@@ -236,14 +236,17 @@ final class RecommendationDetailViewController: UIViewController {
     self.reasonContent.alpha = animate ? 0 : 1
     self.sectionsStack.alpha = animate ? 0 : 1
     if animate {
+      // 새 설명의 줄바꿈과 높이는 먼저 확정하고 두 영역의 투명도만 바꾼다.
+      UIView.performWithoutAnimation {
+        self.view.layoutIfNeeded()
+      }
       UIView.animate(
-        withDuration: 0.3,
+        withDuration: 0.24,
         delay: 0,
-        options: [.allowUserInteraction, .beginFromCurrentState]
+        options: [.curveEaseOut, .allowUserInteraction, .beginFromCurrentState]
       ) {
         self.reasonContent.alpha = 1
         self.sectionsStack.alpha = 1
-        self.view.layoutIfNeeded()
       }
     }
     if state == .expired {

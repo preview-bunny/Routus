@@ -16,6 +16,87 @@ private struct FeedbackSearch: PlaceSearchService {
 
 /// 추천 목록에서 전달된 관심 없음 신호와 저장 상태를 함께 검사한다.
 extension IntegrationChecks {
+  /// 저장한 곳에서 다른 활동을 추천받아도 목록과 상세 하트를 일치시킨다.
+  ///
+  /// - Parameters:
+  ///   - place: 새 활동이 붙은 추천 장소다.
+  ///   - deadline: 추천이 유효한 마감 시각이다.
+  /// - Throws: 저장소나 화면 연결을 준비하지 못하면 발생한다.
+  private func checkSavedHeart(place: Place, deadline: Date) async throws {
+    /// 같은 장소에 과거 활동을 저장한 독립 저장소다.
+    let store = try CoreDataFavoritesStore(
+      storeURL: URL.temporaryDirectory.appending(path: "saved-heart.sqlite")
+    )
+    /// 추천 활동만 달라진 경우를 재현할 이전 기록이다.
+    let previous = Recommendation(
+      activityName: "책 읽기",
+      estimatedDurationSeconds: 900,
+      estimatedCostKRWPerPerson: 3000
+    )
+    try store.save(place, recommendation: previous)
+    /// 실제 결과 시트와 상세에 같은 검색 상태를 전달한다.
+    let coordinator = MainMapCoordinator(
+      navigationController: UINavigationController(),
+      dependencies: AppDependencies(
+        placeSearchService: FeedbackSearch(places: [place]),
+        favoritesStore: store,
+        walkingRouteService: DecisionRoute(),
+        locationService: DecisionLocation(),
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    /// 저장 장소 범위를 지정해 새 추천을 요청한다.
+    let map = MainMapViewController()
+    coordinator.start(with: map)
+    map.viewModel.submitActivitySearch(
+      ActivitySearchInput(criteria: .init(), deadline: deadline, includedIDs: [place.id]),
+      center: SamplePlaceSearchService.center
+    )
+    try await self.wait { !map.viewModel.places.isEmpty }
+    /// 하트와 저장소를 연결한 결과 시트다.
+    let sheet = UIStoryboard(name: "SearchResults", bundle: nil)
+      .instantiateViewController(identifier: "SearchResults") as SearchResultsViewController
+    sheet.viewModel = map.viewModel
+    sheet.coordinator = coordinator
+    self.navigation.pushViewController(sheet, animated: false)
+    defer { self.navigation.popViewController(animated: false) }
+    try await self.wait { sheet.viewIfLoaded?.window != nil }
+    sheet.view.layoutIfNeeded()
+    /// 첫 행에 표시한 실제 하트다.
+    let table = sheet.value(forKey: "resultsTableView") as! UITableView
+    guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+      let heart = cell.value(forKey: "favoriteButton") as? UIButton
+    else { throw CocoaError(.fileReadUnknown) }
+    if !UIAccessibility.isReduceMotionEnabled && !UIAccessibility.isVoiceOverRunning
+      && !sheet.traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
+      /// 첫 안내가 끝나면 별도 버튼 영역을 남기지 않는다.
+      let hint = cell.value(forKey: "swipeHint") as! UIView
+      try await Task.sleep(for: .milliseconds(580))
+      self.record(!hint.isHidden, "첫 행에 스와이프 안내 노출")
+      try self.captureFeedback(sheet, name: "swipe-hint")
+      try await self.wait { hint.isHidden }
+      self.record(table.numberOfRows(inSection: 0) == 1, "안내가 끝나도 추천 유지")
+    }
+    /// 같은 장소를 연 추천 상세다.
+    let detail = RecommendationDetailViewController()
+    coordinator.prepareRecommendationDetail(detail, place: place)
+    /// 상세에 전달된 최초 하트 상태다.
+    let filled = try detail.viewModel?.isSaved()
+    self.record(filled == true && heart.accessibilityLabel == "즐겨찾기 취소", "다른 활동도 채운 하트")
+    heart.sendActions(for: .touchUpInside)
+    /// 저장 장소 ID가 요청에 남아 있어도 삭제를 반영해야 한다.
+    let removed = try store.loadFavorites().isEmpty
+    self.record(removed && heart.accessibilityLabel == "즐겨찾기에 추가", "저장 장소 하트 해제")
+    heart.sendActions(for: .touchUpInside)
+    /// 다시 저장한 활동은 이번 추천 내용이다.
+    let latest = try store.loadFavorites()
+    self.record(
+      latest.count == 1 && latest.first?.includes(place) == true
+        && heart.accessibilityLabel == "즐겨찾기 취소",
+      "저장 장소 하트 재선택 시 최신 활동 한 건 저장"
+    )
+  }
+
   /// 별도 시뮬레이터의 실제 결과 시트에서 하트 저장과 관심 없음 처리를 구분한다.
   ///
   /// - Parameter store: 검사용 앱의 즐겨찾기 저장소다.
@@ -44,6 +125,7 @@ extension IntegrationChecks {
         )
       )
     }
+    try await self.checkSavedHeart(place: places[0], deadline: deadline)
     for height in [BottomSheetTransition.Height.medium, .large] {
       for rank in [2, 5] {
         try await self.checkScroll(
@@ -89,21 +171,32 @@ extension IntegrationChecks {
     }
     try await self.wait { sheet.viewIfLoaded?.window != nil }
     sheet.view.layoutIfNeeded()
-    /// 첫 행의 실제 버튼을 사용한다.
+    /// 첫 행의 스와이프 동작을 확인한다.
     let table = sheet.value(forKey: "resultsTableView") as! UITableView
     table.layoutIfNeeded()
-    guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
-      let hide = cell.value(forKey: "hidePlaceButton") as? UIButton else {
+    /// 추천 목록 첫 번째 행의 위치다.
+    let first = IndexPath(row: 0, section: 0)
+    guard let cell = table.cellForRow(at: first),
+      let config = sheet.tableView(table, trailingSwipeActionsConfigurationForRowAt: first),
+      let hide = config.actions.first else {
       throw CocoaError(.fileReadUnknown)
     }
-    self.record(table.numberOfRows(inSection: 0) == 3 && !hide.isHidden, "첫 세 후보와 숨김 버튼")
+    self.record(
+      table.numberOfRows(inSection: 0) == 3 && hide.title == "관심 없음"
+        && hide.image == nil && !config.performsFirstActionWithFullSwipe,
+      "첫 세 후보와 직접 눌러야 실행되는 스와이프"
+    )
+    self.record(
+      cell.accessibilityLabel == "쉬기, 테스트 카페 1, 총 11분 · 1인 1,000원",
+      "활동과 장소, 총 소요 시간과 1인 비용만 표시"
+    )
     self.record(
       cell.accessibilityCustomActions?.contains { $0.name == "관심 없음" } == true,
       "관심 없음 접근성 동작 제공"
     )
     try self.captureFeedback(sheet, name: "before-hide")
     model.selectPlace(id: places[0].id)
-    hide.sendActions(for: .touchUpInside)
+    hide.handler(hide, cell) { _ in }
     try self.captureFeedback(sheet, name: "after-hide")
     self.record(
       reported?.hiddenPlaceIDs == [places[0].id]
@@ -145,10 +238,11 @@ extension IntegrationChecks {
     try activities.setPreferencesEnabled(false)
     table.layoutIfNeeded()
     guard let next = table.cellForRow(at: IndexPath(row: 0, section: 0)),
-      let second = next.value(forKey: "hidePlaceButton") as? UIButton else {
+      let second = sheet.tableView(table, trailingSwipeActionsConfigurationForRowAt: first)?
+        .actions.first else {
       throw CocoaError(.fileReadUnknown)
     }
-    second.sendActions(for: .touchUpInside)
+    second.handler(second, next) { _ in }
     self.record(
       reported?.visiblePlaceIDs == places.dropFirst(2).map(\.id),
       "취향 미동의 중에도 목록에서는 숨김"
@@ -162,8 +256,9 @@ extension IntegrationChecks {
     for _ in 0..<places.count {
       table.layoutIfNeeded()
       guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
-        let hide = cell.value(forKey: "hidePlaceButton") as? UIButton else { break }
-      hide.sendActions(for: .touchUpInside)
+        let hide = sheet.tableView(table, trailingSwipeActionsConfigurationForRowAt: first)?
+          .actions.first else { break }
+      hide.handler(hide, cell) { _ in }
     }
     sheet.view.layoutIfNeeded()
     /// 모든 후보를 숨긴 뒤 보여야 하는 새 추천 요청 버튼이다.
@@ -289,21 +384,33 @@ extension IntegrationChecks {
     restored.layoutIfNeeded()
     guard
       let cell = restored.cellForRow(at: index),
-      let hide = cell.value(forKey: "hidePlaceButton") as? UIButton
+      let hide = restored.delegate?.tableView?(
+        restored,
+        trailingSwipeActionsConfigurationForRowAt: index
+      )?.actions.first
     else {
       throw CocoaError(.fileReadUnknown)
     }
 
     /// 관심 없음 처리 직전 카드 위치다(포인트).
     let original = cell.frame.minY - restored.contentOffset.y
-    hide.sendActions(for: .touchUpInside)
+    /// 행이 줄어들기 전의 실제 스크롤 위치다.
+    let priorOffset = restored.contentOffset.y
+    hide.handler(hide, cell) { _ in }
     try await Task.sleep(for: .milliseconds(150))
     restored.layoutIfNeeded()
 
     /// 다음 후보가 채운 자리의 세로 위치다(포인트).
     let replacement = restored.rectForRow(at: index).minY - restored.contentOffset.y
+    /// 마지막 행을 넘어 빈 공간이 생기는 경우에만 새 목록 끝까지 위치를 보정한다.
+    let limit = max(
+      -restored.adjustedContentInset.top,
+      restored.contentSize.height - restored.bounds.height + restored.adjustedContentInset.bottom
+    )
+    /// 목록 끝에서는 줄어든 스크롤 범위만큼 다음 행이 아래로 이동한다.
+    let expected = original + max(0, priorOffset - limit)
     self.record(
-      abs(original - replacement) < 1 && model.places[index.row].id == places[index.row + 1].id,
+      abs(expected - replacement) < 1 && model.places[index.row].id == places[index.row + 1].id,
       "\(height) \(rank)번 관심 없음 위치 \(original) → \(replacement)"
     )
   }

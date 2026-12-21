@@ -156,6 +156,16 @@ extension IntegrationChecks {
         && layers.allSatisfy { $0.animation(forKey: "explanationPulse") == nil },
       "\(id) 대기 표시 동시 종료"
     )
+    if id == "normal" {
+      /// 로딩이 끝난 뒤 내용이 펼쳐지지 않고 투명도만 달라져야 하는 영역이다.
+      let content = ["reasonContent", "sectionsStack"].map { screen.value(forKey: $0) as! UIView }
+      self.record(
+        content.allSatisfy { view in
+          (view.layer.animationKeys() ?? []).allSatisfy { $0 == "opacity" }
+        },
+        "추천 이유와 상세 설명의 위치 및 크기 애니메이션 없음"
+      )
+    }
     /// 재시도 영역이다.
     let failure = screen.value(forKey: "failureView") as! UIStackView
     self.record(loading.isHidden && (failure.isHidden == (id != "unavailable")), "\(id) 상태")

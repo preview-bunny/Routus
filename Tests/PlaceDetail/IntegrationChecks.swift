@@ -3,6 +3,39 @@ import UserNotifications
 
 /// 일반·추천 상세에서 같은 장소를 선택해 공유와 길찾기, 복귀를 대조한다.
 extension IntegrationChecks {
+  /// 글자를 최대로 키워도 지도 버튼의 터치 영역과 심벌 표시 공간이 유지되는지 확인한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 스토리보드에서 표시한 홈 또는 길찾기 화면이다.
+  ///   - keys: 검사할 버튼의 아웃렛 이름이다.
+  private func checkMapIcons(on screen: UIViewController, keys: [String]) {
+    defer {
+      screen.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+      screen.view.layoutIfNeeded()
+    }
+    for size in [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge] {
+      screen.traitOverrides.preferredContentSizeCategory = size
+      screen.view.layoutIfNeeded()
+      for key in keys {
+        /// 실제 화면의 고정 크기 버튼이다.
+        let button = screen.value(forKey: key) as! UIButton
+        button.layoutIfNeeded()
+        guard let icon = button.imageView, let image = icon.image else {
+          self.record(false, "\(key) 아이콘 누락")
+          continue
+        }
+        /// 아이콘이 잘리는지 버튼 내부 좌표로 검사한다.
+        let frame = icon.convert(icon.bounds, to: button)
+        self.record(
+          button.bounds.width >= 44 && button.bounds.height >= 44
+            && button.bounds.contains(frame) && frame.width + 1 >= image.size.width
+            && frame.height + 1 >= image.size.height,
+          "\(type(of: screen)) \(key) \(size.rawValue) 아이콘 \(frame.size) 원본 \(image.size)"
+        )
+      }
+    }
+  }
+
   /// 실제 저장소를 임시 기기에 만들고 두 상세 화면을 차례대로 검사한다.
   ///
   /// - Throws: 저장소나 화면 전환이 실패하면 검사를 중단한다.
@@ -290,6 +323,7 @@ extension IntegrationChecks {
     coordinator.start(with: map)
     self.navigation.setViewControllers([map], animated: false)
     try await self.wait { map.viewIfLoaded?.window != nil }
+    self.checkMapIcons(on: map, keys: ["locateButton", "zoomInButton", "zoomOutButton"])
     /// 기존 지도에 실패를 두 번 전달해도 안내와 재시도는 하나만 남아야 한다.
     let display = map.mapDisplay as! DetailMap
     /// 지도에 표시된 오류 안내를 확인할 영역이다.
@@ -593,6 +627,18 @@ extension IntegrationChecks {
     halfHour.sendActions(for: .touchUpInside)
     self.record(minutes.text == "30" && !save.isEnabled, "30분 선택 후 평가 대기")
     good.sendActions(for: .touchUpInside)
+    self.record(
+      [halfHour, good].allSatisfy {
+        $0.configuration?.image == nil && $0.contentHorizontalAlignment == .center
+          && $0.configuration?.titleAlignment == .center
+          && $0.accessibilityTraits.contains(.selected)
+      },
+      "시간과 평가 선택 시 체크 없이 제목 중앙 정렬과 선택 상태 유지"
+    )
+    self.record(
+      minutes.inputAccessoryView == nil && cost.inputAccessoryView == nil,
+      "시간과 지출 입력에 별도 완료 버튼 미표시"
+    )
     /// 알림을 끈 활동에는 저장 위치만 안내한다.
     let hint = screen.value(forKey: "hintLabel") as! UILabel
     self.record(hint.text?.contains("마이페이지") == true, "종료 알림이 없을 때 저장 위치 안내")
@@ -720,6 +766,14 @@ extension IntegrationChecks {
     self.record(DetailProtocol.requests == expected, "연속 재시도 중복 및 추가 HTTP 요청 없음")
     try await self.wait { !maps[1].active && maps[1].delegate == nil }
     self.record(map.isHidden && !photo.isUserInteractionEnabled, "종료 후 사진 취소와 지도 정리")
+
+    /// 원격 사진을 쓰던 뷰에 기본 이미지를 표시하면 이전 안내가 남지 않아야 한다.
+    let hero = screen.value(forKey: "heroImageView") as! PlaceDetailPhotoView
+    hero.configure(name: place.name, category: place.category, url: nil)
+    self.record(
+      hero.image != nil && photo.isHidden && !hero.isAccessibilityElement,
+      "기본 사진은 상태 버튼과 별도 음성 안내 없이 표시"
+    )
   }
 
   /// 저장소에서 다시 읽은 장소가 같은 하트와 길찾기 목적지로 연결되는지 확인한다.
@@ -1097,6 +1151,10 @@ extension IntegrationChecks {
     defer { self.navigation.popViewController(animated: false) }
     try await self.wait { editor.viewIfLoaded?.window != nil && map.content.route != nil }
     map.delegate?.mapDisplayDidBecomeReady(map)
+    self.checkMapIcons(
+      on: editor,
+      keys: ["locateButton", "zoomInButton", "zoomOutButton", "swapButton", "previewBackButton"]
+    )
     /// 실제 이동 수단 버튼을 포함하는 영역이다.
     let tabs = editor.value(forKey: "transportControl") as! UIStackView
     /// 이전 지도가 노출되는지 검사할 영역이다.

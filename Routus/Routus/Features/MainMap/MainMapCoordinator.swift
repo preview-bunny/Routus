@@ -713,6 +713,7 @@ final class MainMapCoordinator: NSObject {
     _ viewController: RecommendationDetailViewController,
     place: Place
   ) {
+    viewController.viewModel?.isSavedPlaceSearch = self.viewModel.isSavedPlaceSearch
     viewController.viewModel?.context = self.viewModel.recommendationContext(for: place)
     if let activities = self.activities, viewController.viewModel?.context != nil {
       viewController.activityValidator = ActivityRouteValidator(
@@ -747,7 +748,10 @@ final class MainMapCoordinator: NSObject {
   /// - Returns: 동작 이후 장소가 즐겨찾기에 남아 있으면 참.
   /// - Throws: 저장소를 읽거나 갱신하지 못하면 발생한다.
   func toggleFavorite(_ place: Place) throws -> Bool {
-    try self.dependencies.favoritesStore.toggleFavorite(place)
+    try self.dependencies.favoritesStore.toggleFavorite(
+      place,
+      placeOnly: self.viewModel.isSavedPlaceSearch
+    )
   }
 
   // MARK: - 검색과 길찾기

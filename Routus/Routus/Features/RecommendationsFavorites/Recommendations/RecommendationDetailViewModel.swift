@@ -10,6 +10,8 @@ struct RecommendationDetailViewModel {
 
   /// 현재 탐색의 전체 후보와 일정 판정에 필요한 입력이다.
   var context: Context?
+  /// 저장 장소 추천에서는 표시와 해제 모두 장소 식별자만 비교한다.
+  var isSavedPlaceSearch = false
 
   /// 설명 상태와 재시도를 제공한다. 일반 상세와 이전 검색 응답에서는 nil이다.
   var explanation: RecommendationDetailBinding? { self.context?.explanation }
@@ -144,7 +146,7 @@ struct RecommendationDetailViewModel {
   /// - Returns: 현재 장소가 저장돼 있으면 참.
   /// - Throws: 저장소에서 즐겨찾기를 조회하지 못하면 발생한다.
   func isSaved() throws -> Bool {
-    try self.store.isFavorite(self.place)
+    try self.store.isFavorite(self.place, placeOnly: self.isSavedPlaceSearch)
   }
 
   /// 현재 장소의 저장 상태를 전환한다.
@@ -152,7 +154,7 @@ struct RecommendationDetailViewModel {
   /// - Returns: 변경 후 즐겨찾기에 저장되어 있으면 참.
   /// - Throws: 기존 상태를 조회하거나 저장 또는 삭제하지 못하면 발생한다.
   func toggleFavorite() throws -> Bool {
-    try self.store.toggleFavorite(self.place)
+    try self.store.toggleFavorite(self.place, placeOnly: self.isSavedPlaceSearch)
   }
 }
 
