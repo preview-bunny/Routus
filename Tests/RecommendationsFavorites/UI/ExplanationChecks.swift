@@ -127,21 +127,35 @@ extension IntegrationChecks {
     /// 만료 시 차단할 실제 버튼이다.
     let decision = screen.value(forKey: "decisionButton") as! UIButton
     self.record(!loading.isHidden && decision.isEnabled, "\(id) 로딩 중 결정 가능")
-    /// 상단 추천 이유의 두 줄 자리 표시다.
+    /// 상단 추천 카드 전체를 대신하는 자리 표시다.
     let placeholder = screen.value(forKey: "reasonPlaceholder") as! UIStackView
     /// 상세 응답이 없을 때 짧은 설명을 복원한다.
     let reason = screen.value(forKey: "reasonLabel") as! UILabel
-    /// 대기와 성공 사이에 유지할 제목이다.
+    /// 제목과 함께 표시할 추천 활동명이다.
+    let activity = screen.value(forKey: "activityLabel") as! UILabel
+    /// 응답 전에는 활동명과 함께 가리는 카드 제목이다.
     let title = screen.value(forKey: "reasonTitleLabel") as! UILabel
     screen.view.layoutIfNeeded()
     self.record(
       !placeholder.isHidden && placeholder.bounds.height > 0 && reason.isHidden
-        && reason.text == nil && title.text == "지금 추천하는 이유",
+        && reason.text == nil && title.isHidden && activity.isHidden,
       "\(id) 상단 이유와 하단 설명 동시 대기"
+    )
+    /// 두 영역에 같은 애니메이션을 사용하고 동작 줄이기 설정을 존중한다.
+    let layers = [placeholder.layer, loading.layer]
+    self.record(
+      layers.allSatisfy {
+        ($0.animation(forKey: "explanationPulse") == nil) == UIAccessibility.isReduceMotionEnabled
+      },
+      "\(id) 상하단 밝기 변화 일치"
     )
     if id == "normal" { try self.capture(screen, id: "reason-loading") }
     try await self.wait { binding.state != .loading }
-    self.record(placeholder.isHidden && loading.isHidden, "\(id) 대기 표시 동시 종료")
+    self.record(
+      placeholder.isHidden && loading.isHidden && !title.isHidden
+        && layers.allSatisfy { $0.animation(forKey: "explanationPulse") == nil },
+      "\(id) 대기 표시 동시 종료"
+    )
     /// 재시도 영역이다.
     let failure = screen.value(forKey: "failureView") as! UIStackView
     self.record(loading.isHidden && (failure.isHidden == (id != "unavailable")), "\(id) 상태")
@@ -168,6 +182,11 @@ extension IntegrationChecks {
       self.record(false, "\(id) 상세 응답 누락")
       return
     }
+    self.record(
+      !reason.isHidden && title.text == "지금 추천하는 이유"
+        && activity.isHidden == (activity.text?.isEmpty != false || activity.text == place.name),
+      "\(id) 추천 제목과 유효한 활동명 복원"
+    )
     /// 영역과 제목의 숨김을 함께 확인한다.
     let taste = screen.value(forKey: "tasteLabel") as! UILabel
     /// 표시된 비교 후보 이름과 설명이다.

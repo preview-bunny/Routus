@@ -273,6 +273,14 @@
                                                                     <stackView hidden="YES" contentMode="scaleToFill" axis="vertical" alignment="top" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="reason-placeholder">
                                                                         <rect key="frame" x="0.0" y="88.333333333333314" width="333" height="8"/>
                                                                         <subviews>
+                                                                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="reason-line-title">
+                                                                                <rect key="frame" x="0.0" y="8" width="147" height="0.0"/>
+                                                                                <color key="backgroundColor" systemColor="systemFillColor"/>
+                                                                            </view>
+                                                                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="reason-line-activity">
+                                                                                <rect key="frame" x="0.0" y="8" width="116" height="0.0"/>
+                                                                                <color key="backgroundColor" systemColor="systemFillColor"/>
+                                                                            </view>
                                                                             <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="reason-line-one">
                                                                                 <rect key="frame" x="0.0" y="0.0" width="306.33333333333331" height="0.0"/>
                                                                                 <color key="backgroundColor" systemColor="systemFillColor"/>
@@ -286,6 +294,10 @@
                                                                             </view>
                                                                         </subviews>
                                                                         <constraints>
+                                                                            <constraint firstItem="reason-line-title" firstAttribute="height" secondItem="reason-line-one" secondAttribute="height" priority="999" id="reason-title-height"/>
+                                                                            <constraint firstItem="reason-line-title" firstAttribute="width" secondItem="reason-placeholder" secondAttribute="width" multiplier="0.44" id="reason-title-width"/>
+                                                                            <constraint firstItem="reason-line-activity" firstAttribute="height" secondItem="reason-line-one" secondAttribute="height" priority="999" id="reason-activity-height"/>
+                                                                            <constraint firstItem="reason-line-activity" firstAttribute="width" secondItem="reason-placeholder" secondAttribute="width" multiplier="0.35" id="reason-activity-width"/>
                                                                             <constraint firstItem="reason-line-two" firstAttribute="height" secondItem="reason-line-one" secondAttribute="height" id="reason-line-match"/>
                                                                             <constraint firstItem="reason-line-two" firstAttribute="width" secondItem="reason-placeholder" secondAttribute="width" multiplier="0.64" id="reason-line-short"/>
                                                                             <constraint firstItem="reason-line-one" firstAttribute="width" secondItem="reason-placeholder" secondAttribute="width" multiplier="0.92" id="reason-line-wide"/>
@@ -849,6 +861,8 @@
                         <outlet property="reasonCard" destination="reason-card" id="rts-119-id"/>
                         <outlet property="reasonLabel" destination="reason-body" id="rts-121-id"/>
                         <outlet property="reasonMinimumHeight" destination="reason-reserve" id="out-reasonMinimumHeight"/>
+                        <outlet property="reasonContent" destination="detail-reasons" id="reason-content-out"/>
+                        <outlet property="activityPlaceholder" destination="reason-line-activity" id="reason-activity-out"/>
                         <outlet property="reasonPlaceholder" destination="reason-placeholder" id="out-reasonPlaceholder"/>
                         <outlet property="reasonLineHeight" destination="reason-line-height" id="out-reasonLineHeight"/>
                         <outlet property="reasonTitleLabel" destination="reason-title" id="rts-120-id"/>

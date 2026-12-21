@@ -69,9 +69,13 @@ final class RecommendationDetailViewController: UIViewController {
   @IBOutlet private weak var reasonCard: UIView!
   /// 추천 코멘트 카드의 제목을 표시한다.
   @IBOutlet private weak var reasonTitleLabel: UILabel!
-  /// 두 줄의 자리 표시를 본문 글자 크기에 맞춘다.
+  /// 배경을 유지하고 제목과 활동명, 본문만 함께 전환한다.
+  @IBOutlet private weak var reasonContent: UIStackView!
+  /// 활동명이 표시되는 경우에만 자리를 확보한다.
+  @IBOutlet private weak var activityPlaceholder: UIView!
+  /// 카드의 자리 표시를 글자 크기에 맞춘다.
   @IBOutlet private weak var reasonLineHeight: NSLayoutConstraint!
-  /// 상세 응답을 기다리는 동안 추천 이유 본문을 대신한다.
+  /// 상세 응답을 기다리는 동안 제목과 활동명, 본문을 대신한다.
   @IBOutlet private weak var reasonPlaceholder: UIStackView!
   /// 설명이 교체될 때 아래 정보가 밀리지 않도록 두 줄의 공간을 확보한다.
   @IBOutlet private weak var reasonMinimumHeight: NSLayoutConstraint!
@@ -151,7 +155,7 @@ final class RecommendationDetailViewController: UIViewController {
     guard let viewModel = self.viewModel else { return }
     self.renderPlaceInformation(viewModel.place)
     self.activityLabel.text = viewModel.title
-    self.activityLabel.isHidden = viewModel.title.isEmpty
+    self.activityPlaceholder.isHidden = viewModel.title.isEmpty
       || viewModel.place.name == viewModel.title
     self.reasonCard.isHidden = viewModel.place.recommendation == nil
     self.loadingView.isAccessibilityElement = true
@@ -162,6 +166,12 @@ final class RecommendationDetailViewController: UIViewController {
       $0.layer.cornerCurve = .continuous
     }
     self.reasonTitleLabel.accessibilityTraits.insert(.header)
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(self.updateLoadingPulse),
+      name: UIAccessibility.reduceMotionStatusDidChangeNotification,
+      object: nil
+    )
     viewModel.explanation?.onChange = { [weak self] state in
       self?.renderExplanation(state)
     }
@@ -212,29 +222,26 @@ final class RecommendationDetailViewController: UIViewController {
     /// 화면 전환이나 동작 줄이기 설정에서는 애니메이션을 생략한다.
     let animate = wasLoading && detail != nil && self.view.window != nil
       && !UIAccessibility.isReduceMotionEnabled
-    self.reasonCard.layer.removeAnimation(forKey: "reasonChange")
-    if animate {
-      /// 활동명과 제목의 위치를 유지하며 본문을 부드럽게 교체한다.
-      let fade = CATransition()
-      fade.type = .fade
-      fade.duration = 0.25
-      self.reasonCard.layer.add(fade, forKey: "reasonChange")
-    }
+    self.reasonTitleLabel.isHidden = pending
+    self.activityLabel.isHidden = pending || self.activityPlaceholder.isHidden
     self.reasonTitleLabel.text = pending || detail != nil || !model.reason.isEmpty
       ? "지금 추천하는 이유" : "추천 활동"
     self.reasonLabel.text = pending ? nil : (detail?.reason ?? model.reason)
     self.reasonLabel.isHidden = self.reasonLabel.text?.isEmpty != false
     self.reasonPlaceholder.isHidden = !pending
     self.loadingView.isHidden = !pending
+    self.updateLoadingPulse()
     self.failureView.isHidden = state != .retryable
     self.populateSections(detail.map { model.explanationText(for: $0) })
+    self.reasonContent.alpha = animate ? 0 : 1
     self.sectionsStack.alpha = animate ? 0 : 1
     if animate {
       UIView.animate(
-        withDuration: 0.25,
+        withDuration: 0.3,
         delay: 0,
         options: [.allowUserInteraction, .beginFromCurrentState]
       ) {
+        self.reasonContent.alpha = 1
         self.sectionsStack.alpha = 1
         self.view.layoutIfNeeded()
       }
@@ -243,6 +250,28 @@ final class RecommendationDetailViewController: UIViewController {
       self.stopDecision()
       self.renderPlan(at: Date())
     }
+  }
+
+  /// 두 설명 영역의 밝기를 같은 주기로 바꾸고 동작 줄이기에서는 정지한다.
+  @objc private func updateLoadingPulse() {
+    /// 화면 전환이 끝나도 이미 진행 중인 밝기 변화는 이어 간다.
+    let layers = [self.reasonPlaceholder.layer, self.loadingView.layer]
+    guard !self.loadingView.isHidden, !UIAccessibility.isReduceMotionEnabled else {
+      layers.forEach { $0.removeAnimation(forKey: "explanationPulse") }
+      return
+    }
+    guard layers.allSatisfy({ $0.animation(forKey: "explanationPulse") == nil }) else {
+      return
+    }
+    /// 한 트랜잭션에서 두 레이어에 같은 밝기 변화를 적용한다.
+    let pulse = CABasicAnimation(keyPath: "opacity")
+    pulse.fromValue = 1
+    pulse.toValue = 0.55
+    pulse.duration = 0.9
+    pulse.autoreverses = true
+    pulse.repeatCount = .infinity
+    pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+    layers.forEach { $0.add(pulse, forKey: "explanationPulse") }
   }
 
   /// 화면 너비가 변경되면 설명 키워드의 줄바꿈을 갱신한다.
@@ -254,10 +283,18 @@ final class RecommendationDetailViewController: UIViewController {
   /// 사용자의 글자 크기에 맞춰 상세 이유가 들어올 공간을 확보한다.
   override func viewWillLayoutSubviews() {
     super.viewWillLayoutSubviews()
-    /// 하단 내용이 밀리지 않도록 줄 사이 간격을 제외한 높이를 두 막대에 나눈다.
+    /// 본문 두 줄에 해당하는 최소 높이다.
     let height = ceil(self.reasonLabel.font.lineHeight * 2)
     self.reasonMinimumHeight.constant = self.viewModel?.explanation == nil ? 0 : height
-    self.reasonLineHeight.constant = (height - self.reasonPlaceholder.spacing) / 2
+    /// 제목과 활동명을 포함해 응답 전후 카드 높이를 맞춘다.
+    let activityHeight = self.activityPlaceholder.isHidden ? 0 : self.activityLabel.font.lineHeight
+    /// 본문 두 줄과 제목 외에 활동명을 표시할지 반영한 줄 수다.
+    let lines: CGFloat = self.activityPlaceholder.isHidden ? 3 : 4
+    /// 실제 문구와 자리 표시의 줄 간격 차이를 보정한다.
+    let spacing = self.reasonContent.spacing * (lines - 2)
+      - self.reasonPlaceholder.spacing * (lines - 1)
+    self.reasonLineHeight.constant = (self.reasonTitleLabel.font.lineHeight + activityHeight
+      + height + spacing) / lines
   }
 
   /// 기존 추천 목록을 유지하고 실패한 설명만 다시 요청한다.
