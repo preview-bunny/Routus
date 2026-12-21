@@ -31,6 +31,9 @@ final class MainMapCoordinator: NSObject {
   /// 실제 저장소가 열릴 때에만 진행 활동을 지도와 연결한다.
   private(set) var activities: ActivityNavigationCoordinator?
 
+  /// 같은 좌표로 길찾기를 다시 열 때만 재사용할 도보 경로다.
+  private let recentWalk = WalkingRoutePreview.RecentWalk()
+
   /// 홈 탭으로 전환을 요청하는 동작.
   var onShowHome: (() -> Void)?
 
@@ -123,6 +126,8 @@ final class MainMapCoordinator: NSObject {
       )
       self.activities?.onRoute = { [weak self] entry in
         guard let self, self.visibleMap != nil, !self.viewModel.isRouteActive else { return }
+        /// 스토리보드를 읽는 동안에도 도보 조회를 진행한다.
+        let preview = self.prepareWalkingPreview(entry)
         /// 복원한 실행의 좌표와 실제 위치로 도보 미리보기를 연다.
         let editor: WalkingDirectionsViewController = UIStoryboard(
           name: "WalkingDirections",
@@ -130,7 +135,7 @@ final class MainMapCoordinator: NSObject {
         ).instantiateViewController(identifier: "WalkingDirections")
         self.searchSurface = .pushed
         self.viewModel.prepareForDetailEntry()
-        self.configureWalkingDirections(editor, entry: entry, map: nil, from: nil)
+        self.configureWalkingDirections(editor, preview: preview, map: nil, from: nil)
         self.navigationController.pushViewController(editor, animated: true)
       }
       (UIApplication.shared.delegate as? AppDelegate)?.activityMap = self
@@ -931,7 +936,7 @@ final class MainMapCoordinator: NSObject {
     }
   }
 
-  /// 현재 탭의 장소 또는 추천 상세에서 출발지를 확인하고 길찾기 전환을 시작한다.
+  /// 현재 위치를 확인하고 추천 상세에서 먼저 시작한 조회가 있으면 이어받는다.
   ///
   /// - Parameter place: 상세에서 선택한 원본 목적지다.
   func startWalkingRoute(to place: Place) {
@@ -940,12 +945,26 @@ final class MainMapCoordinator: NSObject {
     /// 현재 상세가 속한 내비게이션이다.
     let navigation = (selected as? UINavigationController) ?? self.navigationController
     guard let detail = navigation.topViewController as? WalkingOriginPresenting else { return }
-    detail.confirmWalkingOrigin { [weak detail] origin in
-      guard let detail else { return }
+    detail.confirmWalkingOrigin { [weak self, weak detail] origin in
+      guard let self, let detail else { return }
       /// 위치 확인을 마친 뒤에만 전달할 출발지와 목적지다.
       let entry = WalkingRouteEntry(origin: origin, destination: place)
-      detail.performSegue(withIdentifier: detail.walkingSegueID, sender: entry)
+      detail.performSegue(
+        withIdentifier: detail.walkingSegueID,
+        sender: detail.originRequest.takePreview(for: entry) ?? self.prepareWalkingPreview(entry)
+      )
     }
+  }
+
+  /// 위치 확인 직후 화면 생성에 앞서 경로를 준비한다.
+  ///
+  /// - Parameter entry: 권한과 위치 확인을 마친 두 지점이다.
+  /// - Returns: 길찾기 화면에서 그대로 사용할 도보 조회 상태다.
+  func prepareWalkingPreview(_ entry: WalkingRouteEntry) -> WalkingRoutePreview {
+    /// 새 화면에만 연결할 조회 상태다.
+    let preview = WalkingRoutePreview(recent: self.recentWalk)
+    preview.prepare(entry, using: self.dependencies.walkingRouteService)
+    return preview
   }
 
   /// 상세에서 미리 준비할 지도 객체를 만든다.
@@ -959,15 +978,16 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameters:
   ///   - viewController: 스토리보드에서 열린 길찾기 화면이다.
-  ///   - entry: 상세에서 확정한 출발지와 목적지다.
+  ///   - preview: 상세에서 두 지점을 확인하고 먼저 시작한 조회다.
   ///   - map: 상세에서 미리 준비한 길찾기 지도다.
   ///   - source: 상세가 속한 탭의 내비게이션이다.
   func configureWalkingDirections(
     _ viewController: WalkingDirectionsViewController,
-    entry: WalkingRouteEntry,
+    preview: WalkingRoutePreview,
     map: MapDisplaying?,
     from source: UINavigationController?
   ) {
+    guard let entry = preview.entry else { return }
     /// 길안내를 열었던 탭의 내비게이션이다.
     let navigation = source ?? self.navigationController
     viewController.activities = self.activities
@@ -975,6 +995,7 @@ final class MainMapCoordinator: NSObject {
     viewController.configure(
       dependencies: self.dependencies,
       destination: entry.destination,
+      preview: preview,
       map: map
     )
     viewController.onStartGuidance = { [weak self, weak navigation, weak viewController]

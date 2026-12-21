@@ -521,11 +521,15 @@ final class RecommendationDetailViewController: UIViewController {
     self.waitForMiniMap()
   }
 
-  /// 상세에서 돌아갈 때 출발지 확인을 취소하고 내비게이션 바를 복원한다.
+  /// 길찾기 전환이 시작되면 미니 지도를 멈추고 출발지 확인을 정리한다.
   ///
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
+    if self.navigationController?.topViewController is WalkingDirectionsViewController {
+      self.mapTimeout?.cancel()
+      self.mapDisplay.setActive(false)
+    }
     self.stopDecision()
     self.cancelWalkingOrigin()
     if self.navigationController?.topViewController !== self,
@@ -591,6 +595,20 @@ final class RecommendationDetailViewController: UIViewController {
     }
   }
 
+  /// 추천 상세의 길찾기 버튼을 누르면 손을 떼기 전부터 실제 경로를 준비한다.
+  @IBAction private func beginWalkingPress() {
+    guard self.onPreviewWalkingRoute == nil, let place = self.viewModel?.place,
+      let service = self.originService, let coordinator = self.walkingCoordinator else { return }
+    self.originRequest.beginPress(using: service) { origin in
+      coordinator.prepareWalkingPreview(WalkingRouteEntry(origin: origin, destination: place))
+    }
+  }
+
+  /// 누른 손을 버튼 밖에서 떼거나 시스템이 터치를 취소하면 조회도 중단한다.
+  @IBAction private func cancelWalkingPress() {
+    self.originRequest.cancelPress()
+  }
+
   /// 독립 미리보기는 그대로 유지하고 실제 길찾기는 출발지를 확인한 뒤 연다.
   @IBAction private func requestWalkingDirections() {
     guard let place = self.viewModel?.place else { return }
@@ -614,10 +632,10 @@ final class RecommendationDetailViewController: UIViewController {
     }
     guard segue.identifier == self.walkingSegueID,
       let editor = segue.destination as? WalkingDirectionsViewController,
-      let entry = sender as? WalkingRouteEntry else { return }
+      let preview = sender as? WalkingRoutePreview else { return }
     self.walkingCoordinator?.configureWalkingDirections(
       editor,
-      entry: entry,
+      preview: preview,
       map: self.takeWalkingMap(),
       from: self.navigationController
     )

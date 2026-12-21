@@ -48,12 +48,20 @@ extension FavoritesChecks {
       preconditionFailure("평가 누락")
     } catch ActivityReviewViewModel.Issue.rating {}
     model.rating = .good
-    for minutes in ["", "0", "181", "1.5", "-2"] {
+    for minutes in ["", "0", "181", "1.5", "-2", "+30", "3 0"] {
       do {
         try await model.complete(minutes: minutes, cost: "0", at: now)
         preconditionFailure("시간 범위")
       } catch ActivityReviewViewModel.Issue.minutes {}
     }
+
+    /// 붙여 넣은 값의 앞뒤 공백은 직접 입력한 숫자와 같은 기준으로 해석한다.
+    let pasted = try model.validatedInput(minutes: " 180\n", cost: " 12,500 ")
+
+    precondition(pasted.minutes == 180 && pasted.cost == 12_500)
+    precondition(ActivityReviewViewModel.duration(from: " 1 ") == 1)
+    precondition(ActivityReviewViewModel.duration(from: "+30") == nil)
+
     for planned in 1...180 {
       /// 최소·최대 시간에서도 서로 다른 세 값을 제시한다.
       let options = ActivityReviewViewModel.durations(for: planned)

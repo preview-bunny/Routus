@@ -16,7 +16,10 @@ final class ActivityNavigationCoordinator {
   /// 완료 확인을 한 실행에 한 번만 자동으로 연다.
   private let review: ActivityReviewCoordinator
 
-  /// 완료와 취소에도 같은 알림 대기열을 사용한다.
+  /// 저장이 끝나면 완료 화면을 닫고 같은 알림 대기열에서 해당 실행의 예약만 정리한다.
+  ///
+  /// 기기 권한 확인이나 기존 등록이 끝나지 않아도 저장 성공을 즉시 알릴 수 있도록
+  /// 예약 정리는 화면 수명과 분리한다.
   ///
   /// - Parameters:
   ///   - map: 진행 카드를 표시할 화면이다.
@@ -24,12 +27,17 @@ final class ActivityNavigationCoordinator {
   init(map: MainMapViewController, model: ActivityNavigationModel) {
     self.map = map
     self.model = model
+
     self.review = ActivityReviewCoordinator(
       store: model.store,
-      cancelReminder: { await model.notifications.cancel(executionID: $0) },
+      cancelReminder: { [notifications = model.notifications] id in
+        Task { await notifications.cancel(executionID: id) }
+      },
       didFinish: { [weak map] _ in map?.refreshActivity() }
     )
+
     model.onChange = { [weak map] in map?.refreshActivity() }
+
     Task { [weak map] in
       do {
         try await model.reconcile(at: Date())

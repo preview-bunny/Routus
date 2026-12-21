@@ -260,37 +260,27 @@ final class SearchResultsViewController: UIViewController {
 
     /// 이번 응답에서 유효한 목록과 별개로 표시할 상태다.
     let outcome: RecommendationResultNotice.Outcome
-    /// 지도에서 보관하는 현재 응답의 후보들이다.
-    let candidates: [Place]
     switch self.viewModel.searchState {
     case let .results(.conditions, response):
       guard self.viewModel.showsRecommendationPages else { return nil }
-      candidates = response.places
       outcome = .success(
         incomplete: response.walkingEvaluationIncomplete,
         fallback: response.recommendationUnavailable
       )
     case .empty(.conditions):
-      candidates = []
       outcome = .success(incomplete: false, fallback: false)
     case .walkingEvaluationIncomplete:
-      candidates = []
       outcome = .success(incomplete: true, fallback: false)
     case let .failed(_, previous, walkingFailure):
       guard previous == nil || self.viewModel.resultMode == .conditions else { return nil }
-      candidates = previous ?? []
       outcome = walkingFailure ? .walkingFailure : self.failureOutcome
     default:
       return nil
     }
 
     if self.recommendationPage == nil {
-      self.recommendationPage = RecommendationResultsPage(
-        places: candidates,
-        deadline: input.deadline,
-        departureAt: now,
-        isExpanded: self.viewModel.places.count > 3
-      )
+      // 지도가 보관한 묶음을 이어받아 숨김과 펼침 상태를 같은 기준으로 유지한다.
+      self.recommendationPage = self.viewModel.recommendationPage
     }
     guard var page = self.recommendationPage else { return nil }
     page.removeExpiredPlaces(departureAt: now, deadline: input.deadline)
@@ -298,6 +288,7 @@ final class SearchResultsViewController: UIViewController {
     self.recommendationPage = page
     if self.reportedPage != page {
       self.reportedPage = page
+      self.viewModel.updateRecommendationPage(page)
       self.onPageChange?(page)
     }
 

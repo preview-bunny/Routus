@@ -147,3 +147,90 @@ extension DecisionLocation: LocationAuthorizing {
   /// 시스템 위치 권한 창을 생략한다.
   func requestWhenInUseAuthorizationIfNeeded() {}
 }
+
+/// 활동 기록을 저장한 뒤 기기 알림 취소만 늦는 상황을 만든다.
+@MainActor
+final class DelayedReminderCancellation {
+  /// 중복 요청과 다른 활동의 예약 삭제를 검사할 실행 ID 목록이다.
+  private(set) var cancelledIDs: [UUID] = []
+  /// 완료 화면이 닫힌 뒤 취소 작업을 끝내는 대기 지점이다.
+  private var pending: CheckedContinuation<Void, Never>?
+
+  /// 화면 검사 종료 시 대기 중인 취소 작업을 해제한다.
+  func resume() {
+    self.pending?.resume()
+    self.pending = nil
+  }
+}
+
+/// 실제 알림 권한이나 기기 예약을 변경하지 않는 테스트 서비스다.
+extension DelayedReminderCancellation: ActivityNotificationService {
+  /// 이 검사는 알림을 끈 활동의 완료만 다룬다.
+  ///
+  /// - Parameters:
+  ///   - reminder: 사용자가 선택한 예약이다.
+  ///   - executionID: 예약을 요청한 실행 ID다.
+  /// - Returns: 실제 알림을 등록하지 않았음을 나타낸다.
+  func schedule(_ reminder: ActivityReminder, executionID: UUID) async -> ReminderStatus {
+    return .off
+  }
+
+  /// 완료 화면이 닫힐 때까지 첫 취소 응답을 보류한다.
+  ///
+  /// - Parameter executionID: 정리를 요청한 실행 ID다.
+  @MainActor
+  func cancel(executionID: UUID) async {
+    self.cancelledIDs.append(executionID)
+
+    guard self.cancelledIDs.count == 1 else { return }
+
+    await withCheckedContinuation { self.pending = $0 }
+  }
+
+  /// 진행 상태 복원 시 남아 있는 예약이 없는 상황을 재현한다.
+  ///
+  /// - Returns: 빈 예약 ID 집합이다.
+  func pendingIdentifiers() async -> Set<String> {
+    return []
+  }
+}
+
+/// 안내 시작을 누르기 전까지 경로 응답을 보류하는 테스트 서비스다.
+@MainActor
+final class PendingPreviewService {
+  /// 서버에 전달됐을 요청 수다.
+  private(set) var requests = 0
+  /// 검사가 지도를 확인한 뒤 응답을 허용한다.
+  var canRespond = false
+  /// 응답을 허용한 뒤 후보가 없는 대중교통 조회를 재현한다.
+  var returnsNoRoute = false
+  /// 사용자가 미리보기를 닫았을 때 조회 취소를 확인한다.
+  private(set) var cancelled = false
+
+  /// 화면 검사와 같은 실행 흐름에서 요청을 기록하고 응답 허용을 기다린다.
+  ///
+  /// - Throws: 조회를 취소하거나 빈 결과를 요청하면 오류를 전달한다.
+  private func waitForResponse() async throws {
+    self.requests += 1
+    defer { self.cancelled = Task.isCancelled }
+    while !self.canRespond {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    if self.returnsNoRoute { throw ServiceError.noRoute }
+  }
+}
+
+/// 첫 경로가 준비되기 전에 안내 시작 또는 뒤로가기를 재현한다.
+extension PendingPreviewService: WalkingRouteService {
+  /// 응답이 허용되면 고정 경로를 한 번 반환한다.
+  ///
+  /// - Parameters:
+  ///   - origin: 테스트 출발지다.
+  ///   - destination: 테스트 목적지다.
+  /// - Returns: 실제 센서나 네트워크를 사용하지 않는 경로다.
+  /// - Throws: 화면 전환으로 조회가 취소되거나 경로가 없으면 오류를 전달한다.
+  func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
+    try await self.waitForResponse()
+    return try await DecisionRoute().route(from: origin, to: destination)
+  }
+}

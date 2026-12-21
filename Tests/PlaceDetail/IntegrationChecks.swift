@@ -28,6 +28,11 @@ extension IntegrationChecks {
     try await self.checkReminderMenu()
     #endif
     try await self.checkPlace(place, store: store)
+    try await self.checkReopeningDirections(place)
+    try await self.checkPreview(place, closeEarly: false)
+    try await self.checkPreview(place, closeEarly: true)
+    try await self.checkInterruptedPreview(place)
+    try await self.checkModeLoading(place)
     try await self.checkSavedPlace(place, store: store)
     try await self.checkRecommendation(self.place(recommended: true), store: store)
     try await self.checkDecision(self.place(recommended: true, price: 9_000), store: store)
@@ -133,7 +138,9 @@ extension IntegrationChecks {
       name: "RecommendationDetail",
       bundle: nil
     ).instantiateViewController(identifier: "RecommendationDetail")
-    screen.makeMapDisplay = { DetailMap() }
+    /// 미니 지도 준비 후 길찾기 지도를 준비하는 실제 순서를 재현한다.
+    let miniMap = DetailMap()
+    screen.makeMapDisplay = { miniMap }
     screen.viewModel = RecommendationDetailViewModel(place: place, store: store)
     /// 같은 탐색에서 선택 가능한 무료 대안이다.
     let free = Place(
@@ -175,8 +182,31 @@ extension IntegrationChecks {
     screen.decisionCoordinator = ActivityDecisionCoordinator { item, date, plan in
       try model.decision(place: item, at: date, schedule: plan)
     }
+    /// 활동 결정과 별도로 길찾기 조회만 보류한다.
+    let walking = PendingPreviewService()
+    defer { walking.canRespond = true }
+    /// 추천 시 사용한 기준점과 다른 실제 출발지다.
+    let location = DecisionLocation()
+    /// 추천 상세의 실제 길찾기 전환을 담당한다.
+    let coordinator = MainMapCoordinator(
+      navigationController: self.navigation,
+      dependencies: AppDependencies(
+        walkingRouteService: walking,
+        locationService: location,
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    screen.walkingCoordinator = coordinator
+    screen.originService = location
     self.navigation.pushViewController(screen, animated: false)
-    try await self.wait { screen.viewIfLoaded?.window != nil }
+    try await self.wait { miniMap.active }
+    miniMap.delegate?.mapDisplayDidBecomeReady(miniMap)
+    try await self.wait { screen.preparedWalkingMap != nil }
+    try await self.checkRecommendationDirections(
+      screen,
+      service: walking,
+      coordinator: coordinator
+    )
     /// 무료 대안이 있어도 상세에 별도의 절감 버튼을 다시 만들지 않는다.
     ///
     /// - Parameter view: 현재 검사할 뷰다.
@@ -315,6 +345,176 @@ extension IntegrationChecks {
       card.isHidden && completion?.actualMinutes == 37 && completion?.actualCostKRW == 0
         && completion?.rating == .good,
       "직접 수정한 시간과 무료 지출 저장 후 진행 카드 해제"
+    )
+
+    try await self.checkDelayedCancellation(active, on: map)
+  }
+
+  /// 기기 알림 취소를 기다리지 않고 저장을 마치며 연속 입력은 한 번만 반영한다.
+  ///
+  /// - Parameters:
+  ///   - active: 별도 저장소에서 완료할 활동이다.
+  ///   - map: 실제 완료 화면을 띄울 지도다.
+  /// - Throws: 저장소 준비나 화면 전환에 실패하면 검사 오류를 전달한다.
+  private func checkDelayedCancellation(
+    _ active: ActivityExecution,
+    on map: MainMapViewController
+  ) async throws {
+    /// 기존 기록과 분리해 저장 횟수를 확인할 파일이다.
+    let folder = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    /// 임시 폴더 안에서만 저장 경로를 바꿔 쓰기 실패를 재현한다.
+    let storage = folder.appendingPathComponent("activity")
+    /// 완료 입력과 재시도에서 같은 파일을 사용한다.
+    let url = storage.appendingPathComponent("records.json")
+
+    defer {
+      // 임시 파일 삭제 실패는 활동 완료 검사 결과에 영향을 주지 않는다.
+      try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// 완료 전 활동을 한 건만 등록한 저장소다.
+    let store = try FileActivityStore(fileURL: url)
+    try store.replace(active, replacing: nil)
+
+    /// 실제 기기 응답에 의존하지 않고 취소를 보류한다.
+    let notifications = DelayedReminderCancellation()
+    defer { notifications.resume() }
+
+    /// 앱과 같은 저장 및 알림 정리 동작을 연결한다.
+    let coordinator = ActivityNavigationCoordinator(
+      map: map,
+      model: ActivityNavigationModel(store: store, notifications: notifications)
+    )
+
+    coordinator.showReview(active)
+
+    try await self.wait { map.presentedViewController?.isBeingPresented == false }
+
+    guard let review = map.presentedViewController as? ActivityReviewViewController else {
+      self.record(false, "알림 취소 지연 검사 화면 열기")
+      return
+    }
+
+    try await self.checkRetryInputs(review, storage: storage)
+    self.record(
+      store.activeExecution() == active && store.records().isEmpty
+        && notifications.cancelledIDs.isEmpty,
+      "저장 실패 시 기존 활동과 예약 유지"
+    )
+
+    /// 첫 입력을 처리하는 동안 두 번째 요청을 차단해야 한다.
+    let save = review.value(forKey: "saveButton") as! UIButton
+    save.sendActions(for: .touchUpInside)
+    save.sendActions(for: .touchUpInside)
+
+    try await self.wait {
+      map.presentedViewController == nil && !notifications.cancelledIDs.isEmpty
+    }
+
+    /// 재시도로 저장한 최종 평가와 금액을 다시 읽는다.
+    let completion = store.records().first?.completion
+
+    self.record(
+      completion?.rating == .normal && completion?.actualMinutes == 180
+        && completion?.actualCostKRW == 12_500,
+      "재입력 없이 다시 저장한 시간·평가·지출 일치"
+    )
+    self.record(
+      store.activeExecution() == nil && store.records().count == 1
+        && notifications.cancelledIDs == [active.executionID],
+      "알림 취소 응답 전 화면 닫기와 중복 저장·취소 방지"
+    )
+  }
+
+  /// 다크 모드와 큰 글씨에서 입력을 변경하고 쓰기 실패 후 같은 값으로 재시도한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 실제 완료 입력 화면이다.
+  ///   - storage: 이 검사에서만 사용하는 임시 저장 폴더다.
+  /// - Throws: 임시 폴더를 옮기지 못하거나 오류 안내가 나타나지 않으면 실패한다.
+  private func checkRetryInputs(
+    _ screen: ActivityReviewViewController,
+    storage: URL
+  ) async throws {
+    screen.overrideUserInterfaceStyle = .dark
+    screen.traitOverrides.preferredContentSizeCategory = .accessibilityLarge
+    screen.view.layoutIfNeeded()
+
+    /// 직접 입력한 시간과 증감 버튼이다.
+    let minutes = screen.value(forKey: "minutesField") as! UITextField
+    /// 하한에서 비활성화되는 버튼이다.
+    let less = screen.value(forKey: "lessButton") as! UIButton
+    /// 상한에서 비활성화되는 버튼이다.
+    let more = screen.value(forKey: "moreButton") as! UIButton
+    /// 잘못된 입력에서는 비활성화되어야 한다.
+    let save = screen.value(forKey: "saveButton") as! UIButton
+    /// 빠른 시간 선택 표시를 확인할 버튼이다.
+    let choices = screen.value(forKey: "durationStack") as! UIStackView
+
+    minutes.text = "+30"
+    minutes.sendActions(for: .editingChanged)
+    self.record(
+      !less.isEnabled && !more.isEnabled && !save.isEnabled
+        && choices.arrangedSubviews.allSatisfy { !$0.accessibilityTraits.contains(.selected) },
+      "부호가 있는 시간의 빠른 선택과 조절 차단"
+    )
+
+    minutes.text = " 3 "
+    minutes.sendActions(for: .editingChanged)
+    less.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "1" && !less.isEnabled, "공백 포함 시간 조절과 1분 하한")
+
+    minutes.text = " 179 "
+    minutes.sendActions(for: .editingChanged)
+    more.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "180" && !more.isEnabled, "공백 포함 시간 조절과 180분 상한")
+
+    /// 큰 글씨로 바뀌어도 평가와 지출 선택에 모두 접근할 수 있어야 한다.
+    let ratings = screen.value(forKey: "ratingStack") as! UIStackView
+    /// 처음 고른 평가다.
+    let good = screen.value(forKey: "goodButton") as! UIButton
+    /// 저장 전에 바꾼 평가다.
+    let normal = screen.value(forKey: "normalButton") as! UIButton
+    /// 금액을 붙여 넣는 입력란이다.
+    let cost = screen.value(forKey: "costField") as! UITextField
+    /// 기존 원 단위 잔액에 더할 금액 버튼 모음이다.
+    let amounts = screen.value(forKey: "amountStack") as! UIStackView
+
+    good.sendActions(for: .touchUpInside)
+    normal.sendActions(for: .touchUpInside)
+    cost.text = " 2,500 "
+    cost.sendActions(for: .editingChanged)
+    (amounts.viewWithTag(10_000) as! UIButton).sendActions(for: .touchUpInside)
+    screen.view.layoutIfNeeded()
+    self.record(
+      screen.traitCollection.userInterfaceStyle == .dark && ratings.axis == .vertical
+        && amounts.axis == .vertical && !good.accessibilityTraits.contains(.selected)
+        && normal.accessibilityTraits.contains(.selected) && cost.text == "12,500"
+        && self.tappable(save, in: screen.view),
+      "다크 모드·큰 글씨에서 평가 변경과 공백 포함 지출 누적"
+    )
+
+    /// 쓰기 실패 후 동일한 폴더를 복원해 실제 저장 버튼으로 재시도한다.
+    let backup = storage.appendingPathExtension("backup")
+
+    try FileManager.default.moveItem(at: storage, to: backup)
+    save.sendActions(for: .touchUpInside)
+
+    try await self.wait { screen.presentedViewController?.isBeingPresented == false }
+
+    self.record(
+      (screen.presentedViewController as? UIAlertController)?.title == "저장하지 못했어요. 다시 시도해 주세요.",
+      "저장 실패 시 재시도 안내"
+    )
+    screen.dismiss(animated: false)
+
+    try await self.wait { screen.presentedViewController == nil }
+    try FileManager.default.moveItem(at: backup, to: storage)
+
+    self.record(
+      minutes.text == "180" && normal.accessibilityTraits.contains(.selected)
+        && cost.text == "12,500" && save.isEnabled && screen.view.isUserInteractionEnabled,
+      "실패 후 시간·평가·지출과 저장 버튼 유지"
     )
   }
 
@@ -688,5 +888,308 @@ extension IntegrationChecks {
     self.record(self.tappable(back, in: screen.view), "뒤로가기 터치 가능")
     back.sendActions(for: .touchUpInside)
     self.record(self.navigation.viewControllers.count == 1, "상세 종료 및 이전 화면 복귀")
+  }
+}
+
+/// 길찾기 조회 중 발생하는 입력과 안내 화면의 지도 인계를 확인한다.
+extension IntegrationChecks {
+  /// 추천 상세에서 터치 취소와 같은 요청으로 길찾기 전환을 확인한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 실제 활동 결정 버튼과 길찾기 버튼이 있는 추천 상세다.
+  ///   - service: 도보 응답 시점을 제어하는 테스트 서비스다.
+  ///   - coordinator: 길찾기 화면을 여는 동안 유지할 지도 코디네이터다.
+  /// - Throws: 조회나 화면 전환이 제한 시간 안에 끝나지 않으면 실패한다.
+  private func checkRecommendationDirections(
+    _ screen: RecommendationDetailViewController,
+    service: PendingPreviewService,
+    coordinator: MainMapCoordinator
+  ) async throws {
+    guard let map = screen.preparedWalkingMap as? DetailMap else {
+      self.record(false, "추천 길찾기 지도 준비")
+      return
+    }
+    self.record(service.requests == 0, "추천 상세 진입만으로 경로를 요청하지 않음")
+    screen.originButton.sendActions(for: .touchDown)
+    try await self.wait { service.requests == 1 }
+    screen.originButton.sendActions(for: .touchUpOutside)
+    try await self.wait { service.cancelled }
+    self.record(self.navigation.topViewController === screen, "추천 길찾기 터치 취소 시 상세 유지")
+
+    screen.originButton.sendActions(for: .touchDown)
+    try await self.wait { service.requests == 2 }
+    self.record(self.navigation.topViewController === screen, "추천 상세에서 손을 떼기 전 조회 시작")
+    screen.originButton.sendActions(for: .touchUpInside)
+    try await self.wait {
+      self.navigation.topViewController is WalkingDirectionsViewController
+        && self.navigation.transitionCoordinator == nil
+    }
+    /// 지도 엔진이 경로보다 먼저 준비되는 추천 상세 진입이다.
+    let editor = self.navigation.topViewController as! WalkingDirectionsViewController
+    /// 화면에 노출되는 지도와 진행 상태를 실제 스토리보드에서 검사한다.
+    let host = editor.value(forKey: "mapView") as! UIView
+    /// 지도와 경로를 함께 준비할 때의 진행 표시기다.
+    let spinner = editor.value(forKey: "loadingSpinner") as! UIActivityIndicatorView
+    map.delegate?.mapDisplayDidBecomeReady(map)
+    self.record(
+      host.alpha == 0 && spinner.isAnimating && map.content.route?.points == nil,
+      "추천 길찾기에서 지도 준비 후에도 핀만 있는 화면 숨김"
+    )
+    service.canRespond = true
+    try await self.wait { map.content.route?.points != nil }
+    self.record(
+      host.alpha == 1 && !host.isHidden && !spinner.isAnimating,
+      "추천 경로 응답 직후 지도와 경로 함께 표시"
+    )
+    self.record(
+      screen.walkingCoordinator === coordinator && service.requests == 2
+        && map.content.route?.origin == Coordinate(latitude: 37.541, longitude: 127.05)
+        && map.content.route?.destination == screen.viewModel?.place.coordinate,
+      "추천 길찾기 탭 확정 후 실제 출발지 경로를 추가 요청 없이 표시"
+    )
+    self.navigation.popViewController(animated: false)
+    try await self.wait { screen.preparedWalkingMap != nil }
+  }
+
+  /// 실제 상세 버튼과 화면 전환을 사용해 같은 곳을 두 번 열어 본다.
+  ///
+  /// - Parameter place: 두 번 모두 같은 좌표를 사용할 목적지다.
+  /// - Throws: 상세 복귀나 지도 표시가 지연되면 검사 오류를 전달한다.
+  private func checkReopeningDirections(_ place: Place) async throws {
+    /// 요청 횟수와 응답을 제어할 도보 서비스다.
+    let service = PendingPreviewService()
+    service.canRespond = true
+    /// 두 번 모두 같은 위치를 반환한다.
+    let location = DecisionLocation()
+    /// 실제 길찾기 세그웨이를 준비할 지도 코디네이터다.
+    let coordinator = MainMapCoordinator(
+      navigationController: self.navigation,
+      dependencies: AppDependencies(
+        walkingRouteService: service,
+        locationService: location,
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    /// 실제 하단 길찾기 버튼이 있는 장소 상세다.
+    let screen: PlaceDetailViewController = UIStoryboard(name: "PlaceDetail", bundle: nil)
+      .instantiateViewController(identifier: "PlaceDetail")
+    screen.walkingCoordinator = coordinator
+    screen.originService = location
+    screen.makeMapDisplay = { DetailMap() }
+    screen.configure(
+      with: place,
+      onToggleFavorite: { _ in false },
+      onStartWalkingRoute: { coordinator.startWalkingRoute(to: $0) }
+    )
+    self.navigation.pushViewController(screen, animated: false)
+    try await self.wait { screen.preparedWalkingMap != nil }
+    self.record(service.requests == 0, "상세만 열었을 때 도보 조회 없음")
+    for attempt in 1...2 {
+      /// 상세에서 준비한 길찾기 전용 지도다.
+      guard let map = screen.preparedWalkingMap as? DetailMap else {
+        self.record(false, "상세의 길찾기 지도 준비")
+        return
+      }
+      screen.originButton.sendActions(for: .touchUpInside)
+      try await self.wait {
+        map.content.route?.points != nil && self.navigation.transitionCoordinator == nil
+      }
+      /// 최초 응답과 재사용 경로가 모두 지도보다 먼저 준비된 경우다.
+      let editor = self.navigation.topViewController as! WalkingDirectionsViewController
+      /// 실제 지도 준비 이벤트 전후의 표시 상태를 확인한다.
+      let host = editor.value(forKey: "mapView") as! UIView
+      self.record(host.alpha == 0, "일반 상세 진입 시 지도 준비 전까지 대기")
+      map.delegate?.mapDisplayDidBecomeReady(map)
+      self.record(
+        host.alpha == 1 && !host.isHidden && map.content.route?.destination == place.coordinate
+          && service.requests == 1,
+        "길찾기 진입 \(attempt)회 · 도보 조회 총 한 번"
+      )
+      self.navigation.popViewController(animated: false)
+      try await self.wait { screen.preparedWalkingMap != nil }
+    }
+    self.navigation.popViewController(animated: false)
+  }
+
+  /// 응답을 보류한 채 탭을 바꿔 이전 경로가 노출되지 않는지 확인한다.
+  ///
+  /// - Parameter place: 네 이동 수단에서 유지할 목적지다.
+  /// - Throws: 지도 전환이나 모의 서비스 응답이 지연되면 오류를 전달한다.
+  private func checkModeLoading(_ place: Place) async throws {
+    /// 각 탭의 응답을 한 번씩 허용하는 서비스다.
+    let service = PendingPreviewService()
+    defer { service.canRespond = true }
+    /// 네 이동 수단이 공유하는 지도다.
+    let map = DetailMap()
+    /// 고정된 출발 위치를 제공한다.
+    let location = DecisionLocation()
+    /// 이동 수단별 실제 버튼과 조회 흐름을 확인할 화면이다.
+    let editor: WalkingDirectionsViewController = UIStoryboard(
+      name: "WalkingDirections",
+      bundle: nil
+    ).instantiateViewController(identifier: "WalkingDirections")
+    editor.initialOrigin = try await location.currentCoordinate()
+    editor.configure(
+      dependencies: AppDependencies(
+        walkingRouteService: service,
+        bicycleRouteService: service,
+        drivingRouteService: service,
+        transitRouteService: service,
+        locationService: location
+      ),
+      destination: place,
+      map: map
+    )
+    self.navigation.pushViewController(editor, animated: false)
+    defer { self.navigation.popViewController(animated: false) }
+    try await self.wait { editor.viewIfLoaded?.window != nil && map.content.route != nil }
+    map.delegate?.mapDisplayDidBecomeReady(map)
+    /// 실제 이동 수단 버튼을 포함하는 영역이다.
+    let tabs = editor.value(forKey: "transportControl") as! UIStackView
+    /// 이전 지도가 노출되는지 검사할 영역이다.
+    let host = editor.value(forKey: "mapView") as! UIView
+    /// 네 탭에서 같은 진행 표시기를 사용한다.
+    let spinner = editor.value(forKey: "loadingSpinner") as! UIActivityIndicatorView
+    /// 대중교통의 빈 결과를 알리는 영역이다.
+    let empty = editor.value(forKey: "transitEmptyView") as! UIView
+    /// 자전거 응답을 기다리지 않고 자동차로 바꾼 뒤 대중교통에서 도보로 복귀한다.
+    let modes: [RouteTransportMode] = [.walking, .bicycle, .driving, .bicycle, .transit, .walking]
+    for (index, mode) in modes.enumerated() {
+      service.canRespond = false
+      service.returnsNoRoute = mode == .transit
+      if index > 0 {
+        /// 스토리보드에 연결된 해당 이동 수단 탭이다.
+        let tab = tabs.arrangedSubviews.first { $0.tag == mode.rawValue } as! UIButton
+        tab.sendActions(for: .touchUpInside)
+      }
+      try await self.wait { service.requests == index + 1 }
+      self.record(
+        spinner.isAnimating && spinner.accessibilityLabel?.contains(mode.title) == true
+          && host.alpha == 0 && !tabs.isHidden && empty.isHidden,
+        "\(mode.title) 조회 중 이전 지도 숨김과 공통 진행 표시"
+      )
+      if index == 1 { continue }
+      service.canRespond = true
+      try await self.wait { !spinner.isAnimating }
+      if mode == .transit {
+        self.record(!empty.isHidden && host.isHidden, "대중교통 빈 결과로 전환")
+      } else {
+        self.record(
+          !host.isHidden && host.alpha == 1 && map.content.route?.mode == mode
+            && map.content.route?.points != nil
+            && map.content.route?.destination == place.coordinate,
+          "\(mode.title) 응답 후 선택한 경로만 표시"
+        )
+      }
+    }
+  }
+
+  /// 화면 이탈로 취소된 도보 조회는 같은 화면으로 돌아온 경우에만 다시 시작한다.
+  ///
+  /// - Parameter place: 경로 응답을 기다리는 목적지다.
+  /// - Throws: 위치 확인이나 화면 복귀가 완료되지 않으면 검사 오류를 전달한다.
+  private func checkInterruptedPreview(_ place: Place) async throws {
+    /// 응답을 보류해 길찾기 화면이 가려지는 상황을 재현한다.
+    let service = PendingPreviewService()
+    defer { service.canRespond = true }
+    /// 준비 완료를 직접 전달할 지도다.
+    let map = DetailMap()
+    /// 현재 위치를 고정하는 서비스다.
+    let location = DecisionLocation()
+    /// 다른 화면을 닫고 다시 표시할 도보 미리보기다.
+    let editor: WalkingDirectionsViewController = UIStoryboard(
+      name: "WalkingDirections",
+      bundle: nil
+    ).instantiateViewController(identifier: "WalkingDirections")
+    editor.initialOrigin = try await location.currentCoordinate()
+    editor.configure(
+      dependencies: AppDependencies(walkingRouteService: service, locationService: location),
+      destination: place,
+      map: map
+    )
+    self.navigation.pushViewController(editor, animated: false)
+    try await self.wait { service.requests == 1 && map.content.route != nil }
+    map.delegate?.mapDisplayDidBecomeReady(map)
+    self.navigation.pushViewController(UIViewController(), animated: false)
+    try await self.wait { service.cancelled }
+    self.navigation.popViewController(animated: false)
+    try await self.wait { service.requests == 2 }
+    service.canRespond = true
+    try await self.wait { map.content.route?.points != nil }
+    /// 중단된 진행 화면 대신 완성된 경로가 표시되는지 확인한다.
+    let host = editor.value(forKey: "mapView") as! UIView
+    self.record(host.alpha == 1 && !host.isHidden, "도보 조회 중단 후 복귀 시 경로 표시")
+    self.navigation.popViewController(animated: false)
+  }
+
+  /// 경로를 기다리는 동안 시작을 누르거나 상세로 돌아가는 두 가지 경우를 검사한다.
+  ///
+  /// - Parameters:
+  ///   - place: 상세에서 선택한 목적지다.
+  ///   - closeEarly: 응답 전에 미리보기를 닫으면 참이다.
+  /// - Throws: 화면 전환이나 경로 조회가 끝나지 않으면 검사 오류를 전달한다.
+  private func checkPreview(_ place: Place, closeEarly: Bool) async throws {
+    /// 사용자가 시작을 누른 뒤 응답을 허용하는 모의 서비스다.
+    let service = PendingPreviewService()
+    defer { service.canRespond = true }
+    /// 미리보기에서 안내로 전달할 지도다.
+    let display = DetailMap()
+    /// 고정 좌표를 사용하는 위치 서비스다.
+    let location = DecisionLocation()
+    /// 앱과 같은 방식으로 미리보기와 안내가 서비스를 공유한다.
+    let dependencies = AppDependencies(
+      walkingRouteService: service,
+      locationService: location,
+      mapDisplayFactory: { DetailMap() }
+    )
+    /// 상세에서 전환할 길찾기 화면이다.
+    let editor: WalkingDirectionsViewController = UIStoryboard(
+      name: "WalkingDirections",
+      bundle: nil
+    ).instantiateViewController(identifier: "WalkingDirections")
+    editor.initialOrigin = try await location.currentCoordinate()
+    editor.configure(dependencies: dependencies, destination: place, map: display)
+    /// 안내가 시작되면 전달받은 경로를 보관한다.
+    var received: WalkingRoute?
+    editor.onStartGuidance = { _, _, route in received = route }
+    try await self.wait { service.requests == 1 }
+    self.record(!editor.isViewLoaded, "지도 연결 전 도보 조회 시작")
+    self.navigation.pushViewController(editor, animated: false)
+    try await self.wait { editor.viewIfLoaded?.window != nil && display.content.route != nil }
+    /// 실제 스토리보드의 안내 시작 버튼이다.
+    let start = editor.value(forKey: "startButton") as! UIButton
+    start.sendActions(for: .touchUpInside)
+    self.record(!start.isEnabled && received == nil, "조회 중 안내 시작 한 번만 대기")
+    if closeEarly {
+      self.navigation.popViewController(animated: false)
+      try await self.wait { service.cancelled }
+      self.record(received == nil && service.requests == 1, "복귀 시 보류한 안내와 조회 취소")
+      return
+    }
+
+    service.canRespond = true
+    try await self.wait { received != nil }
+    self.record(service.requests == 1 && !service.cancelled, "첫 경로를 재조회 없이 전달")
+    /// 미리보기 전부터 표시하던 홈 지도 화면이다.
+    let home: MainMapViewController = UIStoryboard(name: "MainMap", bundle: nil)
+      .instantiateViewController(identifier: "MainMapViewController")
+    home.viewModel = MainMapViewModel(
+      placeSearchService: dependencies.placeSearchService,
+      walkingRouteService: service
+    )
+    home.mapDisplay = DetailMap()
+    home.loadViewIfNeeded()
+    home.startGuidance(
+      from: editor,
+      currentLocation: try await location.currentCoordinate(),
+      destination: place,
+      route: received
+    )
+    self.record(
+      home.mapDisplay === display && display.camera == nil
+        && display.content.route?.points == received?.coordinates && service.requests == 1,
+      "안내 전환 시 지도와 경로 유지 및 홈 카메라 이동 방지"
+    )
+    self.navigation.popViewController(animated: false)
   }
 }
