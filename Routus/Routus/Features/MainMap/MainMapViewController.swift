@@ -42,6 +42,8 @@ final class MainMapViewController: UIViewController {
 
   /// 검색 중, 결과 없음, 실패를 알리는 배너.
   @IBOutlet private weak var statusBannerView: UIView!
+  /// 대기 중 다음 추천에 사용할 활동을 선택한다.
+  @IBOutlet private weak var waitActivityButton: UIButton!
   /// 추천 대기 중 이전 지도로 돌아가는 버튼이다.
   @IBOutlet private weak var waitCancelButton: UIButton!
   /// 검색이 진행 중임을 표시한다.
@@ -526,8 +528,12 @@ final class MainMapViewController: UIViewController {
     /// 선택된 장소 ID.
     let selectedID = self.viewModel.selectedPlaceID
     /// 지도에 표시할 마커 목록.
-    let markers = self.viewModel.visiblePlaces.map { place in
-      MapMarker(place: place, isSelected: place.id == selectedID)
+    let markers = self.viewModel.visiblePlaces.enumerated().map { index, place in
+      MapMarker(
+        place: place,
+        isSelected: place.id == selectedID,
+        number: self.viewModel.showsRecommendationPages ? index + 1 : nil
+      )
     }
     return MapContent(
       markers: markers,
@@ -731,6 +737,7 @@ final class MainMapViewController: UIViewController {
       return
     }
     self.statusBannerView.isHidden = false
+    self.waitActivityButton.isHidden = true
     self.waitCancelButton.isHidden = true
     self.statusRetryButton.isHidden = true
     self.statusSearchButton.isHidden = true
@@ -751,7 +758,7 @@ final class MainMapViewController: UIViewController {
         self.statusSpinner.startAnimating()
         self.statusLabel.text = self.recommendationScope + "\n활동을 찾고 있어요"
       case .conversion:
-        self.statusLabel.text = self.recommendationScope + "\n하루 30분씩 30일이면 15시간이에요."
+        self.renderWaitActivity()
       case .delayed:
         self.statusLabel.text = self.recommendationScope + "\n추천에 시간이 조금 더 걸려요"
       }
@@ -790,6 +797,40 @@ final class MainMapViewController: UIViewController {
       self.lastAnnouncedBanner = banner
       UIAccessibility.post(notification: .announcement, argument: self.statusLabel.text)
     }
+  }
+
+  /// 대기 3초부터 같은 마감의 재요청, 동의, 월간 기록에 맞는 안내 하나를 표시한다.
+  private func renderWaitActivity() {
+    if self.viewModel.isRepeatRecommendationWait {
+      self.statusLabel.text = self.recommendationScope + "\n도보 시간을 빼고 현장에서 쓸 시간을 확인해 보세요."
+      return
+    }
+    guard let store = try? FileActivityStore.shared.get(), store.usesPreferences else {
+      self.statusLabel.text = self.recommendationScope + "\n하루 30분씩 30일이면 15시간이에요."
+      return
+    }
+    /// 이번 달 완료한 활동 수다.
+    let count = store.monthlySummary(containing: Date()).completedCount
+    if count > 0 {
+      self.statusLabel.text = self.recommendationScope + "\n이번 달에 활동을 \(count)회 완료했어요."
+      return
+    }
+    self.statusLabel.text = self.recommendationScope + "\n다음에는 어떤 활동을 하고 싶나요?"
+    self.waitActivityButton.isHidden = false
+    self.waitActivityButton.showsMenuAsPrimaryAction = true
+    /// 조건 화면과 동일한 활동 코드를 사용하는 선택지다.
+    let choices: [(RecommendationCriteria.Activity, String)] = [
+      (.rest, "휴식"), (.date, "데이트"), (.solo, "혼자"), (.culture, "문화"), (.walk, "산책"), (.food, "먹거리")
+    ]
+    self.waitActivityButton.menu = UIMenu(children: choices.map { activity, title in
+      UIAction(title: title, state: store.pendingActivity == activity ? .on : .off) {
+        [weak self, weak store] _ in
+        guard let self, let store, store.usesPreferences,
+          self.viewModel.waitStage == .conversion else { return }
+        store.pendingActivity = activity
+        self.renderWaitActivity()
+      }
+    })
   }
 
   /// 대기 지도에 현재 요청의 기준 지역과 적용한 시간·예산을 표시한다.

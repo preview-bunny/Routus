@@ -49,6 +49,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     MyPagePreferences.apply(to: window)
     self.window = window
     window.makeKeyAndVisible()
+    if let response = connectionOptions.notificationResponse {
+      (UIApplication.shared.delegate as? AppDelegate)?.openActivityNotification(response)
+    }
   }
 
   /// 앱이 백그라운드로 가기 전에 Core Data 변경 사항을 저장한다.

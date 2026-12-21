@@ -127,9 +127,35 @@ extension IntegrationChecks {
     /// 만료 시 차단할 실제 버튼이다.
     let decision = screen.value(forKey: "decisionButton") as! UIButton
     self.record(!loading.isHidden && decision.isEnabled, "\(id) 로딩 중 결정 가능")
-    try await self.wait { binding.state != .loading }
-    /// 상세 응답이 없을 때 짧은 설명을 유지한다.
+    /// 상단 추천 카드 전체를 대신하는 자리 표시다.
+    let placeholder = screen.value(forKey: "reasonPlaceholder") as! UIStackView
+    /// 상세 응답이 없을 때 짧은 설명을 복원한다.
     let reason = screen.value(forKey: "reasonLabel") as! UILabel
+    /// 제목과 함께 표시할 추천 활동명이다.
+    let activity = screen.value(forKey: "activityLabel") as! UILabel
+    /// 응답 전에는 활동명과 함께 가리는 카드 제목이다.
+    let title = screen.value(forKey: "reasonTitleLabel") as! UILabel
+    screen.view.layoutIfNeeded()
+    self.record(
+      !placeholder.isHidden && placeholder.bounds.height > 0 && reason.isHidden
+        && reason.text == nil && title.isHidden && activity.isHidden,
+      "\(id) 상단 이유와 하단 설명 동시 대기"
+    )
+    /// 두 영역에 같은 애니메이션을 사용하고 동작 줄이기 설정을 존중한다.
+    let layers = [placeholder.layer, loading.layer]
+    self.record(
+      layers.allSatisfy {
+        ($0.animation(forKey: "explanationPulse") == nil) == UIAccessibility.isReduceMotionEnabled
+      },
+      "\(id) 상하단 밝기 변화 일치"
+    )
+    if id == "normal" { try self.capture(screen, id: "reason-loading") }
+    try await self.wait { binding.state != .loading }
+    self.record(
+      placeholder.isHidden && loading.isHidden && !title.isHidden
+        && layers.allSatisfy { $0.animation(forKey: "explanationPulse") == nil },
+      "\(id) 대기 표시 동시 종료"
+    )
     /// 재시도 영역이다.
     let failure = screen.value(forKey: "failureView") as! UIStackView
     self.record(loading.isHidden && (failure.isHidden == (id != "unavailable")), "\(id) 상태")
@@ -148,6 +174,7 @@ extension IntegrationChecks {
     if id == "unavailable" {
       self.record(decision.isEnabled && binding.state == .retryable, "실패 중 결정 가능")
       (failure.arrangedSubviews.last as? UIButton)?.sendActions(for: .touchUpInside)
+      self.record(!placeholder.isHidden && !loading.isHidden, "재시도 시 두 영역 동시 대기")
       try await self.wait { binding.state != .loading }
       self.record(service.count == 2 && failure.isHidden, "설명 재시도")
     }
@@ -155,6 +182,11 @@ extension IntegrationChecks {
       self.record(false, "\(id) 상세 응답 누락")
       return
     }
+    self.record(
+      !reason.isHidden && title.text == "지금 추천하는 이유"
+        && activity.isHidden == (activity.text?.isEmpty != false || activity.text == place.name),
+      "\(id) 추천 제목과 유효한 활동명 복원"
+    )
     /// 영역과 제목의 숨김을 함께 확인한다.
     let taste = screen.value(forKey: "tasteLabel") as! UILabel
     /// 표시된 비교 후보 이름과 설명이다.
@@ -166,8 +198,6 @@ extension IntegrationChecks {
     screen.view.layoutIfNeeded()
     /// 순서가 바뀌거나 활동 시간이 본문에 섞이면 실패한다.
     let rows = steps.arrangedSubviews.compactMap { $0 as? UIStackView }
-    /// 비교 후보별 이름과 설명을 화면 순서로 확인한다.
-    let content = self.labels(in: comparison).joined(separator: " ")
     self.record(
       rows.count == detail.steps.count && zip(rows, detail.steps).allSatisfy { row, step in
         self.labels(in: row) == ["\(step.minutes)분", step.text]
@@ -180,15 +210,28 @@ extension IntegrationChecks {
         && self.labels(in: keywords) == detail.keywords.map { "#" + $0 },
       "\(id) 설명·취향·비교·키워드"
     )
-    for item in detail.comparisons {
+    self.record(
+      comparison.arrangedSubviews.count == detail.comparisons.count,
+      "\(id) 후보마다 한 장의 비교 카드"
+    )
+    for (card, item) in zip(comparison.arrangedSubviews, detail.comparisons) {
       /// 목록에 있는 비교 후보의 실제 장소명이다.
       let name = response.places.first { $0.id == item.placeID }?.name ?? "누락"
+      /// 같은 후보의 이름과 두 설명이 한 카드에 들어갔는지 확인한다.
+      let cardLabels = self.labels(in: card)
       self.record(
-        [name, item.advantage, item.tradeoff].allSatisfy { content.contains($0) },
+        cardLabels == [name + " 대비", item.advantage, item.tradeoff],
         "\(id) 비교 대상과 장단점"
       )
     }
     if id == "normal" || id == "twoComparisons" {
+      /// 설명이 나타나는 도중 반투명한 장면을 캡처하지 않는다.
+      let sections = screen.value(forKey: "sectionsStack") as! UIStackView
+      try await self.wait { sections.layer.animationKeys()?.isEmpty != false }
+      if id == "normal" {
+        try await Task.sleep(for: .milliseconds(300))
+        try self.capture(screen, id: "reason-loaded")
+      }
       try self.capture(screen, id: id)
       if id == "normal" {
         screen.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
@@ -232,7 +275,7 @@ extension IntegrationChecks {
       session.update(hiddenPlaceIDs: [], allowPersonalization: false)
       self.record(
         binding.state == .loading && taste.superview?.isHidden == true
-          && reason.text == screen.viewModel?.reason,
+          && reason.isHidden && !placeholder.isHidden && !loading.isHidden,
         "동의 철회 즉시 이전 설명 제거"
       )
       try await self.wait { binding.state != .loading }
@@ -335,7 +378,9 @@ extension IntegrationChecks {
     }
     self.record(scroll.contentSize.height > scroll.bounds.height, "\(id) 세로 스크롤")
     /// 상세 설명이 보이는 위치로 이동한다.
-    let reason = screen.value(forKey: "noticeLabel") as! UIView
+    let key = id.hasPrefix("reason-") ? "reasonCard" : "noticeLabel"
+    /// 이미지 상단에서부터 비교할 기준 뷰다.
+    let reason = screen.value(forKey: key) as! UIView
     scroll.contentOffset.y = max(0, reason.convert(reason.bounds, to: scroll).minY - 145)
     if id == "large" {
       scroll.contentOffset.y = scroll.contentSize.height - scroll.bounds.height

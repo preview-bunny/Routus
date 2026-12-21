@@ -72,7 +72,19 @@ extension IntegrationChecks {
     self.record(menu.message?.contains("대기 중인 예약 없음") == true, "빈 테스트 예약 목록")
     self.record(menu.message?.contains("알림 권한") == true, "개발용 알림 권한 상태 조회")
     self.record(
-      menu.actions.compactMap(\.title) == [
+      menu.actions.prefix(3).allSatisfy { !$0.isEnabled },
+      "원본과 테스트 예약이 확인되지 않으면 복사와 취소 비활성화"
+    )
+    if menu.message?.contains("응답 지연") == true {
+      self.record(
+        menu.actions.contains { $0.title == "다시 조회" && $0.isEnabled },
+        "조회 지연 시 재시도 제공"
+      )
+    } else {
+      self.record(menu.message?.contains("먼저 예약") == true, "원본 예약 방법 안내")
+    }
+    self.record(
+      menu.actions.prefix(5).compactMap(\.title) == [
         "10초 후 알림", "30초 후 알림", "테스트 예약 취소", "알림 설정 열기", "닫기"
       ],
       "개발용 알림 메뉴 연결"
@@ -138,7 +150,9 @@ extension IntegrationChecks {
       name: "RecommendationDetail",
       bundle: nil
     ).instantiateViewController(identifier: "RecommendationDetail")
-    screen.makeMapDisplay = { DetailMap() }
+    /// 미니 지도 준비 후 길찾기 지도를 준비하는 실제 순서를 재현한다.
+    let miniMap = DetailMap()
+    screen.makeMapDisplay = { miniMap }
     screen.viewModel = RecommendationDetailViewModel(place: place, store: store)
     /// 같은 탐색에서 선택 가능한 무료 대안이다.
     let free = Place(
@@ -155,9 +169,6 @@ extension IntegrationChecks {
         estimatedCostKRWPerPerson: 0
       )
     )
-    /// 버튼을 눌렀을 때 전달되는 대안의 식별자다.
-    var openedID: String?
-    screen.onOpenAlternative = { openedID = $0.id }
     screen.viewModel?.context = .init(
       candidates: [place, free],
       budget: nil,
@@ -200,21 +211,24 @@ extension IntegrationChecks {
     screen.walkingCoordinator = coordinator
     screen.originService = location
     self.navigation.pushViewController(screen, animated: false)
+    try await self.wait { miniMap.active }
+    miniMap.delegate?.mapDisplayDidBecomeReady(miniMap)
     try await self.wait { screen.preparedWalkingMap != nil }
     try await self.checkRecommendationDirections(
       screen,
       service: walking,
       coordinator: coordinator
     )
-    /// 절약 금액과 대안 가격이 구분되고 전체 버튼이 대안으로 연결되는지 확인한다.
-    let alternative = screen.value(forKey: "alternativeButton") as! UIButton
-    self.record(
-      !alternative.isHidden && alternative.configuration?.title == "9,000원 절약할 수 있어요"
-        && alternative.configuration?.subtitle == "온기 정원길 · 무료",
-      "절약 금액과 무료 대안 구분"
-    )
-    alternative.sendActions(for: .touchUpInside)
-    self.record(openedID == free.id, "절약 버튼으로 대안 상세 선택")
+    /// 무료 대안이 있어도 상세에 별도의 절감 버튼을 다시 만들지 않는다.
+    ///
+    /// - Parameter view: 현재 검사할 뷰다.
+    /// - Returns: 하위 뷰에 절감 제안 버튼이 있으면 참이다.
+    func hasSavingsButton(in view: UIView) -> Bool {
+      if let button = view as? UIButton,
+        button.configuration?.title?.contains("절약") == true { return true }
+      return view.subviews.contains { hasSavingsButton(in: $0) }
+    }
+    self.record(!hasSavingsButton(in: screen.view), "무료 후보가 있어도 절감 버튼 생략")
     /// 활동이 있는 추천에서만 보여야 하는 버튼이다.
     let button = screen.value(forKey: "decisionButton") as! UIButton
     self.record(!button.isHidden && button.isEnabled, "활동 결정 버튼 노출")
@@ -738,7 +752,22 @@ extension IntegrationChecks {
       return map
     }
     self.navigation.pushViewController(screen, animated: false)
+    try await self.wait { screen.viewIfLoaded?.window != nil }
+    screen.view.layoutIfNeeded()
+    /// 미니 지도까지 실제 상세 화면을 스크롤한다.
+    let scroll = screen.value(forKey: "detailScrollView") as! UIScrollView
+    /// 지도 컨테이너를 스크롤 콘텐츠 좌표로 변환한다.
+    let host = screen.value(forKey: "mapContainerView") as! UIView
+    /// 스크롤 콘텐츠 좌표에 있는 미니 지도 영역이다.
+    let rect = host.convert(host.bounds, to: scroll)
     try await self.wait { maps.first?.active == true }
+    scroll.scrollRectToVisible(rect, animated: false)
+    scroll.delegate?.scrollViewDidEndDragging?(scroll, willDecelerate: true)
+    self.record(maps[0].refreshCount == 0, "관성 스크롤 중 중복 갱신 방지")
+    scroll.delegate?.scrollViewDidEndDecelerating?(scroll)
+    scroll.delegate?.scrollViewDidEndDragging?(scroll, willDecelerate: false)
+    self.record(maps[0].refreshCount == 2, "두 가지 스크롤 종료 시 추천 지도 갱신")
+    self.record(maps.count == 1 && maps[0].attachments == 1, "스크롤 후 추천 지도 재사용")
     /// 지도 실패 시 표시할 재시도 버튼이다.
     let retry = screen.value(forKey: "mapRetryButton") as! UIButton
     maps[0].delegate?.mapDisplay(maps[0], didFailWith: "offline")

@@ -12,6 +12,8 @@ nonisolated struct MapMarker: Equatable, Sendable {
   ///
   /// 대응하는 에셋이 없으면 `nil`이다.
   let pin: MapPlacePin?
+  /// 추천 결과 시트에 표시하는 행 번호다.
+  let number: Int?
   /// 선택된 마커인지 여부.
   let isSelected: Bool
 
@@ -20,7 +22,9 @@ nonisolated struct MapMarker: Equatable, Sendable {
   /// - Parameters:
   ///   - place: 지도에 표시할 장소다.
   ///   - isSelected: 선택 상태로 표시할지 여부다.
-  init(place: Place, isSelected: Bool) {
+  ///   - number: 추천 목록에서의 번호이며 일반 검색에서는 생략한다.
+  init(place: Place, isSelected: Bool, number: Int? = nil) {
+    self.number = number
     self.id = place.id
     self.coordinate = place.coordinate
     self.pin = MapPlacePin(category: place.category)
@@ -150,6 +154,9 @@ protocol MapDisplaying: AnyObject {
   /// - Parameter isActive: 지도 렌더링을 활성화할지 여부.
   func setActive(_ isActive: Bool)
 
+  /// 지도 위치와 표시 내용을 유지한 채 현재 영역을 다시 그린다.
+  func refreshVisibleMap()
+
   /// 지도에 그릴 내용을 반영한다.
   ///
   /// - Parameter content: 지도에 그릴 내용.
@@ -172,6 +179,9 @@ protocol MapDisplaying: AnyObject {
 extension MapDisplaying {
   /// 엔진을 사용하지 않는 지도의 기본 동작이다.
   func prepareEngine() {}
+
+  /// 별도 그리기 처리가 없는 지도는 현재 화면을 유지한다.
+  func refreshVisibleMap() {}
 }
 
 /// 메인 지도와 길찾기에서 지도 영역만 다시 연결하는 안내다.
