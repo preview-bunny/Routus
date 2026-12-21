@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 
 /// 일반·추천 상세에서 같은 장소를 선택해 공유와 길찾기, 복귀를 대조한다.
 extension IntegrationChecks {
@@ -195,6 +196,10 @@ extension IntegrationChecks {
     screen.decisionCoordinator = ActivityDecisionCoordinator { item, date, plan in
       try model.decision(place: item, at: date, schedule: plan)
     }
+    /// 취소와 저장을 구분해 지도 복귀 횟수를 확인한다.
+    var returnsToMap = 0
+    screen.decisionCoordinator?.onSaved = { returnsToMap += 1 }
+
     /// 활동 결정과 별도로 길찾기 조회만 보류한다.
     let walking = PendingPreviewService()
     defer { walking.canRespond = true }
@@ -247,8 +252,12 @@ extension IntegrationChecks {
       }
       /// 첫 진입에서는 취소하고 다음 진입에서는 저장한다.
       let action = sheet.value(forKey: save ? "saveButton" : "cancelButton") as! UIButton
+      /// 저장 전에 지도 복귀와 길찾기 방법을 안내한다.
+      let notice = sheet.value(forKey: "noticeLabel") as! UILabel
+      self.record(notice.text?.contains("진행 카드") == true, "저장 후 길찾기 안내")
       action.sendActions(for: .touchUpInside)
       try await self.wait { screen.presentedViewController == nil }
+      self.record(returnsToMap == (save ? 1 : 0), "저장 성공 시에만 한 번 지도 복귀")
       self.record(
         model.store.activeExecution()?.reminder.status == (save ? "off" : nil),
         save ? "알림 끄기로 저장" : "결정 취소 시 미저장"
@@ -331,18 +340,46 @@ extension IntegrationChecks {
       preview: route
     )
     self.record(card.isHidden, "도보 안내 중 진행 카드 숨김")
+    /// 같은 알림이 장면과 알림 센터에서 전달되는 상황을 재현한다.
+    let content = UNMutableNotificationContent()
+    content.userInfo = [ActivityReminder.executionIDKey: active.executionID.uuidString]
+    /// 개발용 요청은 실행 정보가 섞여 있어도 열지 않는다.
+    let debug = UNNotificationRequest(identifier: "debug", content: content, trigger: nil)
+    /// 동일 알림을 구분하는 실제 전달 시각이다.
+    let delivered = Date()
+    app.receiveActivityTap(request: debug, deliveredAt: delivered)
+    self.record(app.pendingActivityID == nil, "활동 식별자가 다른 알림 무시")
+
+    /// 실제 활동 요청 형식으로 지도 연결 전에 들어온 응답을 검증한다.
+    let request = UNNotificationRequest(
+      identifier: ActivityReminder.identifier(for: active.executionID),
+      content: content,
+      trigger: nil
+    )
+    app.receiveActivityTap(request: request, deliveredAt: delivered)
+    self.record(
+      app.pendingActivityID == active.executionID && map.presentedViewController == nil,
+      "경로 안내 중 알림 진입 보류"
+    )
     map.viewModel.endWalkingRoute()
     self.record(
       !card.isHidden && coordinator.activities?.model.store.activeExecution() == active,
       "안내 종료 후 활동과 알림 유지"
     )
-    app.pendingActivityID = active.executionID
-    coordinator.openPendingActivity()
-    self.record(map.presentedViewController is UIAlertController, "현재 활동 알림 진입")
+    coordinator.openPendingActivity(at: active.schedule.endAt.addingTimeInterval(-1))
+    self.record(map.presentedViewController is UIAlertController, "종료 1초 전 진행 메뉴 진입")
+    app.receiveActivityTap(request: request, deliveredAt: delivered)
+    self.record(app.pendingActivityID == nil, "같은 알림 중복 진입 차단")
     try await self.wait { map.presentedViewController?.isBeingPresented == false }
     map.dismiss(animated: false)
     try await self.wait { map.presentedViewController == nil }
-    coordinator.activities?.showReview(active)
+    app.pendingActivityID = active.executionID
+    coordinator.openPendingActivity(at: active.schedule.endAt)
+    self.record(
+      map.presentedViewController is ActivityReviewViewController
+        && coordinator.activities?.model.store.activeExecution() == active,
+      "종료 정각에는 자동 완료 없이 확인 화면만 열기"
+    )
     try await self.wait { map.presentedViewController?.isBeingPresented == false }
     guard let review = map.presentedViewController as? ActivityReviewViewController else {
       self.record(false, "활동 완료 시트 열기")
@@ -356,6 +393,10 @@ extension IntegrationChecks {
         && completion?.rating == .good,
       "직접 수정한 시간과 무료 지출 저장 후 진행 카드 해제"
     )
+
+    app.pendingActivityID = active.executionID
+    coordinator.openPendingActivity()
+    self.record(app.pendingActivityID == nil && map.presentedViewController == nil, "완료한 알림 무시")
 
     try await self.checkDelayedCancellation(active, on: map)
   }

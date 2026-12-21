@@ -159,7 +159,9 @@ final class MainMapCoordinator: NSObject {
   }
 
   /// 종료 전에는 진행 카드를, 종료 후에는 직접 완료 확인을 연다.
-  func openPendingActivity() {
+  ///
+  /// - Parameter date: 종료 예정 시각과 비교할 알림 진입 시각이다.
+  func openPendingActivity(at date: Date = Date()) {
     guard let app = UIApplication.shared.delegate as? AppDelegate,
       let id = app.pendingActivityID else { return }
     guard let active = self.activities?.model.store.activeExecution(),
@@ -172,8 +174,8 @@ final class MainMapCoordinator: NSObject {
     guard let map = self.visibleMap, !self.isPresentingModal else { return }
     app.pendingActivityID = nil
     map.refreshActivity()
-    if active.schedule.endAt <= Date() {
-      self.activities?.showReview(active)
+    if active.schedule.endAt <= date {
+      self.activities?.showReview(active, at: date)
     } else {
       self.activities?.showMenu()
     }
