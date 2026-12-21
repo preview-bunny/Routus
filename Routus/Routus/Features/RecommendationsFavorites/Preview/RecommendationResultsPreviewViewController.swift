@@ -5,8 +5,17 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   /// 현재 페이지의 추천 장소를 표시한다.
   @IBOutlet private weak var tableView: UITableView!
 
-  /// 현재 검색에서 받은 전체 추천 결과다.
-  var places: [Place] = []
+  /// 현재 검색에서 받은 전체 추천 결과이며 바뀔 때마다 현재 추천 묶음에 반영한다.
+  var places: [Place] = [] {
+    didSet {
+      self.page = RecommendationResultsPage(
+        places: self.places,
+        deadline: .distantFuture,
+        departureAt: Date(),
+        isExpanded: self.page.isExpanded && !self.places.isEmpty
+      )
+    }
+  }
   /// 숨긴 장소와 남은 후보를 지도에 반영한다.
   var onDismissPlace: ((Place, [Place]) throws -> Void)?
   /// 선택한 결과를 추천 상세로 전달한다.
@@ -23,13 +32,13 @@ final class RecommendationResultsPreviewViewController: UIViewController {
 
   /// 현재 페이지에서 볼 수 있는 추천 장소들이다.
   private var visiblePlaces: [Place] {
-    self.page.places(in: self.places)
+    self.page.visiblePlaces
   }
 
   /// 다음 묶음이 없으면 버튼과 하단 여백을 함께 제거한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    if !self.page.canAdvance(count: self.places.count) {
+    if !self.page.canExpand {
       self.tableView.tableFooterView = nil
     }
   }
@@ -83,8 +92,8 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   ///
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func moreButtonDidTap(_ sender: UIButton) {
-    guard self.page.canAdvance(count: self.places.count) else { return }
-    self.page.advance(count: self.places.count)
+    guard self.page.canExpand else { return }
+    self.page.expand()
     self.tableView.reloadData()
     self.tableView.setContentOffset(.zero, animated: false)
   }
@@ -99,8 +108,7 @@ final class RecommendationResultsPreviewViewController: UIViewController {
     /// 다음 후보가 채워지지 않을 때만 행 하나를 제거하는 전환을 적용한다.
     let before = self.visiblePlaces
     self.places.removeAll { $0.id == place.id }
-    if self.visiblePlaces.isEmpty { self.page = RecommendationResultsPage() }
-    if !self.page.canAdvance(count: self.places.count) { self.tableView.tableFooterView = nil }
+    if !self.page.canExpand { self.tableView.tableFooterView = nil }
     if let row = before.firstIndex(where: { $0.id == place.id }),
       self.visiblePlaces.count == before.count - 1 {
       self.tableView.deleteRows(at: [IndexPath(row: row, section: 0)], with: .fade)

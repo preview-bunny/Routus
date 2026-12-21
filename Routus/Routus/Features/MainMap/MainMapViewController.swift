@@ -965,6 +965,7 @@ final class MainMapViewController: UIViewController {
       MainActor.assumeIsolated {
         self?.mapDisplay.setActive(true)
         self?.viewModel.setMapActive(true)
+        self?.viewModel.removeExpiredRecommendations()
         self?.refreshActivity()
         self?.coordinator?.openPendingActivity()
       }

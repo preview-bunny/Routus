@@ -122,8 +122,10 @@ final class MainMapViewModel {
   private var hiddenDetailPlaceIDs: Set<String> = []
   /// 취소된 검색과 단순 복귀에는 마지막으로 성공한 세션을 유지한다.
   var detailSession: RecommendationDetailSession? { self.lastSuccess?.session }
-  /// 현재 표시할 추천 결과 묶음이다.
-  private var recommendationPage = RecommendationResultsPage()
+  /// 마지막 추천 요청을 제출한 시각이며 응답의 활동 가능 여부를 이 시각으로 판정한다.
+  private var recommendationSubmittedAt: Date?
+  /// 현재 표시할 추천 결과 묶음이다. 결과 시트가 바꾼 상태는 `updateRecommendationPage`로 받는다.
+  private(set) var recommendationPage = RecommendationResultsPage()
 
   /// 검색과 경로 서비스를 받아 ViewModel을 만든다.
   ///
@@ -159,10 +161,10 @@ final class MainMapViewModel {
 
   /// 목록과 마커에 표시할 결과다. 활동 추천이 있으면 현재 묶음만 돌려준다.
   var places: [Place] {
-    /// 조회에서 받은 전체 장소다.
-    let places = self.allPlaces
     guard !self.hasExpiredRecommendation else { return [] }
-    return self.showsRecommendationPages ? self.recommendationPage.places(in: places) : places
+    return self.showsRecommendationPages
+      ? self.recommendationPage.visiblePlaces
+      : self.allPlaces
   }
 
   /// 서버가 이유 없이 선정한 활동도 일반 추천과 같은 상세 정보를 사용한다.
@@ -237,8 +239,7 @@ final class MainMapViewModel {
 
   /// 같은 추천 결과에 다음 묶음이 있는지 나타낸다.
   var canShowMoreRecommendations: Bool {
-    self.showsRecommendationPages
-      && self.recommendationPage.canAdvance(count: self.allPlaces.count)
+    self.showsRecommendationPages && self.recommendationPage.canExpand
   }
 
   /// 현재 검색 응답에서 받은 전체 후보이며 길찾기 중에도 유지한다.
@@ -499,6 +500,7 @@ final class MainMapViewModel {
       self.cancelPlaceSearch()
       self.searchReturn = nil
       self.searchState = .empty(mode: .conditions)
+      self.recommendationPage = RecommendationResultsPage()
       self.lastSuccess = nil
       self.selectedPlaceID = nil
       self.isSheetOpen = false
@@ -615,6 +617,10 @@ final class MainMapViewModel {
       self.lastRequest = lastSuccess.request
       self.recommendationCriteria = lastSuccess.criteria
       self.searchState = .results(mode: lastSuccess.request.mode, response: lastSuccess.response)
+      self.recommendationPage = self.makeRecommendationPage(
+        request: lastSuccess.request,
+        places: lastSuccess.response.places
+      )
       self.isSheetOpen = true
     } else {
       self.lastRequest = nil
@@ -663,6 +669,7 @@ final class MainMapViewModel {
     if self.waitStage == nil || self.searchTask != nil {
       self.beginRecommendationWait(for: input)
     }
+    self.recommendationSubmittedAt = date
     self.submitSearch(request)
   }
 
@@ -728,7 +735,7 @@ final class MainMapViewModel {
   /// 네트워크 재요청 없이 현재 검색의 다음 추천 묶음을 표시한다.
   func showMoreRecommendations() {
     guard self.canShowMoreRecommendations else { return }
-    self.recommendationPage.advance(count: self.allPlaces.count)
+    self.recommendationPage.expand()
     self.selectedPlaceID = nil
     self.resultsScrollOffset = 0
     self.notify()
@@ -1062,9 +1069,14 @@ final class MainMapViewModel {
         ? .walkingEvaluationIncomplete
         : .empty(mode: request.mode)
       self.lastSuccess = nil
+      self.recommendationPage = RecommendationResultsPage()
       self.isSheetOpen = false
     } else {
       self.searchState = .results(mode: request.mode, response: response)
+      self.recommendationPage = self.makeRecommendationPage(
+        request: request,
+        places: response.places
+      )
       self.lastSuccess = (
         request, response, self.recommendationCriteria,
         self.makeDetailSession(request: request, response: response)
@@ -1072,6 +1084,66 @@ final class MainMapViewModel {
       self.isSheetOpen = true
     }
     self.notify()
+  }
+
+  /// 서버 순서의 후보에서 지금 출발해도 가능한 장소만 골라 추천 묶음을 만든다.
+  ///
+  /// - Parameters:
+  ///   - request: 결과를 생성한 검색 조건이다.
+  ///   - places: 아직 펼치지 않은 후보를 포함한 서버 순서의 장소다.
+  /// - Returns: 마지막 제출 시각을 출발 시각으로 판정한 묶음이다. 마감을 알 수 없는 이전 형식의
+  ///   요청은 시간 제한 없이 판정한다.
+  private func makeRecommendationPage(
+    request: PlaceSearchRequest,
+    places: [Place]
+  ) -> RecommendationResultsPage {
+    /// 제출 시점에 고정한 마감이며 이전 형식의 요청에는 없다.
+    let deadline: Date
+    if case let .conditions(_, _, _, preferences) = request, let limit = preferences?.deadline {
+      deadline = limit
+    } else {
+      deadline = self.recommendationDeadline ?? .distantFuture
+    }
+    return RecommendationResultsPage(
+      places: places,
+      deadline: deadline,
+      departureAt: self.recommendationSubmittedAt ?? Date()
+    )
+  }
+
+  /// 결과 시트가 숨김, 만료, 펼침을 반영한 묶음을 받아 지도와 상세 세션에 적용한다.
+  ///
+  /// 보이는 장소가 바뀌었을 때만 지도와 목록을 다시 그린다.
+  ///
+  /// - Parameter page: 결과 시트가 마지막으로 표시한 추천 묶음이다.
+  func updateRecommendationPage(_ page: RecommendationResultsPage) {
+    guard page != self.recommendationPage else { return }
+    /// 마커와 목록에 표시할 장소가 달라졌는지 나타낸다.
+    let changed = page.visiblePlaces != self.recommendationPage.visiblePlaces
+    self.recommendationPage = page
+    self.updateDetailPreferences(hiddenPlaceIDs: page.hiddenPlaceIDs)
+    if changed { self.notify() }
+  }
+
+  /// 상세 복귀나 앱 재활성화 때 현재 시각으로 만료된 추천 장소를 목록과 마커에서 뺀다.
+  ///
+  /// - Parameter now: 다시 확인할 출발 시각이다.
+  func removeExpiredRecommendations(at now: Date = Date()) {
+    if self.expireRecommendations(at: now) { self.notify() }
+  }
+
+  /// 같은 마감으로 입장과 종료 가능 여부를 다시 확인하고 알림은 호출한 쪽에 맡긴다.
+  ///
+  /// - Parameter now: 다시 확인할 출발 시각이다.
+  /// - Returns: 목록에서 제외된 장소가 있으면 참이다.
+  private func expireRecommendations(at now: Date) -> Bool {
+    guard let deadline = self.recommendationDeadline else { return false }
+    /// 만료 판정을 적용해 볼 추천 묶음의 사본이다.
+    var page = self.recommendationPage
+    page.removeExpiredPlaces(departureAt: now, deadline: deadline)
+    guard page != self.recommendationPage else { return false }
+    self.recommendationPage = page
+    return true
   }
 
   /// 마감이 정해진 추천 검색에만 전체 응답을 사용해 상세 세션을 만든다.
@@ -1154,6 +1226,10 @@ final class MainMapViewModel {
     let previous: [Place]?
     if let success = self.lastSuccess, success.request.center == request.center {
       previous = success.response.places
+      self.recommendationPage = self.makeRecommendationPage(
+        request: success.request,
+        places: success.response.places
+      )
     } else {
       previous = nil
     }
@@ -1260,6 +1336,7 @@ final class MainMapViewModel {
       self.resultsScrollOffset = snapshot.resultsScrollOffset
       self.recommendationPage = snapshot.recommendationPage
       self.setRecommendationDeadline(snapshot.recommendationDeadline)
+      _ = self.expireRecommendations(at: Date())
     }
 
     self.camera = snapshot.camera
