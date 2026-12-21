@@ -141,7 +141,7 @@
 <color key="textColor" systemColor="labelColor"/>
 <nil key="highlightedColor"/>
 </label>
-<button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WaitCancelButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+<button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="trailing" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WaitCancelButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
 <state key="normal" title="뒤로">
@@ -149,6 +149,7 @@
 </state>
 <accessibility key="accessibilityConfiguration" label="추천 취소"/>
 <constraints>
+<constraint firstAttribute="width" relation="greaterThanOrEqual" constant="44" priority="999" id="WaitCancelWidth"/>
 <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="WaitCancelHeight"/>
 </constraints>
 <connections>
