@@ -561,3 +561,11 @@ extension PlaceDetailViewController: MapDisplayingDelegate {
   ///   - camera: 이동 후의 지도 위치다.
   func mapDisplay(_ map: MapDisplaying, didStopMovingCameraTo camera: MapCamera) {}
 }
+
+/// 상세 화면에서 즐겨찾기 안내를 상단 버튼 아래에 배치한다.
+extension PlaceDetailViewController: ResultBannerPositioning {
+  /// 사진 위에 고정된 즐겨찾기 버튼을 안내 위치의 기준으로 사용한다.
+  var resultBannerReferenceView: UIView? {
+    self.favoriteButton
+  }
+}

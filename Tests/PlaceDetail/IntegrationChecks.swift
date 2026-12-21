@@ -297,6 +297,10 @@ extension IntegrationChecks {
         model.store.activeExecution()?.reminder.status == (save ? "off" : nil),
         save ? "알림 끄기로 저장" : "결정 취소 시 미저장"
       )
+      self.record(
+        self.bannerMessages() == (save ? ["활동을 시작했어요"] : []),
+        "활동 결정 저장 성공 시에만 한 번 안내"
+      )
     }
     self.close(screen)
     try await self.wait { screen.viewIfLoaded?.window == nil }
@@ -422,6 +426,7 @@ extension IntegrationChecks {
       return
     }
     try await self.checkReview(review)
+    self.record(self.bannerMessages() == ["내 활동 기록에 저장했어요"], "활동 완료 후 저장 안내")
     /// 실제 활동 기록과 카드 해제를 함께 확인한다.
     let completion = coordinator.activities?.model.store.records().first?.completion
     self.record(
@@ -1302,5 +1307,14 @@ extension IntegrationChecks {
       "안내 전환 시 지도와 경로 유지 및 홈 카메라 이동 방지"
     )
     self.navigation.popViewController(animated: false)
+  }
+
+  /// 현재 창에서 공통 결과 안내의 문구만 읽는다.
+  ///
+  /// - Returns: 창에 남아 있는 결과 안내 목록이다.
+  private func bannerMessages() -> [String] {
+    self.navigation.view.window?.subviews
+      .filter { $0.accessibilityIdentifier == "result.banner" }
+      .flatMap { $0.subviews.compactMap { ($0 as? UILabel)?.text } } ?? []
   }
 }

@@ -1075,3 +1075,16 @@ extension MainMapViewController: MapDisplayingDelegate {
     }
   }
 }
+
+/// 지도 상단에 표시된 요소 아래에 결과 안내를 배치한다.
+extension MainMapViewController: ResultBannerPositioning {
+  /// 검색창과 진행 중인 활동 카드, 상태 안내 중 가장 아래에 보이는 뷰다.
+  var resultBannerReferenceView: UIView? {
+    guard self.viewIfLoaded?.window != nil else { return nil }
+    self.view.layoutIfNeeded()
+    return [self.searchBarView, self.activityCard, self.statusBannerView]
+      .compactMap { $0 }
+      .filter { !$0.isHidden }
+      .max { $0.frame.maxY < $1.frame.maxY }
+  }
+}

@@ -342,6 +342,12 @@ extension IntegrationChecks {
       let button = screen.value(forKey: "favoriteButton") as? UIButton
     else { throw CocoaError(.fileReadUnknown) }
     button.sendActions(for: .touchUpInside)
+    /// 저장 시에만 입자가 생기고 동작 줄이기 설정을 따르면 생략한다.
+    let burst = button.layer.sublayers?.first { $0.name == "routus.favorite" }
+    self.record(
+      UIAccessibility.isReduceMotionEnabled ? burst == nil : burst?.sublayers?.count == 6,
+      "저장 시 하트 입자 여섯 개와 동작 줄이기 설정 반영"
+    )
     /// 원본의 짧은 추천 이유를 생성된 설명으로 덮어쓰지 않아야 한다.
     let saved = try store.loadFavorites()
     self.record(
@@ -354,6 +360,7 @@ extension IntegrationChecks {
       "추가 안내와 하트 접근성 이름"
     )
     button.sendActions(for: .touchUpInside)
+    self.record(burst?.superlayer == nil, "연속 해제 시 이전 하트 입자 제거")
     /// 연속 입력 직후 창에 남은 안내 문구다.
     let messages = self.labels(in: window)
     /// 취소 결과를 다시 읽는다.
@@ -361,7 +368,7 @@ extension IntegrationChecks {
     self.record(
       remaining.isEmpty && button.accessibilityLabel == "즐겨찾기에 저장"
         && !messages.contains("즐겨찾기에 추가했어요")
-        && messages.filter { $0 == "즐겨찾기를 취소했어요" }.count == 1,
+        && messages.filter { $0 == "즐겨찾기에서 삭제했어요" }.count == 1,
       "연속 취소 시 저장 해제와 최신 안내 한 개 유지"
     )
   }

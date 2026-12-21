@@ -27,7 +27,7 @@ final class PlaceResultCell: UITableViewCell {
   /// 스와이프 방향과 동작 이름을 알려 주는 안내다.
   @IBOutlet private weak var swipeHint: UIButton!
   /// 결과 행의 장소를 즐겨찾기에 추가하거나 취소한다.
-  @IBOutlet private weak var favoriteButton: UIButton!
+  @IBOutlet private(set) weak var favoriteButton: UIButton!
 
   /// 안내 중 사용자가 조작할 수 있게 복귀 애니메이션만 지연한다.
   private var hintTask: Task<Void, Never>?
@@ -45,6 +45,7 @@ final class PlaceResultCell: UITableViewCell {
     self.resetSwipeHint()
     self.onFavorite = nil
     self.onHidePlace = nil
+    FavoriteToast.stopFeedback(on: self.favoriteButton)
     self.photoTask?.cancel()
     self.iconImageView.image = nil
     self.accessibilityCustomActions = nil

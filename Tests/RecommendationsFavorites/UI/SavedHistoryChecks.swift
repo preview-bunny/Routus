@@ -273,6 +273,16 @@ extension IntegrationChecks {
     )
     for record in store.records() {
       history.deleteRecord(executionID: record.completion.executionID)
+      /// 연속 삭제해도 한 창에는 최신 안내만 남아야 한다.
+      let banners = history.view.window?.subviews.filter {
+        $0.accessibilityIdentifier == "result.banner"
+      }
+      self.record(
+        banners?.count == 1 && banners?.first?.subviews.contains {
+          ($0 as? UILabel)?.text == "활동 기록을 삭제했어요"
+        } == true,
+        "기록 삭제 후 공통 안내 한 개 표시"
+      )
       table.layoutIfNeeded()
       /// 화면을 벗어나지 않고 집계와 행 수를 대조한다.
       let remaining = store.records().count

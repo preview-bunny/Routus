@@ -12,7 +12,7 @@ final class RecommendationPreviewCell: UITableViewCell {
   @IBOutlet private weak var estimateLabel: UILabel!
 
   /// 장소의 저장 상태를 표시하는 하트 버튼이다.
-  @IBOutlet private weak var favoriteButton: UIButton!
+  @IBOutlet private(set) weak var favoriteButton: UIButton!
   /// 하트를 누르면 현재 장소의 저장 상태 변경을 요청한다.
   var onToggleFavorite: (() -> Void)?
 
@@ -103,6 +103,7 @@ final class RecommendationPreviewCell: UITableViewCell {
   /// 기존 사진 요청을 취소하고 기본 이미지를 표시한다.
   override func prepareForReuse() {
     super.prepareForReuse()
+    FavoriteToast.stopFeedback(on: self.favoriteButton)
     self.resetSwipeHint()
     self.onHide = nil
     self.photoTask?.cancel()
