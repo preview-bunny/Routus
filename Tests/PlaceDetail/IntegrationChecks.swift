@@ -3,15 +3,6 @@ import UserNotifications
 
 /// 일반·추천 상세에서 같은 장소를 선택해 공유와 길찾기, 복귀를 대조한다.
 extension IntegrationChecks {
-  /// 현재 창에서 공통 결과 안내의 문구만 읽는다.
-  ///
-  /// - Returns: 창에 남아 있는 결과 안내 목록이다.
-  private func bannerMessages() -> [String] {
-    self.navigation.view.window?.subviews
-      .filter { $0.accessibilityIdentifier == "result.banner" }
-      .flatMap { $0.subviews.compactMap { ($0 as? UILabel)?.text } } ?? []
-  }
-
   /// 실제 저장소를 임시 기기에 만들고 두 상세 화면을 차례대로 검사한다.
   ///
   /// - Throws: 저장소나 화면 전환이 실패하면 검사를 중단한다.
@@ -1258,5 +1249,14 @@ extension IntegrationChecks {
       "안내 전환 시 지도와 경로 유지 및 홈 카메라 이동 방지"
     )
     self.navigation.popViewController(animated: false)
+  }
+
+  /// 현재 창에서 공통 결과 안내의 문구만 읽는다.
+  ///
+  /// - Returns: 창에 남아 있는 결과 안내 목록이다.
+  private func bannerMessages() -> [String] {
+    self.navigation.view.window?.subviews
+      .filter { $0.accessibilityIdentifier == "result.banner" }
+      .flatMap { $0.subviews.compactMap { ($0 as? UILabel)?.text } } ?? []
   }
 }

@@ -57,9 +57,9 @@ final class PlaceResultCell: UITableViewCell {
   /// 재사용 전에 이전 장소의 하트 동작과 사진 조회를 해제한다.
   override func prepareForReuse() {
     super.prepareForReuse()
-    FavoriteToast.stopFeedback(on: self.favoriteButton)
     self.onFavorite = nil
     self.onHidePlace = nil
+    FavoriteToast.stopFeedback(on: self.favoriteButton)
     self.photoTask?.cancel()
     self.iconImageView.image = nil
     self.accessibilityCustomActions = nil
