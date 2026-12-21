@@ -35,17 +35,11 @@ final class RecommendationDetailViewController: UIViewController {
   @IBOutlet private weak var hoursRow: UIStackView!
   /// 영업 확인과 추정 기준을 표시한다.
   @IBOutlet private weak var noticeLabel: UILabel!
-  /// 유효한 절약 대안을 연다.
-  @IBOutlet private weak var alternativeButton: UIButton!
   /// 종료 알림 선택 단계로 진행한다.
   @IBOutlet private weak var decisionButton: UIButton!
 
-  /// 대안을 직접 연 경우 선택한 장소를 지도 흐름에 전달한다.
-  var onOpenAlternative: ((Place) -> Void)?
   /// 시간 검증을 마친 장소와 결정 시각으로 설정 화면을 준비한다.
   var decisionCoordinator: ActivityDecisionCoordinator?
-  /// 화면에 표시한 대안과 탭 시점의 대안이 일치하는지 확인한다.
-  private var displayedAlternativeID: String?
 
   /// 장소의 대표 사진을 표시한다.
   @IBOutlet private weak var photoView: PlaceDetailPhotoView!
@@ -75,6 +69,12 @@ final class RecommendationDetailViewController: UIViewController {
   @IBOutlet private weak var reasonCard: UIView!
   /// 추천 코멘트 카드의 제목을 표시한다.
   @IBOutlet private weak var reasonTitleLabel: UILabel!
+  /// 두 줄의 자리 표시를 본문 글자 크기에 맞춘다.
+  @IBOutlet private weak var reasonLineHeight: NSLayoutConstraint!
+  /// 상세 응답을 기다리는 동안 추천 이유 본문을 대신한다.
+  @IBOutlet private weak var reasonPlaceholder: UIStackView!
+  /// 설명이 교체될 때 아래 정보가 밀리지 않도록 두 줄의 공간을 확보한다.
+  @IBOutlet private weak var reasonMinimumHeight: NSLayoutConstraint!
   /// 추천 활동을 제안한 이유를 표시한다.
   @IBOutlet private weak var reasonLabel: UILabel!
   /// 설명을 기다리는 동안에만 자리 표시선을 보여 준다.
@@ -130,6 +130,10 @@ final class RecommendationDetailViewController: UIViewController {
   private lazy var mapDisplay = self.makeMapDisplay()
   /// 엔진에서 응답이 없을 때도 재시도할 수 있도록 표시 중에만 기다린다.
   private var mapTimeout: Task<Void, Never>?
+  /// 미니 지도가 화면 안에 들어오는지 확인할 상세 스크롤 영역이다.
+  @IBOutlet private weak var detailScrollView: UIScrollView!
+  /// 첫 표시 이후에는 같은 지도 엔진을 재사용한다.
+  private var hasAttachedMiniMap = false
   /// 지도를 다시 보여 줄 때 준비 대기를 재개할지 나타낸다.
   private var isWaitingForMap = false
   /// 재시도할 때 경로를 다시 요청하지 않고 마지막으로 표시한 좌표를 복원한다.
@@ -152,17 +156,20 @@ final class RecommendationDetailViewController: UIViewController {
     self.reasonCard.isHidden = viewModel.place.recommendation == nil
     self.loadingView.isAccessibilityElement = true
     self.loadingView.accessibilityLabel = "추천 상세 설명을 불러오는 중이에요."
-    self.loadingView.arrangedSubviews.forEach { $0.layer.cornerRadius = 6 }
+    self.reasonPlaceholder.accessibilityElementsHidden = true
+    (self.loadingView.arrangedSubviews + self.reasonPlaceholder.arrangedSubviews).forEach {
+      $0.layer.cornerRadius = 7
+      $0.layer.cornerCurve = .continuous
+    }
     self.reasonTitleLabel.accessibilityTraits.insert(.header)
     viewModel.explanation?.onChange = { [weak self] state in
       self?.renderExplanation(state)
     }
-    self.renderExplanation(viewModel.explanation?.state ?? .basic)
+    self.renderExplanation(viewModel.explanation?.state ?? .basic, preparing: true)
     self.priceRow.isHidden = viewModel.place.recommendation != nil
     self.costLabel.text = viewModel.cost
     self.balanceLabel.text = viewModel.balance
     self.costRow.isHidden = viewModel.place.recommendation == nil
-    self.configureAlternativeButton()
     self.decisionButton.isHidden = self.decisionCoordinator == nil || viewModel.context == nil
       || viewModel.place.recommendation == nil
     if !self.decisionButton.isHidden {
@@ -176,10 +183,6 @@ final class RecommendationDetailViewController: UIViewController {
     self.walkingButton.isEnabled =
       self.walkingCoordinator != nil || self.onPreviewWalkingRoute != nil
     self.favoriteButton.showFavorite(isSaved: (try? viewModel.isSaved()) ?? false)
-    self.attachMiniMap(for: viewModel.place)
-    if let origin = self.previewRouteOrigin {
-      self.loadPreviewRoute(from: origin, to: viewModel.place.coordinate)
-    }
     self.photoView.configure(
       name: viewModel.place.name,
       category: viewModel.place.category,
@@ -187,36 +190,74 @@ final class RecommendationDetailViewController: UIViewController {
     )
   }
 
-  /// 짧은 이유를 유지하다가 상세 응답이 도착하면 교체한다.
+  /// 상단 이유와 하단 설명을 함께 표시하고 실패하면 목록의 짧은 이유를 복원한다.
   ///
-  /// - Parameter state: 현재 추천에 연결된 설명 상태다.
-  private func renderExplanation(_ state: RecommendationDetailState) {
+  /// - Parameters:
+  ///   - state: 현재 추천에 연결된 설명 상태다.
+  ///   - preparing: 화면 전환 중 아직 설명 요청을 시작하기 전인지 나타낸다.
+  private func renderExplanation(_ state: RecommendationDetailState, preparing: Bool = false) {
     guard let model = self.viewModel else { return }
-    self.loadingView.isHidden = state != .loading
-    self.failureView.isHidden = state != .retryable
-    /// 동의 철회 또는 재시도 시 이전에 표시한 내용을 남기지 않는다.
-    let text: RecommendationDetailViewModel.ExplanationText?
-    if case .loaded(let detail) = state {
-      self.reasonTitleLabel.text = "지금 추천하는 이유"
-      self.reasonLabel.text = detail.reason
-      text = model.explanationText(for: detail)
+    /// 실제 대기 화면을 본 경우에만 전환하고 캐시 응답은 즉시 표시한다.
+    let wasLoading = !self.loadingView.isHidden
+    /// 동의 철회나 만료 시 생성된 설명을 즉시 제거한다.
+    let detail: RecommendationDetail?
+    if case .loaded(let value) = state {
+      detail = value
     } else {
-      self.reasonTitleLabel.text = model.reason.isEmpty ? "추천 활동" : "이렇게 추천했어요!"
-      self.reasonLabel.text = model.reason
-      text = nil
+      detail = nil
     }
+    /// 화면 전환 중에도 짧은 문구가 잠깐 노출되지 않도록 두 영역을 함께 준비한다.
+    let pending = state == .loading
+      || (preparing && state == .basic && model.explanation != nil)
+    /// 화면 전환이나 동작 줄이기 설정에서는 애니메이션을 생략한다.
+    let animate = wasLoading && detail != nil && self.view.window != nil
+      && !UIAccessibility.isReduceMotionEnabled
+    self.reasonCard.layer.removeAnimation(forKey: "reasonChange")
+    if animate {
+      /// 활동명과 제목의 위치를 유지하며 본문을 부드럽게 교체한다.
+      let fade = CATransition()
+      fade.type = .fade
+      fade.duration = 0.25
+      self.reasonCard.layer.add(fade, forKey: "reasonChange")
+    }
+    self.reasonTitleLabel.text = pending || detail != nil || !model.reason.isEmpty
+      ? "지금 추천하는 이유" : "추천 활동"
+    self.reasonLabel.text = pending ? nil : (detail?.reason ?? model.reason)
     self.reasonLabel.isHidden = self.reasonLabel.text?.isEmpty != false
-    self.populateSections(text)
+    self.reasonPlaceholder.isHidden = !pending
+    self.loadingView.isHidden = !pending
+    self.failureView.isHidden = state != .retryable
+    self.populateSections(detail.map { model.explanationText(for: $0) })
+    self.sectionsStack.alpha = animate ? 0 : 1
+    if animate {
+      UIView.animate(
+        withDuration: 0.25,
+        delay: 0,
+        options: [.allowUserInteraction, .beginFromCurrentState]
+      ) {
+        self.sectionsStack.alpha = 1
+        self.view.layoutIfNeeded()
+      }
+    }
     if state == .expired {
       self.stopDecision()
       self.renderPlan(at: Date())
     }
   }
 
-  /// 화면 회전과 분할 화면에 맞춰 키워드의 줄을 다시 나눈다.
+  /// 화면 너비가 변경되면 설명 키워드의 줄바꿈을 갱신한다.
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     self.layoutTags()
+  }
+
+  /// 사용자의 글자 크기에 맞춰 상세 이유가 들어올 공간을 확보한다.
+  override func viewWillLayoutSubviews() {
+    super.viewWillLayoutSubviews()
+    /// 하단 내용이 밀리지 않도록 줄 사이 간격을 제외한 높이를 두 막대에 나눈다.
+    let height = ceil(self.reasonLabel.font.lineHeight * 2)
+    self.reasonMinimumHeight.constant = self.viewModel?.explanation == nil ? 0 : height
+    self.reasonLineHeight.constant = (height - self.reasonPlaceholder.spacing) / 2
   }
 
   /// 기존 추천 목록을 유지하고 실패한 설명만 다시 요청한다.
@@ -248,32 +289,9 @@ final class RecommendationDetailViewController: UIViewController {
       .isAccessibilityCategory ? .vertical : .horizontal
   }
 
-  /// 절약 금액과 대안 장소를 한 버튼에 표시하고 이동 방향을 안내한다.
-  private func configureAlternativeButton() {
-    self.alternativeButton.configuration?.titleLineBreakMode = .byWordWrapping
-    self.alternativeButton.configuration?.subtitleLineBreakMode = .byWordWrapping
-    self.alternativeButton.configuration?.background.backgroundColor =
-      UIColor.routusTint.withAlphaComponent(0.10)
-    self.alternativeButton.accessibilityHint = "더 저렴한 활동의 상세 화면을 열어요."
-
-    /// 오른쪽 화살표는 별도의 터치 영역이나 음성 탐색 항목을 만들지 않는다.
-    let arrow = UIImageView(image: UIImage(systemName: "chevron.forward"))
-    arrow.tintColor = .routusTint
-    arrow.isAccessibilityElement = false
-    arrow.translatesAutoresizingMaskIntoConstraints = false
-    self.alternativeButton.addSubview(arrow)
-    NSLayoutConstraint.activate([
-      arrow.trailingAnchor.constraint(
-        equalTo: self.alternativeButton.trailingAnchor,
-        constant: -14
-      ),
-      arrow.centerYAnchor.constraint(equalTo: self.alternativeButton.centerYAnchor)
-    ])
-  }
-
-  /// 화면 진입과 복귀 시 현재 출발 가능한 일정과 대안을 다시 확인한다.
+  /// 화면 진입과 복귀 시 현재 출발 가능한 일정을 다시 확인한다.
   ///
-  /// - Parameter date: 일정과 대안을 비교할 공통 기준 시각이다.
+  /// - Parameter date: 일정을 계산할 공통 기준 시각이다.
   private func refreshPlan(at date: Date) {
     self.viewModel?.explanation?.refresh()
     self.renderPlan(at: date)
@@ -281,7 +299,7 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 서버에서 만료된 활동은 기기의 예상 시간이 남아 있어도 결정할 수 없다.
   ///
-  /// - Parameter date: 일정과 절약 대안을 확인할 시각이다.
+  /// - Parameter date: 일정을 확인할 시각이다.
   private func renderPlan(at date: Date) {
     guard let model = self.viewModel else { return }
     /// 현재 출발해도 가능한 일정이며 검증에 실패하면 nil이다.
@@ -317,34 +335,6 @@ final class RecommendationDetailViewController: UIViewController {
     }
     self.noticeLabel.text = notes.joined(separator: "\n")
     self.noticeLabel.superview?.isHidden = notes.isEmpty
-    /// 전체 후보에서 더 저렴한 장소가 있을 때만 이동 버튼을 표시한다.
-    let other = model.alternative(at: date)
-    self.displayedAlternativeID = other?.place.id
-    self.alternativeButton.isHidden = other == nil || self.onOpenAlternative == nil
-    if let other {
-      /// 현재 활동과 같은 1인 예상 비용 표기 규칙을 사용한다.
-      let cost = RecommendationDetailViewModel.cost(for: other.place)
-      /// 대안 선택 시의 예상 차액과 해당 장소의 비용을 구분한다.
-      let title = "\(other.savings.formatted())원 절약할 수 있어요"
-      /// 긴 장소명도 줄바꿈으로 모두 보여 준다.
-      let subtitle = "\(other.place.name) · \(cost)"
-      self.alternativeButton.configuration?.title = title
-      self.alternativeButton.configuration?.subtitle = subtitle
-      self.alternativeButton.accessibilityLabel = "\(title). \(other.place.name), 1인 예상 비용 \(cost)"
-    }
-  }
-
-  /// 대안이 변경된 경우 사용자가 새 대안을 확인한 후 다시 선택하도록 한다.
-  @IBAction private func openAlternative() {
-    /// 탭 시점에 대안의 이용 가능 여부를 확인한다.
-    let now = Date()
-    guard let other = self.viewModel?.alternative(at: now),
-      self.displayedAlternativeID == other.place.id else {
-      self.refreshPlan(at: now)
-      self.showRoutusMessage("이용 가능한 대안이 변경됐어요.")
-      return
-    }
-    self.onOpenAlternative?(other.place)
   }
 
   /// 실제 앱에서만 사용하며 독립 미리보기에서는 기존 예시 일정을 사용한다.
@@ -516,11 +506,19 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter animated: 화면 표시 전환에 애니메이션을 사용할지 여부다.
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
-    self.prepareWalkingMap()
-    if self.viewModel != nil {
-      self.mapDisplay.setActive(true)
-      self.waitForMiniMap()
+    guard let place = self.viewModel?.place else { return }
+    if self.hasAttachedMiniMap {
+      self.prepareWalkingMap()
+    } else {
+      // 전환과 레이아웃을 마친 화면에 미니 지도를 먼저 연결한다.
+      self.hasAttachedMiniMap = true
+      self.attachMiniMap(for: place)
+      if let origin = self.previewRouteOrigin {
+        self.loadPreviewRoute(from: origin, to: place.coordinate)
+      }
     }
+    self.mapDisplay.setActive(true)
+    self.waitForMiniMap()
   }
 
   /// 상세에서 돌아갈 때 출발지 확인을 취소하고 내비게이션 바를 복원한다.
@@ -542,7 +540,7 @@ final class RecommendationDetailViewController: UIViewController {
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
     self.mapTimeout?.cancel()
-    if self.viewModel != nil { self.mapDisplay.setActive(false) }
+    if self.hasAttachedMiniMap { self.mapDisplay.setActive(false) }
     if self.isMovingFromParent || self.isBeingDismissed {
       self.photoView.cancelLoading()
       self.routeTask?.cancel()
@@ -652,7 +650,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.showLocation(place)
   }
 
-  /// 정적 지도 요청과 동일하게 15초 동안 준비 응답이 없으면 재시도를 제공한다.
+  /// 15초 동안 지도 준비 응답이 없으면 재시도를 제공한다.
   private func waitForMiniMap() {
     self.mapTimeout?.cancel()
     guard self.isWaitingForMap else { return }
@@ -779,7 +777,7 @@ final class RecommendationDetailViewController: UIViewController {
 
 /// 추천 상세의 미니 지도는 표시 상태만 반영하고 지도 조작은 받지 않는다.
 extension RecommendationDetailViewController: MapDisplayingDelegate {
-  /// 현재 엔진이 준비되면 실패 안내를 제거한다.
+  /// 미니 지도가 준비되면 오류 안내를 제거하고 길찾기 지도를 준비한다.
   ///
   /// - Parameter map: 준비를 마친 지도다.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
@@ -789,6 +787,10 @@ extension RecommendationDetailViewController: MapDisplayingDelegate {
     self.mapRetryButton.isHidden = true
     self.mapContainerView.isHidden = false
     self.routeCaption.isHidden = self.previewPoints == nil
+    if self.view.window != nil {
+      self.refreshVisibleMiniMap()
+      self.prepareWalkingMap()
+    }
   }
 
   /// 실패한 지도만 가리고 다시 불러오기 버튼을 제공한다.
@@ -876,19 +878,24 @@ private extension RecommendationDetailViewController {
     for (index, step) in text.steps.enumerated() {
       self.addStep(step, last: index == text.steps.count - 1)
     }
-    for (index, comparison) in text.comparisons.enumerated() {
-      if index > 0 {
-        /// 두 비교 장소의 장단점을 구별하는 선이다.
-        let line = UIView()
-        line.backgroundColor = .separator
-        line.heightAnchor.constraint(equalToConstant: 0.5).isActive = true
-        self.comparisonStack.addArrangedSubview(line)
-      }
-      self.comparisonStack.addArrangedSubview(
-        self.bodyLabel(comparison.name + " 대비", bold: true)
-      )
-      self.addPoint(comparison.item.advantage, positive: true)
-      self.addPoint(comparison.item.tradeoff, positive: false)
+    for comparison in text.comparisons {
+      /// 후보의 장단점을 같은 카드에 묶고 응답 순서를 유지한다.
+      let card = UIStackView()
+      card.axis = .vertical
+      card.spacing = 10
+      card.isLayoutMarginsRelativeArrangement = true
+      card.directionalLayoutMargins = .init(top: 14, leading: 16, bottom: 14, trailing: 16)
+      card.backgroundColor = UIColor(named: "RoutusCanvas")
+      card.layer.cornerRadius = 16
+      card.layer.cornerCurve = .continuous
+      card.shouldGroupAccessibilityChildren = true
+      /// 비교 대상이 바뀌는 지점을 음성 탐색에서도 구별한다.
+      let heading = self.bodyLabel(comparison.name + " 대비", bold: true)
+      heading.accessibilityTraits.insert(.header)
+      card.addArrangedSubview(heading)
+      card.addArrangedSubview(self.comparisonRow(comparison.item.advantage, positive: true))
+      card.addArrangedSubview(self.comparisonRow(comparison.item.tradeoff, positive: false))
+      self.comparisonStack.addArrangedSubview(card)
     }
   }
 
@@ -972,7 +979,8 @@ private extension RecommendationDetailViewController {
   /// - Parameters:
   ///   - text: 비교 항목 한 줄의 내용이다.
   ///   - positive: 선택한 장소의 장점이면 참이다.
-  func addPoint(_ text: String, positive: Bool) {
+  /// - Returns: 비교 카드에 넣을 기호와 설명 행이다.
+  func comparisonRow(_ text: String, positive: Bool) -> UIStackView {
     /// 색상 없이도 비교 방향을 구별하는 기호다.
     let icon = UIImageView(image: UIImage(systemName: positive ? "plus.circle" : "minus.circle"))
     icon.tintColor = UIColor(named: positive ? "RoutusTint" : "RoutusSecondaryText")
@@ -984,7 +992,7 @@ private extension RecommendationDetailViewController {
     row.spacing = 8
     row.isAccessibilityElement = true
     row.accessibilityLabel = (positive ? "장점, " : "아쉬운 점, ") + text
-    self.comparisonStack.addArrangedSubview(row)
+    return row
   }
 
   /// 한 줄에 들어가는 태그를 묶고 화면보다 긴 태그는 내부에서 줄을 바꾼다.
@@ -1023,5 +1031,43 @@ private extension RecommendationDetailViewController {
       row.addArrangedSubview(pill)
       used += size + 7
     }
+  }
+}
+
+/// 스크롤로 미니 지도가 노출된 뒤 지도 배경을 다시 그린다.
+extension RecommendationDetailViewController: UIScrollViewDelegate {
+  /// 관성 스크롤이 끝나면 지도 표시를 갱신한다.
+  ///
+  /// - Parameter scrollView: 상세 화면의 스크롤 뷰다.
+  func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+    self.refreshVisibleMiniMap()
+  }
+
+  /// 관성 없이 스크롤을 마치면 지도 표시를 갱신한다.
+  ///
+  /// - Parameters:
+  ///   - scrollView: 상세 화면의 스크롤 뷰다.
+  ///   - decelerate: 관성 스크롤이 이어지는지 여부다.
+  func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+    if !decelerate { self.refreshVisibleMiniMap() }
+  }
+
+  /// 접근성 이동 등으로 시작한 스크롤 애니메이션이 끝난 뒤에도 갱신한다.
+  ///
+  /// - Parameter scrollView: 상세 화면의 스크롤 뷰다.
+  func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+    self.refreshVisibleMiniMap()
+  }
+
+  /// 화면에 들어온 지도만 다시 그린다.
+  private func refreshVisibleMiniMap() {
+    guard self.hasAttachedMiniMap, !self.mapContainerView.isHidden else { return }
+    /// 스크롤 콘텐츠 좌표에서의 지도 영역이다.
+    let rect = self.mapContainerView.convert(
+      self.mapContainerView.bounds,
+      to: self.detailScrollView
+    )
+    guard self.detailScrollView.bounds.intersects(rect) else { return }
+    self.mapDisplay.refreshVisibleMap()
   }
 }

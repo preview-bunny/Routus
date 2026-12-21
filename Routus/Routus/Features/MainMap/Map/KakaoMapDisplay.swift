@@ -237,6 +237,12 @@ final class KakaoMapDisplay: NSObject, MapDisplaying {
     }
   }
 
+  /// 스크롤로 드러난 지도 영역을 카메라 이동 없이 다시 그린다.
+  func refreshVisibleMap() {
+    guard self.isActive else { return }
+    self.kakaoMap?.refresh()
+  }
+
   /// 지도에 그릴 내용을 받아 준비가 되면 반영한다.
   ///
   /// - Parameter content: 지도에 그릴 내용.
