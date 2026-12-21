@@ -456,13 +456,29 @@ extension IntegrationChecks {
     )
   }
 
-  /// 테스트 앱에 표시된 목록의 저장과 숨김 전후를 기록한다.
+  /// 현재 화면과 같은 화면의 다크 모드를 차례로 기록한다.
   ///
   /// - Parameters:
   ///   - sheet: 검사 중인 화면이다.
   ///   - name: 저장할 파일 이름이다.
   /// - Throws: 이미지 저장에 실패하면 오류를 전달한다.
   func captureFeedback(_ sheet: UIViewController, name: String) throws {
+    /// 검사가 끝난 후 복원할 기존 화면 모드다.
+    let original = sheet.overrideUserInterfaceStyle
+    defer { sheet.overrideUserInterfaceStyle = original }
+
+    try self.saveScreen(sheet, name: name)
+    sheet.overrideUserInterfaceStyle = .dark
+    try self.saveScreen(sheet, name: name + "-dark")
+  }
+
+  /// 현재 화면을 원래 크기의 파일로 저장한다.
+  ///
+  /// - Parameters:
+  ///   - sheet: 표시 중인 화면이다.
+  ///   - name: 파일 확장자를 제외한 캡처 이름이다.
+  /// - Throws: 이미지 파일을 저장할 수 없으면 오류를 전달한다.
+  private func saveScreen(_ sheet: UIViewController, name: String) throws {
     sheet.view.layoutIfNeeded()
 
     /// 현재 화면만 담은 검수용 이미지다.

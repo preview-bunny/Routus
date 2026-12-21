@@ -46,6 +46,7 @@ extension IntegrationChecks {
     self.navigation.pushViewController(list, animated: false)
     defer { self.navigation.popToRootViewController(animated: false) }
     try await self.wait { list.viewIfLoaded?.window != nil }
+    try self.captureFeedback(list, name: "favorites")
     list.view.layoutIfNeeded()
     /// 실제 카테고리 선택 경로를 사용한다.
     let categories = list.value(forKey: "categoryView") as! UICollectionView
@@ -211,6 +212,7 @@ extension IntegrationChecks {
 
     tabs.selectedViewController = home
     try await self.wait { map.viewIfLoaded?.window != nil && tabs.transitionCoordinator == nil }
+    try self.captureFeedback(map, name: "home")
     map.viewModel.selectRegion(
       SearchRegion(id: "test", name: "성수역", center: SamplePlaceSearchService.center)
     )
@@ -228,6 +230,7 @@ extension IntegrationChecks {
     try await self.wait { map.presentedViewController == nil }
     tabs.selectedViewController = navigation
     try await self.wait { page.viewIfLoaded?.window != nil && tabs.transitionCoordinator == nil }
+    try self.captureFeedback(page, name: "profile")
     /// 마이페이지에 표시되는 월간 요약을 읽는 버튼이다.
     let button = page.value(forKey: "activityButton") as! UIButton
     self.record(button.accessibilityValue == "이번 달 3회 · 총 60분", "마이페이지 월간 합계")

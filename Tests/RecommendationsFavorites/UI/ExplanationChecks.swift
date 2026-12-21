@@ -56,6 +56,8 @@ extension IntegrationChecks {
   ///
   /// - Throws: 응답 또는 스토리보드 연결 오류를 전달한다.
   func run() async throws {
+    try await self.checkAppearance()
+
     /// 시뮬레이터 전용 저장소다.
     let store = try CoreDataFavoritesStore()
     for id in [
