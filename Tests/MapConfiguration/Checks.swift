@@ -78,6 +78,8 @@ nonisolated private final class Stub: URLProtocol, @unchecked Sendable {
 nonisolated private final class Storage: SecureDataStore {
   /// 테스트 전용 Keychain 대역이다.
   let item = Mutex<Data?>(nil)
+  /// 설정 원문과 분리한 토큰 전용 항목이다.
+  let credential = Mutex<Data?>(nil)
   /// 실패를 주입할 연산이다.
   let failure = Mutex("")
 
@@ -88,6 +90,8 @@ nonisolated private final class Storage: SecureDataStore {
   /// - Throws: 읽기 실패를 지정한 경우 발생한다.
   func data(forKey key: String) throws -> Data? {
     if self.failure.withLock({ $0 }) == "read" { throw KeychainError.invalidResponse }
+    if key == "developer-token.v1" { return self.credential.withLock { $0 } }
+    precondition(key == "configuration.v1")
     return self.item.withLock { $0 }
   }
 
@@ -99,6 +103,11 @@ nonisolated private final class Storage: SecureDataStore {
   /// - Throws: 쓰기 실패를 지정한 경우 발생한다.
   func save(_ data: Data, forKey key: String) throws {
     if self.failure.withLock({ $0 }) == "save" { throw KeychainError.invalidResponse }
+    if key == "developer-token.v1" {
+      self.credential.withLock { $0 = data }
+      return
+    }
+    precondition(key == "configuration.v1")
     self.item.withLock { $0 = data }
   }
 
@@ -108,6 +117,11 @@ nonisolated private final class Storage: SecureDataStore {
   /// - Throws: 삭제 실패를 지정한 경우 발생한다.
   func remove(forKey key: String) throws {
     if self.failure.withLock({ $0 }) == "remove" { throw KeychainError.invalidResponse }
+    if key == "developer-token.v1" {
+      self.credential.withLock { $0 = nil }
+      return
+    }
+    precondition(key == "configuration.v1")
     self.item.withLock { $0 = nil }
   }
 }
@@ -148,14 +162,15 @@ private enum Checks {
   /// - Returns: 검사 대상 서비스다.
   static func service(
     _ store: Storage,
-    token: String = token,
+    token: String? = token,
     bundle: String = "example.app"
   ) -> MapConfigurationService {
     /// 네트워크 전송을 대체할 세션 설정이다.
     let config = URLSessionConfiguration.ephemeral
     config.protocolClasses = [Stub.self]
-    return MapConfigurationService(
-      credentials: try! MapCredentials(token: token, bundleID: bundle),
+    return try! MapConfigurationService(
+      bundleID: bundle,
+      schemeToken: token,
       store: store,
       client: MapConfigurationClient(session: URLSession(configuration: config)),
       now: { Date(timeIntervalSince1970: Double(Self.clock.withLock { $0 })) }
@@ -207,7 +222,7 @@ private enum Checks {
     let body = try JSONDecoder().decode([String: String].self, from: sent.httpBody!)
     precondition(body == ["platform": "ios", "bundleID": "example.app"])
     precondition(store.item.withLock { $0!.range(of: Data(Self.token.utf8)) == nil })
-    print("PASS 2. 최초 요청과 토큰 원문 저장 방지")
+    print("PASS 2. 최초 요청과 설정 캐시 내 토큰 원문 저장 방지")
 
     /// 재실행 후 갱신 시각 직전까지 서버를 호출하지 않는다.
     let restarted = Self.service(store)
