@@ -28,10 +28,12 @@ nonisolated private struct StoredMapConfiguration: Codable {
 
 /// 한 앱 실행 동안 같은 인스턴스를 공유해 동시 요청을 하나로 합친다.
 actor MapConfigurationService {
-  /// 개발자 토큰 원문은 메모리에서만 사용한다.
-  private let credentials: MapCredentials
-  /// 다른 토큰이나 번들로 받은 키의 재사용을 방지한다.
-  private let scope: Data
+  /// 두 빌드에서 같은 앱의 저장 항목을 찾는 식별자다.
+  private let bundleID: String
+  /// 최초 등록 또는 교체를 위해 명시적으로 전달한 인증 정보다.
+  private let supplied: MapCredentials?
+  /// 서버가 허용한 토큰만 설정 캐시와 분리해 저장한다.
+  private let tokenAccount = "developer-token.v1"
   /// 공통 Keychain 저장소다.
   private let store: any SecureDataStore
   /// 고정된 지도 설정 API를 호출한다.
@@ -43,41 +45,42 @@ actor MapConfigurationService {
   /// 동시 호출자가 함께 기다리는 작업이다.
   private var pending: Task<String, Error>?
 
-  #if DEBUG
-  /// 개인 Scheme의 토큰과 앱 번들 식별자로 개발용 서비스를 구성한다.
+  /// 팀 내부 Debug와 Release에서 같은 개발용 설정을 사용한다.
   ///
-  /// - Returns: 지도 초기화 전에 사용할 서비스다.
-  /// - Throws: 토큰 또는 식별자가 없거나 형식이 잘못되면 발생한다.
+  /// - Returns: 개인 Scheme 또는 저장된 토큰을 사용할 서비스다.
+  /// - Throws: 번들 식별자가 없거나 잘못된 토큰을 명시한 경우 발생한다.
   static func development() throws -> MapConfigurationService {
-    /// Release 빌드에서는 Scheme의 토큰을 읽지 않는다.
-    let credentials = try MapCredentials(
-      token: ProcessInfo.processInfo.environment["ROUTUS_MAP_DEV_TOKEN"],
-      bundleID: Bundle.main.bundleIdentifier
-    )
-    return MapConfigurationService(
-      credentials: credentials,
-      store: KeychainStore(service: credentials.bundleID + ".dev.map")
+    guard let bundleID = Bundle.main.bundleIdentifier else {
+      throw MapConfigurationError.invalidCredentials
+    }
+    return try MapConfigurationService(
+      bundleID: bundleID,
+      schemeToken: ProcessInfo.processInfo.environment["ROUTUS_MAP_DEV_TOKEN"],
+      store: KeychainStore(service: bundleID + ".dev.map")
     )
   }
-  #endif
 
-  /// 고정된 인증 정보로 사용할 저장소와 클라이언트를 지정한다.
+  /// 현재 실행 환경과 저장소를 연결한다.
   ///
   /// - Parameters:
-  ///   - credentials: 요청과 저장 항목의 범위를 결정하는 인증 정보다.
-  ///   - store: 설정 한 건을 보관하는 저장소다.
+  ///   - bundleID: 실행 중인 앱 식별자다.
+  ///   - schemeToken: 명시한 토큰이며 환경 변수가 없을 때만 저장값을 찾는다.
+  ///   - store: 토큰과 설정을 각각 저장할 공통 저장소다.
   ///   - client: 지도 설정 조회 클라이언트다.
   ///   - now: 현재 시각을 반환하는 함수다.
+  /// - Throws: 식별자나 명시한 토큰의 형식이 잘못되면 발생한다.
   init(
-    credentials: MapCredentials,
+    bundleID: String,
+    schemeToken: String?,
     store: any SecureDataStore,
     client: MapConfigurationClient = MapConfigurationClient(),
     now: @escaping @Sendable () -> Date = { Date() }
-  ) {
-    self.credentials = credentials
-    self.scope = Data(SHA256.hash(data: Data(
-      (credentials.bundleID + ":" + credentials.token).utf8
-    )))
+  ) throws {
+    guard MapCredentials.isValidBundleID(bundleID) else {
+      throw MapConfigurationError.invalidCredentials
+    }
+    self.bundleID = bundleID
+    self.supplied = try schemeToken.map { try MapCredentials(token: $0, bundleID: bundleID) }
     self.store = store
     self.client = client
     self.now = now
@@ -103,15 +106,53 @@ actor MapConfigurationService {
     return key
   }
 
+  /// 저장된 토큰을 검사하고 손상된 인증 정보는 설정과 함께 비운다.
+  ///
+  /// - Returns: 사용 가능한 토큰이며 미등록 상태이면 nil이다.
+  /// - Throws: 저장소 접근에 실패하면 발생한다.
+  private func storedCredentials() async throws -> MapCredentials? {
+    do {
+      guard let data = try await self.store.data(forKey: self.tokenAccount) else { return nil }
+      guard let credentials = try? MapCredentials(
+        token: String(data: data, encoding: .utf8),
+        bundleID: self.bundleID
+      ) else {
+        try await self.clearCredentials()
+        return nil
+      }
+      return credentials
+    } catch {
+      throw MapConfigurationError.storage
+    }
+  }
+
+  /// 하나의 삭제가 실패해도 나머지 항목까지 삭제를 시도한다.
+  ///
+  /// - Throws: 한 항목이라도 삭제에 실패하면 발생한다.
+  private func clearCredentials() async throws {
+    /// 삭제할 두 항목 중 오류가 발생했는지 기록한다.
+    var failed = false
+    for key in [self.tokenAccount, self.account] {
+      do {
+        try await self.store.remove(forKey: key)
+      } catch {
+        failed = true
+      }
+    }
+    if failed { throw MapConfigurationError.storage }
+  }
+
   /// 다른 인증 정보나 손상된 항목은 제거하고 최초 조회로 복구한다.
+  ///
+  /// - Parameter scope: 현재 토큰과 앱 식별자를 함께 검증하는 값이다.
   ///
   /// - Returns: 현재 인증 범위에서 사용할 수 있는 항목이다.
   /// - Throws: Keychain을 읽거나 정리할 수 없으면 발생한다.
-  private func load() async throws -> StoredMapConfiguration? {
+  private func load(scope: Data) async throws -> StoredMapConfiguration? {
     do {
       guard let data = try await self.store.data(forKey: self.account) else { return nil }
       guard let saved = try? JSONDecoder().decode(StoredMapConfiguration.self, from: data),
-        saved.matches(self.scope) else {
+        saved.matches(scope) else {
         try await self.store.remove(forKey: self.account)
         return nil
       }
@@ -126,8 +167,19 @@ actor MapConfigurationService {
   /// - Returns: 저장까지 완료한 지도 키다.
   /// - Throws: 인증 거절이나 조회 또는 저장 실패 시 이전 키를 반환하지 않는다.
   private func resolve() async throws -> String {
-    /// 토큰과 앱 식별자가 일치하는 이전 설정이다.
-    let saved = try await self.load()
+    /// 환경 변수가 없는 직접 실행에서도 등록된 토큰을 사용할 수 있다.
+    let stored = try await self.storedCredentials()
+    guard let credentials = self.supplied ?? stored else {
+      throw MapConfigurationError.invalidCredentials
+    }
+    /// 등록과 교체는 캐시가 남아 있어도 서버에서 먼저 인증한다.
+    let registering = stored?.token != credentials.token
+    /// 설정 항목에는 토큰 대신 앱과 토큰 조합의 검증값만 넣는다.
+    let scope = Data(SHA256.hash(data: Data(
+      (credentials.bundleID + ":" + credentials.token).utf8
+    )))
+    /// 등록한 토큰이 일치할 때만 이전 버전을 활용한다.
+    let saved = registering ? nil : try await self.load(scope: scope)
     if let saved {
       /// 마지막 성공 응답 이후 지난 초 단위 시간이다.
       let elapsed = self.now().timeIntervalSince(saved.checkedAt)
@@ -140,15 +192,11 @@ actor MapConfigurationService {
     let response: MapConfigurationResponse
     do {
       response = try await self.client.fetch(
-        credentials: self.credentials,
+        credentials: credentials,
         version: saved?.version
       )
     } catch MapConfigurationError.accessDenied(let status) {
-      do {
-        try await self.store.remove(forKey: self.account)
-      } catch {
-        throw MapConfigurationError.storage
-      }
+      try await self.clearCredentials()
       throw MapConfigurationError.accessDenied(status)
     }
 
@@ -157,7 +205,7 @@ actor MapConfigurationService {
     }
     /// 서버 간격이 길어도 하루에 한 번은 다음 사용 시 재확인한다.
     let record = StoredMapConfiguration(
-      scope: self.scope,
+      scope: scope,
       nativeAppKey: key,
       version: response.version,
       checkedAt: self.now(),
@@ -165,6 +213,15 @@ actor MapConfigurationService {
     )
     do {
       try await self.store.save(JSONEncoder().encode(record), forKey: self.account)
+      if registering {
+        do {
+          try await self.store.save(Data(credentials.token.utf8), forKey: self.tokenAccount)
+        } catch {
+          // 등록이 끝나지 않은 토큰의 설정은 재실행 시 사용할 수 없다.
+          try await self.store.remove(forKey: self.account)
+          throw MapConfigurationError.storage
+        }
+      }
     } catch {
       throw MapConfigurationError.storage
     }

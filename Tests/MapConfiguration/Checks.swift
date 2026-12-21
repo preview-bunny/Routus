@@ -78,6 +78,8 @@ nonisolated private final class Stub: URLProtocol, @unchecked Sendable {
 nonisolated private final class Storage: SecureDataStore {
   /// 테스트 전용 Keychain 대역이다.
   let item = Mutex<Data?>(nil)
+  /// 설정 원문과 분리한 토큰 전용 항목이다.
+  let credential = Mutex<Data?>(nil)
   /// 실패를 주입할 연산이다.
   let failure = Mutex("")
 
@@ -88,6 +90,8 @@ nonisolated private final class Storage: SecureDataStore {
   /// - Throws: 읽기 실패를 지정한 경우 발생한다.
   func data(forKey key: String) throws -> Data? {
     if self.failure.withLock({ $0 }) == "read" { throw KeychainError.invalidResponse }
+    if key == "developer-token.v1" { return self.credential.withLock { $0 } }
+    precondition(key == "configuration.v1")
     return self.item.withLock { $0 }
   }
 
@@ -99,6 +103,12 @@ nonisolated private final class Storage: SecureDataStore {
   /// - Throws: 쓰기 실패를 지정한 경우 발생한다.
   func save(_ data: Data, forKey key: String) throws {
     if self.failure.withLock({ $0 }) == "save" { throw KeychainError.invalidResponse }
+    if key == "developer-token.v1" {
+      if self.failure.withLock({ $0 }) == "saveToken" { throw KeychainError.invalidResponse }
+      self.credential.withLock { $0 = data }
+      return
+    }
+    precondition(key == "configuration.v1")
     self.item.withLock { $0 = data }
   }
 
@@ -108,6 +118,11 @@ nonisolated private final class Storage: SecureDataStore {
   /// - Throws: 삭제 실패를 지정한 경우 발생한다.
   func remove(forKey key: String) throws {
     if self.failure.withLock({ $0 }) == "remove" { throw KeychainError.invalidResponse }
+    if key == "developer-token.v1" {
+      self.credential.withLock { $0 = nil }
+      return
+    }
+    precondition(key == "configuration.v1")
     self.item.withLock { $0 = nil }
   }
 }
@@ -148,14 +163,15 @@ private enum Checks {
   /// - Returns: 검사 대상 서비스다.
   static func service(
     _ store: Storage,
-    token: String = token,
+    token: String? = token,
     bundle: String = "example.app"
   ) -> MapConfigurationService {
     /// 네트워크 전송을 대체할 세션 설정이다.
     let config = URLSessionConfiguration.ephemeral
     config.protocolClasses = [Stub.self]
-    return MapConfigurationService(
-      credentials: try! MapCredentials(token: token, bundleID: bundle),
+    return try! MapConfigurationService(
+      bundleID: bundle,
+      schemeToken: token,
       store: store,
       client: MapConfigurationClient(session: URLSession(configuration: config)),
       now: { Date(timeIntervalSince1970: Double(Self.clock.withLock { $0 })) }
@@ -184,6 +200,8 @@ private enum Checks {
   ///
   /// - Throws: 예상하지 않은 오류가 발생하면 검사를 중단한다.
   static func main() async throws {
+    // 두 빌드 모두 서비스 생성 함수를 제공해야 한다. 실제 환경 변수는 읽지 않는다.
+    _ = MapConfigurationService.development
     for bad in [nil, "", "short", String(Self.token.dropLast()) + "\n"] {
       precondition((try? MapCredentials(token: bad, bundleID: "app")) == nil)
     }
@@ -207,7 +225,7 @@ private enum Checks {
     let body = try JSONDecoder().decode([String: String].self, from: sent.httpBody!)
     precondition(body == ["platform": "ios", "bundleID": "example.app"])
     precondition(store.item.withLock { $0!.range(of: Data(Self.token.utf8)) == nil })
-    print("PASS 2. 최초 요청과 토큰 원문 저장 방지")
+    print("PASS 2. 최초 요청과 설정 캐시 내 토큰 원문 저장 방지")
 
     /// 재실행 후 갱신 시각 직전까지 서버를 호출하지 않는다.
     let restarted = Self.service(store)
@@ -297,5 +315,88 @@ private enum Checks {
     }
     precondition(Stub.state.withLock { $0.requests.count } == 1)
     print("PASS 10. 동시 호출 20건에 요청 한 번")
+    try await Self.checkRegistration()
+  }
+
+  /// 각 서비스 재생성으로 개인 스킴 실행과 홈 화면 실행을 번갈아 재현한다.
+  ///
+  /// - Throws: 등록이나 갱신 결과가 예상과 다를 때 발생한다.
+  static func checkRegistration() async throws {
+    /// 실제 Keychain을 사용하지 않고 실행 간 두 항목을 유지한다.
+    let store = Storage()
+    Self.prepare([])
+    try await Self.expect(.invalidCredentials, Self.service(store, token: nil))
+    Self.prepare([(0, ""), (200, "{}"), (200, Self.first)])
+    /// 첫 등록에서는 정상 응답을 받기 전까지 토큰을 저장하지 않는다.
+    let initial = Self.service(store)
+    try await Self.expect(.network, initial)
+    try await Self.expect(.invalidResponse, initial)
+    precondition(store.credential.withLock { $0 == nil })
+    _ = try await initial.nativeAppKey()
+    precondition(store.credential.withLock { $0 == Data(Self.token.utf8) })
+    print("PASS 11. 미등록 거절과 서버 확인 후 토큰 저장")
+
+    Self.prepare([])
+    /// 환경 변수가 없는 재실행은 인증을 마친 캐시를 사용한다.
+    let direct = try await Self.service(store, token: nil).nativeAppKey()
+    precondition(direct == "sample")
+    for malformed in ["", "bad"] {
+      /// 잘못된 입력을 저장된 다른 계정으로 대체하지 않는다.
+      let rejected = try? MapConfigurationService(
+        bundleID: "example.app",
+        schemeToken: malformed,
+        store: store
+      )
+      precondition(rejected == nil)
+    }
+    print("PASS 12. 직접 실행 시 캐시 재사용과 잘못된 명시 토큰 거부")
+
+    /// 새 토큰의 일시적인 인증 실패가 기존 등록을 덮지 않아야 한다.
+    let replacement = String(repeating: "B", count: 43)
+    Self.prepare([(503, "{}"), (200, Self.changed)])
+    try await Self.expect(.http(503), Self.service(store, token: replacement))
+    /// 실패 후 직접 실행하면 마지막으로 인증된 설정을 사용한다.
+    let original = try await Self.service(store, token: nil).nativeAppKey()
+    precondition(original == "sample")
+    _ = try await Self.service(store, token: replacement).nativeAppKey()
+    precondition(store.credential.withLock { $0 == Data(replacement.utf8) })
+    precondition(Stub.state.withLock { $0.requests.count == 2 })
+    print("PASS 13. 교체 실패 시 기존 등록 유지와 정상 교체")
+
+    Self.clock.withLock { $0 += 86400 }
+    Self.prepare([(200, Self.first)])
+    _ = try await Self.service(store, token: nil).nativeAppKey()
+    /// 새 토큰과 마지막 설정 버전으로 갱신하는지 확인한다.
+    let request = Stub.state.withLock { $0.requests[0] }
+    precondition(request.value(forHTTPHeaderField: "Authorization") == "Bearer " + replacement)
+    /// 요청 본문에는 보관 중인 버전이 포함된다.
+    let fields = try JSONSerialization.jsonObject(with: request.httpBody!) as! [String: Any]
+    precondition(fields["currentVersion"] as? Int == 2)
+    print("PASS 14. 직접 실행 시 교체된 토큰으로 만료 설정 갱신")
+
+    for status in [401, 403] {
+      Self.clock.withLock { $0 += 86400 }
+      Self.prepare([(status, "{}"), (200, Self.first)])
+      try await Self.expect(.accessDenied(status), Self.service(store, token: nil))
+      precondition(store.credential.withLock { $0 == nil })
+      precondition(store.item.withLock { $0 == nil })
+      try await Self.expect(.invalidCredentials, Self.service(store, token: nil))
+      _ = try await Self.service(store).nativeAppKey()
+    }
+    print("PASS 15. 저장 토큰 거절 후 두 항목 삭제와 재등록")
+
+    Self.prepare([])
+    store.credential.withLock { $0 = Data([255]) }
+    try await Self.expect(.invalidCredentials, Self.service(store, token: nil))
+    precondition(store.credential.withLock { $0 == nil })
+    precondition(store.item.withLock { $0 == nil })
+    print("PASS 16. 손상된 토큰과 연결된 설정 삭제")
+
+    Self.prepare([(200, Self.first)])
+    store.failure.withLock { $0 = "saveToken" }
+    try await Self.expect(.storage, Self.service(store))
+    precondition(store.item.withLock { $0 == nil })
+    try await Self.expect(.invalidCredentials, Self.service(store, token: nil))
+    print("PASS 17. 토큰 쓰기 실패 시 불완전한 최초 등록 방지")
   }
 }

@@ -18,7 +18,7 @@ nonisolated enum MapConfigurationError: Error, Equatable {
 
 /// 요청과 캐시 조회 전에 검사한 개발용 인증 정보다.
 nonisolated struct MapCredentials: Sendable {
-  /// 인증 헤더에서만 사용할 원문이다.
+  /// 인증 헤더와 전용 Keychain 항목에만 사용할 원문이다.
   let token: String
   /// 캐시와 API 요청에 공통으로 적용할 앱 식별자다.
   let bundleID: String
@@ -26,18 +26,26 @@ nonisolated struct MapCredentials: Sendable {
   /// 헤더에 들어갈 수 없는 문자와 잘못된 설정을 거부한다.
   ///
   /// - Parameters:
-  ///   - token: Scheme에 등록한 개발자 토큰이다.
+  ///   - token: 개인 Scheme 또는 Keychain에서 읽은 개발자 토큰이다.
   ///   - bundleID: 실행 중인 앱 식별자다.
   /// - Throws: 값이 없거나 허용된 형식이 아니면 발생한다.
   init(token: String?, bundleID: String?) throws {
     guard let token, token.utf8.count == 43,
       token.range(of: #"\A[A-Za-z0-9_-]+\z"#, options: .regularExpression) != nil,
       let bundleID,
-      bundleID.range(of: #"\A[A-Za-z0-9.-]+\z"#, options: .regularExpression) != nil else {
+      Self.isValidBundleID(bundleID) else {
       throw MapConfigurationError.invalidCredentials
     }
     self.token = token
     self.bundleID = bundleID
+  }
+
+  /// 저장소 이름과 요청에 사용할 앱 식별자를 검사한다.
+  ///
+  /// - Parameter bundleID: 실행 중인 앱 식별자다.
+  /// - Returns: 허용된 문자로 구성된 식별자이면 참이다.
+  static func isValidBundleID(_ bundleID: String) -> Bool {
+    return bundleID.range(of: #"\A[A-Za-z0-9.-]+\z"#, options: .regularExpression) != nil
   }
 }
 

@@ -7,6 +7,7 @@
 ## Swift 이름과 함수
 
 개발용 지도 키는 [지도 설정 서비스 계약](ios-map-configuration.md)에 따라 공유한 인스턴스의 `nativeAppKey() async throws -> String`으로 조회한다.
+팀 내부 Debug와 Release는 개인 스킴 토큰을 우선하고 입력이 없을 때만 Keychain에 등록된 토큰을 사용한다. 인증 거절 시 토큰과 설정을 함께 삭제한다.
 
 ```swift
 protocol PlaceSearchService {
