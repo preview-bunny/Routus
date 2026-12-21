@@ -66,7 +66,9 @@ final class RecommendationDetailCache {
     self.search = nil
     self.hidden.removeAll()
     self.saved.removeAll()
-    for key in self.pending.keys { self.cancel(key) }
+    for key in self.pending.keys {
+      self.cancel(key)
+    }
   }
 
   /// 새 검색 결과가 확정되면 이전 검색의 모든 상태를 폐기한다.
@@ -82,6 +84,7 @@ final class RecommendationDetailCache {
   ) {
     self.reset()
     guard let context = response.detailContext else { return }
+
     self.search = Search(
       context: context,
       places: response.places,
@@ -97,6 +100,7 @@ final class RecommendationDetailCache {
   ///   - allowPersonalization: 사용자의 현재 선호 사용 동의 여부다.
   func update(hiddenPlaceIDs: Set<String>, allowPersonalization: Bool) {
     guard let search = self.search else { return }
+
     if search.consent != allowPersonalization {
       self.reset()
       self.search = Search(
@@ -126,9 +130,13 @@ final class RecommendationDetailCache {
   /// - Returns: 재검증한 설명이며 아직 조회하지 않은 유효한 활동이면 nil이다.
   /// - Throws: 검색 근거가 없거나 숨긴 대상이면 선택 오류, 시간이 지났으면 만료를 전달한다.
   func validatedDetail(for place: Place) throws -> RecommendationDetail? {
-    guard let search = self.search, let id = place.recommendation?.activityID else {
+    guard
+      let search = self.search,
+      let id = place.recommendation?.activityID
+    else {
       throw RecommendationDetailError.invalidRequest
     }
+
     /// 검색을 교체할 때 저장소 전체를 비우므로 검색 안에서만 유일한 키다.
     let key = Key(placeID: place.id, activityID: id)
     if let cached = self.saved[key] {
@@ -145,14 +153,22 @@ final class RecommendationDetailCache {
   /// - Throws: 선택 오류와 만료, 전송 실패 또는 검색 교체와 취소를 전달한다.
   func detail(for place: Place) async throws -> RecommendationDetail {
     try Task.checkCancellation()
-    if let cached = try self.validatedDetail(for: place) { return cached }
-    guard let search = self.search, let id = place.recommendation?.activityID else {
+
+    if let cached = try self.validatedDetail(for: place) {
+      return cached
+    }
+    guard
+      let search = self.search,
+      let id = place.recommendation?.activityID
+    else {
       throw RecommendationDetailError.invalidRequest
     }
+
     /// 같은 활동을 기다리는 호출을 묶는 키다.
     let key = Key(placeID: place.id, activityID: id)
     /// 한 호출이 취소돼도 나머지 호출은 계속 기다린다.
     let waiter = UUID()
+
     /// 공유 전송이 완료된 후 각 호출이 다시 현재 검색을 확인한다.
     let detail = try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
@@ -161,8 +177,15 @@ final class RecommendationDetailCache {
     } onCancel: {
       Task { @MainActor in self.cancel(key, waiter: waiter) }
     }
+
     try Task.checkCancellation()
-    guard self.search?.id == search.id else { throw CancellationError() }
+
+    guard
+      self.search?.id == search.id
+    else {
+      throw CancellationError()
+    }
+
     return try self.visible(detail, key: key, search: search)
   }
 }
@@ -188,6 +211,7 @@ private extension RecommendationDetailCache {
       self.pending[key]?.waiters[waiter] = continuation
       return
     }
+
     /// 서버는 원본 요약과 현재 제한을 함께 검증한다.
     let request = RecommendationDetailRequest(
       detailContext: search.context,
@@ -196,27 +220,42 @@ private extension RecommendationDetailCache {
       hiddenPlaceIDs: self.hidden.sorted(),
       allowPersonalization: search.consent
     )
+
     /// 늦게 도착한 취소 전 응답과 새 요청을 구분한다.
     let id = UUID()
+
     /// 뒤늦게 완료된 응답은 현재 대기자를 변경할 수 없다.
     let task = Task {
       /// 각 대기자가 동일한 성공 또는 실패를 받는다.
       let result: Result<RecommendationDetail, Error>
+
       do {
         try Task.checkCancellation()
+
         /// 네트워크에서 받은 원본 설명이다.
         let detail = try await self.service.detail(request)
+
         guard self.pending[key]?.id == id else { return }
+
         _ = try self.visible(detail, key: key, search: search)
         self.saved[key] = detail
         result = .success(detail)
       } catch {
         result = .failure(error)
       }
-      guard self.pending[key]?.id == id,
-        let pending = self.pending.removeValue(forKey: key) else { return }
-      for caller in pending.waiters.values { caller.resume(with: result) }
+
+      guard
+        self.pending[key]?.id == id,
+        let pending = self.pending.removeValue(forKey: key)
+      else {
+        return
+      }
+
+      for caller in pending.waiters.values {
+        caller.resume(with: result)
+      }
     }
+
     self.pending[key] = Pending(id: id, task: task, waiters: [waiter: continuation])
   }
 
@@ -231,8 +270,11 @@ private extension RecommendationDetailCache {
       guard self.pending[key]?.waiters.isEmpty == true else { return }
     }
     guard let entry = self.pending.removeValue(forKey: key) else { return }
+
     entry.task.cancel()
-    for caller in entry.waiters.values { caller.resume(throwing: CancellationError()) }
+    for caller in entry.waiters.values {
+      caller.resume(throwing: CancellationError())
+    }
   }
 }
 
@@ -249,12 +291,20 @@ private extension RecommendationDetailCache {
   /// - Returns: 검증된 현장 활동 시간(초)이다.
   /// - Throws: 잘못된 대상과 활동 만료를 구분한다.
   private func activity(_ key: Key, search: Search, at date: Date) throws -> Int {
-    guard !self.hidden.contains(key.placeID),
+    guard
+      !self.hidden.contains(key.placeID),
       let place = search.places.first(where: { $0.id == key.placeID }),
-      let activity = place.recommendation, activity.activityID == key.activityID,
-      let walk = activity.walkingDurationSeconds, walk >= 0,
-      let duration = activity.estimatedDurationSeconds, duration > 0,
-      let latest = activity.latestArrivalAt else { throw RecommendationDetailError.invalidRequest }
+      let activity = place.recommendation,
+      activity.activityID == key.activityID,
+      let walk = activity.walkingDurationSeconds,
+      walk >= 0,
+      let duration = activity.estimatedDurationSeconds,
+      duration > 0,
+      let latest = activity.latestArrivalAt
+    else {
+      throw RecommendationDetailError.invalidRequest
+    }
+
     /// 목록에서 받은 편도 시간과 입장 구간을 다시 사용한다.
     let timing = ActivityTiming(
       departureAt: date,
@@ -264,7 +314,13 @@ private extension RecommendationDetailCache {
       latestArrivalAt: latest,
       deadline: search.deadline
     )
-    guard timing.isFeasible else { throw RecommendationDetailError.expired }
+
+    guard
+      timing.isFeasible
+    else {
+      throw RecommendationDetailError.expired
+    }
+
     return duration
   }
 
@@ -286,24 +342,33 @@ private extension RecommendationDetailCache {
     /// 잘못된 큰 분 값도 덧셈 오버플로 없이 확인한다.
     var seconds = try self.activity(key, search: search, at: date)
     for step in detail.steps {
-      guard step.minutes > 0, step.minutes <= seconds / 60 else {
+      guard
+        step.minutes > 0,
+        step.minutes <= seconds / 60
+      else {
         throw RecommendationDetailError.invalidResponse
       }
+
       seconds -= step.minutes * 60
     }
-    guard seconds == 0, detail.placeID == key.placeID, detail.activityID == key.activityID,
-      search.consent || detail.personalization == nil else {
+    guard
+      seconds == 0,
+      detail.placeID == key.placeID,
+      detail.activityID == key.activityID,
+      search.consent || detail.personalization == nil
+    else {
       throw RecommendationDetailError.invalidResponse
     }
+
     return RecommendationDetail(
       placeID: key.placeID,
       activityID: key.activityID,
       reason: detail.reason,
       steps: detail.steps,
       personalization: detail.personalization,
-      comparisons: detail.comparisons.filter {
+      comparisons: detail.comparisons.filter { comparison in
         /// 현재 목록에서 동일한 활동이 여전히 유효해야 한다.
-        let other = Key(placeID: $0.placeID, activityID: $0.activityID)
+        let other = Key(placeID: comparison.placeID, activityID: comparison.activityID)
         return (try? self.activity(other, search: search, at: date)) != nil
       },
       keywords: detail.keywords

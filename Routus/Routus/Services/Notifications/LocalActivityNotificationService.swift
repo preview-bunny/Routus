@@ -182,11 +182,13 @@ final class LocalActivityNotificationService {
     /// 날짜가 자정을 넘더라도 연도부터 초까지 고정한다.
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
+
     /// 기기 현지 시간대가 바뀌어도 같은 순간에 울리도록 시간대를 포함한다.
     let components = calendar.dateComponents(
       [.calendar, .timeZone, .year, .month, .day, .hour, .minute, .second],
       from: fireAt
     )
+
     /// 반복 없이 사용자가 선택한 시각에만 울리는 조건이다.
     let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
     /// 잠금 화면에 장소와 좌표를 노출하지 않는 알림 내용이다.
@@ -212,9 +214,14 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   /// - Returns: 이 예약 시도에 대한 상태다.
   @MainActor
   func schedule(_ reminder: ActivityReminder, executionID: UUID) async -> ReminderStatus {
-    guard executionID == reminder.executionID else { return .failed }
+    guard
+      executionID == reminder.executionID
+    else {
+      return .failed
+    }
 
     await self.acquire()
+
     defer { self.release() }
 
     if let status = reminder.blockingStatus(at: self.now()) {
@@ -224,23 +231,33 @@ extension LocalActivityNotificationService: ActivityNotificationService {
       return status
     }
 
-    guard let fireAt = reminder.fireAt else { return .failed }
+    guard
+      let fireAt = reminder.fireAt
+    else {
+      return .failed
+    }
 
     do {
-      guard try await self.center.authorize() else {
+      guard
+        try await self.center.authorize()
+      else {
         await self.center.remove(reminder.identifier)
+
         return .denied
       }
 
       if let status = reminder.blockingStatus(at: self.now()) {
         await self.center.remove(reminder.identifier)
+
         return status
       }
 
       try await self.center.add(self.request(for: reminder, at: fireAt))
+
       return .scheduled
     } catch {
       await self.center.remove(reminder.identifier)
+
       return .failed
     }
   }
@@ -251,6 +268,7 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   @MainActor
   func cancel(executionID: UUID) async {
     await self.acquire()
+
     defer { self.release() }
 
     await self.center.remove(ActivityReminder.identifier(for: executionID))
@@ -265,6 +283,7 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   @MainActor
   func pendingIdentifiers() async -> Set<String> {
     await self.acquire()
+
     self.release()
 
     return Set(await self.center.pending().filter { $0.hasPrefix(ActivityReminder.prefix) })
@@ -358,6 +377,7 @@ struct DebugReminder {
   func preview(executionID: UUID?) async -> Preview {
     /// 다른 실행이나 다른 기능의 알림은 표시하거나 복사하지 않는다.
     let identifier = executionID.map(ActivityReminder.identifier(for:))
+
     /// 한 번의 응답에서 원본과 사본을 함께 찾는다.
     let requests = await self.center.pendingRequests()
 
@@ -379,16 +399,34 @@ struct DebugReminder {
     executionID: UUID?,
     isCurrent: (UUID) -> Bool = { _ in true }
   ) async -> ReminderStatus {
-    guard seconds == 10 || seconds == 30 else { return .failed }
-    guard let executionID, isCurrent(executionID) else { return .off }
+    guard
+      seconds == 10 || seconds == 30
+    else {
+      return .failed
+    }
+    guard
+      let executionID,
+      isCurrent(executionID)
+    else {
+      return .off
+    }
 
     do {
-      guard try await self.center.authorize() else { return .denied }
+      guard
+        try await self.center.authorize()
+      else {
+        return .denied
+      }
 
       /// 메뉴를 연 뒤 예약이 바뀌거나 이미 전달됐을 수 있어 다시 확인한다.
       let preview = await self.preview(executionID: executionID)
 
-      guard let original = preview.original, isCurrent(executionID) else { return .off }
+      guard
+        let original = preview.original,
+        isCurrent(executionID)
+      else {
+        return .off
+      }
       guard
         let content = original.content.mutableCopy() as? UNMutableNotificationContent
       else {
@@ -413,6 +451,7 @@ struct DebugReminder {
       )
 
       try await self.center.add(request)
+
       return .scheduled
     } catch {
       return .failed
@@ -430,6 +469,7 @@ struct DebugReminder {
   static func permissionText() async -> String {
     /// 배너 비활성화와 알림 권한 거부를 구분한다.
     let settings = await UNUserNotificationCenter.current().notificationSettings()
+
     /// 설정 화면에 표시할 권한 상태다.
     let permission: String
     switch settings.authorizationStatus {

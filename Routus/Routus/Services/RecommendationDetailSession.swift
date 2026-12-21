@@ -33,7 +33,9 @@ final class RecommendationDetailSession {
   /// 최초 연결 시에도 읽을 수 있는 현재 표시 상태다.
   private(set) var state = RecommendationDetailState.basic {
     didSet {
-      if self.state != oldValue { self.onChange?(self.state) }
+      if self.state != oldValue {
+        self.onChange?(self.state)
+      }
     }
   }
 
@@ -52,7 +54,14 @@ final class RecommendationDetailSession {
     allowPersonalization: Bool = false,
     now: @escaping () -> Date = { Date() }
   ) {
-    guard let service, response.detailContext != nil, !response.places.isEmpty else { return nil }
+    guard
+      let service,
+      response.detailContext != nil,
+      !response.places.isEmpty
+    else {
+      return nil
+    }
+
     self.consent = allowPersonalization
     self.cache = RecommendationDetailCache(service: service, now: now)
     self.cache.replaceSearch(
@@ -78,6 +87,7 @@ final class RecommendationDetailSession {
   /// 현재 선택에 일시적인 오류가 있을 때만 상세 요청을 반복한다.
   func retry() {
     guard self.state == .retryable, let place = self.selection else { return }
+
     self.load(place)
   }
 
@@ -105,6 +115,7 @@ final class RecommendationDetailSession {
     self.consent = allowPersonalization
     self.cache.update(hiddenPlaceIDs: hiddenPlaceIDs, allowPersonalization: allowPersonalization)
     guard let place = self.selection else { return }
+
     if hiddenPlaceIDs.contains(place.id) {
       self.close()
     } else if changed, self.state != .expired {
@@ -118,6 +129,7 @@ final class RecommendationDetailSession {
   /// 시간 갱신과 복귀 시 추가 전송 없이 비교와 선택의 유효성을 재검사한다.
   func refresh() {
     guard let place = self.selection, self.state != .expired else { return }
+
     do {
       if let detail = try self.cache.validatedDetail(for: place) {
         self.state = .loaded(detail)
@@ -147,14 +159,18 @@ final class RecommendationDetailSession {
       self.handle(error)
       return
     }
+
     self.task = Task { [weak self, cache] in
       do {
         /// 응답이 도착한 시점의 시간과 숨김을 반영한 설명이다.
         let detail = try await cache.detail(for: place)
+
         guard !Task.isCancelled else { return }
+
         self?.state = .loaded(detail)
       } catch {
         guard !Task.isCancelled else { return }
+
         self?.handle(error)
       }
     }

@@ -14,13 +14,19 @@ private extension DetailProbe {
       recommendationUnavailable: fallback,
       detailContext: .init(summary: "signed", signature: "test")
     )
-    guard let session = RecommendationDetailSession(
-      service: self,
-      response: response,
-      deadline: self.start.addingTimeInterval(1860),
-      allowPersonalization: true,
-      now: { self.start.addingTimeInterval(self.elapsed) }
-    ) else { throw Failure(description: "상세 검색 세션 생성 실패") }
+
+    guard
+      let session = RecommendationDetailSession(
+        service: self,
+        response: response,
+        deadline: self.start.addingTimeInterval(1860),
+        allowPersonalization: true,
+        now: { self.start.addingTimeInterval(self.elapsed) }
+      )
+    else {
+      throw Failure(description: "상세 검색 세션 생성 실패")
+    }
+
     return session
   }
 }
@@ -35,7 +41,12 @@ extension Checks {
     /// 무한 대기를 막기 위한 시각이다.
     let limit = ContinuousClock.now.advanced(by: .seconds(3))
     while !ready() {
-      guard ContinuousClock.now < limit else { throw Failure(description: "상세 상태 대기 초과") }
+      guard
+        ContinuousClock.now < limit
+      else {
+        throw Failure(description: "상세 상태 대기 초과")
+      }
+
       await Task.yield()
     }
   }
@@ -82,7 +93,12 @@ extension Checks {
     session.open(probe.place("A"))
     session.retry()
     try await self.waitForDetail { session.state != .loading }
-    guard case let .loaded(detail) = session.state else { throw Failure(description: "상세 누락") }
+    guard
+      case let .loaded(detail) = session.state
+    else {
+      throw Failure(description: "상세 누락")
+    }
+
     try check(states == [.loading, .loaded(detail)], "로딩과 성공 알림 순서 오류")
     session.close()
     session.open(probe.place("A"))
@@ -109,7 +125,12 @@ extension Checks {
     session.retry()
     session.retry()
     try await self.waitForDetail { session.state != .loading }
-    guard case .loaded = session.state else { throw Failure(description: "재시도 실패") }
+    guard
+      case .loaded = session.state
+    else {
+      throw Failure(description: "재시도 실패")
+    }
+
     try check(probe.requests.count == 2, "재시도 중복")
   }
 
@@ -125,10 +146,20 @@ extension Checks {
     try await self.waitForDetail { session.state != .loading }
     probe.elapsed = 61
     session.refresh()
-    guard case let .loaded(first) = session.state else { throw Failure(description: "설명 누락") }
+    guard
+      case let .loaded(first) = session.state
+    else {
+      throw Failure(description: "설명 누락")
+    }
+
     try check(first.comparisons.map(\.placeID) == ["D"], "만료 제외와 4위 비교 실패")
     session.update(hiddenPlaceIDs: ["D"], allowPersonalization: true)
-    guard case let .loaded(next) = session.state else { throw Failure(description: "설명 소실") }
+    guard
+      case let .loaded(next) = session.state
+    else {
+      throw Failure(description: "설명 소실")
+    }
+
     try check(next.comparisons.isEmpty && first.reason == next.reason, "숨김 반영 실패")
     probe.elapsed = 601
     session.refresh()
@@ -146,13 +177,22 @@ extension Checks {
     let session = try probe.session()
     session.open(probe.place("A"))
     try await self.waitForDetail { session.state != .loading }
-    guard case let .loaded(first) = session.state, first.personalization != nil else {
+    guard
+      case let .loaded(first) = session.state,
+      first.personalization != nil
+    else {
       throw Failure(description: "동의한 설명 누락")
     }
+
     session.update(hiddenPlaceIDs: ["D"], allowPersonalization: false)
     try check(session.state == .loading, "철회 후 이전 설명 유지")
     try await self.waitForDetail { session.state != .loading }
-    guard case let .loaded(next) = session.state else { throw Failure(description: "설명 누락") }
+    guard
+      case let .loaded(next) = session.state
+    else {
+      throw Failure(description: "설명 누락")
+    }
+
     try check(next.personalization == nil && probe.requests.last?.allowPersonalization == false,
               "동의 철회 실패")
     try check(probe.requests.last?.hiddenPlaceIDs == ["D"], "숨김 미전달")
@@ -174,7 +214,12 @@ extension Checks {
     session.open(probe.place("C"))
     probe.release()
     try await self.waitForDetail { session.state != .loading }
-    guard case let .loaded(detail) = session.state else { throw Failure(description: "전환 실패") }
+    guard
+      case let .loaded(detail) = session.state
+    else {
+      throw Failure(description: "전환 실패")
+    }
+
     try check(detail.placeID == "C" && probe.requests.count == 2, "이전 상세 노출")
   }
 }

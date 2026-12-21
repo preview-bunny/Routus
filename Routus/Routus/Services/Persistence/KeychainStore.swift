@@ -58,10 +58,13 @@ actor KeychainStore {
   /// - Returns: 동기화하지 않는 일반 비밀번호 항목의 식별 조건이다.
   /// - Throws: 빈 이름 또는 공백뿐인 이름이면 발생한다.
   private func query(for key: String) throws -> [String: Any] {
-    guard !self.service.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-      !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+    guard
+      !self.service.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    else {
       throw KeychainError.invalidIdentifier
     }
+
     return [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: self.service,
@@ -86,9 +89,20 @@ extension KeychainStore: SecureDataStore {
 
     /// 조회 결과의 상태 코드와 원본 데이터다.
     let (status, data) = self.client.read(query)
-    if status == errSecItemNotFound { return nil }
-    guard status == errSecSuccess else { throw KeychainError.status(status) }
-    guard let data else { throw KeychainError.invalidResponse }
+    if status == errSecItemNotFound {
+      return nil
+    }
+    guard
+      status == errSecSuccess
+    else {
+      throw KeychainError.status(status)
+    }
+    guard
+      let data
+    else {
+      throw KeychainError.invalidResponse
+    }
+
     return data
   }
 
@@ -101,17 +115,23 @@ extension KeychainStore: SecureDataStore {
   func save(_ data: Data, forKey key: String) throws {
     /// 갱신 시에도 동일한 항목만 선택한다.
     let query = try self.query(for: key)
+
     /// 다른 기기로 이전하지 않는 데이터와 접근 조건이다.
     let values: [String: Any] = [
       kSecValueData as String: data,
       kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
     ]
+
     /// 최초 저장이 중복인 경우에만 갱신한다.
     var status = self.client.add(query.merging(values) { _, new in new })
     if status == errSecDuplicateItem {
       status = self.client.update(query, values)
     }
-    guard status == errSecSuccess else { throw KeychainError.status(status) }
+    guard
+      status == errSecSuccess
+    else {
+      throw KeychainError.status(status)
+    }
   }
 
   /// 하나의 항목을 지우며 반복 삭제를 허용한다.
@@ -121,7 +141,9 @@ extension KeychainStore: SecureDataStore {
   func remove(forKey key: String) throws {
     /// 시스템의 삭제 결과다.
     let status = self.client.remove(try self.query(for: key))
-    guard status == errSecSuccess || status == errSecItemNotFound else {
+    guard
+      status == errSecSuccess || status == errSecItemNotFound
+    else {
       throw KeychainError.status(status)
     }
   }

@@ -29,10 +29,13 @@ final class RecommendationDetailBinding {
 
   /// 화면 전환 완료 후 저장된 설명을 복원하거나 처음 선택한 활동을 조회한다.
   func activate() {
-    guard !self.isActive else {
+    guard
+      !self.isActive
+    else {
       self.refresh()
       return
     }
+
     self.isActive = true
     self.session.onChange = { [weak self] state in self?.onChange?(state) }
     self.session.open(self.place)
@@ -41,6 +44,7 @@ final class RecommendationDetailBinding {
   /// 화면을 떠날 때 현재 구독과 요청만 종료하고 검색 캐시는 유지한다.
   func deactivate() {
     guard self.isActive else { return }
+
     self.isActive = false
     self.session.onChange = nil
     self.session.close()
@@ -50,12 +54,14 @@ final class RecommendationDetailBinding {
   /// 표시 중인 설명을 다시 요청한다. 기존 목록 검색은 반복하지 않는다.
   func retry() {
     guard self.isActive else { return }
+
     self.session.retry()
   }
 
   /// 기존 일정 갱신 시각에 선택과 비교의 만료 여부를 다시 확인한다.
   func refresh() {
     guard self.isActive else { return }
+
     self.session.refresh()
   }
 }

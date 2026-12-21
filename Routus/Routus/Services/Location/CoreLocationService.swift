@@ -2,25 +2,25 @@ import CoreLocation
 import Foundation
 
 /// CoreLocation으로 위치 권한과 현재 좌표를 관리한다.
-final class CoreLocationService: NSObject, LocationService, LocationAuthorizing {
+final class CoreLocationService: NSObject {
   /// 이 시간 안에 받은 위치는 다시 요청하지 않고 재사용한다.
   private static let cachedLocationMaxAge: TimeInterval = 30
-  /// 위치 요청을 기다리는 최대 시간(나노초).
+  /// 위치 요청을 기다리는 최대 시간이며 단위는 나노초다.
   private static let requestTimeoutNanoseconds: UInt64 = 10_000_000_000
 
-  /// CoreLocation 위치 관리자.
+  /// CoreLocation 위치 관리자다.
   private let manager = CLLocationManager()
-  /// 위치 결과를 기다리는 호출 목록.
+  /// 위치 결과를 기다리는 호출 목록이다.
   private var locationWaiters: [CheckedContinuation<Coordinate, Error>] = []
-  /// 권한 결정을 기다리는 호출 목록.
+  /// 권한 결정을 기다리는 호출 목록이다.
   private var authorizationWaiters: [CheckedContinuation<Void, Never>] = []
-  /// 위치 요청 제한 시간을 재는 작업.
+  /// 위치 요청 제한 시간을 재는 작업이다.
   private var timeoutTask: Task<Void, Never>?
 
-  /// 위치 권한 상태가 바뀔 때 호출하는 동작.
+  /// 위치 권한 상태가 바뀔 때 호출하는 동작이다.
   var onAuthorizationChange: ((CLAuthorizationStatus) -> Void)?
 
-  /// 현재 위치 권한 상태.
+  /// 현재 위치 권한 상태다.
   var authorizationStatus: CLAuthorizationStatus {
     return self.manager.authorizationStatus
   }
@@ -31,20 +31,26 @@ final class CoreLocationService: NSObject, LocationService, LocationAuthorizing 
     self.manager.delegate = self
     self.manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
   }
+}
 
-  // MARK: LocationAuthorizing
-
+/// 위치 권한 요청을 처리한다.
+extension CoreLocationService: LocationAuthorizing {
   /// 권한이 아직 결정되지 않았을 때만 시스템 권한 요청을 띄운다.
   func requestWhenInUseAuthorizationIfNeeded() {
-    guard self.authorizationStatus == .notDetermined else {
+    guard
+      self.authorizationStatus == .notDetermined
+    else {
       return
     }
+
     self.manager.requestWhenInUseAuthorization()
   }
+}
 
-  // MARK: LocationService
-
+/// 현재 좌표 요청을 처리한다.
+extension CoreLocationService: LocationService {
   /// 권한을 확인하고 현재 위치를 가져온다. 최근 위치가 있으면 재사용한다.
+  ///
   /// - Returns: 현재 위치 좌표.
   /// - Throws: 권한이 없으면 `LocationError.denied` 등, 확인에 실패하면 `unavailable`.
   func currentCoordinate() async throws -> Coordinate {
@@ -99,10 +105,15 @@ final class CoreLocationService: NSObject, LocationService, LocationAuthorizing 
   private func startTimeout() {
     self.timeoutTask?.cancel()
     self.timeoutTask = Task { [weak self] in
+      // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
       try? await Task.sleep(nanoseconds: Self.requestTimeoutNanoseconds)
-      guard !Task.isCancelled else {
+
+      guard
+        !Task.isCancelled
+      else {
         return
       }
+
       self?.finishLocationRequest(with: .failure(LocationError.unavailable))
     }
   }
@@ -113,7 +124,7 @@ final class CoreLocationService: NSObject, LocationService, LocationAuthorizing 
   private func finishLocationRequest(with result: Result<Coordinate, Error>) {
     self.timeoutTask?.cancel()
     self.timeoutTask = nil
-    /// 결과를 받을 대기 호출 목록.
+    /// 결과를 받을 대기 호출 목록이다.
     let waiters = self.locationWaiters
     self.locationWaiters.removeAll()
     for waiter in waiters {
@@ -131,10 +142,10 @@ extension CoreLocationService: CLLocationManagerDelegate {
   /// - Parameter manager: 이벤트를 보낸 위치 관리자.
   nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
     Task { @MainActor in
-      /// 바뀐 위치 권한 상태.
+      /// 바뀐 위치 권한 상태다.
       let status = manager.authorizationStatus
       if status != .notDetermined {
-        /// 권한 결정을 기다리던 호출 목록.
+        /// 권한 결정을 기다리던 호출 목록이다.
         let waiters = self.authorizationWaiters
         self.authorizationWaiters.removeAll()
         waiters.forEach { $0.resume() }
@@ -152,14 +163,18 @@ extension CoreLocationService: CLLocationManagerDelegate {
     _ manager: CLLocationManager,
     didUpdateLocations locations: [CLLocation]
   ) {
-    guard let location = locations.last else {
+    guard
+      let location = locations.last
+    else {
       return
     }
-    /// 받은 위치를 앱 좌표로 바꾼 값.
+
+    /// 받은 위치를 앱 좌표로 바꾼 값이다.
     let coordinate = Coordinate(
       latitude: location.coordinate.latitude,
       longitude: location.coordinate.longitude
     )
+
     Task { @MainActor in
       self.finishLocationRequest(with: .success(coordinate))
     }

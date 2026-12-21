@@ -1,7 +1,7 @@
 import Foundation
 
 /// 공통 AWS 서버를 통해 지역 후보와 좌표의 표시 주소를 조회한다.
-nonisolated struct URLSessionRegionService: RegionSearchService {
+nonisolated struct URLSessionRegionService {
   /// 검색 기준 지역 후보를 담은 응답이다.
   private struct Regions: Decodable {
     /// 역과 동네를 서버가 정한 순서대로 제공한다.
@@ -43,7 +43,10 @@ nonisolated struct URLSessionRegionService: RegionSearchService {
   init(baseURL: URL? = RoutusAPI.baseURL, session: URLSession = .shared) {
     self.client = RoutusAPIClient(baseURL: baseURL, session: session)
   }
+}
 
+/// 서버에서 지역과 주소를 조회한다.
+nonisolated extension URLSessionRegionService: RegionSearchService {
   /// 지하철역과 주소를 한 번의 서버 요청으로 찾는다.
   ///
   /// - Parameter query: 지역 선택 또는 길찾기 입력란의 검색어다.
@@ -52,9 +55,15 @@ nonisolated struct URLSessionRegionService: RegionSearchService {
   func searchRegions(matching query: String) async throws -> [SearchRegion] {
     /// 공백만 입력하면 네트워크 요청을 생략한다.
     let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return [] }
+    guard
+      !trimmed.isEmpty
+    else {
+      return []
+    }
+
     /// 서버가 정리한 지역 후보 목록이다.
     let result: Regions = try await self.client.post("regions/search", body: ["query": trimmed])
+
     return result.regions
   }
 
@@ -100,13 +109,19 @@ nonisolated struct URLSessionRegionService: RegionSearchService {
   /// - Returns: 서버에서 정리한 표시 주소다.
   /// - Throws: 좌표가 잘못되었거나 전송 또는 응답 처리에 실패하면 발생한다.
   private func lookup(_ kind: AddressRequest.Kind, at point: Coordinate) async throws -> String? {
-    guard (-90...90).contains(point.latitude), (-180...180).contains(point.longitude) else {
+    guard
+      (-90...90).contains(point.latitude),
+      (-180...180).contains(point.longitude)
+    else {
       throw ServiceError.server(statusCode: 400)
     }
+
     /// 주소 종류와 좌표만 담은 요청이다.
     let body = AddressRequest(kind: kind, latitude: point.latitude, longitude: point.longitude)
+
     /// 좌표에 대응하는 주소다.
     let result: Address = try await self.client.post("locations/address", body: body)
+
     return result.address
   }
 }

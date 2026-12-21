@@ -1,7 +1,7 @@
 import Foundation
 
 /// AWS에서 대중교통 후보 전체를 한 번에 조회한다.
-nonisolated struct URLSessionTransitRouteService: RouteOptionsService {
+nonisolated struct URLSessionTransitRouteService {
   /// 경로 조회에 필요한 두 지점과 이동 수단이다.
   private struct Request: Encodable {
     /// 대중교통 후보 목록을 요청한다.
@@ -27,6 +27,7 @@ nonisolated struct URLSessionTransitRouteService: RouteOptionsService {
     ///
     /// - Parameter decoder: 목록의 한 항목을 읽는 디코더다.
     init(from decoder: Decoder) {
+      // 한 경로의 형식이 잘못돼도 나머지 경로를 표시한다.
       self.route = try? Route(from: decoder)
     }
   }
@@ -52,21 +53,46 @@ nonisolated struct URLSessionTransitRouteService: RouteOptionsService {
     ///
     /// - Returns: 표시 가능한 경로이며 필수 정보가 잘못되면 nil이다.
     var option: WalkingRoute? {
-      guard self.mode == "transit", self.driving == nil, self.guidance.isEmpty,
-        self.distanceMeters > 0, self.expectedTravelTimeSeconds > 0,
-        self.transit.transfers >= 0, self.transit.steps.contains(where: { $0.kind != .walking }),
-        self.transit.steps.allSatisfy({ $0.distance >= 0 && $0.time >= 0 }) else { return nil }
+      guard
+        self.mode == "transit",
+        self.driving == nil,
+        self.guidance.isEmpty,
+        self.distanceMeters > 0,
+        self.expectedTravelTimeSeconds > 0,
+        self.transit.transfers >= 0,
+        self.transit.steps.contains(where: { $0.kind != .walking }),
+        self.transit.steps.allSatisfy({ $0.distance >= 0 && $0.time >= 0 })
+      else {
+        return nil
+      }
 
       /// 원본 순서와 우회 구간을 유지한 지도 좌표다.
       var points: [Coordinate] = []
       for pair in self.coordinates {
-        guard pair.count == 2 else { return nil }
+        guard
+          pair.count == 2
+        else {
+          return nil
+        }
+
         /// 서버의 경도와 위도를 앱 순서로 바꾼 좌표다.
         let point = Coordinate(latitude: pair[1], longitude: pair[0])
-        guard point.isRoutePoint else { return nil }
-        if points.last != point { points.append(point) }
+        guard
+          point.isRoutePoint
+        else {
+          return nil
+        }
+
+        if points.last != point {
+          points.append(point)
+        }
       }
-      guard points.count >= 2 else { return nil }
+      guard
+        points.count >= 2
+      else {
+        return nil
+      }
+
       return WalkingRoute(
         coordinates: points,
         distanceMeters: self.distanceMeters,
@@ -99,7 +125,13 @@ nonisolated struct URLSessionTransitRouteService: RouteOptionsService {
 
     /// 무료를 보존하고 잘못된 범위는 표시하지 않는다.
     var range: ClosedRange<Int>? {
-      guard self.min >= 0, self.min <= self.max else { return nil }
+      guard
+        self.min >= 0,
+        self.min <= self.max
+      else {
+        return nil
+      }
+
       return self.min...self.max
     }
   }
@@ -115,7 +147,10 @@ nonisolated struct URLSessionTransitRouteService: RouteOptionsService {
   init(baseURL: URL? = RoutusAPI.baseURL, session: URLSession = .shared) {
     self.client = RoutusAPIClient(baseURL: baseURL, session: session)
   }
+}
 
+/// 서버에서 대중교통 경로 후보를 조회한다.
+nonisolated extension URLSessionTransitRouteService: RouteOptionsService {
   /// 사용자가 선택할 수 있는 모든 유효 경로를 반환한다.
   ///
   /// - Parameters:
@@ -125,18 +160,38 @@ nonisolated struct URLSessionTransitRouteService: RouteOptionsService {
   /// - Throws: 취소, 통신 오류, 경로 없음 또는 전체 후보 해석 실패 시 발생한다.
   func routes(from origin: Coordinate, to destination: Coordinate) async throws -> [WalkingRoute] {
     try Task.checkCancellation()
-    guard origin.isRoutePoint, destination.isRoutePoint, origin != destination else {
+
+    guard
+      origin.isRoutePoint,
+      destination.isRoutePoint,
+      origin != destination
+    else {
       throw ServiceError.noRoute
     }
+
     /// 좌표와 이동 수단만 전송한다.
     let body = Request(origin: origin, destination: destination)
+
     /// 후보별로 분리해 읽은 응답이다.
     let response: Response = try await self.client.post("routes/search", body: body)
-    guard !response.routes.isEmpty else { throw ServiceError.noRoute }
+
+    guard
+      !response.routes.isEmpty
+    else {
+      throw ServiceError.noRoute
+    }
+
     /// 잘못된 후보를 제거한 뒤에 화면에서 사용할 순번을 정한다.
     let options = response.routes.compactMap { $0.route?.option }
+
     try Task.checkCancellation()
-    guard !options.isEmpty else { throw ServiceError.decoding }
+
+    guard
+      !options.isEmpty
+    else {
+      throw ServiceError.decoding
+    }
+
     return options
   }
 }
