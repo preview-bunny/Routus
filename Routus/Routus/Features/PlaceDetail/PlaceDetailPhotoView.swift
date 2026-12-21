@@ -33,8 +33,15 @@ final class PlaceDetailPhotoView: UIImageView {
     self.accessibilityLabel = nil
     self.remoteURL = nil
 
-    guard let url, let scheme = url.scheme?.lowercased(),
-      ["http", "https"].contains(scheme), url.host?.isEmpty == false else { return }
+    guard
+      let url,
+      let scheme = url.scheme?.lowercased(),
+      ["http", "https"].contains(scheme),
+      url.host?.isEmpty == false
+    else {
+      return
+    }
+
     self.remoteURL = url
     self.loadPhoto()
   }
@@ -48,16 +55,22 @@ final class PlaceDetailPhotoView: UIImageView {
   /// 처음 조회하거나 사용자가 다시 시도할 때 현재 장소의 사진만 불러온다.
   @IBAction private func loadPhoto() {
     guard let url = self.remoteURL, self.photoTask == nil else { return }
+
     self.showStatus("사진 불러오는 중", loading: true)
     self.photoTask = Task { [weak self] in
       /// 다운로드 또는 이미지 변환에 실패한 경우 nil이다.
       let photo = await PlacePhoto.load(url)
+
       guard let self, !Task.isCancelled else { return }
+
       self.photoTask = nil
-      guard let photo else {
+      guard
+        let photo
+      else {
         self.showStatus("사진 다시 불러오기", retry: true)
         return
       }
+
       self.statusButton.isHidden = true
       self.image = photo
       self.isAccessibilityElement = true
@@ -78,9 +91,9 @@ final class PlaceDetailPhotoView: UIImageView {
     configuration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.7)
     configuration.baseForegroundColor = .white
     configuration.title = title
-    configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
+    configuration.titleTextAttributesTransformer = .init { base in
       /// 사진 안내에 사용할 글꼴을 적용한다.
-      var attributes = $0
+      var attributes = base
       attributes.font = AppFont.preferred(.footnote)
       return attributes
     }

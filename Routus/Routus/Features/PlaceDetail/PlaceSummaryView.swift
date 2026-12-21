@@ -16,6 +16,7 @@ final class PlaceSummaryView: UIStackView {
   func configure(text: String?) {
     self.isHidden = text == nil
     guard self.summaryLabel.text != text || self.toggleButton.isSelected else { return }
+
     self.summaryLabel.text = text
     self.setExpanded(false)
   }
@@ -27,16 +28,19 @@ final class PlaceSummaryView: UIStackView {
 
     /// 긴 원문 전체를 재지 않고 다섯 번째 줄까지만 비교한다.
     let bounds = CGRect(x: 0, y: 0, width: self.bounds.width, height: .greatestFiniteMagnitude)
+
     /// 접었을 때 필요한 높이다.
     let preview = self.summaryLabel.textRect(
       forBounds: bounds,
       limitedToNumberOfLines: Self.previewLines
     )
+
     /// 미리보기 다음 줄까지 포함한 높이다.
     let extended = self.summaryLabel.textRect(
       forBounds: bounds,
       limitedToNumberOfLines: Self.previewLines + 1
     )
+
     /// 현재 크기에서 소개 전체를 바로 읽을 수 있는지 나타낸다.
     let fits = extended.height <= preview.height
     if self.toggleButton.isHidden != fits {

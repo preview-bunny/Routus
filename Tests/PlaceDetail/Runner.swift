@@ -20,6 +20,7 @@ extension SceneDelegate: UIWindowSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     guard let window = self.window else { return }
+
     /// 상세를 닫았을 때 돌아갈 빈 화면이다.
     let navigation = UINavigationController(rootViewController: UIViewController())
     window.rootViewController = navigation
@@ -85,7 +86,12 @@ final class IntegrationChecks {
     /// 느린 기기에서도 무한 대기를 피하기 위한 마감이다.
     let deadline = ContinuousClock.now + .seconds(5)
     while !ready() {
-      guard ContinuousClock.now < deadline else { throw URLError(.timedOut) }
+      guard
+        ContinuousClock.now < deadline
+      else {
+        throw URLError(.timedOut)
+      }
+
       try await Task.sleep(for: .milliseconds(50))
     }
   }
