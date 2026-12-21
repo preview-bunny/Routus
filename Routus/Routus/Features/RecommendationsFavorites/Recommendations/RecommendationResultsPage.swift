@@ -19,8 +19,10 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
   private(set) var isExpanded = false
 
   /// 현재 지도와 목록에 같은 번호로 표시할 장소다.
+  ///
+  /// 처음에는 최대 세 곳을 표시하고 펼친 뒤에는 유효한 후보를 모두 표시한다.
   var visiblePlaces: [Place] {
-    self.places(in: self.eligiblePlaces)
+    self.isExpanded ? self.eligiblePlaces : Array(self.eligiblePlaces.prefix(Self.initialCount))
   }
   /// 지도에서 공개 이력을 누적할 수 있도록 현재 표시 순서대로 제공하는 ID다.
   var visiblePlaceIDs: [String] {
@@ -30,9 +32,9 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
   var remainingCount: Int {
     self.eligiblePlaces.count - self.visiblePlaces.count
   }
-  /// 현재 묶음에서 한 번 더 펼칠 수 있는지 나타낸다.
+  /// 접힌 목록에 아직 공개하지 않은 후보가 있는지 나타낸다.
   var canExpand: Bool {
-    self.canAdvance(count: self.eligiblePlaces.count)
+    !self.isExpanded && self.eligiblePlaces.count > Self.initialCount
   }
 
   /// 기존 지도와 미리보기에서 사용할 빈 목록을 만든다.
@@ -139,33 +141,9 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
 
   /// 더보기로 현재 묶음의 나머지 후보를 한 번에 공개한다.
   mutating func expand() {
-    self.advance(count: self.eligiblePlaces.count)
-  }
+    guard self.canExpand else { return }
 
-  // MARK: - 기존 지도와 미리보기 호환
-
-  /// 전달받은 후보 중 아직 공개하지 않은 장소가 있는지 확인한다.
-  ///
-  /// - Parameter count: 표시 가능한 전체 장소 수다.
-  /// - Returns: 접힌 상태에서 최초 표시 수보다 후보가 많으면 참이다.
-  func canAdvance(count: Int) -> Bool {
-    !self.isExpanded && count > Self.initialCount
-  }
-
-  /// 기존 더보기 호출에서 펼침 상태를 갱신한다.
-  ///
-  /// - Parameter count: 표시 가능한 전체 장소 수다.
-  mutating func advance(count: Int) {
-    guard self.canAdvance(count: count) else { return }
     self.isExpanded = true
-  }
-
-  /// 기존 호출부가 보유한 후보에 현재 펼침 상태를 적용한다.
-  ///
-  /// - Parameter places: 표시 가능한 장소를 서버 순서로 담은 목록이다.
-  /// - Returns: 처음에는 최대 세 곳, 펼친 뒤에는 최대 열 곳이다.
-  func places(in places: [Place]) -> [Place] {
-    Array(places.prefix(self.isExpanded ? Self.maximumCount : Self.initialCount))
   }
 }
 
