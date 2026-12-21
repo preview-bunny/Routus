@@ -257,6 +257,39 @@ extension IntegrationChecks {
         && delivered?.averageMinutes == 20 && delivered?.completedCount == 3,
       "월간 화면 전달값에서 무료·미입력 구분과 중복 방문 집계"
     )
+    navigation.popViewController(animated: false)
+    try await self.wait { history.view.window != nil }
+    /// 요약과 달리 삭제가 가능한 첫 번째 방문 행이다.
+    let visit = IndexPath(row: 0, section: 1)
+    /// 끝까지 밀어도 삭제를 자동 실행하지 않는 설정이다.
+    let swipe = history.tableView(table, trailingSwipeActionsConfigurationForRowAt: visit)
+    self.record(
+      swipe?.actions.first?.style == .destructive
+        && swipe?.performsFirstActionWithFullSwipe == false
+        && history.tableView(table, contextMenuConfigurationForRowAt: visit, point: .zero) != nil
+        && history.tableView(table, trailingSwipeActionsConfigurationForRowAt: path) == nil
+        && history.tableView(table, contextMenuConfigurationForRowAt: path, point: .zero) == nil,
+      "완료 기록에만 스와이프와 길게 누르기 삭제 제공"
+    )
+    for record in store.records() {
+      history.deleteRecord(executionID: record.completion.executionID)
+      table.layoutIfNeeded()
+      /// 화면을 벗어나지 않고 집계와 행 수를 대조한다.
+      let remaining = store.records().count
+      /// 마지막 삭제 후에도 월간 요약 행은 남는다.
+      let header = table.cellForRow(at: path) as? ActivityHistoryCell
+      /// 완료 기록이 없는 경우의 안내를 포함한 기대 문구다.
+      let expected = remaining == 0 ? "이번 달 완료한 활동이 없어요"
+        : "\(remaining)회 완료 · 총 \(remaining * 20)분"
+      self.record(
+        header?.titleLabel.text == expected
+          && (remaining == 0 ? table.numberOfSections == 1
+            : table.numberOfRows(inSection: 1) == remaining),
+        "개별 삭제 직후 남은 기록과 요약 일치 \(remaining)건"
+      )
+    }
+    navigation.pushViewController(month, animated: false)
+    try await self.wait { month.view.window != nil }
     /// 다른 화면이 완전히 열린 뒤에만 삭제하고 복귀한다.
     let editor = UIViewController()
     navigation.pushViewController(editor, animated: true)

@@ -44,6 +44,55 @@ extension FavoritesChecks {
     precondition(rows[0].completion.rating == .normal && rows[1].completion.rating == .good)
     precondition(model.detail(for: rows[0].completion).contains("지출 미입력"))
     precondition(model.detail(for: rows[1].completion).contains("무료"))
+    /// 같은 장소를 다음 달에도 방문해 첫 방문 집계의 이동을 검증한다.
+    let later = self.execution()
+    /// 서울 기준 다음 달에 속하는 시각이다.
+    let nextMonth = before.monthStart.addingTimeInterval(32 * 86400)
+    try store.replace(later, replacing: nil)
+    try store.complete(ActivityCompletion(
+      executionID: later.executionID,
+      completedAt: nextMonth,
+      actualMinutes: 10,
+      actualCostKRW: 4500,
+      rating: .good
+    )!)
+    /// 완료 기록을 삭제해도 유지해야 하는 진행 중 활동이다.
+    let active = self.execution()
+    try store.replace(active, replacing: nil)
+    try store.setPreferencesEnabled(true)
+    try store.deleteRecord(executionID: first.executionID)
+    precondition(model.summary.completedCount == 1 && model.summary.totalMinutes == 20)
+    precondition(model.summary.freeCount == 0 && model.summary.expenseCount == 0)
+    precondition(store.records().last == rows[0])
+    precondition(store.monthlySummary(containing: nextMonth).firstVisitCount == 0)
+    do {
+      try store.deleteRecord(executionID: first.executionID)
+      preconditionFailure("이미 삭제한 기록을 다시 삭제함")
+    } catch FileActivityStore.StoreError.staleExecution {}
+    try store.deleteRecord(executionID: rows[0].completion.executionID)
+    precondition(model.summary.completedCount == 0 && model.summary.countsByActivityType.isEmpty)
+    /// 다시 연 저장소에서도 다음 달 방문과 기존 설정만 남아야 한다.
+    let reopened = try FileActivityStore(fileURL: url)
+    precondition(reopened.activeExecution() == active && reopened.usesPreferences)
+    precondition(reopened.records().count == 1)
+    precondition(reopened.monthlySummary(containing: nextMonth).firstVisitCount == 1)
+    precondition(reopened.monthlySummary(containing: nextMonth).totalCostKRW == 4500)
+    /// 파일 경로를 사용할 수 없게 만들어 쓰기 실패 시 메모리 상태를 검사한다.
+    let blocked = directory.appendingPathComponent("blocked-history.json")
+    try FileManager.default.copyItem(at: url, to: blocked)
+    /// 저장 대상 파일을 같은 이름의 폴더로 교체할 임시 저장소다.
+    let failing = try FileActivityStore(fileURL: blocked)
+    try FileManager.default.removeItem(at: blocked)
+    try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: false)
+    do {
+      try failing.deleteRecord(executionID: later.executionID)
+      preconditionFailure("쓰기 실패가 전달되지 않음")
+    } catch {
+      precondition(failing.records() == reopened.records())
+    }
+    try reopened.deleteRecord(executionID: later.executionID)
+    precondition(reopened.monthlySummary(containing: nextMonth).totalCostKRW == 0)
+    print("방문별 삭제·월간 통계 재계산·복원·저장 실패 검사 통과")
     print("동일 장소 방문별 평가 수정·복원 및 월간 집계 유지 검사 통과")
   }
 }

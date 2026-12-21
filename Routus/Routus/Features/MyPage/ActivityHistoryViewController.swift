@@ -183,6 +183,101 @@ final class ActivityHistoryViewController: UITableViewController {
     return cell
   }
 
+  /// 월간 요약과 이미 사라진 행에는 삭제 동작을 제공하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 활동 기록 표다.
+  ///   - indexPath: 삭제 가능 여부를 확인할 행이다.
+  /// - Returns: 개별 완료 기록이면 참이다.
+  override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
+    indexPath.section == 1 && self.records.indices.contains(indexPath.row)
+  }
+
+  /// 왼쪽으로 밀면 삭제 버튼을 표시하고 끝까지 밀어도 자동 실행하지 않는다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 활동 기록 표다.
+  ///   - indexPath: 사용자가 밀고 있는 행이다.
+  /// - Returns: 기록 한 건의 삭제 버튼 구성이다.
+  override func tableView(
+    _ tableView: UITableView,
+    trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+  ) -> UISwipeActionsConfiguration? {
+    guard self.tableView(tableView, canEditRowAt: indexPath) else { return nil }
+    /// 확인 전에 행 순서가 바뀌어도 선택한 방문을 유지한다.
+    let item = self.records[indexPath.row]
+    /// 먼저 스와이프를 닫고 실제 삭제는 확인 후 처리한다.
+    let action = UIContextualAction(style: .destructive, title: "삭제") { [weak self] _, _, done in
+      done(false)
+      self?.confirmDeletion(of: item)
+    }
+    action.image = UIImage(systemName: "trash")
+    /// 실수로 길게 미는 경우를 보호한다.
+    let configuration = UISwipeActionsConfiguration(actions: [action])
+    configuration.performsFirstActionWithFullSwipe = false
+    return configuration
+  }
+
+  /// 기록을 길게 누르면 스와이프와 같은 삭제 확인 절차를 제공한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 활동 기록 표다.
+  ///   - indexPath: 길게 누른 기록의 위치다.
+  ///   - point: 행 안에서 메뉴를 요청한 지점이다.
+  /// - Returns: 개별 기록에만 표시할 메뉴 구성이다.
+  override func tableView(
+    _ tableView: UITableView,
+    contextMenuConfigurationForRowAt indexPath: IndexPath,
+    point: CGPoint
+  ) -> UIContextMenuConfiguration? {
+    guard self.tableView(tableView, canEditRowAt: indexPath) else { return nil }
+    /// 메뉴가 열린 시점의 방문이다.
+    let item = self.records[indexPath.row]
+    return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+      /// 선택한 기록만 삭제하는 메뉴 항목이다.
+      let action = UIAction(
+        title: "삭제",
+        image: UIImage(systemName: "trash"),
+        attributes: .destructive
+      ) { [weak self] _ in
+        self?.confirmDeletion(of: item)
+      }
+      return UIMenu(children: [action])
+    }
+  }
+
+  /// 같은 장소의 방문을 구분할 수 있도록 완료 시각과 활동명을 보여준다.
+  ///
+  /// - Parameter item: 사용자가 선택한 완료 기록이다.
+  private func confirmDeletion(of item: ActivityRecord) {
+    /// 되돌릴 수 없는 작업임을 안내한다.
+    let alert = UIAlertController(
+      title: "이 활동 기록을 삭제할까요?",
+      message: "\(item.activityName) · \(item.placeName)\n"
+        + self.clock.string(from: item.completion.completedAt)
+        + "\n삭제한 기록은 복구할 수 없어요.",
+      preferredStyle: .alert
+    )
+    alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+    alert.addAction(UIAlertAction(title: "삭제", style: .destructive) { [weak self] _ in
+      self?.deleteRecord(executionID: item.completion.executionID)
+    })
+    self.present(alert, animated: true)
+  }
+
+  /// 삭제 결과를 저장소에서 다시 읽어 월간 요약과 목록을 함께 갱신한다.
+  ///
+  /// - Parameter executionID: 삭제를 확인한 방문의 실행 식별자다.
+  func deleteRecord(executionID: UUID) {
+    guard let model = self.viewModel else { return }
+    do {
+      try model.store.deleteRecord(executionID: executionID)
+    } catch {
+      self.showRoutusMessage("기록을 삭제하지 못했어요. 다시 시도해 주세요.")
+    }
+    self.refresh()
+  }
+
   /// 완료 기록을 새로 만들지 않고 해당 실행의 평가만 변경한다.
   ///
   /// - Parameters:
