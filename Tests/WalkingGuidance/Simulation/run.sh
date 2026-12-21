@@ -61,7 +61,7 @@ xcrun --sdk iphonesimulator swiftc -D DEBUG -default-isolation MainActor \
   -target "$(uname -m)-apple-ios26.0-simulator" -module-cache-path "$build/cache" \
   Shared/Models/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
   Shared/Protocols/ServiceProtocols.swift Services/Location/WalkingLocationTracker.swift \
-  Features/MainMap/{WalkingInstructions,WalkingRouteProgress}.swift \
+  Features/MainMap/Navigation/{WalkingInstructions,WalkingRouteProgress}.swift \
   Shared/Utilities/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
   Features/MainMap/Debug/WalkingDebugRecorder.swift "$here/ReplayRoute.swift" \
   "$here/Probe.swift" -o "$app/WalkingProbe"

@@ -11,7 +11,7 @@ xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   "$app/Shared/Models/ActivityReminder.swift" "$app/Shared/Protocols/ServiceProtocols.swift" \
   "$app/Shared/Protocols/ActivityNotificationService.swift" \
   "$app/Services/Notifications/LocalActivityNotificationService.swift" \
-  "$app/Features/WalkingDirections/ActivityRouteValidator.swift" \
-  "$app/Features/WalkingDirections/ActivityRouteRescheduler.swift" \
+  "$app/Features/WalkingDirections/Navigation/ActivityRouteValidator.swift" \
+  "$app/Features/WalkingDirections/Navigation/ActivityRouteRescheduler.swift" \
   Tests/ActivityRouteRescheduling/*.swift -o "$build/checks"
 "$build/checks"

@@ -40,7 +40,7 @@ if [[ -n "$ref" || -f "$store/FileActivityStore.swift" ]]; then
   if [[ -z "$ref" ]]; then
     extra+=(
       -D ACTIVITY_NAVIGATION
-      "$app/Features/WalkingDirections/ActivityNavigationModel.swift"
+      "$app/Features/WalkingDirections/Model/ActivityNavigationModel.swift"
       "$store"/{ActivityDecisionViewModel,ActivityReviewViewModel}.swift
       Tests/ActivityIntegration/NavigationChecks.swift
     )
@@ -63,7 +63,7 @@ xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
   "$app/Services/Network/Place/URLSessionPlaceSearchService.swift" \
   $app/Shared/Models/RecommendationDetail.swift $app/Services/Network/Recommendation/URLSessionRecommendationDetailService.swift \
   "$app/Services/Notifications/LocalActivityNotificationService.swift" \
-  "$app/Features/WalkingDirections/"{ActivityRouteValidator,ActivityRouteRescheduler}.swift \
+  "$app/Features/WalkingDirections/Navigation/"{ActivityRouteValidator,ActivityRouteRescheduler}.swift \
   Tests/ActivityRouteRescheduling/Stubs.swift Tests/ActivityIntegration/Checks.swift \
   ${extra[@]+"${extra[@]}"} -o "$build/checks"
 "$build/checks" "$build"

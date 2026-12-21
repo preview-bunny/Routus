@@ -22,7 +22,7 @@ for name in recommendation-cases.json recommendation-detail-cases.json; do
 done
 
 xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/cache" \
-  Services/Persistence/RecentSearchStore.swift Features/PlaceSearch/PlaceSearchViewModel.swift \
+  Services/Persistence/RecentSearchStore.swift Features/PlaceSearch/ViewModel/PlaceSearchViewModel.swift \
   Shared/Utilities/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
   Shared/Models/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
   Shared/Protocols/ServiceProtocols.swift Services/Network/Place/URLSessionPlaceSearchService.swift \
@@ -33,10 +33,10 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Services/Network/Recommendation/RecommendationDetailBinding.swift Services/Network/Recommendation/RecommendationDetailSession.swift \
   Services/Location/WalkingLocationTracker.swift \
   Services/Network/Route/URLSessionTransitRouteService.swift \
-  Features/MainMap/WalkingRoutePreview.swift Shared/Utilities/PlaceFormatters.swift \
-  Features/WalkingDirections/RouteDirection+Presentation.swift \
-  Features/WalkingDirections/TransitDetails+Presentation.swift \
-  Features/PlaceDetail/{PlacesDetail,PlaceDetailViewModel}.swift \
+  Features/MainMap/Navigation/WalkingRoutePreview.swift Shared/Utilities/PlaceFormatters.swift \
+  Features/WalkingDirections/View/Formatting/RouteDirection+Presentation.swift \
+  Features/WalkingDirections/View/Formatting/TransitDetails+Presentation.swift \
+  Features/PlaceDetail/Model/PlaceDetail.swift Features/PlaceDetail/ViewModel/PlaceDetailViewModel.swift \
   Shared/Models/RecommendationDetail.swift \
   Shared/Models/ActivityTiming.swift \
   Features/RecommendationsFavorites/Recommendations/RecommendationDetailViewModel.swift \
@@ -46,9 +46,9 @@ xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/ca
   Features/RecommendationsFavorites/Resources/PlaceCategoryGroup.swift \
   Features/RecommendationsFavorites/Data/SampleRecommendationDetailService.swift \
   Features/RecommendationsFavorites/Data/{SamplePlaceSearchService,FavoritesEditingStore,CoreDataFavoritesStore}.swift \
-  Features/MainMap/{MainMapState,MainMapViewModel,WalkingRouteProgress}.swift \
+  Features/MainMap/ViewModel/{MainMapState,MainMapViewModel}.swift Features/MainMap/Navigation/WalkingRouteProgress.swift \
   Features/MainMap/Debug/{WalkingDebugRecorder,WalkingSimulation}.swift \
-  Features/MainMap/{WalkingInstructions,WalkingViewport}.swift \
+  Features/MainMap/Navigation/{WalkingInstructions,WalkingViewport}.swift \
   "$tests"/Field/Replay.swift "$tests"/Simulation/ReplayRoute.swift \
   "$tests"/*.swift -o "$build/checks"
 "$build/checks"
