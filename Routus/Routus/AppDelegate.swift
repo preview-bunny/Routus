@@ -14,7 +14,7 @@ import UserNotifications
 class AppDelegate: UIResponder, UIApplicationDelegate {
   /// 지도 준비를 기다리는 알림의 실행 ID다.
   var pendingActivityID: UUID?
-  /// 장면 연결과 알림 센터가 함께 전달한 마지막 알림을 구분한다.
+  /// 장면 연결과 알림 센터가 같은 알림을 전달해도 한 번만 연다.
   private var lastActivityNotification: (id: UUID, date: Date)?
   /// 알림을 눌렀을 때 현재 진행 상태를 다시 확인할 지도다.
   weak var activityMap: MainMapCoordinator?
@@ -135,23 +135,33 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     self.openActivityNotification(response)
   }
 
-  /// 알림 센터와 장면 연결에서 받은 동일한 알림을 한 번만 지도에 전달한다.
+  /// 실행 중이거나 새 장면으로 시작할 때 동일한 알림 검증을 적용한다.
   ///
-  /// - Parameter response: 사용자가 누른 활동 알림이다.
+  /// - Parameter response: 사용자가 기기에서 선택한 알림이다.
   func openActivityNotification(_ response: UNNotificationResponse) {
-    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-      let raw = response.notification.request.content.userInfo[ActivityReminder.executionIDKey]
-        as? String,
+    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+
+    self.receiveActivityTap(
+      request: response.notification.request,
+      deliveredAt: response.notification.date
+    )
+  }
+
+  /// 실제 활동 요청만 지도에 전달하고 같은 전달 시각의 중복 호출을 무시한다.
+  ///
+  /// - Parameters:
+  ///   - request: 실행 식별자와 활동 정보를 담은 요청이다.
+  ///   - deliveredAt: 기기에 알림이 도착한 시각이다.
+  func receiveActivityTap(request: UNNotificationRequest, deliveredAt: Date) {
+    guard
+      let raw = request.content.userInfo[ActivityReminder.executionIDKey] as? String,
       let id = UUID(uuidString: raw),
-      response.notification.request.identifier == ActivityReminder.identifier(for: id) else {
+      request.identifier == ActivityReminder.identifier(for: id),
+      self.lastActivityNotification?.id != id || self.lastActivityNotification?.date != deliveredAt
+    else {
       return
     }
-    /// 예약을 변경한 같은 활동의 알림도 전달 시각으로 구별한다.
-    let date = response.notification.date
-    if self.lastActivityNotification?.id == id, self.lastActivityNotification?.date == date {
-      return
-    }
-    self.lastActivityNotification = (id, date)
+    self.lastActivityNotification = (id, deliveredAt)
     self.pendingActivityID = id
     self.activityMap?.openPendingActivity()
   }

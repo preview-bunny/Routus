@@ -74,6 +74,16 @@ final class ActivityNavigationCoordinator {
     alert.addAction(UIAlertAction(title: "길찾기", style: .default) { [weak self] _ in
       self?.startRoute(active)
     })
+    if active.reminder.status == "denied" {
+      alert.addAction(UIAlertAction(title: "알림 권한 설정 열기", style: .default) { _ in
+        /// 권한을 허용한 뒤에도 예약은 사용자가 직접 변경한다.
+        let path = UIApplication.openNotificationSettingsURLString
+        guard let url = URL(string: path) else { return }
+
+        UIApplication.shared.open(url)
+      })
+    }
+
     /// 예약 실패와 권한 거부 상태를 구분한다.
     let title = active.reminder.status == "failed" ? "알림 다시 시도" : "알림 변경"
     alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
@@ -100,15 +110,17 @@ final class ActivityNavigationCoordinator {
 
   /// 저장된 실행 ID를 다시 확인한 후 완료 또는 취소 화면을 연다.
   ///
-  /// - Parameter active: 사용자가 선택한 진행 기록이다.
-  func showReview(_ active: ActivityExecution) {
+  /// - Parameters:
+  ///   - active: 사용자가 선택한 진행 기록이다.
+  ///   - date: 완료 화면을 요청한 시각이다.
+  func showReview(_ active: ActivityExecution, at date: Date = Date()) {
     guard let map = self.map else { return }
     do {
       guard let value = try self.review.model(for: active.executionID) else { return }
       /// 완료 정보는 기존 평가 화면에서 직접 입력받는다.
       let screen: ActivityReviewViewController = UIStoryboard(name: "ActivityReview", bundle: nil)
         .instantiateViewController(identifier: "ActivityReview")
-      self.review.prepare(screen, with: value)
+      self.review.prepare(screen, with: value, at: date)
       map.present(screen, animated: true)
     } catch {
       map.showRoutusMessage("진행 중인 활동을 확인하지 못했어요.")
@@ -262,8 +274,8 @@ extension ActivityExecution {
     let status: String
     switch self.reminder.status {
     case "off": status = "알림 꺼짐"
-    case "denied": status = "알림 권한 꺼짐"
-    case "failed": status = "알림 예약 실패"
+    case "denied": status = "알림 권한 꺼짐 · 설정 필요"
+    case "failed": status = "알림 예약 실패 · 다시 시도"
     case "elapsed": status = "알림 시각 지남"
     case "scheduled":
       if let fire = self.reminder.fireAt, fire > Date() {
