@@ -707,7 +707,7 @@ final class MainMapViewController: UIViewController {
       || self.viewModel.waitStage != nil
 
     self.reopenResultsButton.isHidden = !isChromeVisible || self.viewModel.isSheetOpen
-      || self.viewModel.visiblePlaces.isEmpty
+      || !self.viewModel.hasResultsSheetContent
 
     /// 하단 카드가 없으면 안전 영역이나 결과 시트를 기준으로 정렬한다.
     let usesBottom = !isRouteActive && self.cardsStackView.isHidden
