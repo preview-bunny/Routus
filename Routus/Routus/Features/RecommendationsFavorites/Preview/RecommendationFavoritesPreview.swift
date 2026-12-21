@@ -358,12 +358,12 @@ final class RecommendationFavoritesPreview: UITabBarController {
     self.browse.present(alert, animated: true)
   }
 
-  /// 샘플 검색에서 선택한 원래 장소 또는 더 저렴한 대안을 연다.
+  /// 샘플 검색에서 선택한 추천 장소를 연다.
   ///
   /// - Parameters:
   ///   - place: 선택한 추천 장소다.
   ///   - candidates: 동일 검색에서 받은 전체 후보 목록이다.
-  ///   - presenter: 뒤로 갈 때 복원할 목록 또는 추천 상세다.
+  ///   - presenter: 뒤로 갈 때 복원할 목록이다.
   private func openRecommendation(
     _ place: Place,
     candidates: [Place],
@@ -400,10 +400,6 @@ final class RecommendationFavoritesPreview: UITabBarController {
           deadline: deadline
         )
       }
-    }
-    controller.onOpenAlternative = { [weak self, weak controller] alternative in
-      guard let controller else { return }
-      self?.openRecommendation(alternative, candidates: candidates, from: controller)
     }
     if let store = self.previewStore, let context = controller.viewModel?.context {
       controller.decisionCoordinator = ActivityDecisionCoordinator {
