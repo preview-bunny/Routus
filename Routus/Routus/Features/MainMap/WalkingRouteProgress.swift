@@ -59,12 +59,14 @@ struct WalkingRouteProgress {
   ///   - origin: 화면에 표시한 출발 핀이다. 생략하면 원본 경로를 사용한다.
   init(route: WalkingRoute, destination: Coordinate, origin: Coordinate? = nil) {
     self.destination = destination
+
     /// 화면에서 잘린 도로를 다시 진행률 계산에 포함하지 않는다.
     let path = MapRoutePath(
       origin: origin ?? route.coordinates.first ?? destination,
       destination: destination,
       points: route.coordinates
     )
+
     /// 원본은 지도와 경로 상세에 유지하고 위치 투영에만 별도 좌표를 쓴다.
     var points = route.coordinates
     /// 표시선에 대응하는 원본 안내 문구다.
@@ -78,6 +80,7 @@ struct WalkingRouteProgress {
       var cursor = 0
       for (index, point) in line.enumerated() {
         guard let match = route.coordinates[cursor...].firstIndex(of: point) else { continue }
+
         guidance[index] = route.guidanceByIndex[match]
         cursor = match + 1
       }
@@ -122,7 +125,9 @@ struct WalkingRouteProgress {
   ///   - date: 위치를 측정한 시각이다.
   mutating func update(at coordinate: Coordinate, accuracy: Double, date: Date) {
     guard !self.hasArrived else { return }
-    guard (0...30).contains(accuracy) else {
+    guard
+      (0...30).contains(accuracy)
+    else {
       self.nearSince = nil
       return
     }
@@ -170,6 +175,7 @@ struct WalkingRouteProgress {
       length += span
     }
     guard length > 0 else { return }
+
     self.isOffRoute = nearest > 50 + Self.distanceTolerance
     if !self.isOffRoute {
       self.fraction = max(0, 1 - traveled / length)
@@ -197,7 +203,9 @@ struct WalkingRouteProgress {
         self.isOffRoute = false
         return
       }
-      if self.nearSince == nil || elapsed > 15 { self.nearSince = date }
+      if self.nearSince == nil || elapsed > 15 {
+        self.nearSince = date
+      }
     } else {
       self.nearSince = nil
     }

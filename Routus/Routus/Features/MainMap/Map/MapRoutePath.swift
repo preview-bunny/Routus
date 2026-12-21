@@ -5,9 +5,9 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   /// 도로와 핀의 위치 차이를 점선으로 설명할 수 있는 최대 거리(미터)다.
   private static let maximumGap = 120.0
 
-  /// 경로의 출발지 좌표.
+  /// 경로의 출발지 좌표다.
   let origin: Coordinate
-  /// 경로의 도착지 좌표.
+  /// 경로의 도착지 좌표다.
   let destination: Coordinate
   /// 경로를 조회하는 동안에는 `nil`이다.
   var points: [Coordinate]?
@@ -19,6 +19,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
     /// 경계에서 위경도 변환 오차가 영향을 주지 않도록 밀리미터로 반올림한 거리다.
     let millimeters = (GeoMath.distanceMeters(from: self.origin, to: self.destination) * 1_000)
       .rounded()
+
     return millimeters / 1_000
   }
 
@@ -27,16 +28,35 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   /// 출발 좌표를 안내용 원본에 추가하지 않는다. 다른 골목으로 이어질 수 있는 간격은
   /// 실선으로 추정하지 않고 보조선으로 구분한다.
   var displayPoints: [Coordinate]? {
-    if self.mode == .bicycle { return self.bicyclePoints }
-    if self.mode != .walking { return self.points }
+    if self.mode == .bicycle {
+      return self.bicyclePoints
+    }
+    if self.mode != .walking {
+      return self.points
+    }
     /// 핀 바깥으로 연장된 구간을 잘라낸 표시용 선이다.
-    guard var line = self.trimmedPoints else { return nil }
-    guard let points = self.points, points.count >= 2, let first = line.first,
-      first != self.origin, self.distanceMeters <= 1_000 else { return line }
+    guard
+      var line = self.trimmedPoints
+    else {
+      return nil
+    }
+    guard
+      let points = self.points,
+      points.count >= 2,
+      let first = line.first,
+      first != self.origin,
+      self.distanceMeters <= 1_000
+    else {
+      return line
+    }
 
     /// 출발 핀에서 보정한 보행로 시작점까지의 거리(미터)다.
     let gap = GeoMath.distanceMeters(from: self.origin, to: first)
-    guard gap <= Self.maximumGap else { return line }
+    guard
+      gap <= Self.maximumGap
+    else {
+      return line
+    }
 
     if gap <= 6, line.count > 1, line[1] != self.origin {
       line[0] = self.origin
@@ -50,8 +70,11 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   ///
   /// 짧은 도로 경계 다음의 첫 직선까지 확인한다. 교차로를 지나 돌아오는 경로는 보존한다.
   private var bicyclePoints: [Coordinate]? {
-    guard let points = self.points, points.count >= 2,
-      GeoMath.distanceMeters(from: self.origin, to: points[0]) <= Self.maximumGap else {
+    guard
+      let points = self.points,
+      points.count >= 2,
+      GeoMath.distanceMeters(from: self.origin, to: points[0]) <= Self.maximumGap
+    else {
       return self.points
     }
 
@@ -69,6 +92,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
       /// 선분 길이(미터)다.
       let length = hypot(dx, dy)
       guard length > 0 else { break }
+
       /// 선분을 따라 핀의 수직 투영점까지 전진하는 거리(미터)다.
       let along = -(x * dx + y * dy) / length
       if along >= 0, along < length, abs(x * dy - y * dx) / length <= 6 {
@@ -83,11 +107,22 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   ///
   /// 좌표가 겹치면 다음 지점을 확인하고, 선분이 없으면 `nil`을 반환한다.
   var departureBearing: Double? {
-    guard let line = self.displayPoints, let start = line.first else { return nil }
+    guard
+      let line = self.displayPoints,
+      let start = line.first
+    else {
+      return nil
+    }
+
     if self.mode != .walking, start != self.origin, self.connections.first?.first == self.origin {
       return self.origin.bearing(to: start)
     }
-    guard let next = line.dropFirst().first(where: { $0 != start }) else { return nil }
+    guard
+      let next = line.dropFirst().first(where: { $0 != start })
+    else {
+      return nil
+    }
+
     return start.bearing(to: next)
   }
 
@@ -125,7 +160,11 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
 
   /// 핀을 지나 연장된 직선만 줄이고 중간 회전 지점을 보존한 경로다.
   private var trimmedPoints: [Coordinate]? {
-    guard let points = self.points, points.count >= 2, self.distanceMeters <= 1_000 else {
+    guard
+      let points = self.points,
+      points.count >= 2,
+      self.distanceMeters <= 1_000
+    else {
       return self.points
     }
 
@@ -149,8 +188,15 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
       }
     }
 
-    guard start.index < end.index else { return points }
-    if end.index == start.index + 1 && start.fraction + end.fraction >= 1 { return points }
+    guard
+      start.index < end.index
+    else {
+      return points
+    }
+
+    if end.index == start.index + 1 && start.fraction + end.fraction >= 1 {
+      return points
+    }
 
     /// 두 핀 사이에 남은 경로의 굴곡을 그대로 유지한다.
     var visible = Array(points[start.index...end.index])
@@ -202,6 +248,7 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
       /// 선분 길이(미터)다.
       let length = hypot(dx, dy)
       guard length > 0 else { break }
+
       if let direction {
         guard dx * direction.x + dy * direction.y > length * cos(.pi / 12) else { break }
       } else {
@@ -225,13 +272,17 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
 
       // 핀이 6미터 넘게 벗어나면 별도 보행로일 수 있어 원래 끝점을 유지한다.
       guard t >= 0, hypot(x - t * dx, y - t * dy) <= 6 else { break }
-      if (1 - t) * length < 0.01 { return (index + step, b, 0) }
+
+      if (1 - t) * length < 0.01 {
+        return (index + step, b, 0)
+      }
 
       /// 기존 보행로 위에서만 끝점을 옮긴다.
       let point = Coordinate(
         latitude: a.latitude + t * (b.latitude - a.latitude),
         longitude: a.longitude + t * (b.longitude - a.longitude)
       )
+
       return (index, point, t)
     }
     return (boundary, points[boundary], 0)
@@ -242,13 +293,25 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
   /// 대중교통의 승하차 지점과 핀은 보행로 보정 범위보다 멀 수 있다.
   /// 보조선은 실제 경로의 거리, 소요 시간과 구간 안내에 포함하지 않는다.
   var connections: [[Coordinate]] {
-    guard self.mode != .driving, let points = self.displayPoints,
-      let first = points.first, let last = points.last else { return [] }
+    guard
+      self.mode != .driving,
+      let points = self.displayPoints,
+      let first = points.first,
+      let last = points.last
+    else {
+      return []
+    }
 
     return [(self.origin, first), (last, self.destination)].compactMap { start, end in
       /// 핀과 표시 경로 끝 사이의 직선거리(미터)다.
       let gap = GeoMath.distanceMeters(from: start, to: end)
-      guard gap > 0, self.mode == .transit || gap <= Self.maximumGap else { return nil }
+      guard
+        gap > 0,
+        self.mode == .transit || gap <= Self.maximumGap
+      else {
+        return nil
+      }
+
       return [start, end]
     }
   }
@@ -282,11 +345,17 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
 
   /// 미리보기와 안내 지도에 표시해야 하는 모든 선이다.
   var lines: [Line] {
-    guard let points = self.displayPoints else { return [] }
+    guard
+      let points = self.displayPoints
+    else {
+      return []
+    }
+
     /// 실선이 없는 짧은 경로에서도 각 보조선을 개별적으로 관리한다.
     var lines = self.connections.enumerated().map { index, pair in
       Line(id: "walkingConnection" + String(index), points: pair, isConnection: true)
     }
+
     if points.count >= 2 {
       lines.append(Line(id: "walkingRoute", points: points, isConnection: false))
     }

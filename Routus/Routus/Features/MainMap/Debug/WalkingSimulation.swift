@@ -25,7 +25,13 @@ struct WalkingSimulation {
   ///
   /// - Parameter points: 진행률 계산에 사용한 좌표 목록이다.
   init?(points: [Coordinate]) {
-    guard let first = points.first, points.contains(where: { $0 != first }) else { return nil }
+    guard
+      let first = points.first,
+      points.contains(where: { $0 != first })
+    else {
+      return nil
+    }
+
     self.points = points
     self.position = first
   }
@@ -35,6 +41,7 @@ struct WalkingSimulation {
   /// - Parameter meters: 이번에 이동할 거리(미터)다.
   mutating func advance(_ meters: Double) {
     guard self.deviation == nil else { return }
+
     self.distance += meters
     while self.index + 1 < self.points.count {
       /// 현재 구간의 시작점이다.
@@ -74,11 +81,13 @@ struct WalkingSimulation {
         let radians = Double(angle) * .pi / 4
         /// 현재 위도에서 경도 1도의 길이(미터)다.
         let scale = 111_320 * cos(self.position.latitude * .pi / 180)
+
         /// 실제 경로의 모든 구간으로부터 떨어져 있는지 검사할 좌표다.
         let point = Coordinate(
           latitude: self.position.latitude + radius * cos(radians) / 111_320,
           longitude: self.position.longitude + radius * sin(radians) / scale
         )
+
         /// 원래 안내 상태에 영향을 주지 않고 이탈 여부를 확인한다.
         var probe = progress
         probe.update(at: point, accuracy: 5, date: Date())

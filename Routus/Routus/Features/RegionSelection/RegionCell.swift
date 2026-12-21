@@ -1,13 +1,13 @@
 import UIKit
 
-/// 지역 선택 시트의 결과 한 줄.
+/// 지역 선택 시트의 결과 한 줄이다.
 final class RegionCell: UITableViewCell {
-  /// 셀 재사용 식별자.
+  /// 셀 재사용 식별자다.
   static let reuseIdentifier = "RegionCell"
 
-  /// 지역 이름.
+  /// 지역 이름이다.
   @IBOutlet private weak var nameLabel: UILabel!
-  /// 시·구 같은 보조 설명.
+  /// 시·구 같은 보조 설명이다.
   @IBOutlet private weak var subtitleLabel: UILabel!
 
   /// 스토리보드에서 셀을 불러온 뒤 배경과 선택 스타일을 설정한다.

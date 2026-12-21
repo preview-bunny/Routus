@@ -83,12 +83,15 @@ final class WalkingDebugViewController: UIViewController {
   /// 저장 상태와 안내 상태에 맞춰 버튼과 측정값을 갱신한다.
   func render() {
     guard let model = self.map?.viewModel else { return }
+
     /// 안내 화면을 떠나도 마지막 파일을 공유할 수 있는 기록기다.
     let log = model.walkingDebug
     /// 진행 중인 안내에서만 새 측정을 기록할 수 있다.
     let canRecord = model.progress?.hasArrived == false
     self.view.isHidden = model.progress == nil && !log.hasLog
-    if self.view.isHidden { self.expanded = false }
+    if self.view.isHidden {
+      self.expanded = false
+    }
     self.map?.view.bringSubviewToFront(self.view)
     self.width?.constant = self.expanded ? 280 : 188
     self.summary.textColor = .white
@@ -119,6 +122,7 @@ final class WalkingDebugViewController: UIViewController {
   @IBAction private func simulate(_ sender: UIButton) {
     #if targetEnvironment(simulator)
     guard let model = self.map?.viewModel else { return }
+
     switch sender {
     case self.play: model.controlSimulation(.play)
     case self.deviation: model.controlSimulation(.deviation)
@@ -143,15 +147,18 @@ final class WalkingDebugViewController: UIViewController {
       self.refresh = nil
     }
     guard let progress = model.progress else { return }
+
     /// 실시간 안내와 구분할 재생 상태다.
     let simulation = model.simulation
     /// 파일 기록 여부와 별개로 현재 위치 입력의 출처를 표시한다.
     let source = simulation == nil ? "GPS" : (simulation?.isPlaying == true ? "모의 이동" : "모의 정지")
     /// 파일 기록 중에는 저장한 측정 건수를 유지한다.
     let log = model.walkingDebug
+
     /// 도착과 이탈을 정상 진행과 구별하는 색상이다.
     let color: UIColor = progress.hasArrived ? .systemTeal
       : (progress.isOffRoute ? .systemOrange : .systemGreen)
+
     /// 첫 위치를 받기 전에도 잔여 거리를 표시한다.
     let status = log.brief == "GPS" ? "대기 · \(progress.remainingMeters)m" : log.brief
     /// 접혀 있을 때에도 현재 입력과 기록 여부가 보이는 제목이다.
@@ -161,6 +168,7 @@ final class WalkingDebugViewController: UIViewController {
       for: .normal
     )
     guard !hidden else { return }
+
     self.bar.progress = Float(progress.completedPercent) / 100
     self.bar.progressTintColor = log.lastReceived == nil ? .systemYellow : color
     self.summary.textColor = log.lastReceived == nil || progress.isOffRoute
@@ -179,7 +187,9 @@ final class WalkingDebugViewController: UIViewController {
           } catch {
             return
           }
+
           guard let self, let model, !Task.isCancelled else { return }
+
           self.updateSummary(model)
         }
       }
@@ -191,6 +201,7 @@ final class WalkingDebugViewController: UIViewController {
   /// - Parameter model: 현재 경로와 측정값이 있는 지도 상태다.
   private func updateSummary(_ model: MainMapViewModel) {
     guard let progress = model.progress else { return }
+
     /// 파일 기록과 독립적으로 갱신되는 측정 요약이다.
     let log = model.walkingDebug
     /// 대기 상태에서는 가상 이동을 시작하는 방법을 안내한다.
@@ -218,6 +229,7 @@ final class WalkingDebugViewController: UIViewController {
   /// 새 기록을 시작하거나 현재 기록을 닫고 삭제할 때는 확인을 요청한다.
   @IBAction private func toggleRecording() {
     guard let map = self.map else { return }
+
     /// 지도 상태와 공유하는 기록기다.
     let log = map.viewModel.walkingDebug
     if log.isRecording {
@@ -236,6 +248,7 @@ final class WalkingDebugViewController: UIViewController {
   /// 닫힌 파일만 시스템 공유 화면에 전달한다.
   @IBAction private func share() {
     guard let log = self.map?.viewModel.walkingDebug, log.hasLog, !log.isRecording else { return }
+
     self.map?.coordinator?.shareDebugLog(log.url, from: self.export)
   }
 }

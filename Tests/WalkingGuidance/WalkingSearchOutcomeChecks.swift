@@ -20,7 +20,9 @@ nonisolated final class WalkingSearchStub: URLProtocol, @unchecked Sendable {
 
   /// 주소의 마지막 경로에 따라 정상·미확인·실패 응답을 반환한다.
   override func startLoading() {
-    guard let url = self.request.url else {
+    guard
+      let url = self.request.url
+    else {
       self.client?.urlProtocol(self, didFailWithError: URLError(.badURL))
       return
     }
@@ -37,15 +39,18 @@ nonisolated final class WalkingSearchStub: URLProtocol, @unchecked Sendable {
     default:
       fixture = (200, #"{"places":[]}"#)
     }
-    guard let response = HTTPURLResponse(
-      url: url,
-      statusCode: fixture.status,
-      httpVersion: nil,
-      headerFields: ["Content-Type": "application/json"]
-    ) else {
+    guard
+      let response = HTTPURLResponse(
+        url: url,
+        statusCode: fixture.status,
+        httpVersion: nil,
+        headerFields: ["Content-Type": "application/json"]
+      )
+    else {
       self.client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
       return
     }
+
     self.client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
     self.client?.urlProtocol(self, didLoad: Data(fixture.body.utf8))
     self.client?.urlProtocolDidFinishLoading(self)
@@ -75,6 +80,7 @@ extension Checks {
       filters: .init(maxDistanceMeters: 500),
       preferences: .init(availableTime: "30_minutes", activityTypes: ["rest"])
     )
+
     /// 서버 응답에 대응하는 지도 안내 상태다.
     let cases: [(String, StatusBanner)] = [
       ("empty", .empty(mode: .conditions)),
@@ -82,16 +88,21 @@ extension Checks {
       ("unavailable", .walkingRouteUnavailable(hasPreviousResults: false)),
       ("other-503", .failed(message: "검색 결과를 불러오지 못했어요", hasPreviousResults: false))
     ]
+
     for (path, banner) in cases {
-      guard let endpoint = URL(string: "https://routus.test/\(path)/places/search") else {
+      guard
+        let endpoint = URL(string: "https://routus.test/\(path)/places/search")
+      else {
         throw Failure(description: "검증 주소를 만들 수 없음")
       }
+
       /// 실제 응답 변환과 화면 상태 변경을 확인할 지도 모델이다.
       let model = MainMapViewModel(
         placeSearchService: URLSessionPlaceSearchService(endpoint: endpoint, session: session),
         walkingRouteService: Routes(),
         tracker: Tracker()
       )
+
       model.submitSearch(request)
       try await self.wait("\(path) 안내가 표시되지 않음") { model.statusBanner == banner }
       try check(!model.isResultsSheetVisible && model.visiblePlaces.isEmpty, "빈 결과에 장소가 표시됨")

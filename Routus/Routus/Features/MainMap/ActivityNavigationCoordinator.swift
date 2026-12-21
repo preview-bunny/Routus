@@ -42,9 +42,14 @@ final class ActivityNavigationCoordinator {
       do {
         try await model.reconcile(at: Date())
       } catch {
-        guard let map, map.viewIfLoaded?.window != nil, map.presentedViewController == nil else {
+        guard
+          let map,
+          map.viewIfLoaded?.window != nil,
+          map.presentedViewController == nil
+        else {
           return
         }
+
         map.showRoutusMessage("알림 상태를 복원하지 못했어요. 진행 카드에서 확인해 주세요.")
       }
     }
@@ -52,8 +57,14 @@ final class ActivityNavigationCoordinator {
 
   /// 안내 중에는 확인창을 띄우거나 활동을 자동 완료하지 않는다.
   func restoreIfNeeded() {
-    guard let map = self.map, !map.viewModel.isRouteActive,
-      map.presentedViewController == nil else { return }
+    guard
+      let map = self.map,
+      !map.viewModel.isRouteActive,
+      map.presentedViewController == nil
+    else {
+      return
+    }
+
     do {
       try self.review.askIfOverdue(from: map, at: Date())
     } catch {
@@ -63,14 +74,21 @@ final class ActivityNavigationCoordinator {
 
   /// 진행 카드에서 알림 편집과 길찾기, 완료·취소를 선택한다.
   func showMenu() {
-    guard let map = self.map, let active = self.model.store.activeExecution(),
-      map.presentedViewController == nil else { return }
+    guard
+      let map = self.map,
+      let active = self.model.store.activeExecution(),
+      map.presentedViewController == nil
+    else {
+      return
+    }
+
     /// 실행 이름과 시각을 먼저 읽을 수 있는 관리 메뉴다.
     let alert = UIAlertController(
       title: active.activityName,
       message: active.progressText,
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "길찾기", style: .default) { [weak self] _ in
       self?.startRoute(active)
     })
@@ -88,11 +106,14 @@ final class ActivityNavigationCoordinator {
     let title = active.reminder.status == "failed" ? "알림 다시 시도" : "알림 변경"
     alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
       guard let self, self.model.store.activeExecution() == active else { return }
+
       /// 신규 결정과 같은 스토리보드의 편집 모드다.
       let screen: ActivityDecisionViewController = UIStoryboard(
         name: "ActivityDecision",
         bundle: nil
-      ).instantiateViewController(identifier: "ActivityDecision")
+      )
+        .instantiateViewController(identifier: "ActivityDecision")
+
       do {
         screen.viewModel = try self.model.settings(for: active)
         map.present(screen, animated: true)
@@ -115,11 +136,14 @@ final class ActivityNavigationCoordinator {
   ///   - date: 완료 화면을 요청한 시각이다.
   func showReview(_ active: ActivityExecution, at date: Date = Date()) {
     guard let map = self.map else { return }
+
     do {
       guard let value = try self.review.model(for: active.executionID) else { return }
+
       /// 완료 정보는 기존 평가 화면에서 직접 입력받는다.
       let screen: ActivityReviewViewController = UIStoryboard(name: "ActivityReview", bundle: nil)
         .instantiateViewController(identifier: "ActivityReview")
+
       self.review.prepare(screen, with: value, at: date)
       map.present(screen, animated: true)
     } catch {
@@ -132,12 +156,20 @@ final class ActivityNavigationCoordinator {
   /// - Parameter active: 목적지와 실행 ID를 제공하는 활동이다.
   private func startRoute(_ active: ActivityExecution) {
     guard let location = self.location else { return }
+
     Task { [weak self] in
       do {
         /// 실제로 안내를 시작할 기기 좌표다.
         let origin = try await location.currentCoordinate()
-        guard let self, self.model.store.activeExecution() == active,
-          self.map?.presentedViewController == nil else { return }
+
+        guard
+          let self,
+          self.model.store.activeExecution() == active,
+          self.map?.presentedViewController == nil
+        else {
+          return
+        }
+
         /// 재검색 없이 저장한 목적지를 사용한다.
         let place = Place(
           id: active.placeID,
@@ -148,10 +180,17 @@ final class ActivityNavigationCoordinator {
           details: nil,
           recommendation: nil
         )
+
         self.onRoute?(.init(origin: origin, destination: place))
       } catch {
-        guard let map = self?.map, map.viewIfLoaded?.window != nil,
-          map.presentedViewController == nil else { return }
+        guard
+          let map = self?.map,
+          map.viewIfLoaded?.window != nil,
+          map.presentedViewController == nil
+        else {
+          return
+        }
+
         MainMapCoordinator.showWalkingLocationProblem(
           error as? LocationError ?? .unavailable,
           from: map
@@ -176,6 +215,7 @@ final class ActivityNavigationCoordinator {
     start: @escaping () -> Void
   ) {
     guard self.model.store.activeExecution() == active else { return }
+
     switch self.model.review(active, origin: origin, route: route, at: Date()) {
     case .needsRoute:
       editor.showRoutusMessage("도보 경로를 다시 확인해 주세요.")
@@ -186,10 +226,13 @@ final class ActivityNavigationCoordinator {
       let apply: () -> Void = { [weak self, weak editor] in
         Task { @MainActor in
           guard let self, let editor, editor.viewIfLoaded?.window != nil else { return }
+
           do {
             /// 저장 직전에 마감을 다시 검사한다.
             let outcome = try await self.model.apply(proposal)
+
             guard editor.viewIfLoaded?.window != nil else { return }
+
             switch outcome {
             case .applied:
               start()
@@ -203,20 +246,26 @@ final class ActivityNavigationCoordinator {
           }
         }
       }
-      guard proposal.requiresConfirmation else {
+
+      guard
+        proposal.requiresConfirmation
+      else {
         apply()
         return
       }
+
       /// 분 단위 표시가 같아도 실제 변경된 초를 구분한다.
       let before = active.schedule.endAt.formatted(date: .omitted, time: .standard)
       /// 실제 도보 시간을 반영한 새 종료 시각이다.
       let after = proposal.updated.timing.endAt.formatted(date: .omitted, time: .standard)
+
       /// 사용자의 승인 전에는 저장과 예약을 변경하지 않는다.
       let alert = UIAlertController(
         title: "종료 예정 시각을 변경할까요?",
         message: "기존 \(before) → 변경 \(after)\n종료 기준 알림도 함께 조정돼요.",
         preferredStyle: .alert
       )
+
       alert.addAction(UIAlertAction(title: "기존 계획 유지", style: .cancel) { [weak self] _ in
         do {
           try self?.model.retain(active)
@@ -248,10 +297,12 @@ final class ActivityNavigationCoordinator {
       editor.showRoutusMessage("재확인 상태를 저장하지 못했어요.")
       return
     }
+
     /// 입장 불가와 마감 초과를 구분한다.
     let reason = timing.remainingSeconds < 0
       ? "마감보다 \((-timing.remainingSeconds + 59) / 60)분 늦어요."
       : "방문 가능한 시간에 도착할 수 없어요."
+
     /// 다른 활동을 찾아도 기존 실행은 교체 전까지 유지한다.
     let alert = UIAlertController(title: reason, message: "기존 알림을 유지해요.", preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "기존 계획 유지", style: .cancel))

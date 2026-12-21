@@ -29,9 +29,14 @@ extension WalkingOriginPresenting {
 
   /// 상세가 열린 뒤 위치 접근이 허용된 기기에서 길찾기 지도 엔진만 준비한다.
   func prepareWalkingMap() {
-    guard self.preparedWalkingMap == nil,
+    guard
+      self.preparedWalkingMap == nil,
       let status = (self.originService as? LocationAuthorizing)?.authorizationStatus,
-      status == .authorizedAlways || status == .authorizedWhenInUse else { return }
+      status == .authorizedAlways || status == .authorizedWhenInUse
+    else {
+      return
+    }
+
     /// 실제 길찾기에 사용할 동일한 지도다.
     let map = self.walkingCoordinator?.makeWalkingMap() ?? AppDependencies.makeDefaultMapDisplay()
     self.preparedWalkingMap = map
@@ -51,14 +56,23 @@ extension WalkingOriginPresenting {
   /// - Parameter open: 확인한 현재 위치로 길찾기를 열 동작이다.
   func confirmWalkingOrigin(_ open: @escaping (Coordinate) -> Void) {
     guard !self.originRequest.isChecking, self.viewIfLoaded?.window != nil else { return }
+
     self.originButton.configuration?.showsActivityIndicator = true
     self.originButton.isEnabled = false
     self.originRequest.start(using: self.originService ?? CoreLocationService()) {
       [weak self] result in
       guard let self else { return }
+
       self.restoreOriginButton()
-      guard self.viewIfLoaded?.window != nil, self.presentedViewController == nil,
-        !self.isBeingDismissed, !self.isMovingFromParent else { return }
+      guard
+        self.viewIfLoaded?.window != nil,
+        self.presentedViewController == nil,
+        !self.isBeingDismissed,
+        !self.isMovingFromParent
+      else {
+        return
+      }
+
       if let navigation = self.navigationController, navigation.topViewController !== self {
         return
       }
@@ -75,7 +89,9 @@ extension WalkingOriginPresenting {
 
   /// 화면 이탈 시 지연된 위치 응답을 무시하고 버튼을 복원한다.
   func cancelWalkingOrigin() {
-    if self.originRequest.isChecking { self.restoreOriginButton() }
+    if self.originRequest.isChecking {
+      self.restoreOriginButton()
+    }
     self.originRequest.cancel()
   }
 

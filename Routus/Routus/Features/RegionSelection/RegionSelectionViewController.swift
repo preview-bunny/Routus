@@ -4,9 +4,9 @@ import UIKit
 final class RegionSelectionViewController: UIViewController {
   /// 지역 검색 입력을 처리하는 데 쓰는 상수다.
   private enum Metric {
-    /// 손잡이 드래그로 높이를 변경하는 이동 기준(포인트).
+    /// 손잡이 드래그로 높이를 변경하는 이동 기준이며 단위는 포인트다.
     static let dragThreshold: CGFloat = 36
-    /// 시트 높이 전환 시간(초).
+    /// 시트 높이 전환 시간이며 단위는 초다.
     static let resizeDuration: TimeInterval = 0.25
   }
 
@@ -30,9 +30,9 @@ final class RegionSelectionViewController: UIViewController {
   var regions: [SearchRegion] = []
   /// 지역 조회에 실패한 경우 표시할 메시지다.
   var errorMessage: String?
-  /// 지역을 골랐을 때 호출하는 동작.
+  /// 지역을 골랐을 때 호출하는 동작이다.
   var onSelect: ((SearchRegion) -> Void)?
-  /// 시트를 닫을 때 호출하는 동작.
+  /// 시트를 닫을 때 호출하는 동작이다.
   var onClose: (() -> Void)?
 
   // MARK: State
@@ -152,6 +152,7 @@ final class RegionSelectionViewController: UIViewController {
   /// - Parameter region: 시트가 닫힌 뒤 지도에 적용할 지역이며 취소하면 nil이다.
   private func finish(with region: SearchRegion?) {
     guard !self.isBeingPresented, !self.isBeingDismissed else { return }
+
     /// 화면 전환을 시작하기 전에 완료 동작을 한 번만 꺼낸다.
     let select = self.onSelect
     /// 취소할 때는 기존 탐색 상태를 그대로 유지한다.
@@ -198,12 +199,15 @@ extension RegionSelectionViewController: UITableViewDataSource {
     _ tableView: UITableView,
     cellForRowAt indexPath: IndexPath
   ) -> UITableViewCell {
-    guard let cell = tableView.dequeueReusableCell(
-      withIdentifier: RegionCell.reuseIdentifier,
-      for: indexPath
-    ) as? RegionCell else {
+    guard
+      let cell = tableView.dequeueReusableCell(
+        withIdentifier: RegionCell.reuseIdentifier,
+        for: indexPath
+      ) as? RegionCell
+    else {
       return UITableViewCell()
     }
+
     cell.configure(with: self.regions[indexPath.row])
     return cell
   }

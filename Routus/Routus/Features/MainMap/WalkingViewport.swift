@@ -97,6 +97,7 @@ struct WalkingViewport {
       (high - low) / max(size.height - top - bottom, 64),
       minimumWidthMeters / (111_320 * max(size.width, 1))
     )
+
     /// 경로가 좁으면 중앙에 두고 오른쪽 버튼과 겹치는 만큼만 왼쪽으로 옮긴다.
     let shift = max(0, (right - left) / 2 - (size.width / 2 - side - controlsWidth) * unit)
     /// 경로를 왼쪽으로 옮기기 위해 동쪽으로 보정한 지도 중심이다.
@@ -122,7 +123,12 @@ struct WalkingViewport {
   /// - Parameter size: 실제로 그릴 지도 크기(포인트)다.
   /// - Returns: 새 지도 크기에 맞춘 경로 표시 범위다.
   func resized(to size: CGSize) -> WalkingViewport {
-    guard self.size.width != size.width || self.size.height != size.height else { return self }
+    guard
+      self.size.width != size.width || self.size.height != size.height
+    else {
+      return self
+    }
+
     return WalkingViewport(
       origin: self.route.origin,
       destination: self.route.destination,

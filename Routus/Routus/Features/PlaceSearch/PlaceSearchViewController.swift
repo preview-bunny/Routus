@@ -7,17 +7,17 @@ final class PlaceSearchViewController: UIViewController {
   /// 화면 상단에서 키워드를 입력하는 검색 바다.
   @IBOutlet private weak var searchBar: UISearchBar!
 
-  /// 키보드에 맞춰 스크롤 영역을 조정하는 스크롤 뷰.
+  /// 키보드에 맞춰 스크롤 영역을 조정하는 스크롤 뷰다.
   @IBOutlet private weak var scrollView: UIScrollView!
-  /// 최근 검색어 목록.
+  /// 최근 검색어 목록이다.
   @IBOutlet private weak var recentTableView: UITableView!
-  /// 최근 검색어 목록의 높이 제약.
+  /// 최근 검색어 목록의 높이 제약이다.
   @IBOutlet private weak var recentTableHeightConstraint: NSLayoutConstraint!
-  /// 최근 검색어가 없을 때 보여주는 안내.
+  /// 최근 검색어가 없을 때 보여주는 안내다.
   @IBOutlet private weak var emptyRecentView: UIView!
   /// 저장 기록이 없거나 입력과 일치하는 기록이 없을 때의 안내 문구다.
   @IBOutlet private weak var emptyRecentLabel: UILabel!
-  /// 최근 검색어를 모두 지우는 버튼.
+  /// 최근 검색어를 모두 지우는 버튼이다.
   @IBOutlet private weak var clearAllButton: UIButton!
 
   /// 추천 키워드 제목을 담는 영역이다.
@@ -65,7 +65,9 @@ final class PlaceSearchViewController: UIViewController {
     self.recentTableView.backgroundColor = .clear
 
     self.currentLocationButton.isHidden = self.endpointCoordinator == nil
-    if let title = self.endpointTitle { self.searchBar.placeholder = title }
+    if let title = self.endpointTitle {
+      self.searchBar.placeholder = title
+    }
     if self.isRegionSearch {
       self.searchBar.placeholder = "동네나 역 이름 검색"
       self.suggestedKeywordsHeader.isHidden = true
@@ -99,8 +101,13 @@ final class PlaceSearchViewController: UIViewController {
   ///   - sender: 제출한 검색어다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard let results = segue.destination as? SearchResultsViewController,
-      let query = sender as? String else { return }
+    guard
+      let results = segue.destination as? SearchResultsViewController,
+      let query = sender as? String
+    else {
+      return
+    }
+
     self.endpointCoordinator?.prepare(results, query: query)
   }
 
@@ -140,6 +147,7 @@ final class PlaceSearchViewController: UIViewController {
   /// - Parameter text: 검색 바, 최근 검색어 또는 추천 버튼의 문자열이다.
   private func submit(_ text: String) {
     guard !self.isBeingDismissed, let keyword = self.viewModel.keyword(for: text) else { return }
+
     self.onSubmit?(keyword)
   }
 
@@ -161,9 +169,12 @@ final class PlaceSearchViewController: UIViewController {
   /// 추천 키워드 버튼의 글자가 길면 줄어들도록 설정한다.
   private func configureSuggestedChips() {
     for button in self.suggestedKeywordsContent.allSubviews(ofType: UIButton.self) {
-      guard button.superview is UIStackView else {
+      guard
+        button.superview is UIStackView
+      else {
         continue
       }
+
       button.titleLabel?.adjustsFontSizeToFitWidth = true
       button.titleLabel?.minimumScaleFactor = 0.7
     }
@@ -185,11 +196,13 @@ final class PlaceSearchViewController: UIViewController {
   ///
   /// - Parameter notification: 키보드 프레임 변경 알림.
   @objc private func keyboardWillChangeFrame(_ notification: Notification) {
-    guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    guard
+      let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
     else {
       return
     }
-    /// 키보드가 화면을 가리는 높이.
+
+    /// 키보드가 화면을 가리는 높이다.
     let overlap = max(self.view.bounds.maxY - self.view.convert(frame, from: nil).minY, 0)
     self.scrollView.contentInset.bottom = overlap
     self.scrollView.verticalScrollIndicatorInsets.bottom = overlap
@@ -242,12 +255,15 @@ extension PlaceSearchViewController: UITableViewDataSource {
     _ tableView: UITableView,
     cellForRowAt indexPath: IndexPath
   ) -> UITableViewCell {
-    guard let cell = tableView.dequeueReusableCell(
-      withIdentifier: RecentSearchCell.reuseIdentifier,
-      for: indexPath
-    ) as? RecentSearchCell else {
+    guard
+      let cell = tableView.dequeueReusableCell(
+        withIdentifier: RecentSearchCell.reuseIdentifier,
+        for: indexPath
+      ) as? RecentSearchCell
+    else {
       return UITableViewCell()
     }
+
     cell.configure(with: self.viewModel.keywords[indexPath.row])
     return cell
   }
@@ -279,11 +295,15 @@ extension PlaceSearchViewController: UITableViewDelegate {
   ) -> UISwipeActionsConfiguration? {
     /// 스와이프한 행에 표시된 검색어다.
     let keyword = self.viewModel.keywords[indexPath.row]
+
     /// 기기에 저장된 검색어 한 개를 삭제하는 동작이다.
     let delete = UIContextualAction(style: .destructive, title: "삭제") {
       [weak self] _, _, done in
       /// 최근 검색어 목록을 갱신할 검색 화면이다.
-      guard let self, self.viewModel.remove(keyword) else {
+      guard
+        let self,
+        self.viewModel.remove(keyword)
+      else {
         done(false)
         return
       }
@@ -291,6 +311,7 @@ extension PlaceSearchViewController: UITableViewDelegate {
       done(true)
       self.renderRecentKeywords()
     }
+
     /// 전체 스와이프를 해도 버튼을 눌러야 삭제하는 설정이다.
     let configuration = UISwipeActionsConfiguration(actions: [delete])
     configuration.performsFirstActionWithFullSwipe = false
@@ -309,7 +330,7 @@ private extension UIView {
   /// - Returns: 지정한 타입에 해당하는 하위 뷰 목록.
   func allSubviews<T: UIView>(ofType type: T.Type) -> [T] {
     return self.subviews.flatMap { subview -> [T] in
-      /// 현재 하위 뷰 중 지정한 타입에 해당하는 뷰.
+      /// 현재 하위 뷰 중 지정한 타입에 해당하는 뷰다.
       let matches = (subview as? T).map { [$0] } ?? []
       return matches + subview.allSubviews(ofType: type)
     }

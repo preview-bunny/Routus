@@ -14,25 +14,38 @@ extension Checks {
     editor.apply("8000", isTime: false)
     editor.toggleActivity(.rest)
     editor.setIndoorPreference(true)
-    guard let criteria = editor.submit(), let input = ActivitySearchInput.submitted(
-      criteria: criteria,
-      includedIDs: ["b", "a", "a"],
-      at: now
-    ) else { throw Failure(description: "분 단위 조건 제출 실패") }
+    guard
+      let criteria = editor.submit(),
+      let input = ActivitySearchInput.submitted(
+        criteria: criteria,
+        includedIDs: ["b", "a", "a"],
+        at: now
+      )
+    else {
+      throw Failure(description: "분 단위 조건 제출 실패")
+    }
+
     /// 빈 저장 목록은 전체 검색으로 바뀌지 않는다.
     let empty = ActivitySearchInput.submitted(criteria: criteria, includedIDs: [])
     try check(empty == nil, "빈 저장 범위로 요청 생성")
     /// 지도에서 발송한 요청을 순서대로 기록한다.
     let service = Search()
+
     /// 실제 네트워크와 위치 센서를 사용하지 않는 지도 모델이다.
     let map = MainMapViewModel(
       placeSearchService: service,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     map.submitActivitySearch(input, center: self.start, at: now.addingTimeInterval(10))
     try await self.wait("최초 검색 누락") { service.count == 1 }
-    guard let next = map.currentActivitySearch else { throw Failure(description: "조건 유실") }
+    guard
+      let next = map.currentActivitySearch
+    else {
+      throw Failure(description: "조건 유실")
+    }
+
     map.resetPlaceSearch()
     /// 새 지역을 선택했다가 다시 현재 위치로 돌아온다.
     let region = SearchRegion(id: "end", name: "강남", center: self.end, subtitle: nil)
@@ -44,9 +57,12 @@ extension Checks {
     let centers = service.requests.map(\.center)
     try check(centers == [self.start, self.end, self.start], "기준점 불일치")
     for request in service.requests {
-      guard case let .conditions(_, nil, filters, value?) = request else {
+      guard
+        case let .conditions(_, nil, filters, value?) = request
+      else {
         throw Failure(description: "추천 요청 형식 오류")
       }
+
       try check(value.availableMinutes == 45 && value.availableTime == nil, "시간 구간 사용")
       try check(value.deadline == now.addingTimeInterval(2700), "마감 연장")
       try check(value.includedPlaceIDs == ["a", "b"], "저장 범위 변경")
@@ -68,27 +84,38 @@ extension Checks {
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 전체 장소를 대상으로 하는 기본 검색의 최초 시각이다.
     let now = Date()
-    guard let input = ActivitySearchInput.submitted(
-      criteria: RecommendationCriteria(),
-      includedIDs: nil,
-      at: now
-    ) else { throw Failure(description: "기본 검색 누락") }
+    guard
+      let input = ActivitySearchInput.submitted(
+        criteria: RecommendationCriteria(),
+        includedIDs: nil,
+        at: now
+      )
+    else {
+      throw Failure(description: "기본 검색 누락")
+    }
     map.preferredTypes = { _ in ["walk"] }
     map.submitActivitySearch(input, center: self.start, at: now)
     try await self.wait("도보 오류 누락") {
       map.statusBanner == .walkingRouteUnavailable(hasPreviousResults: false)
     }
-    guard case let .conditions(_, _, _, first?) = map.lastRequest else {
+    guard
+      case let .conditions(_, _, _, first?) = map.lastRequest
+    else {
       throw Failure(description: "조건 누락")
     }
+
     try check(first.includedPlaceIDs == nil && first.preferredActivityTypes == ["walk"], "취향")
     map.preferredTypes = { _ in nil }
     map.retrySearch(at: now.addingTimeInterval(30))
-    guard case let .conditions(_, _, _, retry?) = map.lastRequest else {
+    guard
+      case let .conditions(_, _, _, retry?) = map.lastRequest
+    else {
       throw Failure(description: "재시도 누락")
     }
+
     try check(first.deadline == retry.deadline && retry.preferredActivityTypes == nil, "동의 철회")
     try await self.wait("재시도 미완료") {
       map.statusBanner == .walkingRouteUnavailable(hasPreviousResults: false)
@@ -98,12 +125,14 @@ extension Checks {
     map.onActivitySearchExpired = { _ in expired = true }
     map.retrySearch(at: input.deadline)
     try check(expired, "마감 이후 재시도 허용")
+
     /// 실제 타이머가 만료될 때 닫아야 할 상세 복귀 상태다.
     let imminent = ActivitySearchInput(
       criteria: input.criteria,
       deadline: Date().addingTimeInterval(0.3),
       includedIDs: nil
     )
+
     map.beginRecommendationWait(for: imminent)
     map.prepareForDetailEntry()
     try await self.wait("만료 후 복귀 정보 잔존") {
@@ -123,29 +152,41 @@ extension Checks {
   static func checkActivityDetail() async throws {
     /// 추천 결과 열 곳을 담은 공통 응답이다.
     let service = try SamplePlaceSearchService(caseID: "ten")
+
     /// 수동 선택한 지역에서 출발할 지도다.
     let map = MainMapViewModel(
       placeSearchService: service,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 기존 상세에서 가격을 비교할 때 사용할 입력 조건이다.
     var criteria = RecommendationCriteria()
     criteria.time = .init(minutes: 60)
     criteria.budget = .init(maximum: 10000)
-    guard let now = service.clock, let input = ActivitySearchInput.submitted(
-      criteria: criteria,
-      includedIDs: nil,
-      at: now
-    ) else { throw Failure(description: "공통 검색 시각 누락") }
+    guard
+      let now = service.clock,
+      let input = ActivitySearchInput.submitted(
+        criteria: criteria,
+        includedIDs: nil,
+        at: now
+      )
+    else {
+      throw Failure(description: "공통 검색 시각 누락")
+    }
+
     map.selectRegion(SearchRegion(id: "end", name: "강남", center: self.end))
     map.submitActivitySearch(input, center: self.end, at: now)
     try await self.wait("정상 추천 누락") { map.isResultsSheetVisible }
     map.prepareForDetailEntry()
-    guard let place = map.places.first, let context = map.recommendationContext(for: place),
-      let schedule = context.schedule(place, now) else {
+    guard
+      let place = map.places.first,
+      let context = map.recommendationContext(for: place),
+      let schedule = context.schedule(place, now)
+    else {
       throw Failure(description: "추천 상세 일정 누락")
     }
+
     try check(context.candidates.count == 10 && context.budget == 10000, "비교 후보와 예산")
     try self.checkRecommendationPage(
       places: context.candidates,
@@ -157,19 +198,29 @@ extension Checks {
     try check(schedule.origin == self.end && schedule.deadline == input.deadline, "출발지와 마감")
     try check(schedule.walkingSeconds == 300 && schedule.activitySeconds == 1200, "시간 유실")
     try check(schedule.endAt == now.addingTimeInterval(1500), "종료 시각")
+
     /// 실제 저장 정보에 접근하지 않는 비교 검사용 임시 폴더다.
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString)
-    defer { try? FileManager.default.removeItem(at: directory) }
+
+    defer {
+      // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
+      try? FileManager.default.removeItem(at: directory)
+    }
+
     /// 기존 추천 상세의 가격 비교 로직을 그대로 사용한다.
     let detail = RecommendationDetailViewModel(
       place: place,
       store: try CoreDataFavoritesStore(storeURL: directory.appendingPathComponent("test.sqlite")),
       context: context
     )
-    guard let other = detail.alternative(at: now) else {
+
+    guard
+      let other = detail.alternative(at: now)
+    else {
       throw Failure(description: "절약 대안 누락")
     }
+
     try check(other.savings == 4500 && other.place == context.candidates[1], "최저가 동점 순서")
     try check(map.recommendationContext(for: other.place)?.budget == 10000, "대안 연결 누락")
     try check(detail.alternative(at: input.deadline) == nil, "만료된 대안 표시")
@@ -210,6 +261,7 @@ extension Checks {
         deadline: deadline,
         departureAt: now
       )
+
       try check(page.visiblePlaces == Array(places.prefix(min(count, 3))), "최초 공개 범위")
       try check(page.canExpand == (count > 3), "더보기 표시 조건")
       try check(page.remainingCount == max(0, count - 3), "더보기 개수")
@@ -329,22 +381,34 @@ extension Checks {
   static func checkFallbackDetail() async throws {
     /// 도보 일부 미확인과 추천 대체가 동시에 발생한 공통 응답이다.
     let service = try SamplePlaceSearchService(caseID: "partialFallback")
+
     /// 현재 위치에서 추천을 요청하는 지도다.
     let map = MainMapViewModel(
       placeSearchService: service,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
-    guard let now = service.clock, let input = ActivitySearchInput.submitted(
-      criteria: RecommendationCriteria(),
-      includedIDs: nil,
-      at: now
-    ) else { throw Failure(description: "기본 추천 누락") }
+
+    guard
+      let now = service.clock,
+      let input = ActivitySearchInput.submitted(
+        criteria: RecommendationCriteria(),
+        includedIDs: nil,
+        at: now
+      )
+    else {
+      throw Failure(description: "기본 추천 누락")
+    }
+
     map.submitActivitySearch(input, center: self.start, at: now)
     try await self.wait("대체 추천 누락") { map.isResultsSheetVisible }
-    guard let place = map.places.first, let context = map.recommendationContext(for: place) else {
+    guard
+      let place = map.places.first,
+      let context = map.recommendationContext(for: place)
+    else {
       throw Failure(description: "조건 기준 추천 상세 누락")
     }
+
     try check(map.resultsTitle == "조건 기준 추천" && map.showsRecommendationPages, "대체 구분")
     try check(place.recommendation?.reason == nil, "없는 추천 이유를 생성")
     try check(context.schedule(place, now)?.isEstimated == false, "현재 위치 기준 누락")
@@ -354,10 +418,13 @@ extension Checks {
 }
 
 /// 취소된 네트워크 요청에도 나중에 성공 또는 실패를 전달할 검색 서비스다.
-private final class DeferredActivitySearch: PlaceSearchService {
+private final class DeferredActivitySearch {
   /// 호출 순서대로 테스트가 재개할 검색 응답이다.
   var pending: [CheckedContinuation<PlaceSearchResponse, Error>] = []
+}
 
+/// 응답 시점을 제어할 수 있도록 검색 요청을 보관한다.
+extension DeferredActivitySearch: PlaceSearchService {
   /// 호출을 기록하고 테스트가 결정한 순서대로 결과를 반환한다.
   ///
   /// - Parameter request: 지도에서 제출한 검색이다.
@@ -377,16 +444,19 @@ extension Checks {
     for fails in [false, true] {
       /// 추천 검색을 요청 순서와 반대로 끝내는 서비스다.
       let search = DeferredActivitySearch()
+
       /// 두 지역의 추천을 표시할 지도다.
       let map = MainMapViewModel(
         placeSearchService: search,
         walkingRouteService: Routes(),
         tracker: Tracker()
       )
+
       /// 마감 시각을 공유하는 두 요청의 추천 조건이다.
       let input = ActivitySearchInput(
         criteria: .init(), deadline: Date().addingTimeInterval(1800), includedIDs: nil
       )
+
       /// 이전 요청의 비동기 작업 종료를 확인할 표식이다.
       weak var pending: RequestToken?
       self.token.withValue(RequestToken()) {

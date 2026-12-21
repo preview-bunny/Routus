@@ -8,9 +8,13 @@ extension Checks {
   static func checkDebugRecording() throws {
     /// 각 실행에서만 사용할 임시 기록 경로다.
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    defer { try? FileManager.default.removeItem(at: url) }
+    defer {
+      // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
+      try? FileManager.default.removeItem(at: url)
+    }
     /// 실시간 표시와 파일 저장을 함께 검증할 기록기다.
     let log = WalkingDebugRecorder(url: url)
+
     /// 경로와 약 90미터 떨어진 모의 측정값이다.
     var fix = WalkingFix(
       coordinate: Coordinate(latitude: 37.001234, longitude: 127.001015),
@@ -18,6 +22,7 @@ extension Checks {
       date: Date(),
       speed: 1.25
     )
+
     /// 실제 앱과 같은 계산을 거친 이탈 상태다.
     var progress = WalkingRouteProgress(route: self.route, destination: self.end)
     progress.update(at: fix.coordinate, accuracy: fix.accuracy, date: fix.date)
@@ -65,15 +70,20 @@ extension Checks {
   static func checkDebugStop() throws {
     /// 실행 중에만 쓰는 기록 파일이다.
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    defer { try? FileManager.default.removeItem(at: url) }
+    defer {
+      // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
+      try? FileManager.default.removeItem(at: url)
+    }
     /// 실제 위치 대신 지정된 시각에 위치를 전달한다.
     let tracker = Tracker()
+
     /// 지도 안내와 기록기의 연동을 확인할 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: Search(),
       walkingRouteService: Routes(),
       tracker: tracker
     )
+
     /// 앱 캐시 대신 임시 경로를 쓰는 기록기다.
     let log = WalkingDebugRecorder(url: url)
     model.walkingDebug = log
@@ -96,8 +106,11 @@ extension Checks {
         date: time.addingTimeInterval(seconds),
         speed: 0
       )
+
       tracker.send?(.success(fix))
-      if seconds == 0 { try check(log.summary.contains("확인 중"), "도착 후보 누락") }
+      if seconds == 0 {
+        try check(log.summary.contains("확인 중"), "도착 후보 누락")
+      }
     }
     try check(!log.isRecording && log.count == 3, "도착 시 기록 종료")
     /// 실제 판정 결과와 종료 순서를 기록한 파일이다.
@@ -123,12 +136,14 @@ extension Checks {
   static func checkSimulationControls() async throws {
     /// 모의 이동 중 실제 센서 연결이 해제되는지 확인한다.
     let tracker = Tracker()
+
     /// 현재 안내와 동일한 경로를 재생하는 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: Search(),
       walkingRouteService: Routes(),
       tracker: tracker
     )
+
     model.setMapActive(true)
     model.beginWalkingRoute(
       origin: self.start,
@@ -140,7 +155,9 @@ extension Checks {
     model.controlSimulation(.play)
     late?(.success(WalkingFix(coordinate: self.end, accuracy: 5, date: Date())))
     try check(tracker.send == nil && model.userCoordinate == self.start, "위치 입력 분리")
+
     try await Task.sleep(for: .milliseconds(1300))
+
     model.controlSimulation(.play)
     /// 정지와 복귀 후에도 유지해야 할 도로 위 위치다.
     let paused = model.userCoordinate
@@ -151,7 +168,9 @@ extension Checks {
     try check(model.userCoordinate == paused && model.progress?.isOffRoute == false, "원위치 복귀")
     model.controlSimulation(.arrival)
     try check(model.progress?.isConfirmingArrival == true, "즉시 도착 처리 방지")
+
     try await Task.sleep(for: .milliseconds(2500))
+
     try check(model.progress?.hasArrived == true && model.simulation?.isPlaying == false, "도착")
     model.controlSimulation(.reset)
     try check(model.progress?.completedPercent == 0 && tracker.send != nil, "GPS 복구")

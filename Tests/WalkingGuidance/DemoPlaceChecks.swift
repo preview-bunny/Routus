@@ -36,6 +36,7 @@ extension Checks {
     let directory = ProcessInfo.processInfo.environment["ROUTUS_ROUTE_SAMPLES"]
     /// 검사 목록은 실서버 응답 또는 저장소의 백엔드 시연 데이터다.
     let file = directory.map { $0 + "/places.json" } ?? "../../backend/data/places.json"
+
     /// 검사에 사용할 장소 목록이다.
     let catalog = try JSONDecoder().decode(
       Catalog.self,
@@ -91,7 +92,11 @@ extension Checks {
 
       /// 화면에 그릴 파란 실선과 점선을 구한다.
       let path = MapRoutePath(origin: origin, destination: end, points: points)
-      guard let line = path.displayPoints, let first = line.first, let last = line.last else {
+      guard
+        let line = path.displayPoints,
+        let first = line.first,
+        let last = line.last
+      else {
         throw Failure(description: "경로 누락 \(place.name)")
       }
 
@@ -112,6 +117,7 @@ extension Checks {
       /// 거리별로 허용하는 자동 확대 상한이다.
       let limits = [100, 200, 500, 1_000]
         .filter { path.distanceMeters > Double($0) }.count
+
       /// 1킬로미터를 넘으면 기존 일반 경로의 확대 상한을 적용한다.
       let level = limits == 4 ? 17 : 19 - limits
       counts[level, default: 0] += 1
@@ -122,6 +128,7 @@ extension Checks {
           let side = guidance ? 76.0 : WalkingViewport.pinMargin
           /// 미리보기에서 오른쪽 버튼이 차지하는 폭(포인트)이다.
           let controls = guidance ? 0.0 : 48.0
+
           /// 카메라에 전달되는 경로 표시 범위다.
           let view = WalkingViewport(
             origin: origin,
@@ -133,6 +140,7 @@ extension Checks {
             side: side,
             controlsWidth: controls
           )
+
           try check(view.maximumLevel == level, "확대 단계 오류 \(place.name)")
           /// 남서쪽 경계다.
           let low = view.bounds[0]
@@ -142,6 +150,7 @@ extension Checks {
             /// 화면 왼쪽에서부터 거리(포인트)다.
             let x = size.width * (point.longitude - low.longitude)
               / (high.longitude - low.longitude)
+
             /// 화면 위에서부터 거리(포인트)다.
             let y = size.height * (high.latitude - point.latitude) / (high.latitude - low.latitude)
             try check(x >= side - 0.01 && x <= size.width - side - controls + 0.01, place.name)
@@ -175,6 +184,7 @@ extension Checks {
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 경로 전환에 필요한 장소 식별자와 좌표다.
     let destination = Place(
       id: place.id,
@@ -185,6 +195,7 @@ extension Checks {
       details: nil,
       recommendation: nil
     )
+
     model.beginWalkingRoute(origin: path.origin, destination: destination, preview: preview)
     model.setMapActive(true)
     /// 안내 지도에 전달된 실선과 점선이다.
@@ -226,15 +237,21 @@ extension Checks {
     model.showRouteOverview()
     try check(model.routeState.mapPath?.lines == lines, "전체 경로 누락 \(place.name)")
     model.controlSimulation(.play)
-    guard var simulation = model.simulation, var progress = model.progress else {
+    guard
+      var simulation = model.simulation,
+      var progress = model.progress
+    else {
       throw Failure(description: "이동 시작 실패 \(place.name)")
     }
+
     try check(model.userCoordinate == path.origin, "출발 핀 건너뜀 \(place.name)")
     /// 실제 재생과 같은 1초 간격으로 대기 없이 위치를 입력한다.
     var time = Date()
     for _ in 0..<5_000 {
       try check(!progress.isOffRoute, "모의 이동 중 이탈 \(place.name)")
-      if progress.hasArrived || (simulation.atEnd && !progress.isConfirmingArrival) { break }
+      if progress.hasArrived || (simulation.atEnd && !progress.isConfirmingArrival) {
+        break
+      }
       simulation.advance(1.5)
       time.addTimeInterval(1)
       progress.update(at: simulation.position, accuracy: 5, date: time)

@@ -95,6 +95,7 @@ extension Checks {
           priceKRWPerPerson: price
         )
       )
+
       /// 거리 경계를 비교할 화면 상태다.
       var model = PlaceDetailViewModel(place: detail, distanceMeters: 999)
       try check(model.ratingText == "4.7 (리뷰 132개)", "평점과 리뷰")

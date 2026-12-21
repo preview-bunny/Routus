@@ -4,9 +4,9 @@ import UIKit
 
 /// 지도에 표시할 장소 마커 한 개를 나타낸다.
 nonisolated struct MapMarker: Equatable, Sendable {
-  /// 마커에 연결된 장소 ID.
+  /// 마커에 연결된 장소 ID다.
   let id: String
-  /// 마커를 표시할 좌표.
+  /// 마커를 표시할 좌표다.
   let coordinate: Coordinate
   /// 장소 카테고리에 대응하는 핀이다.
   ///
@@ -14,7 +14,7 @@ nonisolated struct MapMarker: Equatable, Sendable {
   let pin: MapPlacePin?
   /// 추천 결과 시트에 표시하는 행 번호다.
   let number: Int?
-  /// 선택된 마커인지 여부.
+  /// 선택된 마커인지 나타낸다.
   let isSelected: Bool
 
   /// 장소의 좌표와 카테고리로 지도 마커를 만든다.
@@ -82,7 +82,7 @@ nonisolated enum MapPlacePin: String, CaseIterable, Sendable {
 
 /// 지도에 그려야 할 전체 상태. 같은 값을 여러 번 적용해도 마커가 중복되지 않는다.
 nonisolated struct MapContent: Equatable, Sendable {
-  /// 표시할 장소 마커 목록.
+  /// 표시할 장소 마커 목록이다.
   var markers: [MapMarker] = []
   /// 표시할 현재 위치. 없으면 nil이다.
   var currentLocation: Coordinate?
@@ -135,7 +135,7 @@ protocol MapDisplayingDelegate: AnyObject {
 
 /// 지도 SDK의 뷰와 제스처를 감싸는 계약. ViewModel은 SDK 객체를 알지 못한다.
 protocol MapDisplaying: AnyObject {
-  /// 지도 이벤트를 전달받는 대상.
+  /// 지도 이벤트를 전달받는 대상이다.
   var delegate: MapDisplayingDelegate? { get set }
 
   /// 현재 지도에서 허용하는 확대 단계 범위다.
@@ -217,6 +217,7 @@ enum MapRetryPrompt {
     button.translatesAutoresizingMaskIntoConstraints = false
     button.addAction(UIAction { [weak button] _ in
       guard let button, button.superview != nil else { return }
+
       button.removeFromSuperview()
       retry()
     }, for: .touchUpInside)
@@ -231,13 +232,13 @@ enum MapRetryPrompt {
 
 // MARK: - 지도를 쓸 수 없을 때
 
-/// 카카오맵 SDK를 연결하지 못했을 때 안내를 보여주는 대체 표시.
-final class UnavailableMapDisplay: MapDisplaying {
-  /// 지도 이벤트를 전달받는 대상.
+/// 카카오맵 SDK를 연결하지 못했을 때 안내를 보여주는 대체 표시다.
+final class UnavailableMapDisplay {
+  /// 지도 이벤트를 전달받는 대상이다.
   weak var delegate: MapDisplayingDelegate?
   /// 지도를 사용할 수 없을 때는 확대와 축소를 모두 제한한다.
   let zoomRange = 0...0
-  /// 지도를 쓸 수 없는 이유를 설명하는 문구.
+  /// 지도를 쓸 수 없는 이유를 설명하는 문구다.
   private let message: String
 
   /// 지도를 쓸 수 없는 이유를 담아 만든다.
@@ -246,12 +247,15 @@ final class UnavailableMapDisplay: MapDisplaying {
   init(message: String) {
     self.message = message
   }
+}
 
+/// 지도 대신 안내 문구를 보여주고 지도 조작 요청은 무시한다.
+extension UnavailableMapDisplay: MapDisplaying {
   /// 컨테이너에 안내 문구를 보여주고 탭 이벤트를 연결한다.
   ///
   /// - Parameter containerView: 지도를 붙일 컨테이너 뷰.
   func attach(to containerView: UIView) {
-    /// 안내 문구를 보여줄 레이블.
+    /// 안내 문구를 보여줄 레이블이다.
     let label = UILabel()
     label.translatesAutoresizingMaskIntoConstraints = false
     label.text = self.message
@@ -270,14 +274,17 @@ final class UnavailableMapDisplay: MapDisplaying {
       ]
     )
 
-    /// 빈 곳 탭을 감지하는 제스처.
+    /// 빈 곳 탭을 감지하는 제스처다.
     let tap = UITapGestureRecognizer(target: self, action: #selector(self.containerDidTap))
     containerView.addGestureRecognizer(tap)
 
     DispatchQueue.main.async { [weak self] in
-      guard let self = self else {
+      guard
+        let self = self
+      else {
         return
       }
+
       self.delegate?.mapDisplayDidBecomeReady(self)
     }
   }
@@ -343,17 +350,22 @@ enum MapMarkerImageFactory {
     pin: MapPlacePin?,
     style: PlaceMarkerStyle
   ) -> (image: UIImage, anchor: CGPoint) {
-    guard let pin, let asset = UIImage(named: pin.rawValue) else {
+    guard
+      let pin,
+      let asset = UIImage(named: pin.rawValue)
+    else {
       /// 기본 핀에 적용할 선택 상태별 색상이다.
       let color = style == .selected
         ? UIColor(red: 0.89, green: 0.35, blue: 0.20, alpha: 1)
         : UIColor(red: 0.29, green: 0.50, blue: 0.22, alpha: 1)
+
       /// 카테고리 에셋이 없는 장소에 사용할 심볼 크기(포인트)다.
       let pointSize: CGFloat = switch style {
       case .normal: 34
       case .selected: 46
       case .detail: self.routePinSide
       }
+
       return (self.pin(color: color, pointSize: pointSize), CGPoint(x: 0.5, y: 0.9))
     }
 
@@ -363,12 +375,15 @@ enum MapMarkerImageFactory {
     case .selected: 54 * 0.425
     case .detail: self.routePinSide
     }
+
     /// 지도에 표시할 이미지 크기(포인트)다.
     let size = CGSize(width: side, height: side)
+
     /// 원본 비율을 유지해 그린 카테고리 핀이다.
     let image = UIGraphicsImageRenderer(size: size).image { _ in
       asset.draw(in: CGRect(origin: .zero, size: size))
     }
+
     return (image, CGPoint(x: 0.5, y: self.pinTipRatio))
   }
 
@@ -414,12 +429,15 @@ enum MapMarkerImageFactory {
     }
   }
 
-  /// 현재 위치를 나타내는 흰 테두리의 파란 점.
+  /// 흰 테두리와 파란 점으로 현재 위치 표시를 그린다.
+  ///
+  /// - Parameter diameter: 위치 표시의 지름이며 단위는 포인트다.
+  /// - Returns: 현재 위치 마커로 사용할 이미지다.
   static func currentLocationDot(diameter: CGFloat) -> UIImage {
-    /// 점 이미지의 크기.
+    /// 점 이미지의 크기다.
     let size = CGSize(width: diameter, height: diameter)
     return UIGraphicsImageRenderer(size: size).image { _ in
-      /// 흰 테두리를 그릴 바깥 원의 영역.
+      /// 흰 테두리를 그릴 바깥 원의 영역이다.
       let outer = CGRect(origin: .zero, size: size)
       UIColor.white.setFill()
       UIBezierPath(ovalIn: outer).fill()
@@ -436,9 +454,9 @@ enum MapMarkerImageFactory {
   ///   - pointSize: 심볼의 크기(포인트).
   /// - Returns: 색이 고정된 심볼 이미지.
   private static func symbol(_ name: String, color: UIColor, pointSize: CGFloat) -> UIImage {
-    /// 심볼의 크기와 굵기 설정.
+    /// 심볼의 크기와 굵기 설정이다.
     let configuration = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
-    /// 색을 입히기 전의 심볼 이미지.
+    /// 색을 입히기 전의 심볼 이미지다.
     let image = UIImage(systemName: name, withConfiguration: configuration) ?? UIImage()
     // 지도 엔진은 다크 모드 색 변환 없이 이미지를 그리므로 색을 고정해 렌더링한다.
     return image.withTintColor(color, renderingMode: .alwaysOriginal)
