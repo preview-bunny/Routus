@@ -9,33 +9,33 @@ nonisolated struct KakaoWalkingRouteResponse: Decodable {
   /// 경로 정보. 조회가 성공해야 포함된다.
   let route: Route?
 
-  /// 도보 경로의 요약과 구간 정보.
+  /// 도보 경로의 요약과 구간 정보다.
   struct Route: Decodable {
-    /// 경로의 총 거리와 총 소요 시간.
+    /// 경로의 총 거리와 총 소요 시간이다.
     let properties: Properties?
-    /// 경로를 이루는 구간 목록.
+    /// 경로를 이루는 구간 목록이다.
     let legs: [Leg]?
   }
 
-  /// 도보 경로의 총 거리와 총 소요 시간.
+  /// 도보 경로의 총 거리와 총 소요 시간이다.
   struct Properties: Decodable {
-    /// 총 거리(미터).
+    /// 총 거리이며 단위는 미터다.
     let totalDistance: Int?
-    /// 총 소요 시간(초).
+    /// 총 소요 시간이며 단위는 초다.
     let totalTime: Int?
   }
 
-  /// 도보 경로를 이루는 구간 한 개.
+  /// 도보 경로를 이루는 구간 한 개다.
   struct Leg: Decodable {
-    /// 구간 안의 안내 단계 목록.
+    /// 구간 안의 안내 단계 목록이다.
     let steps: [Step]?
   }
 
-  /// 도보 경로 구간 안의 안내 단계 한 개.
+  /// 도보 경로 구간 안의 안내 단계 한 개다.
   struct Step: Decodable {
     /// 이 구간의 시작점에서 수행할 동작이다.
     let properties: StepProperties?
-    /// 안내 단계가 지나는 좌표.
+    /// 안내 단계가 지나는 좌표다.
     let path: Path?
   }
 
@@ -45,9 +45,9 @@ nonisolated struct KakaoWalkingRouteResponse: Decodable {
     let guidance: String?
   }
 
-  /// 안내 단계가 지나는 좌표 목록.
+  /// 안내 단계가 지나는 좌표 목록이다.
   struct Path: Decodable {
-    /// `[경도, 위도]` 쌍의 배열.
+    /// `[경도, 위도]` 쌍의 배열이다.
     let points: [[Double]]?
   }
 }
@@ -71,7 +71,9 @@ nonisolated enum RecordedWalkingRoute {
       throw ServiceError.noRoute
     }
 
-    guard let route = response.route else {
+    guard
+      let route = response.route
+    else {
       throw ServiceError.noRoute
     }
 
@@ -85,14 +87,20 @@ nonisolated enum RecordedWalkingRoute {
       for pair in step.path?.points ?? [] where pair.count >= 2 {
         /// 응답의 경도와 위도 순서를 앱 좌표로 변환한다.
         let point = Coordinate(latitude: pair[1], longitude: pair[0])
-        if points.last != point { points.append(point) }
+        if points.last != point {
+          points.append(point)
+        }
         if isFirst, let text = step.properties?.guidance, !text.isEmpty {
           guidance[points.count - 1] = text
         }
         isFirst = false
       }
     }
-    guard points.count >= 2 else { throw ServiceError.noRoute }
+    guard
+      points.count >= 2
+    else {
+      throw ServiceError.noRoute
+    }
 
     return WalkingRoute(
       coordinates: points,

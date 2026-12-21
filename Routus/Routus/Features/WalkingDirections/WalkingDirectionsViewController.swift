@@ -127,10 +127,13 @@ final class WalkingDirectionsViewController: UIViewController {
     from origin: Coordinate,
     to destination: Place
   ) -> (display: MapDisplaying, camera: MapCamera?, origin: Coordinate) {
-    guard let start = self.content.route?.origin,
-      self.viewModel.preview.reusableRoute(from: origin, to: destination) != nil else {
+    guard
+      let start = self.content.route?.origin,
+      self.viewModel.preview.reusableRoute(from: origin, to: destination) != nil
+    else {
       return (self.map, nil, origin)
     }
+
     return (self.map, self.camera, start)
   }
 
@@ -209,6 +212,7 @@ final class WalkingDirectionsViewController: UIViewController {
   override func viewIsAppearing(_ animated: Bool) {
     super.viewIsAppearing(animated)
     guard self.needsInitialRoute, self.content.route != nil else { return }
+
     self.needsInitialRoute = false
     self.showOverview()
     if self.surface == .loading, self.content.route?.points != nil {
@@ -288,12 +292,14 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 앱이 비활성 상태가 되면 지도 그리기를 멈춥니다.
   @objc private func pauseMap() {
     guard self.map.delegate === self else { return }
+
     self.map.setActive(false)
   }
 
   /// 앱이 활성화되면 지도를 다시 그립니다.
   @objc private func resumeMap() {
     guard self.map.delegate === self else { return }
+
     self.map.setActive(true)
   }
 
@@ -370,6 +376,7 @@ final class WalkingDirectionsViewController: UIViewController {
     to field: WalkingDirectionsViewModel.Field
   ) {
     guard var pair = self.viewModel.displayedEndpoints else { return }
+
     if field == .origin {
       pair.origin = endpoint
     } else {
@@ -397,6 +404,7 @@ final class WalkingDirectionsViewController: UIViewController {
   /// - Parameter sender: 이동 수단의 순번을 태그로 가진 버튼이다.
   @IBAction private func changeTransportMode(_ sender: UIButton) {
     guard let mode = RouteTransportMode(rawValue: sender.tag) else { return }
+
     self.selectTransportMode(mode)
   }
 
@@ -413,16 +421,25 @@ final class WalkingDirectionsViewController: UIViewController {
     self.startButton.isEnabled = self.canStartGuidance
     self.content.route = nil
     self.map.apply(self.content)
-    guard self.originLabel.text?.isEmpty == false,
-      self.destinationLabel.text?.isEmpty == false else { return }
+    guard
+      self.originLabel.text?.isEmpty == false,
+      self.destinationLabel.text?.isEmpty == false
+    else {
+      return
+    }
 
     self.loadRoute(showDetails: false, origin: self.viewModel.displayedEndpoints?.entry.origin)
   }
 
   /// 출발지와 도착지의 이름, 주소, 좌표를 함께 바꾸고 역방향 경로를 요청한다.
   @IBAction private func swapEndpoints() {
-    guard self.presentedViewController == nil,
-      var pair = self.viewModel.displayedEndpoints else { return }
+    guard
+      self.presentedViewController == nil,
+      var pair = self.viewModel.displayedEndpoints
+    else {
+      return
+    }
+
     pair.swap()
     self.updateRoute(pair)
   }
@@ -431,10 +448,13 @@ final class WalkingDirectionsViewController: UIViewController {
   ///
   /// - Parameter pair: 변경을 확정할 두 지점이다.
   private func updateRoute(_ pair: WalkingEndpoints) {
-    guard pair.origin.place.coordinate != pair.destination.place.coordinate else {
+    guard
+      pair.origin.place.coordinate != pair.destination.place.coordinate
+    else {
       self.showMessage("출발지와 도착지가 같아요. 다른 위치를 선택해 주세요.")
       return
     }
+
     self.cancelRequest()
     self.addressTask?.cancel()
     self.destinationAddressTask?.cancel()
@@ -461,8 +481,15 @@ final class WalkingDirectionsViewController: UIViewController {
     in input: UILabel
   ) -> Task<Void, Never> {
     return Task { [weak self, weak input] in
-      guard !Task.isCancelled, let model = self?.viewModel,
-        let address = await model.resolveAddress(for: field), !Task.isCancelled else { return }
+      guard
+        !Task.isCancelled,
+        let model = self?.viewModel,
+        let address = await model.resolveAddress(for: field),
+        !Task.isCancelled
+      else {
+        return
+      }
+
       input?.text = address
     }
   }
@@ -506,24 +533,31 @@ final class WalkingDirectionsViewController: UIViewController {
     self.addressTask = Task { [weak self] in
       /// 위치 및 주소를 조회하는 화면 상태다.
       guard let model = self?.viewModel else { return }
+
       /// 첫 진입 시 권한을 확인해 얻은 기기 위치다.
       let point: Coordinate
       if let origin {
         point = origin
       } else {
         guard let current = try? await model.locationService.currentCoordinate() else { return }
+
         point = current
       }
       guard !Task.isCancelled else { return }
+
       if let self, self.content.currentLocation == nil {
         self.content.currentLocation = point
         self.map.apply(self.content)
       }
 
       /// 기기 좌표로 확인한 동 단위 주소다.
-      guard let address = await model.loadLocationAddress(at: point), !Task.isCancelled else {
+      guard
+        let address = await model.loadLocationAddress(at: point),
+        !Task.isCancelled
+      else {
         return
       }
+
       self?.originLabel.text = address
     }
   }
@@ -533,7 +567,9 @@ final class WalkingDirectionsViewController: UIViewController {
     self.performRequest(indicator: self.locateButton) {
       /// 버튼을 누른 시점에 다시 확인한 기기 위치다.
       let coordinate = try await self.viewModel.locationService.currentCoordinate()
+
       try Task.checkCancellation()
+
       self.camera.center = coordinate
       self.content.currentLocation = coordinate
       self.map.apply(self.content)
@@ -545,6 +581,7 @@ final class WalkingDirectionsViewController: UIViewController {
   @IBAction private func startDirections() {
     self.view.endEditing(true)
     guard self.canStartGuidance, let onStartGuidance = self.onStartGuidance else { return }
+
     if self.viewModel.preview.route == nil, self.request != nil {
       self.startAfterPreview = true
       self.startButton.isEnabled = false
@@ -560,7 +597,9 @@ final class WalkingDirectionsViewController: UIViewController {
           cachedDestination: self.viewModel.preview.entry?.destination,
           address: address
         )
+
         try Task.checkCancellation()
+
         /// 위치 오차가 작으면 미리보기의 출발점과 경로를 함께 유지한다.
         let route = self.viewModel.preview.reusableRoute(from: origin, to: destination)
         if let activities = self.activities, let active = activities.model.store.activeExecution(),
@@ -575,17 +614,22 @@ final class WalkingDirectionsViewController: UIViewController {
               to: destination.coordinate
             )
           }
+
           try Task.checkCancellation()
+
           activities.confirm(active, origin: origin, route: verified, from: self) {
             onStartGuidance(origin, destination, verified)
           }
           return
         }
         if let pair = self.viewModel.selectedEndpoints, !pair.origin.isCurrentLocation {
-          guard GeoMath.distanceMeters(from: origin, to: destination.coordinate) > 1 else {
+          guard
+            GeoMath.distanceMeters(from: origin, to: destination.coordinate) > 1
+          else {
             self.showMessage("현재 위치가 도착지와 같아요.")
             return
           }
+
           if GeoMath.distanceMeters(from: origin, to: pair.origin.place.coordinate) > 50 {
             self.confirmCurrentOrigin {
               onStartGuidance(origin, destination, route)
@@ -596,6 +640,7 @@ final class WalkingDirectionsViewController: UIViewController {
         onStartGuidance(origin, destination, route)
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
         try Task.checkCancellation()
+
         self.choose(field: field, candidates: candidates, showDetails: false, start: true)
       }
     }
@@ -611,6 +656,7 @@ final class WalkingDirectionsViewController: UIViewController {
       message: "현재 위치에서 목적지까지 경로를 다시 찾을까요?",
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "취소", style: .cancel))
     alert.addAction(UIAlertAction(title: "현재 위치로 출발", style: .default) { _ in start() })
     self.present(alert, animated: true)
@@ -619,12 +665,15 @@ final class WalkingDirectionsViewController: UIViewController {
   /// 지도에 표시된 경로를 재사용하고 조회 실패 후에는 경로를 다시 요청한다.
   @IBAction private func showRouteDetails() {
     guard self.presentedViewController == nil else { return }
+
     if self.viewModel.preview.mode == .transit, self.viewModel.preview.route == nil {
       self.openTransitList()
       return
     }
-    guard let cached = self.viewModel.preview.entry,
-      let route = self.viewModel.preview.route else {
+    guard
+      let cached = self.viewModel.preview.entry,
+      let route = self.viewModel.preview.route
+    else {
       self.loadRoute(showDetails: true)
       return
     }
@@ -636,6 +685,7 @@ final class WalkingDirectionsViewController: UIViewController {
       route: route,
       mode: self.viewModel.preview.mode
     )
+
     MainMapCoordinator.presentRouteDetails(
       details,
       from: self,
@@ -647,7 +697,7 @@ final class WalkingDirectionsViewController: UIViewController {
   ///
   /// - Parameters:
   ///   - showDetails: 조회 성공 후 경로 상세 시트를 열지 나타낸다.
-  ///   - origin: 첫 조회에서 사용할 상세 화면의 출발 좌표다.
+  ///   - initialOrigin: 첫 조회에서 사용할 상세 화면의 출발 좌표다.
   private func loadRoute(showDetails: Bool, origin initialOrigin: Coordinate? = nil) {
     /// 공백을 제외한 출발지입니다.
     let from = self.originLabel.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -669,9 +719,12 @@ final class WalkingDirectionsViewController: UIViewController {
             to: to,
             current: initialOrigin
           )
+
           return WalkingRouteEntry(origin: points.origin, destination: points.destination)
         }
+
         try Task.checkCancellation()
+
         self.content.markers = []
         if self.viewModel.usesCurrentLocation(from) {
           self.content.currentLocation = entry.origin
@@ -683,14 +736,18 @@ final class WalkingDirectionsViewController: UIViewController {
           mode: self.viewModel.preview.mode
         )
         self.map.apply(self.content)
-        if self.viewModel.selectedEndpoints != nil { self.showOverview() }
+        if self.viewModel.selectedEndpoints != nil {
+          self.showOverview()
+        }
 
         /// 실패해도 최초 요청 좌표를 유지하는 경로다.
         let route: WalkingRoute
+
         do {
           route = try await self.viewModel.preview.load(using: self.viewModel.routeService)
         } catch {
           try Task.checkCancellation()
+
           if self.viewModel.preview.mode == .transit, error as? ServiceError == .noRoute {
             self.showSurface(.empty)
             return
@@ -700,14 +757,18 @@ final class WalkingDirectionsViewController: UIViewController {
           self.showRouteFailure(error, showDetails: showDetails)
           return
         }
+
         try Task.checkCancellation()
+
         if self.viewModel.preview.mode == .transit {
           self.showOverview()
           self.openTransitList()
           return
         }
         self.renderPreview(route)
-        if self.surface == .loading { self.showSurface(.map) }
+        if self.surface == .loading {
+          self.showSurface(.map)
+        }
         if self.startAfterPreview {
           self.startDirections()
         } else if showDetails {
@@ -715,6 +776,7 @@ final class WalkingDirectionsViewController: UIViewController {
         }
       } catch WalkingDirectionsViewModel.InputError.choose(let field, let candidates) {
         try Task.checkCancellation()
+
         self.showSurface(.map)
         self.choose(field: field, candidates: candidates, showDetails: showDetails)
       }
@@ -797,10 +859,13 @@ final class WalkingDirectionsViewController: UIViewController {
     /// 현재 지점에 대응하는 후보와 선택 상태다.
     let preview = self.viewModel.preview
     guard preview.mode == .transit else { return }
-    guard !preview.options.isEmpty else {
+    guard
+      !preview.options.isEmpty
+    else {
       self.loadRoute(showDetails: false)
       return
     }
+
     self.transitList.show(
       preview.options,
       selectedIndex: preview.selectedIndex,
@@ -814,10 +879,12 @@ final class WalkingDirectionsViewController: UIViewController {
   @IBAction private func closeTransitList() {
     self.cancelRequest()
     self.showSurface(.map)
+
     /// 목록에서 돌아왔을 때 화면 읽기 초점을 선택된 이동 수단으로 복원한다.
-    let selected = self.transportControl.arrangedSubviews.first {
-      $0.tag == RouteTransportMode.transit.rawValue
+    let selected = self.transportControl.arrangedSubviews.first { view in
+      view.tag == RouteTransportMode.transit.rawValue
     }
+
     UIAccessibility.post(notification: .screenChanged, argument: selected)
   }
 
@@ -828,6 +895,7 @@ final class WalkingDirectionsViewController: UIViewController {
     /// 이동 수단이 바뀌기 전의 후보를 적용하지 않도록 확인한다.
     let preview = self.viewModel.preview
     guard preview.mode == .transit, preview.options.indices.contains(index) else { return }
+
     preview.chooseRoute(at: index)
     self.showSurface(.map)
     self.renderPreview(preview.options[index])
@@ -881,11 +949,13 @@ final class WalkingDirectionsViewController: UIViewController {
   private func showOverview() {
     /// 조회 중에도 두 끝점의 좌표를 제공하는 경로입니다.
     guard let route = self.content.route else { return }
+
     self.view.layoutIfNeeded()
     /// 지도 좌표계에서 확대 버튼이 차지하는 영역이다.
     let buttonFrame = self.zoomInButton.convert(self.zoomInButton.bounds, to: self.mapView)
     /// 헤더 아래에서 시작하는 지도 좌표계로 하단 패널의 위치를 변환한다.
     let panel = self.routePanel.convert(self.routePanel.bounds, to: self.mapView)
+
     /// 출발지와 도착지를 포함해 북쪽을 위로 둔 경로 범위를 구한다.
     let viewport = WalkingViewport(
       origin: route.origin,
@@ -898,6 +968,7 @@ final class WalkingDirectionsViewController: UIViewController {
       controlsWidth: max(0, self.mapView.bounds.maxX - buttonFrame.minX),
       mode: route.mode
     )
+
     self.map.fit(viewport)
   }
 
@@ -920,6 +991,7 @@ final class WalkingDirectionsViewController: UIViewController {
       message: nil,
       preferredStyle: .alert
     )
+
     /// 위치 선택 창에 표시할 개별 검색 결과입니다.
     for place in candidates {
       /// 같은 이름의 장소를 구분할 주소를 포함한 제목입니다.
@@ -927,6 +999,7 @@ final class WalkingDirectionsViewController: UIViewController {
       alert.addAction(
         UIAlertAction(title: title, style: .default) { [weak self] _ in
           guard let self else { return }
+
           self.viewModel.select(place, for: field)
           /// 사용자가 선택한 위치를 표시할 레이블입니다.
           let input = field == .origin ? self.originLabel : self.destinationLabel
@@ -987,12 +1060,16 @@ final class WalkingDirectionsViewController: UIViewController {
     self.detailsButton.isEnabled = false
     self.request = Task {
       defer {
-        if !Task.isCancelled { self.finishRequest() }
+        if !Task.isCancelled {
+          self.finishRequest()
+        }
       }
+
       do {
         try await work()
       } catch {
         guard !Task.isCancelled else { return }
+
         self.showSurface(.map)
         switch error {
         case WalkingDirectionsViewModel.InputError.notFound(let field):
@@ -1022,6 +1099,7 @@ final class WalkingDirectionsViewController: UIViewController {
     MainMapCoordinator.showWalkingLocationProblem(error, from: self) {
       [weak self, weak indicator] in
       guard let self else { return }
+
       if indicator === self.locateButton {
         self.locate()
       } else if indicator === self.startButton {
@@ -1056,10 +1134,13 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
   /// - Parameter map: 준비된 지도다.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
     guard self.map === map else { return }
+
     MapRetryPrompt.dismiss(in: self.mapView)
     self.isMapLoading = false
     self.renderZoomButtons()
-    if self.surface == .map { self.showSurface(.map) }
+    if self.surface == .map {
+      self.showSurface(.map)
+    }
   }
 
   /// 위치 표시를 누르면 키보드를 닫습니다.
@@ -1095,12 +1176,18 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
   ///   - message: 사용자에게 표시할 오류입니다.
   func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
     guard self.map === map else { return }
+
     self.isMapLoading = false
-    if self.surface == .map { self.showSurface(.map) }
+    if self.surface == .map {
+      self.showSurface(.map)
+    }
     MapRetryPrompt.show(message, in: self.mapView) { [weak self, weak map] in
       guard let self, let map, self.map === map, map.delegate === self else { return }
+
       self.isMapLoading = true
-      if self.surface == .map { self.showSurface(.map) }
+      if self.surface == .map {
+        self.showSurface(.map)
+      }
       map.attach(to: self.mapView)
     }
   }

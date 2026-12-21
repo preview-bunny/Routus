@@ -35,17 +35,31 @@ final class ActivityNavigationModel {
   func reconcile(at date: Date) async throws {
     /// 조회를 기다리는 동안 새로 저장한 활동과 구별한다.
     let original = self.store.activeExecution()
+
     /// 기기에 남은 활동 예약만 조회하며 권한을 요청하지 않는다.
     let pending = await self.notifications.pendingIdentifiers()
+
     guard self.store.activeExecution() == original else { return }
+
     for identifier in pending where identifier != original?.reminder.identifier {
-      guard identifier.hasPrefix(ActivityReminder.prefix),
+      guard
+        identifier.hasPrefix(ActivityReminder.prefix),
         let id = UUID(uuidString: String(identifier.dropFirst(ActivityReminder.prefix.count))),
-        self.store.activeExecution()?.executionID != id else { continue }
+        self.store.activeExecution()?.executionID != id
+      else {
+        continue
+      }
+
       await self.notifications.cancel(executionID: id)
     }
-    guard let active = original, self.store.activeExecution() == active,
-      let reminder = active.routeSchedule?.reminder else { return }
+    guard
+      let active = original,
+      self.store.activeExecution() == active,
+      let reminder = active.routeSchedule?.reminder
+    else {
+      return
+    }
+
     /// 지난 알림이나 끄기를 선택한 활동은 대기열에서 제거한다.
     let status: ReminderStatus
     if let blocked = reminder.blockingStatus(at: date) {
@@ -60,8 +74,13 @@ final class ActivityNavigationModel {
     if status != .scheduled && pending.contains(reminder.identifier) {
       await self.notifications.cancel(executionID: active.executionID)
     }
-    guard active.reminder.status != status.rawValue,
-      self.store.activeExecution() == active else { return }
+    guard
+      active.reminder.status != status.rawValue,
+      self.store.activeExecution() == active
+    else {
+      return
+    }
+
     try self.store.applyReminderStatus(
       status.rawValue,
       executionID: active.executionID,
@@ -83,10 +102,16 @@ final class ActivityNavigationModel {
     at date: Date,
     schedule: ActivityExecution.Schedule
   ) throws -> ActivityDecisionViewModel {
-    guard let item = place.recommendation, let id = item.activityID, !id.isEmpty,
-      let type = item.activityType, !type.isEmpty else {
+    guard
+      let item = place.recommendation,
+      let id = item.activityID,
+      !id.isEmpty,
+      let type = item.activityType,
+      !type.isEmpty
+    else {
       throw ActivityDecisionViewModel.Issue.changed
     }
+
     /// 교체 승인 전까지 기존 실행과 구분할 신규 ID다.
     let executionID = UUID()
     return try self.settings(for: ActivityExecution(
@@ -122,7 +147,12 @@ final class ActivityNavigationModel {
         store: self.store,
         cancel: { [notifications] in await notifications.cancel(executionID: $0) },
         schedule: { [notifications] value in
-          guard let reminder = value.routeSchedule?.reminder else { return "failed" }
+          guard
+            let reminder = value.routeSchedule?.reminder
+          else {
+            return "failed"
+          }
+
           return await notifications.schedule(reminder, executionID: value.executionID).rawValue
         },
         didChange: { [weak self] _ in self?.onChange?() }
@@ -145,7 +175,12 @@ final class ActivityNavigationModel {
     route: WalkingRoute,
     at date: Date
   ) -> ActivityRouteRescheduler.Review {
-    guard let previous = active.routeSchedule else { return .needsRoute }
+    guard
+      let previous = active.routeSchedule
+    else {
+      return .needsRoute
+    }
+
     return self.scheduler.review(
       previous: previous,
       origin: origin,
@@ -160,6 +195,7 @@ final class ActivityNavigationModel {
   /// - Throws: 저장에 실패하면 오류를 전달한다.
   func retain(_ active: ActivityExecution) throws {
     guard self.store.activeExecution() == active else { return }
+
     /// 종료 예정과 알림 정보는 그대로 유지한다.
     var retained = active
     retained.needsReconfirmation = true
@@ -176,6 +212,7 @@ final class ActivityNavigationModel {
     _ proposal: ActivityRouteRescheduler.Proposal
   ) async throws -> ActivityRouteRescheduler.Outcome {
     defer { self.onChange?() }
+
     /// 저장 전에 원본을 비교하고 저장 후에는 새 요청을 비교한다.
     let outcome = try await self.scheduler.apply(
       proposal,
@@ -183,9 +220,12 @@ final class ActivityNavigationModel {
       alreadyElapsed: self.store.activeExecution()?.reminder.status == "elapsed",
       current: { self.store.activeExecution()?.routeSchedule },
       save: { value in
-        guard var active = self.store.activeExecution() else {
+        guard
+          var active = self.store.activeExecution()
+        else {
           throw ActivityDecisionViewModel.Issue.changed
         }
+
         active.schedule = .init(origin: value.origin, estimated: false, timing: value.timing)
         active.needsReconfirmation = false
         active.reminder = .init(
@@ -197,6 +237,7 @@ final class ActivityNavigationModel {
         try self.store.update(active)
       }
     )
+
     if case .applied(_, let status) = outcome {
       try self.store.applyReminderStatus(
         status.rawValue,
@@ -250,7 +291,12 @@ extension ActivityExecution.Schedule {
 extension ActivityExecution {
   /// 이전 요청과 새 요청을 대조하는 도보 일정이다.
   var routeSchedule: ActivityRouteRescheduler.Schedule? {
-    guard let mode = ActivityReminder.Mode(rawValue: self.reminder.mode) else { return nil }
+    guard
+      let mode = ActivityReminder.Mode(rawValue: self.reminder.mode)
+    else {
+      return nil
+    }
+
     return .init(
       requestID: self.reminder.requestID,
       destination: self.destination,

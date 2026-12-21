@@ -41,14 +41,20 @@ extension Checks {
     ActivitySearchStub.exchange.withLock { $0 = .init(status: status, data: Data(json.utf8)) }
     /// 실제 앱에서 사용할 경로 서비스다.
     let service = URLSessionRouteService(mode: mode, session: session)
+
     /// 지도에 전달할 경로다.
     let route = try await service.route(from: self.start, to: self.responseEnd)
+
     /// 전송한 요청과 본문이다.
     let sent = ActivitySearchStub.exchange.withLock { $0 }
-    guard let request = sent.request, let data = sent.body,
-      let body = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+    guard
+      let request = sent.request,
+      let data = sent.body,
+      let body = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    else {
       throw Failure(description: "경로 요청 누락")
     }
+
     try check(sent.count == 1 && request.httpMethod == "POST", "단일 요청")
     try check(request.url == RoutusAPI.baseURL?.appendingPathComponent("routes/search"), "AWS")
     try check(request.value(forHTTPHeaderField: "Authorization") == nil, "인증 헤더")
@@ -67,6 +73,7 @@ extension Checks {
   static func checkResponse() async throws {
     /// 서버가 구간 경계를 합친 도보 경로다.
     let result = try await self.decode(self.routeSample())
+
     /// 두 구간이 만나는 좌표다.
     let mid = Coordinate(latitude: 37.001, longitude: 127)
     try check(result.coordinates == [self.start, mid, self.responseEnd], "경위도 또는 중복 경계")
@@ -80,8 +87,10 @@ extension Checks {
   static func checkBicycleResponse() async throws {
     /// 같은 경로의 자전거 응답이다.
     let json = try self.routeSample().replacingOccurrences(of: "walking", with: "bicycle")
+
     /// 자전거 전용 서비스에서 읽은 경로다.
     let route = try await self.decode(json, mode: .bicycle)
+
     try check(route.coordinates.last == self.responseEnd, "자전거 좌표 순서")
     try check(route.distanceMeters == 240 && route.expectedTravelTimeSeconds == 180, "자전거 단위")
   }
@@ -96,6 +105,7 @@ extension Checks {
       (429, "rate_limited", .rateLimited), (503, "service_disabled", .serviceDisabled),
       (503, "unauthorized", .unauthorized), (502, "route_unavailable", .server(statusCode: 502))
     ]
+
     for (status, code, expected) in cases {
       do {
         _ = try await self.decode(#"{"error":{"code":"\#(code)"}}"#, status: status)
@@ -116,6 +126,7 @@ extension Checks {
       (#"Index": 1"#, #"Index": 3"#), ("[127, 37]", "[127]")] {
       do {
         _ = try await self.decode(sample.replacingOccurrences(of: key, with: value))
+
         throw Failure(description: "잘못된 경로 수락")
       } catch ServiceError.decoding {}
     }
@@ -134,6 +145,7 @@ extension Checks {
     for point in [self.start, Coordinate(latitude: 91, longitude: 0)] {
       do {
         _ = try await service.route(from: self.start, to: point)
+
         throw Failure(description: "잘못된 출발지와 목적지 허용")
       } catch ServiceError.noRoute {}
     }
@@ -152,11 +164,14 @@ extension Checks {
     /// 요청 도착을 알리는 신호다.
     let (events, signal) = AsyncStream<Void>.makeStream()
     ActivitySearchStub.exchange.withLock { $0 = .init(pending: signal) }
+
     /// 전송 시작까지 기다리는 시간을 제한한다.
     let timeout = Task {
       try await Task.sleep(for: .seconds(3))
+
       signal.finish()
     }
+
     /// 진행 중인 길찾기이다.
     let task = Task { try await service.route(from: self.start, to: self.responseEnd) }
     defer {
@@ -166,10 +181,17 @@ extension Checks {
     }
     /// 전송 시작을 기다리는 반복자다.
     var iterator = events.makeAsyncIterator()
-    guard await iterator.next() != nil else { throw Failure(description: "전송 시간 초과") }
+    guard
+      await iterator.next() != nil
+    else {
+      throw Failure(description: "전송 시간 초과")
+    }
+
     task.cancel()
+
     do {
       _ = try await task.value
+
       throw Failure(description: "취소 누락")
     } catch is CancellationError {}
   }
@@ -185,6 +207,7 @@ extension Checks {
     let deadline = ContinuousClock.now + .seconds(3)
     while !(await ready()) {
       try check(.now < deadline, message)
+
       await Task.yield()
     }
   }
@@ -195,27 +218,35 @@ extension Checks {
   static func checkRetry() async throws {
     /// 요청을 기록하는 서비스다.
     let routes = Routes()
+
     /// 위치 센서를 대체한 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: Search(),
       walkingRouteService: routes,
       tracker: Tracker()
     )
+
     /// 선택한 장소의 실제 목적지다.
     let target = PlaceDetailViewModel(place: self.place).destination(at: self.end)
+
     await routes.respond(0, with: .failure(.noRoute))
+
     model.beginWalkingRoute(origin: self.start, destination: target)
     try await self.wait("실패 상태 누락") {
       model.routeState == .failed(origin: self.start, destination: target)
     }
     model.retryWalkingRoute()
     model.retryWalkingRoute()
+
     await routes.respond(1, with: .success(self.route))
+
     try await self.wait("재시도 성공 상태 누락") {
       model.routeState == .loaded(origin: self.start, destination: target, route: self.route)
     }
+
     /// 재시도 전후에 기록한 좌표다.
     let requests = await routes.requests
+
     try check(requests.count == 2, "총 조회 횟수 \(requests.count)")
     try check(requests.allSatisfy { $0.0 == self.start && $0.1 == self.end }, "좌표 변경")
     model.endWalkingRoute()
@@ -244,12 +275,14 @@ extension Checks {
     let routes = Routes()
     /// 추적 시작 여부를 기록하는 센서다.
     let tracker = Tracker()
+
     /// 종료와 새 조회를 처리할 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: Search(),
       walkingRouteService: routes,
       tracker: tracker
     )
+
     /// 첫 요청과 두 번째 요청이 공유하는 목적지다.
     let target = PlaceDetailViewModel(place: self.place).destination(at: self.end)
     model.setMapActive(true)
@@ -261,6 +294,7 @@ extension Checks {
       pending = self.token.get()
       model.beginWalkingRoute(origin: self.start, destination: target)
     }
+
     try await self.wait("첫 요청 누락") { await routes.requests.count == 1 }
     try check(pending != nil, "첫 요청 작업의 표식 누락")
     try check(model.routeState == .loading(origin: self.start, destination: target), "로딩 누락")
@@ -268,18 +302,24 @@ extension Checks {
       /// 새 경로를 구별할 출발지다.
       let mid = Coordinate(latitude: 37.001, longitude: 127)
       model.beginWalkingRoute(origin: mid, destination: target)
+
       await routes.respond(1, with: .success(self.route))
+
       /// 새 경로를 받은 뒤 유지해야 할 상태다.
       let expected = WalkingRouteState.loaded(origin: mid, destination: target, route: self.route)
       try await self.wait("두 번째 경로 조회 실패") { model.routeState == expected }
+
       await routes.respond(0, with: .failure(.network))
+
       try await self.wait("이전 실패 응답 처리 지연") { pending == nil }
       try check(model.routeState == expected && tracker.send != nil, "새 경로 덮어쓰기")
       model.endWalkingRoute()
     } else {
       model.resultsScrollOffset = 0
       model.endWalkingRoute()
+
       await routes.respond(0, with: .success(self.route))
+
       try await self.wait("종료 후 응답 처리 지연") { pending == nil }
       try check(model.routeState == .idle && tracker.send == nil, "종료 후 안내 재개")
       try check(model.resultsScrollOffset == 0, "조회 종료 후 스크롤 잔존")
@@ -306,12 +346,14 @@ extension Checks {
         recommendation: nil
       )
     }
+
     /// 추천 목록과 안내 상태를 함께 관리하는 지도다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     model.submitSearch(.conditions(center: self.start, keyword: nil, filters: SearchFilters()))
     try await self.wait("추천 목록 로딩 실패") { model.canShowMoreRecommendations }
     try check(model.places == Array(search.places.prefix(3)), "최초 추천 수 또는 순서 변경")
@@ -322,7 +364,9 @@ extension Checks {
     model.showMoreRecommendations()
     try check(!model.canShowMoreRecommendations, "펼친 뒤 더보기 노출")
     for open in [true, false] {
-      if !open { model.closeSheet() }
+      if !open {
+        model.closeSheet()
+      }
       model.resultsScrollOffset = 24
       model.prepareForDetailEntry()
       model.showMoreRecommendations()
@@ -361,18 +405,21 @@ extension Checks {
         recommendation: nil
       )
     }
+
     /// 키워드 검색 결과를 보관할 지도다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 상세 진입 전 검색 기준점과 적용 조건이다.
     let request = PlaceSearchRequest.keyword(
       center: self.start,
       keyword: "카페",
       filters: SearchFilters(maxDistanceMeters: 500, maxBudgetKRWPerPerson: 10000)
     )
+
     model.submitSearch(request)
     try await self.wait("키워드 결과 누락") { model.isResultsSheetVisible }
     model.resultsScrollOffset = 36
@@ -399,6 +446,7 @@ extension Checks {
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 검색 결과를 만들지 않고 전달할 목적지다.
     let target = PlaceDetailViewModel(place: self.place).destination(at: self.end)
     model.handleBlankMapTap()
@@ -427,6 +475,7 @@ extension Checks {
     let turn = Coordinate(latitude: 37.54436935, longitude: 127.05638791)
     /// 실제 경로 끝점이다.
     let last = Coordinate(latitude: 37.5443274, longitude: 127.05646493)
+
     /// 지도에 전달할 자전거 표시선이다.
     var path = MapRoutePath(
       origin: MapCamera.defaultCenter,
@@ -434,6 +483,7 @@ extension Checks {
       points: [behind, joint, turn, last],
       mode: .bicycle
     )
+
     try check(path.displayPoints == [path.origin, turn, last], "출발 핀 뒤의 실선 제거")
     try check(path.connections == [[last, path.destination]], "겹치는 출발 점선")
     try check(path.points?.first == behind, "응답 원본 보존")

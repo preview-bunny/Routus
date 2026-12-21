@@ -17,7 +17,12 @@ extension PreviewService: WalkingRouteService {
   /// - Throws: 첫 조회에서 통신 오류가 발생한다.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
     self.requests.append([origin, destination])
-    guard self.requests.count > 1 else { throw ServiceError.network }
+    guard
+      self.requests.count > 1
+    else {
+      throw ServiceError.network
+    }
+
     return WalkingRoute(
       coordinates: [origin, destination],
       distanceMeters: 180,
@@ -34,6 +39,7 @@ func checkPreviewRetry() async throws {
   let origin = Coordinate(latitude: 37.54, longitude: 127.05)
   /// 재시도 동작을 누를 때 달라진 좌표다.
   let moved = Coordinate(latitude: 37.541, longitude: 127.051)
+
   /// 최초 조회에서 선택한 장소다.
   let place = Place(
     id: "preview",
@@ -44,6 +50,7 @@ func checkPreviewRetry() async throws {
     details: nil,
     recommendation: nil
   )
+
   /// 두 번의 조회에 공통으로 사용하는 경로 상태다.
   let recent = WalkingRoutePreview.RecentWalk()
   /// 최초 길찾기에서 사용하는 미리보기다.
@@ -55,8 +62,10 @@ func checkPreviewRetry() async throws {
   preview.prepare(entry, using: service)
   preview.prepare(entry, using: service)
   _ = try await preview.resolveEntry { preconditionFailure("상세 좌표 재조회") }
+
   do {
     _ = try await preview.load(using: service)
+
     preconditionFailure("최초 요청이 실패해야 합니다.")
   } catch ServiceError.network {
     precondition(preview.route == nil)
@@ -64,17 +73,22 @@ func checkPreviewRetry() async throws {
   }
 
   _ = try await preview.resolveEntry { preconditionFailure("재시도 시 위치 재조회") }
+
   /// 재시도에 성공한 응답이다.
   let route = try await preview.load(using: service)
+
   /// 두 요청에 동일하게 전달해야 할 좌표 순서다.
   let points = [origin, place.coordinate]
+
   /// 서비스가 실제 받은 요청 목록이다.
   let requests = await service.requests
+
   precondition(requests == [points, points] && preview.route == route)
   precondition(preview.entry?.destination == place)
 
   /// 출발지에서 약 22m 떨어진 기기 위치다.
   let nearby = Coordinate(latitude: 37.5402, longitude: 127.05)
+
   /// 같은 이름이어도 도착 좌표가 달라진 장소다.
   let changed = Place(
     id: place.id,
@@ -85,6 +99,7 @@ func checkPreviewRetry() async throws {
     details: nil,
     recommendation: nil
   )
+
   precondition(preview.reusableRoute(from: origin, to: changed) == nil)
   precondition(preview.reusableRoute(from: nearby, to: place) == route)
   precondition(preview.reusableRoute(from: moved, to: place) == nil)
@@ -105,10 +120,12 @@ func checkPreviewRetry() async throws {
   preview.reset()
   precondition(preview.mode == .bicycle)
   precondition(preview.route == nil && preview.entry == nil)
+
   /// 입력 변경 후 새롭게 확인한 출발지다.
   let next = try await preview.resolveEntry {
     WalkingRouteEntry(origin: moved, destination: place)
   }
+
   precondition(next.origin == moved)
   print("✅ 미리보기 실패 후 동일 좌표 재시도와 입력 변경 시 초기화")
 }

@@ -30,6 +30,7 @@ func checkEndpointSelection() async throws {
       ),
       recommendation: nil
     )
+
     return WalkingEndpoint(place: place)
   }
 
@@ -39,11 +40,13 @@ func checkEndpointSelection() async throws {
   let other = Coordinate(latitude: 37.545, longitude: 127.057)
   /// 목록에서 최종 선택한 장소의 좌표다.
   let selected = Coordinate(latitude: 37.546, longitude: 127.058)
+
   /// 같은 주소를 공유하는 원래 장소다.
   var pair = WalkingEndpoints(
     origin: .current(at: origin),
     destination: endpoint("A", other, "서울 성동구 테스트로 1")
   )
+
   /// 경로 조회에서 이전 목적지가 남는지 확인한다.
   let preview = WalkingRoutePreview()
   _ = try await preview.resolveEntry { pair.entry }

@@ -25,21 +25,28 @@ extension Checks {
       seconds: route.expectedTravelTimeSeconds,
       guidance: route.guidanceByIndex
     )
+
     try JSONEncoder().encode(source).write(to: file.appendingPathExtension("json"))
     /// 점선 구간은 실제 도로 여부를 알 수 없으므로 핀까지의 가상 이동으로만 사용한다.
     let path = MapRoutePath(origin: origin, destination: destination, points: route.coordinates)
-    guard let line = path.displayPoints, line.count >= 2 else {
+    guard
+      let line = path.displayPoints,
+      line.count >= 2
+    else {
       throw Failure(description: "재생할 표시선 없음")
     }
+
     /// 시작과 끝 핀까지 포함한 가상 이동 좌표다.
     var points = [origin]
     for point in line + [destination] where points.last != point {
       points.append(point)
     }
+
     /// 시뮬레이터가 이동할 GPX 웨이포인트다.
-    let waypoints = points.map {
-      "  <wpt lat=\"\($0.latitude)\" lon=\"\($0.longitude)\"/>"
+    let waypoints = points.map { point in
+      "  <wpt lat=\"\(point.latitude)\" lon=\"\(point.longitude)\"/>"
     }
+
     /// 실제 이동 기록과 구별하기 위한 모의 경로 문서다.
     let xml = """
     <?xml version="1.0" encoding="UTF-8"?>
@@ -48,16 +55,19 @@ extension Checks {
     </gpx>
 
     """
+
     try xml.write(to: file.appendingPathExtension("gpx"), atomically: true, encoding: .utf8)
 
     /// 기기의 위치 이벤트를 대신한다.
     let tracker = Tracker()
+
     /// 네트워크 없이 앱의 안내 및 도착 상태를 재현한다.
     let model = MainMapViewModel(
       placeSearchService: Search(),
       walkingRouteService: Routes(),
       tracker: tracker
     )
+
     /// 장소별 기록이 섞이지 않도록 별도 파일을 사용한다.
     let log = WalkingDebugRecorder(url: file.appendingPathExtension("csv"))
     model.walkingDebug = log
@@ -92,14 +102,18 @@ extension Checks {
       /// 구간의 측정 횟수다.
       let count = max(1, Int(ceil(duration)))
       for step in 1...count {
-        if !log.isRecording { break }
+        if !log.isRecording {
+          break
+        }
         /// 구간 시작점부터 진행한 비율이다.
         let fraction = Double(step) / Double(count)
+
         /// 현재 구간을 선형으로 보간한 위치다.
         let point = Coordinate(
           latitude: a.latitude + (b.latitude - a.latitude) * fraction,
           longitude: a.longitude + (b.longitude - a.longitude) * fraction
         )
+
         time.addTimeInterval(duration / Double(count))
         send(point, speed: 1.35)
       }
@@ -130,6 +144,7 @@ extension Checks {
     let last = Coordinate(latitude: 37.001, longitude: 127.001)
     /// 보행로에서 북쪽으로 약 90m 떨어진 장소 핀이다.
     let end = Coordinate(latitude: 37.0018, longitude: 127.001)
+
     /// 한 칸 밀린 도로 안내가 사라지지 않는지 확인한다.
     let route = WalkingRoute(
       coordinates: [first, corner, last],
@@ -137,6 +152,7 @@ extension Checks {
       expectedTravelTimeSeconds: 210,
       guidanceByIndex: [1: "우회전"]
     )
+
     /// 출발 핀부터 실제 목적지까지 진행하는 상태다.
     var progress = WalkingRouteProgress(route: route, destination: end, origin: origin)
     /// 기준 시각과 상대적인 도착 확인 시각을 사용한다.
@@ -165,6 +181,7 @@ extension Checks {
       distanceMeters: 130,
       expectedTravelTimeSeconds: 100
     )
+
     progress = WalkingRouteProgress(route: clipped, destination: corner, origin: first)
     progress.update(at: first, accuracy: 5, date: time)
     try check(progress.remainingMeters == 130, "출발지 뒤 도로로 잔여 거리 감소")
@@ -182,7 +199,10 @@ extension Checks {
     let folder = directory.map { URL(fileURLWithPath: $0) } ?? temp
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer {
-      if directory == nil { try? FileManager.default.removeItem(at: temp) }
+      if directory == nil {
+        // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
+        try? FileManager.default.removeItem(at: temp)
+      }
     }
     /// 성수역을 기준으로 한 가상 직선이다.
     let origin = MapCamera.defaultCenter
