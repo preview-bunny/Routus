@@ -2,13 +2,13 @@ import Foundation
 
 /// 검색 기준 지역. 수동 지역 선택과 기준 위치 상태에 사용한다.
 nonisolated struct SearchRegion: Decodable, Equatable, Hashable, Sendable {
-  /// 지역을 구분하는 ID.
+  /// 지역을 구분하는 ID다.
   let id: String
-  /// 지역 이름.
+  /// 지역 이름이다.
   let name: String
-  /// 지역의 중심 좌표.
+  /// 지역의 중심 좌표다.
   let center: Coordinate
-  /// 시·구 같은 보조 설명.
+  /// 시·구 같은 보조 설명이다.
   let subtitle: String?
 
   /// 지역 정보를 담아 만든다.
@@ -36,12 +36,14 @@ nonisolated struct SearchRegion: Decodable, Equatable, Hashable, Sendable {
 
     /// 호선 정보가 붙은 역 이름에서 첫 단어다.
     let firstWord = self.name.split(separator: " ").first
+
     /// 호선 정보를 제외한 역 이름 또는 원래 지역 이름이다.
     let shortName = if let firstWord, firstWord.hasSuffix("역") {
       String(firstWord)
     } else {
       self.name
     }
+
     /// 지역 이름 앞에 시·구 정보를 붙인 주소다.
     let address = [self.subtitle, self.name].compactMap { $0 }.joined()
     /// 검색어와 비교할 지역 이름 및 주소다.
@@ -63,9 +65,9 @@ nonisolated struct SearchRegion: Decodable, Equatable, Hashable, Sendable {
   }
 }
 
-/// 즐겨찾기에 저장한 장소와 추천 활동.
+/// 즐겨찾기에 저장한 장소와 추천 활동이다.
 nonisolated struct FavoritePlace: Equatable, Sendable {
-  /// 즐겨찾기에 저장한 장소.
+  /// 즐겨찾기에 저장한 장소다.
   let place: Place
   /// 함께 저장한 추천 활동. 없으면 nil이다.
   let recommendation: Recommendation?
@@ -127,9 +129,9 @@ nonisolated struct TransitDetails: Equatable, Sendable {
 
 /// 이동 경로의 좌표, 거리, 예상 소요 시간이다.
 nonisolated struct WalkingRoute: Equatable, Sendable {
-  /// 경로선을 이루는 좌표 목록.
+  /// 경로선을 이루는 좌표 목록이다.
   let coordinates: [Coordinate]
-  /// 경로 길이(미터).
+  /// 경로 길이이며 단위는 미터다.
   let distanceMeters: Int
   /// 예상 이동 시간(초)이다.
   let expectedTravelTimeSeconds: Int
@@ -145,7 +147,7 @@ nonisolated struct WalkingRoute: Equatable, Sendable {
 
 /// 검색 요청의 모드, 기준점, 검색어를 꺼낸다.
 extension PlaceSearchRequest {
-  /// 요청의 검색 모드.
+  /// 요청의 검색 모드다.
   var mode: PlaceSearchMode {
     switch self {
     case .keyword: return .keyword
@@ -154,7 +156,7 @@ extension PlaceSearchRequest {
     }
   }
 
-  /// 요청의 검색 기준 좌표.
+  /// 요청의 검색 기준 좌표다.
   var center: Coordinate {
     switch self {
     case let .keyword(center, _, _): return center

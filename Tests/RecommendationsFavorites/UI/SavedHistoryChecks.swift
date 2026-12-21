@@ -10,6 +10,7 @@ extension IntegrationChecks {
     let store = try CoreDataFavoritesStore(
       storeURL: URL.temporaryDirectory.appending(path: "saved-return.sqlite")
     )
+
     for index in 0...20 {
       /// 카페 목록을 스크롤할 수 있도록 공원 하나와 카페 스무 곳을 준비한다.
       let place = Place(
@@ -21,11 +22,14 @@ extension IntegrationChecks {
         details: nil,
         recommendation: nil
       )
+
       try store.save(place, recommendation: nil)
     }
+
     /// 즐겨찾기 탭의 실제 목록이다.
     let list = UIStoryboard(name: "Favorites", bundle: nil)
       .instantiateViewController(identifier: "Favorites") as FavoritesViewController
+
     list.viewModel = FavoritesViewModel(store: store)
     /// 필터에 가려진 장소까지 전달되는지 확인할 요청 범위다.
     var requested = [String]()
@@ -60,23 +64,31 @@ extension IntegrationChecks {
     table.scrollToRow(at: path, at: .middle, animated: false)
     table.layoutIfNeeded()
     /// 상세 화면 이탈 전 위치다.
-    guard let first = table.indexPathsForVisibleRows?.first,
-      let anchor = list.viewModel?.visibleFavorites[first.row].place.id else {
+    guard
+      let first = table.indexPathsForVisibleRows?.first,
+      let anchor = list.viewModel?.visibleFavorites[first.row].place.id
+    else {
       throw CocoaError(.fileReadUnknown)
     }
     /// 삭제 후 다시 나타나면 안 되는 장소다.
-    guard let removed = list.viewModel?.visibleFavorites[path.row].place.id else {
+    guard
+      let removed = list.viewModel?.visibleFavorites[path.row].place.id
+    else {
       throw CocoaError(.fileReadUnknown)
     }
+
     list.tableView(table, didSelectRowAt: path)
     try await self.wait {
       self.navigation.topViewController is PlaceDetailViewController
         && self.navigation.transitionCoordinator == nil
     }
-    guard let detail = self.navigation.topViewController as? PlaceDetailViewController,
-      let heart = detail.value(forKey: "favoriteButton") as? UIButton else {
+    guard
+      let detail = self.navigation.topViewController as? PlaceDetailViewController,
+      let heart = detail.value(forKey: "favoriteButton") as? UIButton
+    else {
       throw CocoaError(.fileReadUnknown)
     }
+
     heart.sendActions(for: .touchUpInside)
     self.navigation.popViewController(animated: false)
     try await self.wait { list.view.window != nil }
@@ -109,11 +121,13 @@ extension IntegrationChecks {
     let store = try FileActivityStore(
       fileURL: URL.temporaryDirectory.appending(path: "monthly-history.json")
     )
+
     /// 월 경계를 넘지 않도록 동일한 완료 시각을 사용한다.
     let now = Date()
     for cost: Int? in [nil, 0, 4500] {
       /// 같은 장소도 방문마다 별도 실행으로 기록한다.
       let id = UUID()
+
       /// 실제 지출과 다른 예상 비용을 넣어 집계에 포함되지 않는지 검사한다.
       let visit = ActivityExecution(
         executionID: id,
@@ -139,20 +153,30 @@ extension IntegrationChecks {
         ),
         reminder: .init(requestID: UUID(), identifier: id.uuidString, mode: "off", fireAt: nil)
       )
+
       try store.replace(visit, replacing: nil)
-      try store.complete(ActivityCompletion(
-        executionID: id, completedAt: now, actualMinutes: 20, actualCostKRW: cost, rating: .good
-      )!)
+      try store.complete(
+        ActivityCompletion(
+          executionID: id,
+          completedAt: now,
+          actualMinutes: 20,
+          actualCostKRW: cost,
+          rating: .good
+        )!
+      )
     }
     /// 앱과 같은 탭 전환을 사용하고 지도와 위치 서비스는 테스트 대역을 사용한다.
-    guard let window = self.navigation.view.window,
+    guard
+      let window = self.navigation.view.window,
       let tabs = UIStoryboard(name: "Main", bundle: nil)
         .instantiateInitialViewController() as? UITabBarController,
       let home = tabs.viewControllers?.first as? UINavigationController,
       let navigation = tabs.viewControllers?.last as? UINavigationController,
-      let page = navigation.viewControllers.first as? MyPageViewController else {
+      let page = navigation.viewControllers.first as? MyPageViewController
+    else {
       throw CocoaError(.fileReadUnknown)
     }
+
     /// 홈과 마이페이지 사이의 실제 연결을 검사한다.
     let coordinator = AppCoordinator(
       tabBarController: tabs,
@@ -163,6 +187,7 @@ extension IntegrationChecks {
         mapDisplayFactory: { DetailMap() }
       )
     )
+
     /// 검사용 앱의 원래 설정을 복원한다.
     let original = (MyPagePreferences.theme, MyPagePreferences.textSize)
     defer {
@@ -177,8 +202,13 @@ extension IntegrationChecks {
     coordinator.start()
     window.rootViewController = tabs
     try await self.wait { home.viewIfLoaded?.window != nil }
-    guard let map = home.topViewController as? MainMapViewController,
-      let integration = map.coordinator else { throw CocoaError(.fileReadUnknown) }
+    guard
+      let map = home.topViewController as? MainMapViewController,
+      let integration = map.coordinator
+    else {
+      throw CocoaError(.fileReadUnknown)
+    }
+
     tabs.selectedViewController = home
     try await self.wait { map.viewIfLoaded?.window != nil && tabs.transitionCoordinator == nil }
     map.viewModel.selectRegion(
@@ -206,17 +236,23 @@ extension IntegrationChecks {
       navigation.topViewController is ActivityHistoryViewController
         && navigation.transitionCoordinator == nil
     }
-    guard let history = navigation.topViewController as? ActivityHistoryViewController else {
+    guard
+      let history = navigation.topViewController as? ActivityHistoryViewController
+    else {
       throw CocoaError(.fileReadUnknown)
     }
+
     /// 요약 카드와 전체 기록을 함께 표시하는 표다.
     let table = history.tableView!
     table.layoutIfNeeded()
     /// 월간 상세 화면에 집계를 보내는 첫 행이다.
     let path = IndexPath(row: 0, section: 0)
-    guard let cell = table.cellForRow(at: path) as? ActivityHistoryCell else {
+    guard
+      let cell = table.cellForRow(at: path) as? ActivityHistoryCell
+    else {
       throw CocoaError(.fileReadUnknown)
     }
+
     self.record(
       cell.titleLabel.text == "3회 완료 · 총 60분" && table.numberOfRows(inSection: 1) == 3,
       "내 활동 기록과 마이페이지 합계 일치"
@@ -227,9 +263,12 @@ extension IntegrationChecks {
       navigation.topViewController is MonthlySummaryViewController
         && navigation.transitionCoordinator == nil
     }
-    guard let month = navigation.topViewController as? MonthlySummaryViewController else {
+    guard
+      let month = navigation.topViewController as? MonthlySummaryViewController
+    else {
       throw CocoaError(.fileReadUnknown)
     }
+
     try self.captureFeedback(month, name: "monthly")
     /// 요약 화면의 첫 카드와 저장소 재조회 결과다.
     let card = month.tableView.cellForRow(at: path) as? MonthlyOverviewCell
@@ -237,6 +276,7 @@ extension IntegrationChecks {
       card?.headlineLabel.text == "활동 3회 완료" && card?.findButton.isHidden == true,
       "월간 요약 진입과 완료 횟수 표시"
     )
+
     /// 스크롤 밖의 통계도 실제 셀에 적용한 문구로 대조한다.
     let expenses = (0..<3).map { index in
       /// 지출 합계, 지출 입력, 무료 활동 순서로 읽는다.
@@ -244,6 +284,7 @@ extension IntegrationChecks {
       return (month.tableView(month.tableView, cellForRowAt: row) as? MonthlyMetricCell)?
         .valueLabel.text
     }
+
     self.record(
       card?.detailLabel.text == "현장 활동 60분 · 평균 20분"
         && expenses == ["4,500원", "2회", "1회"],
@@ -273,13 +314,15 @@ extension IntegrationChecks {
     )
     for record in store.records() {
       history.deleteRecord(executionID: record.completion.executionID)
+
       /// 연속 삭제해도 한 창에는 최신 안내만 남아야 한다.
-      let banners = history.view.window?.subviews.filter {
-        $0.accessibilityIdentifier == "result.banner"
+      let banners = history.view.window?.subviews.filter { view in
+        view.accessibilityIdentifier == "result.banner"
       }
+
       self.record(
-        banners?.count == 1 && banners?.first?.subviews.contains {
-          ($0 as? UILabel)?.text == "활동 기록을 삭제했어요"
+        banners?.count == 1 && banners?.first?.subviews.contains { view in
+          (view as? UILabel)?.text == "활동 기록을 삭제했어요"
         } == true,
         "기록 삭제 후 공통 안내 한 개 표시"
       )
@@ -288,9 +331,11 @@ extension IntegrationChecks {
       let remaining = store.records().count
       /// 마지막 삭제 후에도 월간 요약 행은 남는다.
       let header = table.cellForRow(at: path) as? ActivityHistoryCell
+
       /// 완료 기록이 없는 경우의 안내를 포함한 기대 문구다.
       let expected = remaining == 0 ? "이번 달 완료한 활동이 없어요"
         : "\(remaining)회 완료 · 총 \(remaining * 20)분"
+
       self.record(
         header?.titleLabel.text == expected
           && (remaining == 0 ? table.numberOfSections == 1

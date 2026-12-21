@@ -6,9 +6,9 @@ import Foundation
 final class MainMapViewModel {
   // MARK: Dependencies
 
-  /// 장소를 검색하는 서비스.
+  /// 장소를 검색하는 서비스다.
   private let placeSearchService: PlaceSearchService
-  /// 도보 경로를 조회하는 서비스.
+  /// 도보 경로를 조회하는 서비스다.
   private let walkingRouteService: WalkingRouteService
 
   // MARK: Output
@@ -18,15 +18,15 @@ final class MainMapViewModel {
 
   /// 검색어가 지역인지 확인하는 동안 이전 목록과 마커를 가린다.
   private var isResolvingKeyword = false
-  /// 현재 검색 상태.
+  /// 현재 검색 상태다.
   private(set) var searchState: SearchState = .idle
-  /// 현재 도보 길찾기 상태.
+  /// 현재 도보 길찾기 상태다.
   private(set) var routeState: WalkingRouteState = .idle
   /// 경로 조회 실패 시 화면에 표시할 오류 문구다.
   private(set) var routeFailureMessage: String?
   /// 사용자가 직접 고른 검색 기준 지역. 없으면 현재 위치를 쓴다.
   private(set) var region: SearchRegion?
-  /// 마지막으로 보낸 검색 요청.
+  /// 마지막으로 보낸 검색 요청이다.
   private(set) var lastRequest: PlaceSearchRequest?
   /// 마지막으로 적용한 추천 입력 화면의 선택값이다.
   var recommendationCriteria = RecommendationCriteria()
@@ -34,23 +34,23 @@ final class MainMapViewModel {
   var preferredTypes: (Date) -> [String]? = { _ in nil }
   /// 마감이 지나면 기존 조건 입력으로 돌아간다.
   var onActivitySearchExpired: (([String]?) -> Void)?
-  /// 확인한 사용자의 현재 위치.
+  /// 확인한 사용자의 현재 위치다.
   private(set) var userCoordinate: Coordinate?
   /// 안내 중 측정한 기기의 북쪽 기준 방향(라디안)이다.
   private(set) var guidanceHeading: Double?
-  /// 결과 시트가 열려 있는지 여부.
+  /// 결과 시트가 열려 있는지 나타낸다.
   private(set) var isSheetOpen = false
-  /// 검색창과 탐색 버튼을 숨긴 지도만 보기 상태인지 여부.
+  /// 검색창과 탐색 버튼을 숨긴 지도만 보기 상태인지 나타낸다.
   private(set) var isChromeHidden = false
-  /// 지도에서 선택한 장소 ID.
+  /// 지도에서 선택한 장소 ID다.
   private(set) var selectedPlaceID: String?
   /// 결과 목록의 스크롤 위치. 시트를 접거나 상세에서 돌아와도 유지한다.
   var resultsScrollOffset: Double = 0
-  /// 지도의 현재 중심과 확대 수준.
+  /// 지도의 현재 중심과 확대 수준이다.
   private(set) var camera = MapCamera.default
-  /// 화면이 한 번만 소비하는 지도 이동 요청.
+  /// 화면이 한 번만 소비하는 지도 이동 요청이다.
   private(set) var pendingCameraTarget: MapCamera?
-  /// 상세 화면으로 이동하기 직전에 보관한 탐색 상태.
+  /// 상세 화면으로 이동하기 직전에 보관한 탐색 상태다.
   private(set) var detailEntrySnapshot: MapBrowsingSnapshot?
 
   /// 탐색 화면의 복귀 위치와 구분해서 보관하는 안내 중 카메라다.
@@ -80,7 +80,7 @@ final class MainMapViewModel {
   /// 지도가 전경에 보이는 동안에만 위치를 수신한다.
   private var isMapActive = false
 
-  /// 진행 중인 검색 작업.
+  /// 진행 중인 검색 작업이다.
   private var searchTask: Task<Void, Never>?
   /// 추천 대기 안내를 예약한 작업이다.
   private var waitTask: Task<Void, Never>?
@@ -91,9 +91,12 @@ final class MainMapViewModel {
   /// 마감에 도달하면 표시 중인 지도와 결과 시트를 갱신하는 작업이다.
   private var deadlineTask: Task<Void, Never>?
   /// 취소 시 복원할 지도, 추천 입력과 오류 문구다.
-  private var searchReturn: (map: MapBrowsingSnapshot, criteria: RecommendationCriteria,
-                             error: String?)?
-  /// 진행 중인 경로 조회 작업.
+  private var searchReturn: (
+    map: MapBrowsingSnapshot,
+    criteria: RecommendationCriteria,
+    error: String?
+  )?
+  /// 진행 중인 경로 조회 작업이다.
   private var routeTask: Task<Void, Never>?
   /// 검색 요청을 구분하는 번호. 최신 요청만 반영하는 데 쓴다.
   private(set) var searchGeneration = 0
@@ -145,7 +148,9 @@ final class MainMapViewModel {
 
   /// 진행 중인 검색과 경로 작업을 취소한다.
   deinit {
-    if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
+    if let preferenceObserver {
+      NotificationCenter.default.removeObserver(preferenceObserver)
+    }
     self.searchTask?.cancel()
     self.waitTask?.cancel()
     self.deadlineTask?.cancel()
@@ -154,7 +159,7 @@ final class MainMapViewModel {
 
   // MARK: Derived
 
-  /// 길찾기가 진행 중인지 여부.
+  /// 길찾기가 진행 중인지 나타낸다.
   var isRouteActive: Bool {
     return self.routeState != .idle
   }
@@ -162,6 +167,7 @@ final class MainMapViewModel {
   /// 목록과 마커에 표시할 결과다. 활동 추천이 있으면 현재 묶음만 돌려준다.
   var places: [Place] {
     guard !self.hasExpiredRecommendation else { return [] }
+
     return self.showsRecommendationPages
       ? self.recommendationPage.visiblePlaces
       : self.allPlaces
@@ -177,6 +183,7 @@ final class MainMapViewModel {
   /// 이전 서버가 활동 없이 장소 목록만 반환해 안내가 필요한지 나타낸다.
   var isShowingRecommendationFallback: Bool {
     guard self.resultMode == .conditions, !self.hasRankedFallback else { return false }
+
     switch self.searchState {
     case let .results(_, response):
       return response.recommendationUnavailable
@@ -191,8 +198,13 @@ final class MainMapViewModel {
   ///
   /// 새 요청이 진행되는 중에도 기존 목록에 적용했던 기준을 유지한다.
   var isSavedPlaceSearch: Bool {
-    guard self.resultMode == .conditions,
-      case let .conditions(_, _, _, preferences)? = self.lastSuccess?.request else { return false }
+    guard
+      self.resultMode == .conditions,
+      case let .conditions(_, _, _, preferences)? = self.lastSuccess?.request
+    else {
+      return false
+    }
+
     return preferences?.includedPlaceIDs != nil
   }
 
@@ -201,10 +213,17 @@ final class MainMapViewModel {
   /// - Parameter place: 현재 추천 목록에서 선택한 장소다.
   /// - Returns: 전체 후보와 일정 판정 함수다. 기존 장소 검색에는 제공하지 않는다.
   func recommendationContext(for place: Place) -> RecommendationDetailViewModel.Context? {
-    guard self.resultMode == .conditions, let success = self.lastSuccess,
+    guard
+      self.resultMode == .conditions,
+      let success = self.lastSuccess,
       case let .conditions(origin, _, filters, preferences) = success.request,
-      let deadline = preferences?.deadline, place.recommendation?.activityID != nil,
-      self.recommendationPage.eligiblePlaces.contains(place) else { return nil }
+      let deadline = preferences?.deadline,
+      place.recommendation?.activityID != nil,
+      self.recommendationPage.eligiblePlaces.contains(place)
+    else {
+      return nil
+    }
+
     /// 상세 진입 후에도 최초 검색 기준점의 종류를 유지한다.
     let estimated = self.region != nil
     return RecommendationDetailViewModel.Context(
@@ -213,10 +232,17 @@ final class MainMapViewModel {
       hoursVerified: place.recommendation?.hoursVerified == true,
       explanation: success.session.map { RecommendationDetailBinding(session: $0, place: place) }
     ) { candidate, departure in
-      guard let activity = candidate.recommendation,
-        let walk = activity.walkingDurationSeconds, walk >= 0,
-        let stay = activity.estimatedDurationSeconds, stay > 0,
-        let latest = activity.latestArrivalAt else { return nil }
+      guard
+        let activity = candidate.recommendation,
+        let walk = activity.walkingDurationSeconds,
+        walk >= 0,
+        let stay = activity.estimatedDurationSeconds,
+        stay > 0,
+        let latest = activity.latestArrivalAt
+      else {
+        return nil
+      }
+
       /// 상세를 보는 동안에도 입장 가능 시간과 최초 마감 시각을 함께 확인한다.
       let timing = ActivityTiming(
         departureAt: departure,
@@ -226,7 +252,9 @@ final class MainMapViewModel {
         latestArrivalAt: latest,
         deadline: deadline
       )
+
       guard timing.isFeasible else { return nil }
+
       return ActivityExecution.Schedule(
         origin: origin,
         isEstimated: estimated,
@@ -278,10 +306,11 @@ final class MainMapViewModel {
   /// 지도 마커로 표시할 장소. 길찾기 중에는 일반 결과 마커를 숨긴다.
   var visiblePlaces: [Place] {
     guard !self.isRouteActive, !self.isResolvingKeyword, self.waitStage == nil else { return [] }
+
     return self.places
   }
 
-  /// 실패 후 이전 검색 결과를 보여주는 중인지 여부.
+  /// 실패 후 이전 검색 결과를 보여주는 중인지 나타낸다.
   var isShowingPreviousResults: Bool {
     if case let .failed(_, previous, _) = self.searchState {
       return previous != nil
@@ -294,7 +323,7 @@ final class MainMapViewModel {
     return self.region?.center ?? self.userCoordinate
   }
 
-  /// 결과 시트에 표시할 제목.
+  /// 결과 시트에 표시할 제목이다.
   var resultsTitle: String {
     if self.isShowingPreviousResults {
       return "이전 검색 결과"
@@ -305,7 +334,9 @@ final class MainMapViewModel {
     case let .keyword(_, keyword, _):
       return keyword
     case .conditions:
-      if self.hasRankedFallback { return "조건 기준 추천" }
+      if self.hasRankedFallback {
+        return "조건 기준 추천"
+      }
       return self.isShowingRecommendationFallback ? "조건에 맞는 장소" : "AI 추천 결과"
     case nil:
       return "검색 결과"
@@ -314,12 +345,17 @@ final class MainMapViewModel {
 
   /// 지도 위에 표시할 검색 상태 안내. 없으면 nil이다.
   var statusBanner: StatusBanner? {
-    guard !self.isRouteActive else {
-      return nil
+    guard !self.isRouteActive else { return nil }
+
+    if self.hasExpiredRecommendation {
+      return .expiredRecommendation
     }
-    if self.hasExpiredRecommendation { return .expiredRecommendation }
-    if let stage = self.waitStage { return .recommendationWait(stage) }
-    if self.isResolvingKeyword { return .loading }
+    if let stage = self.waitStage {
+      return .recommendationWait(stage)
+    }
+    if self.isResolvingKeyword {
+      return .loading
+    }
     switch self.searchState {
     case .idle, .results:
       return nil
@@ -340,7 +376,7 @@ final class MainMapViewModel {
     }
   }
 
-  /// 결과 시트를 보여줄지 여부.
+  /// 결과 시트를 보여줄지 나타낸다.
   var isResultsSheetVisible: Bool {
     return self.isSheetOpen && self.hasResultsSheetContent
   }
@@ -349,9 +385,14 @@ final class MainMapViewModel {
   ///
   /// 추천 후보를 모두 숨기거나 만료했어도 마감이 남아 있으면 새 추천 요청을 안내해야 한다.
   var hasResultsSheetContent: Bool {
-    guard self.waitStage == nil, !self.isRouteActive, !self.isResolvingKeyword else {
+    guard
+      self.waitStage == nil,
+      !self.isRouteActive,
+      !self.isResolvingKeyword
+    else {
       return false
     }
+
     if self.currentActivitySearch != nil, !self.hasExpiredRecommendation {
       switch self.searchState {
       case .empty(.conditions), .walkingEvaluationIncomplete, .failed(_, nil, _):
@@ -371,12 +412,12 @@ final class MainMapViewModel {
         && self.recommendationPage.expiredPlaceIDs.isEmpty)
   }
 
-  /// 검색창과 탐색 버튼을 보여줄지 여부.
+  /// 검색창과 탐색 버튼을 보여줄지 나타낸다.
   var isChromeVisible: Bool {
     return !self.isRouteActive && !self.isChromeHidden
   }
 
-  /// 마지막 검색 실패의 사용자용 메시지.
+  /// 마지막 검색 실패의 사용자용 메시지다.
   private var lastErrorMessage: String?
 
   // MARK: Input - 위치와 지도
@@ -397,6 +438,7 @@ final class MainMapViewModel {
   /// - Parameter coordinate: 위치 서비스가 확인한 기기 좌표다. 확인에 실패하면 nil이다.
   func returnToUserLocation(at coordinate: Coordinate?) {
     guard !self.isRouteActive, let coordinate else { return }
+
     /// 명시적으로 선택한 지역에서 내 위치로 돌아올 때만 추천을 다시 조회한다.
     let input = self.region == nil ? nil : self.currentActivitySearch
     self.userCoordinate = coordinate
@@ -430,6 +472,7 @@ final class MainMapViewModel {
   ///   - range: 지도에서 허용하는 확대 단계 범위다.
   func zoomMap(by delta: Int, within range: ClosedRange<Int>) {
     guard range.lowerBound < range.upperBound else { return }
+
     if self.isRouteActive {
       self.zoomRoute(by: delta, within: range)
       return
@@ -452,9 +495,11 @@ final class MainMapViewModel {
   ///   - range: 지도에서 허용하는 확대 단계 범위다.
   func zoomRoute(by delta: Int, within range: ClosedRange<Int>) {
     guard self.progress != nil, var target = self.routeCamera else { return }
+
     /// 지도에서 지원하는 범위 안으로 제한한 확대 단계다.
     let level = min(range.upperBound, max(range.lowerBound, target.zoomLevel + delta))
     guard level != target.zoomLevel else { return }
+
     target.zoomLevel = level
     self.routeCamera = target
     self.pendingCameraTarget = target
@@ -462,6 +507,8 @@ final class MainMapViewModel {
   }
 
   /// 대기 중인 지도 이동 요청을 꺼내고 비운다.
+  ///
+  /// - Returns: 예약된 카메라 위치이며 대기 중인 이동이 없으면 nil이다.
   func consumePendingCameraTarget() -> MapCamera? {
     defer { self.pendingCameraTarget = nil }
     return self.pendingCameraTarget
@@ -473,7 +520,7 @@ final class MainMapViewModel {
   ///   - center: 이동할 중심 좌표.
   ///   - zoomLevel: 지도 확대 수준. nil이면 현재 수준을 유지한다.
   func moveCamera(to center: Coordinate, zoomLevel: Int? = nil) {
-    /// 이동할 카메라 위치.
+    /// 이동할 카메라 위치다.
     let target = MapCamera(center: center, zoomLevel: zoomLevel ?? self.camera.zoomLevel)
     self.camera = target
     self.pendingCameraTarget = target
@@ -487,6 +534,7 @@ final class MainMapViewModel {
   /// - Parameter makeRequest: 확인한 기준 좌표로 검색 요청을 만드는 함수다.
   func submitSearchAtCenter(_ makeRequest: (Coordinate) -> PlaceSearchRequest) {
     guard let center = self.searchCenter else { return }
+
     /// 기준 좌표를 적용한 검색 요청이다.
     let request = makeRequest(center)
     self.submitSearch(request)
@@ -519,6 +567,7 @@ final class MainMapViewModel {
   /// 지역 선택으로 이어지거나 검색을 취소하면 이전 지도 결과를 복원한다.
   func endKeywordLookup() {
     guard self.isResolvingKeyword else { return }
+
     self.isResolvingKeyword = false
     self.notify()
   }
@@ -526,6 +575,7 @@ final class MainMapViewModel {
   /// 같은 마감으로 다시 요청한 대기 화면인지 나타낸다.
   var isRepeatRecommendationWait: Bool {
     guard let deadline = self.recommendationDeadline else { return false }
+
     return self.searchReturn?.map.recommendationDeadline == deadline
   }
 
@@ -542,13 +592,16 @@ final class MainMapViewModel {
     self.deadlineTask = nil
     self.recommendationDeadline = deadline
     guard let deadline else { return }
+
     self.deadlineTask = Task { [weak self] in
       do {
         try await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
       } catch {
         return
       }
+
       guard let self, self.recommendationDeadline == deadline else { return }
+
       self.cancelPlaceSearch()
       self.searchReturn = nil
       self.detailEntrySnapshot = nil
@@ -562,6 +615,8 @@ final class MainMapViewModel {
   }
 
   /// 제출 시점의 지도를 보관하고 확정된 입력의 마감으로 대기 안내를 예약한다.
+  ///
+  /// - Parameter input: 사용자가 제출한 활동 검색 조건이다.
   func beginRecommendationWait(for input: ActivitySearchInput) {
     self.cancelPlaceSearch()
     self.restoreAfterCancelledSearch()
@@ -577,6 +632,7 @@ final class MainMapViewModel {
       let stages: [(Int, RecommendationWaitStage)] = [
         (1, .searching), (3, .conversion), (10, .delayed)
       ]
+
       for (seconds, stage) in stages {
         do {
           try await Task.sleep(
@@ -586,6 +642,7 @@ final class MainMapViewModel {
         } catch {
           return
         }
+
         self?.waitStage = stage
         self?.notify()
       }
@@ -596,6 +653,7 @@ final class MainMapViewModel {
   /// 사용자 취소 시 요청과 예약한 안내를 무효화하고 직전 화면을 복원한다.
   func cancelRecommendationWait() {
     guard self.waitStage != nil else { return }
+
     self.cancelPlaceSearch()
     self.restoreAfterCancelledSearch()
     self.notify()
@@ -627,7 +685,7 @@ final class MainMapViewModel {
       self.searchGeneration += 1
       self.searchTask?.cancel()
     }
-    /// 이번 검색 요청의 번호.
+    /// 이번 검색 요청의 번호다.
     let generation = self.searchGeneration
 
     self.detailEntrySnapshot = nil
@@ -646,12 +704,15 @@ final class MainMapViewModel {
     let service = self.placeSearchService
     self.searchTask = Task { [weak self] in
       do {
-        /// 서버에서 받은 검색 결과.
+        /// 서버에서 받은 검색 결과다.
         let response = try await service.search(request)
+
         try Task.checkCancellation()
+
         self?.finishSearch(generation: generation, request: request, response: response)
       } catch is CancellationError {
         guard let self, generation == self.searchGeneration else { return }
+
         self.searchTask = nil
         self.restoreAfterCancelledSearch()
         self.notify()
@@ -672,6 +733,7 @@ final class MainMapViewModel {
       return
     }
     guard case .loading = self.searchState else { return }
+
     if let lastSuccess = self.lastSuccess {
       self.lastRequest = lastSuccess.request
       self.recommendationCriteria = lastSuccess.criteria
@@ -690,8 +752,13 @@ final class MainMapViewModel {
 
   /// 재시도와 지역 이동은 최초 요청의 시간과 저장 범위를 보존한다.
   var currentActivitySearch: ActivitySearchInput? {
-    guard case let .conditions(_, _, _, preferences?) = self.lastRequest,
-      let deadline = preferences.deadline else { return nil }
+    guard
+      case let .conditions(_, _, _, preferences?) = self.lastRequest,
+      let deadline = preferences.deadline
+    else {
+      return nil
+    }
+
     return ActivitySearchInput(
       criteria: self.recommendationCriteria,
       deadline: deadline,
@@ -712,19 +779,22 @@ final class MainMapViewModel {
     excludedIDs: [String] = [],
     at date: Date = Date()
   ) {
-    guard let request = input.criteria.activityRequest(
-      center: center,
-      deadline: input.deadline,
-      includedIDs: input.includedIDs,
-      excludedIDs: excludedIDs,
-      at: date,
-      preferredTypes: { self.preferredTypes(date) }
-    ) else {
+    guard
+      let request = input.criteria.activityRequest(
+        center: center,
+        deadline: input.deadline,
+        includedIDs: input.includedIDs,
+        excludedIDs: excludedIDs,
+        at: date,
+        preferredTypes: { self.preferredTypes(date) }
+      )
+    else {
       self.cancelRecommendationWait()
       self.endKeywordLookup()
       self.onActivitySearchExpired?(input.includedIDs)
       return
     }
+
     if self.waitStage == nil || self.searchTask != nil {
       self.beginRecommendationWait(for: input)
     }
@@ -736,12 +806,14 @@ final class MainMapViewModel {
   ///
   /// - Parameter date: 재시도 시 마감과 취향 동의를 확인할 시각이다.
   func retrySearch(at date: Date = Date()) {
+    /// 실패하거나 도보 평가가 끝나지 않은 검색의 원래 요청이다.
     let request: PlaceSearchRequest
     switch self.searchState {
     case let .failed(failedRequest, _, _):
       request = failedRequest
     case .walkingEvaluationIncomplete:
       guard let previousRequest = self.lastRequest else { return }
+
       request = previousRequest
     default:
       return
@@ -794,6 +866,7 @@ final class MainMapViewModel {
   /// 네트워크 재요청 없이 현재 검색의 다음 추천 묶음을 표시한다.
   func showMoreRecommendations() {
     guard self.canShowMoreRecommendations else { return }
+
     self.recommendationPage.expand()
     self.selectedPlaceID = nil
     self.resultsScrollOffset = 0
@@ -810,9 +883,8 @@ final class MainMapViewModel {
   ///
   /// - Parameter id: 선택할 장소 ID.
   func selectPlace(id: String) {
-    guard self.places.contains(where: { $0.id == id }) else {
-      return
-    }
+    guard self.places.contains(where: { $0.id == id }) else { return }
+
     self.selectedPlaceID = id
     self.isSheetOpen = true
     self.isChromeHidden = false
@@ -831,9 +903,8 @@ final class MainMapViewModel {
 
   /// 선택된 장소를 해제한다.
   func deselectPlace() {
-    guard self.selectedPlaceID != nil else {
-      return
-    }
+    guard self.selectedPlaceID != nil else { return }
+
     self.selectedPlaceID = nil
     self.notify()
   }
@@ -842,7 +913,9 @@ final class MainMapViewModel {
   func handleBlankMapTap() {
     guard !self.isRouteActive, self.waitStage == nil else { return }
 
-    guard self.hasResultsSheetContent else {
+    guard
+      self.hasResultsSheetContent
+    else {
       self.isChromeHidden.toggle()
       self.notify()
       return
@@ -884,7 +957,7 @@ final class MainMapViewModel {
     self.routeTask?.cancel()
     self.routeTask = nil
     self.routeGeneration += 1
-    /// 이번 경로 요청의 번호.
+    /// 이번 경로 요청의 번호다.
     let generation = self.routeGeneration
 
     self.selectedPlaceID = nil
@@ -902,15 +975,15 @@ final class MainMapViewModel {
     self.notify()
 
     self.routeTask = Task { [weak self] in
-      guard let self = self else {
-        return
-      }
+      guard let self = self else { return }
+
       do {
-        /// 서버에서 받은 도보 경로.
+        /// 서버에서 받은 도보 경로다.
         let route = try await self.walkingRouteService.route(
           from: origin,
           to: destination.coordinate
         )
+
         self.finishRoute(
           generation: generation,
           origin: origin,
@@ -932,15 +1005,15 @@ final class MainMapViewModel {
 
   /// 실패한 경로 조회를 같은 출발지와 목적지로 다시 보낸다.
   func retryWalkingRoute() {
-    guard case let .failed(origin, destination) = self.routeState else {
-      return
-    }
+    guard case let .failed(origin, destination) = self.routeState else { return }
+
     self.beginWalkingRoute(origin: origin, destination: destination)
   }
 
   /// 안내를 종료하고 마지막으로 확인한 위치를 중심으로 초기 탐색 화면을 표시한다.
   func endWalkingRoute() {
     guard self.isRouteActive else { return }
+
     self.resetGuidance()
     self.routeTask?.cancel()
     self.routeTask = nil
@@ -978,9 +1051,8 @@ final class MainMapViewModel {
 
   /// 상세에서 뒤로 돌아왔을 때 진입 전 상태를 복원한다.
   func restoreAfterDetail() {
-    guard !self.isRouteActive, let snapshot = self.detailEntrySnapshot else {
-      return
-    }
+    guard !self.isRouteActive, let snapshot = self.detailEntrySnapshot else { return }
+
     self.restore(snapshot)
     self.detailEntrySnapshot = nil
     self.notify()
@@ -1034,14 +1106,23 @@ final class MainMapViewModel {
   /// 경로가 준비되고 도착하기 전인 경우에만 위치를 받는다.
   private func resumeTrackingIfNeeded() {
     guard self.isMapActive, self.progress?.hasArrived == false else { return }
+
     #if DEBUG && (targetEnvironment(simulator) || os(macOS))
     guard self.simulation == nil else { return }
     #endif
     /// 이전 경로에서 지연된 위치를 제외하기 위한 요청 번호다.
     let generation = self.routeGeneration
     self.tracker.observeHeading { [weak self] heading in
-      guard let self, self.isMapActive, generation == self.routeGeneration,
-        self.progress?.hasArrived == false, self.guidanceHeading != heading else { return }
+      guard
+        let self,
+        self.isMapActive,
+        generation == self.routeGeneration,
+        self.progress?.hasArrived == false,
+        self.guidanceHeading != heading
+      else {
+        return
+      }
+
       #if DEBUG && (targetEnvironment(simulator) || os(macOS))
       guard self.simulation == nil else { return }
       #endif
@@ -1049,8 +1130,15 @@ final class MainMapViewModel {
       self.notify()
     }
     self.tracker.start { [weak self] result in
-      guard let self, self.isMapActive, generation == self.routeGeneration,
-        self.progress?.hasArrived == false else { return }
+      guard
+        let self,
+        self.isMapActive,
+        generation == self.routeGeneration,
+        self.progress?.hasArrived == false
+      else {
+        return
+      }
+
       #if DEBUG && (targetEnvironment(simulator) || os(macOS))
       guard self.simulation == nil else { return }
       #endif
@@ -1090,7 +1178,9 @@ final class MainMapViewModel {
   private func resetGuidance() {
     #if DEBUG
     #if targetEnvironment(simulator) || os(macOS)
-    if self.simulation != nil { self.userCoordinate = self.originalLocation }
+    if self.simulation != nil {
+      self.userCoordinate = self.originalLocation
+    }
     self.originalLocation = nil
     self.simulationTask?.cancel()
     self.simulationTask = nil
@@ -1119,9 +1209,8 @@ final class MainMapViewModel {
     request: PlaceSearchRequest,
     response: PlaceSearchResponse
   ) {
-    guard generation == self.searchGeneration else {
-      return
-    }
+    guard generation == self.searchGeneration else { return }
+
     self.searchTask = nil
     self.stopWaitDisplay()
     self.searchReturn = nil
@@ -1180,6 +1269,7 @@ final class MainMapViewModel {
   /// - Parameter page: 결과 시트가 마지막으로 표시한 추천 묶음이다.
   func updateRecommendationPage(_ page: RecommendationResultsPage) {
     guard page != self.recommendationPage else { return }
+
     /// 마커와 목록에 표시할 장소가 달라졌는지 나타낸다.
     let changed = page.visiblePlaces != self.recommendationPage.visiblePlaces
     self.recommendationPage = page
@@ -1187,14 +1277,18 @@ final class MainMapViewModel {
       self.selectedPlaceID = nil
     }
     self.updateDetailPreferences(hiddenPlaceIDs: page.hiddenPlaceIDs)
-    if changed { self.notify() }
+    if changed {
+      self.notify()
+    }
   }
 
   /// 상세 복귀나 앱 재활성화 때 현재 시각으로 만료된 추천 장소를 목록과 마커에서 뺀다.
   ///
   /// - Parameter now: 다시 확인할 출발 시각이다.
   func removeExpiredRecommendations(at now: Date = Date()) {
-    if self.expireRecommendations(at: now) { self.notify() }
+    if self.expireRecommendations(at: now) {
+      self.notify()
+    }
   }
 
   /// 같은 마감으로 입장과 종료 가능 여부를 다시 확인하고 알림은 호출한 쪽에 맡긴다.
@@ -1203,10 +1297,12 @@ final class MainMapViewModel {
   /// - Returns: 목록에서 제외된 장소가 있으면 참이다.
   private func expireRecommendations(at now: Date) -> Bool {
     guard let deadline = self.recommendationDeadline else { return false }
+
     /// 만료 판정을 적용해 볼 추천 묶음의 사본이다.
     var page = self.recommendationPage
     page.removeExpiredPlaces(departureAt: now, deadline: deadline)
     guard page != self.recommendationPage else { return false }
+
     self.recommendationPage = page
     if let id = self.selectedPlaceID, !page.visiblePlaceIDs.contains(id) {
       self.selectedPlaceID = nil
@@ -1224,8 +1320,13 @@ final class MainMapViewModel {
     request: PlaceSearchRequest,
     response: PlaceSearchResponse
   ) -> RecommendationDetailSession? {
-    guard case let .conditions(_, _, _, preferences) = request,
-      let deadline = preferences?.deadline else { return nil }
+    guard
+      case let .conditions(_, _, _, preferences) = request,
+      let deadline = preferences?.deadline
+    else {
+      return nil
+    }
+
     return RecommendationDetailSession(
       service: self.placeSearchService.recommendationDetailService,
       response: response,
@@ -1243,6 +1344,7 @@ final class MainMapViewModel {
       self.activeExplanation = explanation
     }
     guard let explanation else { return }
+
     self.updateDetailPreferences()
     explanation.activate()
   }
@@ -1251,7 +1353,9 @@ final class MainMapViewModel {
   ///
   /// - Parameter store: 마이페이지와 공유하는 활동 저장소다.
   func observeDetailPreferences(in store: FileActivityStore) {
-    if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
+    if let preferenceObserver {
+      NotificationCenter.default.removeObserver(preferenceObserver)
+    }
     self.detailPreferences = store
     self.preferenceObserver = NotificationCenter.default.addObserver(
       forName: FileActivityStore.preferencesDidChange,
@@ -1259,6 +1363,7 @@ final class MainMapViewModel {
       queue: nil
     ) { [weak self, weak store] notification in
       guard let store, notification.object as? FileActivityStore === store else { return }
+
       // 저장소가 메인 액터에서 동기적으로 발행하므로 철회 직후 캐시 사용을 차단한다.
       MainActor.assumeIsolated { self?.updateDetailPreferences() }
     }
@@ -1270,7 +1375,10 @@ final class MainMapViewModel {
   /// - Parameter hiddenPlaceIDs: 현재 검색에서 숨긴 전체 ID다. 생략하면 이전 값을 유지한다.
   func updateDetailPreferences(hiddenPlaceIDs: Set<String>? = nil) {
     guard let session = self.detailSession else { return }
-    if let hiddenPlaceIDs { self.hiddenDetailPlaceIDs = hiddenPlaceIDs }
+
+    if let hiddenPlaceIDs {
+      self.hiddenDetailPlaceIDs = hiddenPlaceIDs
+    }
     session.update(
       hiddenPlaceIDs: self.hiddenDetailPlaceIDs,
       allowPersonalization: self.detailPreferences?.usesPreferences == true
@@ -1284,15 +1392,14 @@ final class MainMapViewModel {
   ///   - request: 실패한 검색 요청.
   ///   - error: 발생한 오류.
   private func failSearch(generation: Int, request: PlaceSearchRequest, error: Error) {
-    guard generation == self.searchGeneration else {
-      return
-    }
+    guard generation == self.searchGeneration else { return }
+
     self.searchTask = nil
     self.stopWaitDisplay()
     /// 재시도 직전에 공개한 같은 검색의 목록이다.
     let saved = self.searchReturn?.map
     self.searchReturn = nil
-    /// 같은 지역에서 직전에 성공한 결과.
+    /// 같은 지역에서 직전에 성공한 결과다.
     let previous: [Place]?
     if let success = self.lastSuccess, success.request.center == request.center {
       previous = success.response.places
@@ -1344,9 +1451,8 @@ final class MainMapViewModel {
     destination: Place,
     route: WalkingRoute
   ) {
-    guard generation == self.routeGeneration, self.isRouteActive else {
-      return
-    }
+    guard generation == self.routeGeneration, self.isRouteActive else { return }
+
     self.routeState = .loaded(origin: origin, destination: destination, route: route)
     self.progress = WalkingRouteProgress(
       route: route,
@@ -1365,9 +1471,8 @@ final class MainMapViewModel {
   ///   - destination: 도착지 장소.
   ///   - error: 발생한 오류.
   private func failRoute(generation: Int, origin: Coordinate, destination: Place, error: Error) {
-    guard generation == self.routeGeneration, self.isRouteActive else {
-      return
-    }
+    guard generation == self.routeGeneration, self.isRouteActive else { return }
+
     self.routeFailureMessage = (error as? ServiceError)?.userMessage
     self.routeState = .failed(origin: origin, destination: destination)
     self.notify()
@@ -1376,6 +1481,7 @@ final class MainMapViewModel {
   // MARK: Private - 스냅샷
 
   /// 지금의 탐색 상태를 스냅샷으로 만든다.
+  ///
   /// - Returns: 지금의 탐색 상태를 담은 스냅샷.
   private func makeSnapshot() -> MapBrowsingSnapshot {
     return MapBrowsingSnapshot(
@@ -1456,6 +1562,7 @@ extension MainMapViewModel {
 
     if self.simulation == nil {
       guard let simulation = WalkingSimulation(points: progress.simulationPoints) else { return }
+
       self.tracker.stop()
       self.guidanceHeading = nil
       self.originalLocation = self.userCoordinate
@@ -1482,6 +1589,7 @@ extension MainMapViewModel {
 
     self.publishSimulation()
     guard self.simulation?.isPlaying == true else { return }
+
     self.simulationTask = Task { [weak self] in
       while !Task.isCancelled {
         do {
@@ -1489,7 +1597,9 @@ extension MainMapViewModel {
         } catch {
           return
         }
+
         guard let self, !Task.isCancelled, self.simulation?.isPlaying == true else { return }
+
         self.simulation?.advance(1.5)
         self.publishSimulation()
       }
@@ -1499,8 +1609,10 @@ extension MainMapViewModel {
   /// 현재 모의 위치를 전달하고 도착 또는 경로 끝에서 재생을 멈춘다.
   private func publishSimulation() {
     guard let simulation = self.simulation else { return }
+
     /// 이탈하거나 멈춰 있을 때는 이동 속도가 0이다.
     let moving = simulation.isPlaying && simulation.deviation == nil && !simulation.atEnd
+
     /// 안내 판정과 CSV에 함께 사용할 모의 측정값이다.
     let fix = WalkingFix(
       coordinate: simulation.deviation ?? simulation.position,
@@ -1508,6 +1620,7 @@ extension MainMapViewModel {
       date: Date(),
       speed: moving ? 1.5 : 0
     )
+
     self.applyWalkingLocation(.success(fix))
 
     /// 경로 끝에서도 도착 확인 중에는 다음 위치 측정을 기다린다.

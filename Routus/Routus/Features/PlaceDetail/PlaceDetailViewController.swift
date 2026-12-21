@@ -274,6 +274,7 @@ final class PlaceDetailViewController: UIViewController {
   /// 이전 요청이 실패한 경우 현재 장소의 지도만 다시 요청한다.
   @IBAction private func retryMiniMap() {
     guard !self.mapRetryButton.isHidden, let viewModel = self.viewModel else { return }
+
     self.renderMap(for: viewModel)
   }
 
@@ -288,17 +289,21 @@ final class PlaceDetailViewController: UIViewController {
     let address = viewModel.place.details?.address?.trimmingCharacters(in: .whitespacesAndNewlines)
     /// 동 중심을 제외한 원본 장소 좌표다.
     let coordinate = viewModel.destinationCoordinate
-    guard coordinate?.isRoutePoint == true || address?.isEmpty == false else {
+    guard
+      coordinate?.isRoutePoint == true || address?.isEmpty == false
+    else {
       self.mapMessageLabel.text = "위치 정보 없음"
       return
     }
 
     self.mapMessageLabel.text = "카카오맵 불러오는 중…"
+
     /// 지도 배경과 독립적으로 기존 상세 핀과 앵커를 유지한다.
     let marker = MapMarkerImageFactory.placeMarker(
       pin: MapPlacePin(category: viewModel.place.category),
       style: .detail
     )
+
     self.mapPin.image = marker.image
     self.mapPinBottom.constant = marker.image.size.height * (1 - marker.anchor.y)
     /// 지도 접근성 설명에 사용할 장소 이름이다.
@@ -310,12 +315,17 @@ final class PlaceDetailViewController: UIViewController {
           coordinate: coordinate,
           address: address
         )
+
         try Task.checkCancellation()
+
         guard let self else { return }
-        guard let location else {
+        guard
+          let location
+        else {
           self.mapMessageLabel.text = "주소 위치를 찾지 못했어요."
           return
         }
+
         self.viewModel?.place.latitude = location.center.latitude
         self.viewModel?.place.longitude = location.center.longitude
         self.viewModel?.place.isApproximateLocation = location.isApproximate
@@ -325,6 +335,7 @@ final class PlaceDetailViewController: UIViewController {
         self.attachMiniMap(at: location.center)
       } catch {
         guard !Task.isCancelled else { return }
+
         self?.showMapRetry()
       }
     }
@@ -336,10 +347,13 @@ final class PlaceDetailViewController: UIViewController {
   private func attachMiniMap(at center: Coordinate) {
     /// 일반 상세 전용으로 새로 만든 지도다.
     let map = self.makeMapDisplay()
-    guard !(map is UnavailableMapDisplay) else {
+    guard
+      !(map is UnavailableMapDisplay)
+    else {
       self.mapMessageLabel.text = "카카오맵을 불러오지 못했어요."
       return
     }
+
     self.miniMap = map
     self.isWaitingForMap = true
     self.mapHostView.isAccessibilityElement = true
@@ -355,16 +369,20 @@ final class PlaceDetailViewController: UIViewController {
   /// 화면에 보이는 동안 지도 준비를 최대 15초 기다린다.
   private func activateMiniMap() {
     guard self.isMapVisible, let map = self.miniMap else { return }
+
     map.setActive(true)
     self.mapTimeout?.cancel()
     guard self.isWaitingForMap else { return }
+
     self.mapTimeout = Task { [weak self] in
       do {
         try await Task.sleep(for: .seconds(15))
       } catch {
         return
       }
+
       guard let self, self.isWaitingForMap, self.isMapVisible else { return }
+
       self.showMapRetry()
     }
   }
@@ -398,8 +416,13 @@ final class PlaceDetailViewController: UIViewController {
   ///   - sender: 공통 진입 정보 또는 단독 실행 시의 출발 좌표다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard segue.identifier == self.walkingSegueID,
-      let editor = segue.destination as? WalkingDirectionsViewController else { return }
+    guard
+      segue.identifier == self.walkingSegueID,
+      let editor = segue.destination as? WalkingDirectionsViewController
+    else {
+      return
+    }
+
     if let preview = sender as? WalkingRoutePreview {
       self.walkingCoordinator?.configureWalkingDirections(
         editor,
@@ -450,6 +473,7 @@ final class PlaceDetailViewController: UIViewController {
       address: viewModel.place.details?.address,
       coordinate: viewModel.destinationCoordinate
     )
+
     MainMapCoordinator.presentPlaceShare(content, from: self, source: sender)
   }
 
@@ -459,10 +483,13 @@ final class PlaceDetailViewController: UIViewController {
     guard let place = self.viewModel?.place else { return }
 
     /// 호출한 화면에서 전달한 저장 상태 전환 함수입니다.
-    guard let onToggleFavorite = self.onToggleFavorite else {
+    guard
+      let onToggleFavorite = self.onToggleFavorite
+    else {
       self.showMessage("지금은 즐겨찾기를 변경할 수 없어요.")
       return
     }
+
     do {
       /// 상태 전환 후 실제로 저장되어 있는지 나타냅니다.
       let isSaved = try onToggleFavorite(place)
@@ -479,13 +506,17 @@ final class PlaceDetailViewController: UIViewController {
     /// 현재 상세 화면에서 선택한 목적지입니다.
     guard let place = self.viewModel?.place else { return }
     /// 메인 지도에서 처리할 길찾기 요청입니다.
-    guard let onStartWalkingRoute = self.onStartWalkingRoute else {
+    guard
+      let onStartWalkingRoute = self.onStartWalkingRoute
+    else {
       self.confirmWalkingOrigin { [weak self] origin in
         guard let self else { return }
+
         self.performSegue(withIdentifier: self.walkingSegueID, sender: origin)
       }
       return
     }
+
     onStartWalkingRoute(place)
   }
 
@@ -520,6 +551,7 @@ extension PlaceDetailViewController: MapDisplayingDelegate {
   /// - Parameter map: 준비가 끝난 지도다.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
     guard map === self.miniMap else { return }
+
     self.mapTimeout?.cancel()
     self.isWaitingForMap = false
     self.mapPlaceholder.isHidden = true
@@ -534,6 +566,7 @@ extension PlaceDetailViewController: MapDisplayingDelegate {
   ///   - message: 지도 엔진이 전달한 오류 설명이다.
   func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
     guard map === self.miniMap else { return }
+
     self.showMapRetry()
   }
 

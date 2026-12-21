@@ -12,10 +12,12 @@ extension TransitDetails {
     /// 환승하지 않으면 직행으로 표시한다.
     let change = self.transfers == 0 ? "환승 없음" : "환승 \(self.transfers)회"
     guard let fare = self.fare else { return change + " · 요금 정보 없음" }
+
     /// 구간에 따라 요금이 달라질 때만 상한도 표시한다.
     let price = fare.lowerBound == fare.upperBound
       ? "\(fare.lowerBound.formatted())원"
       : "\(fare.lowerBound.formatted())~\(fare.upperBound.formatted())원"
+
     return change + " · " + price
   }
 }
@@ -36,16 +38,25 @@ extension TransitDetails.Step {
     /// 시간이 없는 구간에서는 임의로 1분을 붙이지 않는다.
     let time = self.time > 0
       ? PlaceFormatters.durationText(seconds: self.time, transport: self.line) : self.line
+
     return time + " · " + PlaceFormatters.distanceText(meters: self.distance)
   }
 
   /// 노선의 승하차 정류장과 대체 노선 또는 도보 환승 문구다.
   var descriptionText: String {
-    guard self.kind != .walking, self.stops.count >= 2,
-      let first = self.stops.first, let last = self.stops.last else { return self.guidance }
+    guard
+      self.kind != .walking,
+      self.stops.count >= 2,
+      let first = self.stops.first,
+      let last = self.stops.last
+    else {
+      return self.guidance
+    }
+
     /// 첫 정류장부터 마지막 정류장까지 이동하는 구간이다.
     let ride = "\(first) 승차 → \(last) 하차"
     guard self.vehicles.count > 1 else { return ride }
+
     return ride + "\n다른 노선 · " + self.vehicles.dropFirst().joined(separator: ", ")
   }
 
@@ -90,7 +101,9 @@ enum TransitCategory: Int, CaseIterable {
 extension TransitDetails {
   /// 같은 수단끼리 환승한 경우 단일 수단 탭에 포함한다.
   var category: TransitCategory {
-    if !self.steps.contains(where: { $0.kind == .bus }) { return .subway }
+    if !self.steps.contains(where: { $0.kind == .bus }) {
+      return .subway
+    }
     return self.steps.contains(where: { $0.kind == .subway }) ? .mixed : .bus
   }
 }

@@ -60,6 +60,7 @@ final class WalkingDirectionsViewModel {
     /// 앞뒤 공백을 제거한 장소 주소입니다.
     let address = self.destination?.details?.address?
       .trimmingCharacters(in: .whitespacesAndNewlines)
+
     return address.flatMap { $0.isEmpty ? nil : $0 } ?? self.destination?.name ?? ""
   }
 
@@ -117,13 +118,17 @@ final class WalkingDirectionsViewModel {
   /// - Parameter origin: 상세 화면을 떠날 때 확인한 출발지다.
   func prepareInitialEndpoints(origin: Coordinate?) {
     guard let origin, let destination = self.destination else { return }
+
     self.initialEntry = WalkingRouteEntry(origin: origin, destination: destination)
   }
 
   /// 최초 미리보기의 좌표와 이후에 직접 선택한 두 지점을 구분한다.
   var displayedEndpoints: WalkingEndpoints? {
-    if let selected = self.selectedEndpoints { return selected }
+    if let selected = self.selectedEndpoints {
+      return selected
+    }
     guard let entry = self.preview.entry ?? self.initialEntry else { return nil }
+
     /// 출발지의 자동 주소가 늦게 표시되어도 실제 좌표는 바꾸지 않는다.
     var origin = WalkingEndpoint.current(at: entry.origin)
     origin.resolvedAddress = self.locationAddress
@@ -144,11 +149,16 @@ final class WalkingDirectionsViewModel {
   /// - Returns: 취소되거나 조회에 실패하면 nil, 성공하면 표시 주소다.
   func resolveAddress(for field: Field) async -> String? {
     guard let pair = self.selectedEndpoints else { return nil }
+
     /// 주소를 확인하는 동안 바뀔 수 있는 지점이다.
     let endpoint = field == .origin ? pair.origin : pair.destination
-    guard endpoint.address == nil,
+    guard
+      endpoint.address == nil,
       let address = await self.addressService.streetAddress(at: endpoint.place.coordinate),
-      !Task.isCancelled else { return nil }
+      !Task.isCancelled
+    else {
+      return nil
+    }
 
     if field == .origin {
       self.selectedEndpoints?.origin.resolvedAddress = address
@@ -166,20 +176,28 @@ final class WalkingDirectionsViewModel {
   func searchEndpoints(_ query: String) async throws -> [Place] {
     /// 출발지 기준으로 거리 정보를 요청한다.
     let center = self.displayedEndpoints?.origin.place.coordinate ?? MapCamera.defaultCenter
+
     /// 일반 키워드 검색과 같은 조건을 사용한다.
     let request = PlaceSearchRequest.keyword(
       center: center,
       keyword: query,
       filters: SearchFilters()
     )
+
     /// 프로젝트 서버의 가상 장소도 원본 ID와 좌표를 유지한다.
     let results = try await self.places.search(request).places
+
     try Task.checkCancellation()
-    if !results.isEmpty { return results }
+
+    if !results.isEmpty {
+      return results
+    }
 
     /// 일반 검색에 없는 도로명 주소와 역 후보를 확인한다.
     let regions = try await self.regions.searchRegions(matching: query)
+
     try Task.checkCancellation()
+
     return regions.map { region in
       /// 역은 주소를 별도로 표시하고 일반 주소는 전체 이름을 사용한다.
       let station = region.id.hasPrefix("station-")
@@ -227,7 +245,9 @@ final class WalkingDirectionsViewModel {
   func loadLocationAddress(at coordinate: Coordinate) async -> String? {
     /// 기기 위치의 동 단위 주소입니다.
     let address = try? await self.addressService.address(at: coordinate)
+
     guard !Task.isCancelled else { return nil }
+
     self.locationAddress = address
     return address
   }
@@ -237,7 +257,9 @@ final class WalkingDirectionsViewModel {
   /// - Parameter text: 출발지 입력란에 표시된 문구입니다.
   /// - Returns: 동 중심 대신 기기의 실제 좌표를 사용해야 하면 참입니다.
   func usesCurrentLocation(_ text: String) -> Bool {
-    if let pair = self.selectedEndpoints { return pair.origin.isCurrentLocation }
+    if let pair = self.selectedEndpoints {
+      return pair.origin.isCurrentLocation
+    }
     return text == Self.currentLocation || text == self.locationAddress
   }
 
@@ -256,6 +278,7 @@ final class WalkingDirectionsViewModel {
       ?? self.selections[.destination] ?? self.destination {
       return (try await self.locationService.currentCoordinate(), place)
     }
+
     return try await self.endpoints(from: Self.currentLocation, to: address)
   }
 
@@ -272,9 +295,19 @@ final class WalkingDirectionsViewModel {
     to: String,
     current: Coordinate? = nil
   ) async throws -> (origin: Coordinate, destination: Place) {
-    if let entry = self.selectedEndpoints?.entry { return (entry.origin, entry.destination) }
-    guard !from.isEmpty else { throw InputError.notFound(.origin) }
-    guard !to.isEmpty else { throw InputError.notFound(.destination) }
+    if let entry = self.selectedEndpoints?.entry {
+      return (entry.origin, entry.destination)
+    }
+    guard
+      !from.isEmpty
+    else {
+      throw InputError.notFound(.origin)
+    }
+    guard
+      !to.isEmpty
+    else {
+      throw InputError.notFound(.destination)
+    }
 
     /// 기기 위치 또는 직접 입력한 장소의 좌표입니다.
     let origin: Coordinate
@@ -291,12 +324,15 @@ final class WalkingDirectionsViewModel {
         center: self.destination?.coordinate ?? MapCamera.defaultCenter
       ).coordinate
     }
+
     try Task.checkCancellation()
+
     /// 주소를 변경하지 않은 경우 그대로 사용할 원래 목적지입니다.
     if let destination = self.destination, self.selections[.destination] == nil,
       to == self.destinationText {
       return (origin, destination)
     }
+
     return (origin, try await self.resolve(to, field: .destination, center: origin))
   }
 
@@ -316,7 +352,9 @@ final class WalkingDirectionsViewModel {
 
     /// 주소나 역 이름으로 조회한 위치 후보입니다.
     let matches = try await self.regions.searchRegions(matching: text)
+
     try Task.checkCancellation()
+
     /// 지도 표시와 길찾기에 사용할 장소 후보입니다.
     var candidates = matches.map { region in
       Place(
@@ -329,6 +367,7 @@ final class WalkingDirectionsViewModel {
         recommendation: nil
       )
     }
+
     if candidates.isEmpty {
       candidates = try await self.places.search(
         .keyword(center: center, keyword: text, filters: SearchFilters())
@@ -336,8 +375,17 @@ final class WalkingDirectionsViewModel {
     }
 
     /// 결과가 하나면 바로 사용할 장소입니다.
-    guard let first = candidates.first else { throw InputError.notFound(field) }
-    guard candidates.count == 1 else { throw InputError.choose(field, candidates) }
+    guard
+      let first = candidates.first
+    else {
+      throw InputError.notFound(field)
+    }
+    guard
+      candidates.count == 1
+    else {
+      throw InputError.choose(field, candidates)
+    }
+
     return first
   }
 }
@@ -410,13 +458,16 @@ struct WalkingRouteDetails {
     let transport = mode.title
     /// 예상 시간이 없는 경우 임의의 시간을 표시하지 않는다.
     let seconds = route.expectedTravelTimeSeconds
+
     /// 이동 수단과 제공된 예상 시간을 함께 표기한다.
     let time = seconds > 0
       ? PlaceFormatters.durationText(seconds: seconds, transport: transport)
       : "\(transport) 시간 정보 없음"
+
     /// 이동 경로를 따라 측정한 총거리다.
     let meters = route.distanceMeters > 0
       ? route.distanceMeters : Int(WalkingInstructions(route: route).total.rounded())
+
     /// 표시 단위로 변환한 경로 거리다.
     let distance = PlaceFormatters.distanceText(meters: meters)
     return "\(time)  ·  \(distance)"

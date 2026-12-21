@@ -47,9 +47,14 @@ final class FavoritesViewController: UIViewController {
   ///   - sender: 즐겨찾기에서 선택한 장소다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard segue.identifier == "ShowFavoritePlaceDetail",
-          let detail = segue.destination as? PlaceDetailViewController,
-          let place = sender as? Place else { return }
+    guard
+      segue.identifier == "ShowFavoritePlaceDetail",
+      let detail = segue.destination as? PlaceDetailViewController,
+      let place = sender as? Place
+    else {
+      return
+    }
+
     if let coordinator = self.coordinator {
       coordinator.configurePlaceDetail(detail, place: place)
     } else {
@@ -68,6 +73,7 @@ final class FavoritesViewController: UIViewController {
       try self.viewModel?.reload()
       self.refreshViews()
       guard let ids = self.viewModel?.savedPlaceIDs, !ids.isEmpty else { return }
+
       self.onRequestSavedPlaces?(ids)
     } catch {
       self.refreshViews(error: "즐겨찾기를 불러오지 못했어요")
@@ -86,10 +92,13 @@ final class FavoritesViewController: UIViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(true, animated: animated)
-    guard self.viewModel != nil else {
+    guard
+      self.viewModel != nil
+    else {
       self.refreshViews(error: "즐겨찾기를 불러오지 못했어요")
       return
     }
+
     do {
       try self.viewModel?.reload()
       self.refreshViews()
@@ -113,6 +122,7 @@ final class FavoritesViewController: UIViewController {
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func editButtonDidTap(_ sender: UIButton) {
     guard self.viewModel != nil else { return }
+
     if self.viewModel?.isEditing == false {
       do {
         try self.viewModel?.reload()
@@ -130,6 +140,7 @@ final class FavoritesViewController: UIViewController {
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func deleteButtonDidTap(_ sender: UIButton) {
     guard let selectedIDs = self.viewModel?.selectedIDs else { return }
+
     self.delete(selectedIDs)
   }
 
@@ -159,17 +170,21 @@ final class FavoritesViewController: UIViewController {
   ///   - reloadsCategories: 카테고리 셀을 다시 불러올지 여부.
   private func refreshViews(error: String? = nil, reloadsCategories: Bool = true) {
     self.refreshEditingControls()
-    if error != nil { self.savedButton.isHidden = true }
+    if error != nil {
+      self.savedButton.isHidden = true
+    }
 
     self.statusStack.isHidden = error == nil && !self.favorites.isEmpty
     self.statusExplorer.image = UIImage(
       named: error == nil ? "explorer-favorites-empty" : "explorer-error"
     )
-
     self.statusLabel.text = error ?? (self.viewModel?.category == nil
       ? "아직 저장한 장소가 없어요\n장소의 하트를 눌러 저장해 보세요."
       : "이 카테고리에 저장한 장소가 없어요")
-    if reloadsCategories { self.categoryView.reloadData() }
+
+    if reloadsCategories {
+      self.categoryView.reloadData()
+    }
     self.tableView.reloadData()
   }
 
@@ -243,9 +258,12 @@ extension FavoritesViewController: UITableViewDelegate {
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
     guard self.favorites.indices.contains(indexPath.row) else { return }
+
     /// 사용자가 누른 행의 장소다.
     let place = self.favorites[indexPath.row].place
-    guard self.viewModel?.isEditing == true else {
+    guard
+      self.viewModel?.isEditing == true
+    else {
       if let coordinator = self.coordinator {
         coordinator.openPlace(place, mode: .keyword)
       } else if self.preparePreviewDetail != nil {
@@ -253,6 +271,7 @@ extension FavoritesViewController: UITableViewDelegate {
       }
       return
     }
+
     self.viewModel?.toggleSelection(place.id)
     /// 체크 표시를 갱신할 현재 셀이다.
     let cell = tableView.cellForRow(at: indexPath) as? FavoritePlaceCell
@@ -273,16 +292,22 @@ extension FavoritesViewController: UITableViewDelegate {
     trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
   ) -> UISwipeActionsConfiguration? {
     guard self.viewModel?.isEditing == false, self.viewModel?.canEdit == true else { return nil }
+
     /// 스와이프 시점에 삭제할 장소의 식별자다.
     let placeID = self.favorites[indexPath.row].place.id
+
     /// 장소 하나를 삭제하는 스와이프 동작이다.
     let delete = UIContextualAction(style: .destructive, title: "삭제") { [weak self] _, _, done in
-      guard let self else {
+      guard
+        let self
+      else {
         done(false)
         return
       }
+
       self.delete([placeID], completion: done)
     }
+
     delete.image = UIImage(systemName: "trash")
     /// 행에 제공할 스와이프 동작 설정이다.
     let configuration = UISwipeActionsConfiguration(actions: [delete])
@@ -323,6 +348,7 @@ extension FavoritesViewController: UICollectionViewDataSource {
       withReuseIdentifier: "FavoritesCategoryCell",
       for: indexPath
     )
+
     if let cell = cell as? FavoritesCategoryCell {
       /// 해당 위치에 표시할 카테고리다.
       let category = self.categories[indexPath.item]
@@ -342,15 +368,25 @@ extension FavoritesViewController: UICollectionViewDelegate {
   ///   - collectionView: 카테고리 필터를 표시하는 컬렉션 뷰.
   ///   - indexPath: 대상 항목의 섹션과 위치.
   func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-    guard let previousIndex = self.categories.firstIndex(of: self.viewModel?.category),
-          previousIndex != indexPath.item, self.categories.indices.contains(indexPath.item)
-    else { return }
+    guard
+      let previousIndex = self.categories.firstIndex(of: self.viewModel?.category),
+      previousIndex != indexPath.item,
+      self.categories.indices.contains(indexPath.item)
+    else {
+      return
+    }
+
     /// 화면 상태를 변경하기 전에 읽어 둔 카테고리다.
     let category = self.categories[indexPath.item]
     self.viewModel?.selectCategory(category)
     for item in [previousIndex, indexPath.item] {
-      guard let cell = collectionView.cellForItem(at: IndexPath(item: item, section: 0))
-        as? FavoritesCategoryCell else { continue }
+      guard
+        let cell = collectionView.cellForItem(at: IndexPath(item: item, section: 0))
+          as? FavoritesCategoryCell
+      else {
+        continue
+      }
+
       cell.configure(
         title: self.categories[item] ?? "전체",
         isActive: item == indexPath.item,

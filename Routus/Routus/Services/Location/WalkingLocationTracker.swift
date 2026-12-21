@@ -43,7 +43,7 @@ nonisolated struct WalkingFix {
 }
 
 /// 단발성 위치 요청과 독립적으로 도보 안내 중에만 위치를 수신한다.
-final class WalkingLocationTracker: NSObject, WalkingLocationTracking {
+final class WalkingLocationTracker: NSObject {
   /// 안내마다 새로 만들어 이전 안내의 응답을 구분한다.
   private var manager: CLLocationManager?
   /// 현재 안내의 위치 수신 함수다.
@@ -52,12 +52,16 @@ final class WalkingLocationTracker: NSObject, WalkingLocationTracking {
   private var receiveHeading: ((Double?) -> Void)?
   /// 중복되거나 순서가 뒤바뀐 위치를 걸러내는 기준 시각이다.
   private var lastDate = Date.distantPast
+}
 
+/// 도보 안내 중 위치와 방향 수신을 제어한다.
+extension WalkingLocationTracker: WalkingLocationTracking {
   /// 새로운 위치 측정을 시작한다.
   ///
   /// - Parameter receive: 위치나 권한 오류를 받을 함수다.
   func start(_ receive: @escaping (Result<WalkingFix, LocationError>) -> Void) {
     guard self.manager == nil else { return }
+
     /// 도보 이동에 맞춘 전경 전용 위치 관리자다.
     let manager = CLLocationManager()
     self.manager = manager
@@ -107,11 +111,20 @@ extension WalkingLocationTracker: CLLocationManagerDelegate {
     didUpdateLocations locations: [CLLocation]
   ) {
     guard let point = locations.last else { return }
+
     Task { @MainActor in
-      guard manager === self.manager, point.timestamp > self.lastDate,
-        abs(point.timestamp.timeIntervalSinceNow) < 10, point.horizontalAccuracy >= 0,
-        CLLocationCoordinate2DIsValid(point.coordinate) else { return }
+      guard
+        manager === self.manager,
+        point.timestamp > self.lastDate,
+        abs(point.timestamp.timeIntervalSinceNow) < 10,
+        point.horizontalAccuracy >= 0,
+        CLLocationCoordinate2DIsValid(point.coordinate)
+      else {
+        return
+      }
+
       self.lastDate = point.timestamp
+
       /// 지도와 진행률 계산에 전달할 위치다.
       let fix = WalkingFix(
         coordinate: Coordinate(
@@ -121,10 +134,13 @@ extension WalkingLocationTracker: CLLocationManagerDelegate {
         accuracy: point.horizontalAccuracy,
         date: point.timestamp
       )
+
       #if DEBUG
       /// 측정할 수 없는 속도는 정지 상태와 구분한다.
       var measured = fix
-      if point.speed >= 0 && point.speed.isFinite { measured.speed = point.speed }
+      if point.speed >= 0 && point.speed.isFinite {
+        measured.speed = point.speed
+      }
       self.receive?(.success(measured))
       #else
       self.receive?(.success(fix))
@@ -143,14 +159,18 @@ extension WalkingLocationTracker: CLLocationManagerDelegate {
   ) {
     Task { @MainActor in
       guard manager === self.manager else { return }
-      guard (0...35).contains(newHeading.headingAccuracy),
-        abs(newHeading.timestamp.timeIntervalSinceNow) < 10 else {
+      guard
+        (0...35).contains(newHeading.headingAccuracy),
+        abs(newHeading.timestamp.timeIntervalSinceNow) < 10
+      else {
         self.receiveHeading?(nil)
         return
       }
+
       /// 진북을 구하지 못한 동안은 나침반이 측정한 자북 기준 방향(도)을 사용한다.
       let degrees = (0..<360).contains(newHeading.trueHeading)
         ? newHeading.trueHeading : newHeading.magneticHeading
+
       self.receiveHeading?((0..<360).contains(degrees) ? degrees * .pi / 180 : nil)
     }
   }
@@ -161,6 +181,7 @@ extension WalkingLocationTracker: CLLocationManagerDelegate {
   nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
     Task { @MainActor in
       guard manager === self.manager else { return }
+
       switch manager.authorizationStatus {
       case .denied, .restricted:
         self.receive?(.failure(manager.authorizationStatus == .denied ? .denied : .restricted))
@@ -179,6 +200,7 @@ extension WalkingLocationTracker: CLLocationManagerDelegate {
   nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
     Task { @MainActor in
       guard manager === self.manager else { return }
+
       self.receive?(.failure((error as? CLError)?.code == .denied ? .denied : .unavailable))
     }
   }

@@ -4,7 +4,7 @@ import UIKit
 final class MainMapViewController: UIViewController {
   /// 화면 배치와 애니메이션에 쓰는 수치 상수를 모아 둔다.
   private enum Metric {
-    /// 화면 요소가 나타나고 사라지는 애니메이션 시간(초).
+    /// 화면 요소가 나타나고 사라지는 애니메이션 시간이며 단위는 초다.
     static let animationDuration: TimeInterval = 0.25
   }
 
@@ -16,15 +16,21 @@ final class MainMapViewController: UIViewController {
   #if DEBUG && targetEnvironment(simulator)
   /// 안내 화면에서 모의 위치 점의 방향을 확인하는 고정 각도(라디안)다.
   private static let simulatedHeading: Double? = {
-    guard let value = ProcessInfo.processInfo.environment["ROUTUS_SIMULATED_HEADING_DEGREES"],
-      let degrees = Double(value), (0..<360).contains(degrees) else { return nil }
+    guard
+      let value = ProcessInfo.processInfo.environment["ROUTUS_SIMULATED_HEADING_DEGREES"],
+      let degrees = Double(value),
+      (0..<360).contains(degrees)
+    else {
+      return nil
+    }
+
     return degrees * .pi / 180
   }()
   #endif
 
   // MARK: Outlets - 지도와 탐색 요소
 
-  /// 카카오맵을 붙이는 영역.
+  /// 카카오맵을 붙이는 영역이다.
   @IBOutlet private weak var mapContainerView: UIView!
   /// 진행 중인 활동과 종료·알림 시각을 표시하는 버튼이다.
   @IBOutlet private weak var activityCard: UIButton!
@@ -37,7 +43,7 @@ final class MainMapViewController: UIViewController {
 
   // MARK: Outlets - 검색 상태 안내
 
-  /// 검색 중, 결과 없음, 실패를 알리는 배너.
+  /// 검색 중, 결과 없음, 실패를 알리는 배너다.
   @IBOutlet private weak var statusBannerView: UIView!
   /// 대기 중 다음 추천에 사용할 활동을 선택한다.
   @IBOutlet private weak var waitActivityButton: UIButton!
@@ -102,9 +108,9 @@ final class MainMapViewController: UIViewController {
 
   // MARK: Outlets - 위치 권한 안내
 
-  /// 위치 권한 안내 뒤에 깔리는 어두운 배경.
+  /// 위치 권한 안내 뒤에 깔리는 어두운 배경이다.
   @IBOutlet private weak var dimView: UIView!
-  /// 첫 실행 위치 권한 안내 카드.
+  /// 첫 실행 위치 권한 안내 카드다.
   @IBOutlet private weak var locationIntroCardView: UIView!
 
   // MARK: Dependencies
@@ -113,7 +119,7 @@ final class MainMapViewController: UIViewController {
   var viewModel: MainMapViewModel!
   /// 지도를 그리는 객체. Coordinator가 전달한다.
   var mapDisplay: MapDisplaying!
-  /// 화면 전환을 맡는 Coordinator.
+  /// 화면 전환을 맡는 Coordinator다.
   weak var coordinator: MainMapCoordinator?
   /// 지도 탭 없이 시작한 안내를 마치고 길찾기 화면으로 돌아가는 동작이다.
   var onEndGuidance: (() -> Void)?
@@ -124,13 +130,13 @@ final class MainMapViewController: UIViewController {
   private var announcedStepIndex: Int?
   /// 지도 화면 전환이 끝나 실제 지도 크기로 경로를 맞출 수 있는 상태다.
   private var isMapVisible = false
-  /// 지도 범위를 이미 맞춘 경로를 구분하는 키.
+  /// 지도 범위를 이미 맞춘 경로를 구분하는 키다.
   private var fittedRouteKey: String?
-  /// 첫 표시를 Coordinator에 알렸는지 여부.
+  /// 첫 표시를 Coordinator에 알렸는지 나타낸다.
   private var hasNotifiedFirstAppearance = false
-  /// 앱 활성 상태 알림 관찰자 목록.
+  /// 앱 활성 상태 알림 관찰자 목록이다.
   private var activityObservers: [NSObjectProtocol] = []
-  /// VoiceOver로 마지막에 안내한 상태 배너.
+  /// VoiceOver로 마지막에 안내한 상태 배너다.
   private var lastAnnouncedBanner: StatusBanner?
   // MARK: Lifecycle
 
@@ -190,9 +196,8 @@ final class MainMapViewController: UIViewController {
     self.coordinator?.syncSearchResults()
     self.coordinator?.openPendingActivity()
     self.coordinator?.activities?.restoreIfNeeded()
-    guard !self.hasNotifiedFirstAppearance else {
-      return
-    }
+    guard !self.hasNotifiedFirstAppearance else { return }
+
     self.hasNotifiedFirstAppearance = true
     self.coordinator?.mapDidAppearFirstTime()
   }
@@ -208,10 +213,13 @@ final class MainMapViewController: UIViewController {
   ) {
     super.viewWillTransition(to: size, with: coordinator)
     guard self.isViewLoaded else { return }
+
     self.directionsHeight.constant = size.height >= 700 ? 128 : 96
     guard self.viewModel.isRouteActive else { return }
+
     coordinator.animate(alongsideTransition: nil) { [weak self] _ in
       guard let self else { return }
+
       self.fittedRouteKey = nil
       self.fitRouteIfNeeded()
     }
@@ -233,6 +241,7 @@ final class MainMapViewController: UIViewController {
     /// 세로 공간이 좁은 탐색 화면에서는 버튼을 한 줄로 놓는다.
     let horizontal = !self.viewModel.isRouteActive
       && self.traitCollection.verticalSizeClass == .compact
+
     self.browseControlsBottom.constant = -(horizontal ? 4 : 12) - overlap
 
     /// 버튼 세 개와 사이 간격 두 개를 포함한 너비(포인트)다.
@@ -247,6 +256,7 @@ final class MainMapViewController: UIViewController {
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     guard !self.viewModel.isRouteActive else { return }
+
     self.mapControls.isHidden = [self.searchBarView, self.statusBannerView]
       .compactMap { $0 }
       .contains { banner in
@@ -287,6 +297,7 @@ final class MainMapViewController: UIViewController {
       )
     case let recommendation as RecommendationDetailViewController:
       guard let place = sender as? Place else { return }
+
       self.coordinator?.prepareRecommendationDetail(recommendation, place: place)
     case let detail as PlaceDetailViewController:
       /// 결과 목록이나 지도 마커에서 선택한 장소다.
@@ -425,6 +436,7 @@ final class MainMapViewController: UIViewController {
   ///   - completion: 카드 닫기 애니메이션이 끝난 뒤 실행할 동작.
   func setLocationIntroVisible(_ isVisible: Bool, completion: (() -> Void)? = nil) {
     guard self.isViewLoaded else { return }
+
     self.locationIntroCardView.isUserInteractionEnabled = isVisible
     if isVisible {
       self.dimView.isUserInteractionEnabled = true
@@ -443,6 +455,7 @@ final class MainMapViewController: UIViewController {
       },
       completion: { [weak self] finished in
         guard finished, !isVisible else { return }
+
         self?.dimView.isHidden = true
         self?.dimView.isUserInteractionEnabled = false
         self?.locationIntroCardView.isHidden = true
@@ -495,9 +508,8 @@ final class MainMapViewController: UIViewController {
 
   /// ViewModel의 현재 상태를 지도와 화면 요소에 반영한다.
   private func render() {
-    guard self.isViewLoaded else {
-      return
-    }
+    guard self.isViewLoaded else { return }
+
     if let target = self.viewModel.consumePendingCameraTarget() {
       self.mapDisplay.moveCamera(to: target, animated: self.hasNotifiedFirstAppearance)
     }
@@ -516,15 +528,17 @@ final class MainMapViewController: UIViewController {
   ///
   /// - Returns: 지도에 그릴 마커, 현재 위치, 경로.
   private func makeMapContent() -> MapContent {
-    /// 선택된 장소 ID.
+    /// 선택된 장소 ID다.
     let selectedID = self.viewModel.selectedPlaceID
-    /// 지도에 표시할 마커 목록.
+
+    /// 지도에 표시할 마커 목록이다.
     let markers = self.viewModel.visiblePlaces.map { place in
       MapMarker(
         place: place,
         isSelected: place.id == selectedID
       )
     }
+
     return MapContent(
       markers: markers,
       currentLocation: self.viewModel.userCoordinate,
@@ -556,7 +570,9 @@ final class MainMapViewController: UIViewController {
     destination: Place,
     route: WalkingRoute?
   ) {
-    guard let route else {
+    guard
+      let route
+    else {
       self.viewModel.beginWalkingRoute(origin: currentLocation, destination: destination)
       return
     }
@@ -585,6 +601,7 @@ final class MainMapViewController: UIViewController {
   /// 지도가 화면에 나타나고 경로 응답을 받은 뒤 전체 범위를 한 번만 맞춘다.
   private func fitRouteIfNeeded() {
     guard self.isMapVisible else { return }
+
     switch self.viewModel.routeState {
     case .idle:
       self.fittedRouteKey = nil
@@ -615,13 +632,19 @@ final class MainMapViewController: UIViewController {
   ///   - place: 도보 목적지다.
   ///   - points: 구간별 경로 좌표다.
   private func fitRoute(key: String, origin: Coordinate, place: Place, points: [Coordinate]) {
-    guard self.fittedRouteKey != key, self.view.window != nil,
+    guard
+      self.fittedRouteKey != key,
+      self.view.window != nil,
       self.navigationController == nil || self.navigationController?.topViewController === self
-    else { return }
+    else {
+      return
+    }
+
     self.view.layoutIfNeeded()
     /// 헤더와 하단 패널의 배치가 끝난 뒤 확정된 지도 크기다.
     let size = self.mapContainerView.bounds.size
     guard size.width > 0, size.height > 0 else { return }
+
     /// 지도 좌표계에서 하단 패널이 차지하는 영역이다.
     let panel = self.routePanelView.convert(self.routePanelView.bounds, to: self.mapContainerView)
     /// 하단 패널의 높이와 출발 마커 간격을 합친 아래 여백(포인트)이다.
@@ -642,13 +665,18 @@ final class MainMapViewController: UIViewController {
 
   /// 안내 중에는 하단 탭 바를 숨기고 탐색으로 돌아오면 안전 영역을 복원한다.
   private func updateGuidanceTabBar() {
-    guard let tabs = self.tabBarController,
+    guard
+      let tabs = self.tabBarController,
       tabs.selectedViewController === self.navigationController,
-      self.navigationController?.topViewController === self else { return }
+      self.navigationController?.topViewController === self
+    else {
+      return
+    }
 
     /// 경로를 조회하거나 다시 시도하는 동안에도 안내 화면을 유지한다.
     let hidden = self.viewModel.isRouteActive
     guard tabs.isTabBarHidden != hidden else { return }
+
     tabs.setTabBarHidden(hidden, animated: false)
     tabs.view.layoutIfNeeded()
   }
@@ -656,12 +684,17 @@ final class MainMapViewController: UIViewController {
   /// 활성 실행이 있는 탐색 화면에만 진행 카드를 노출한다.
   func refreshActivity() {
     guard self.isViewLoaded, self.activityCard != nil else { return }
-    guard self.viewModel.isChromeVisible, !self.viewModel.isRouteActive,
-      self.viewModel.statusBanner == nil, self.viewModel.waitStage == nil,
-      let active = self.coordinator?.activities?.model.store.activeExecution() else {
+    guard
+      self.viewModel.isChromeVisible,
+      !self.viewModel.isRouteActive,
+      self.viewModel.statusBanner == nil,
+      self.viewModel.waitStage == nil,
+      let active = self.coordinator?.activities?.model.store.activeExecution()
+    else {
       self.activityCard.isHidden = true
       return
     }
+
     self.activityCard.isHidden = false
     self.activityCard.configuration?.image = UIImage(systemName: "chevron.forward")
     self.activityCard.configuration?.imagePlacement = .trailing
@@ -687,17 +720,21 @@ final class MainMapViewController: UIViewController {
 
   /// 검색창과 탐색 버튼, 경로 패널의 표시를 맞춘다.
   private func renderChrome() {
-    /// 검색창과 탐색 버튼을 보여줄지 여부.
+    /// 검색창과 탐색 버튼을 보여줄지 나타낸다.
     let isChromeVisible = self.viewModel.isChromeVisible
-    /// 길찾기 중인지 여부.
+    /// 길찾기 중인지 나타낸다.
     let isRouteActive = self.viewModel.isRouteActive
 
-    if self.isMapVisible { self.updateGuidanceTabBar() }
+    if self.isMapVisible {
+      self.updateGuidanceTabBar()
+    }
     self.searchBarView.isHidden = !isChromeVisible
     self.refreshActivity()
+
     /// 다음 검색에 적용할 지역을 검색창에 표시한다.
     let scope = self.viewModel.region?.name
       ?? (self.viewModel.userCoordinate == nil ? nil : "내 위치")
+
     /// 사용자가 마지막으로 입력한 일반 장소 검색어다.
     let keyword = self.viewModel.lastRequest?.keyword
     self.searchBarPrompt.text = if let scope {
@@ -720,12 +757,16 @@ final class MainMapViewController: UIViewController {
 
   /// 검색 중, 결과 없음, 실패 배너를 표시한다.
   private func renderStatusBanner() {
-    guard let banner = self.viewModel.statusBanner, self.viewModel.isChromeVisible else {
+    guard
+      let banner = self.viewModel.statusBanner,
+      self.viewModel.isChromeVisible
+    else {
       self.statusBannerView.isHidden = true
       self.statusExplorer.display(nil)
       self.lastAnnouncedBanner = nil
       return
     }
+
     self.statusBannerView.isHidden = false
     self.waitActivityButton.isHidden = true
     self.waitCancelButton.isHidden = true
@@ -806,10 +847,14 @@ final class MainMapViewController: UIViewController {
       self.statusLabel.text = self.recommendationScope + "\n도보 시간을 빼고 현장에서 쓸 시간을 확인해 보세요."
       return
     }
-    guard let store = try? FileActivityStore.shared.get(), store.usesPreferences else {
+    guard
+      let store = try? FileActivityStore.shared.get(),
+      store.usesPreferences
+    else {
       self.statusLabel.text = self.recommendationScope + "\n하루 30분씩 30일이면 15시간이에요."
       return
     }
+
     /// 이번 달 완료한 활동 수다.
     let count = store.monthlySummary(containing: Date()).completedCount
     if count > 0 {
@@ -819,15 +864,24 @@ final class MainMapViewController: UIViewController {
     self.statusLabel.text = self.recommendationScope + "\n다음에는 어떤 활동을 하고 싶나요?"
     self.waitActivityButton.isHidden = false
     self.waitActivityButton.showsMenuAsPrimaryAction = true
+
     /// 조건 화면과 동일한 활동 코드를 사용하는 선택지다.
     let choices: [(RecommendationCriteria.Activity, String)] = [
       (.rest, "휴식"), (.date, "데이트"), (.solo, "혼자"), (.culture, "문화"), (.walk, "산책"), (.food, "먹거리")
     ]
+
     self.waitActivityButton.menu = UIMenu(children: choices.map { activity, title in
       UIAction(title: title, state: store.pendingActivity == activity ? .on : .off) {
         [weak self, weak store] _ in
-        guard let self, let store, store.usesPreferences,
-          self.viewModel.waitStage == .conversion else { return }
+        guard
+          let self,
+          let store,
+          store.usesPreferences,
+          self.viewModel.waitStage == .conversion
+        else {
+          return
+        }
+
         store.pendingActivity = activity
         self.renderWaitActivity()
       }
@@ -877,15 +931,20 @@ final class MainMapViewController: UIViewController {
   /// - Parameter destination: 현재 경로의 도착 장소다.
   private func renderNextStep(to destination: Place) {
     guard let progress = self.viewModel.progress else { return }
+
     if progress.hasArrived {
       self.showGuidanceStatus(destination, message: "목적지에 도착했어요!")
       return
     }
-    guard !progress.isOffRoute, self.viewModel.trackingMessage == nil,
-      let step = progress.upcoming.first else {
+    guard
+      !progress.isOffRoute,
+      self.viewModel.trackingMessage == nil,
+      let step = progress.upcoming.first
+    else {
       /// 위치 확인 중에는 지나간 방향 안내를 남기지 않는다.
       let message = self.viewModel.trackingMessage
         ?? (progress.isOffRoute ? "경로에서 벗어났어요." : "목적지까지 이동하세요")
+
       self.showGuidanceStatus(destination, message: message)
       return
     }
@@ -893,6 +952,7 @@ final class MainMapViewController: UIViewController {
     self.directionsHeader.text = "출발  →  \(destination.name) 도착"
     self.directionsMessage.text = step.title
     guard self.announcedStepIndex != step.index else { return }
+
     self.announcedStepIndex = step.index
 
     /// 작은 화면에서도 방향을 구별하기 쉬운 굵은 아이콘이다.
@@ -908,10 +968,12 @@ final class MainMapViewController: UIViewController {
   private func renderZoomButtons() {
     /// 실제 지도 엔진이 허용하는 확대 범위다.
     let range = self.mapDisplay.zoomRange
+
     /// 현재 지도 모드에서 사용하는 확대 단계다.
     let level = self.viewModel.isRouteActive
       ? self.viewModel.routeCamera?.zoomLevel
       : self.viewModel.camera.zoomLevel
+
     /// 지도 준비 전에는 유효한 확대 범위가 없다.
     let ready = range.lowerBound < range.upperBound
     self.zoomInButton.isEnabled = ready && (level.map { $0 < range.upperBound } ?? false)
@@ -949,26 +1011,32 @@ final class MainMapViewController: UIViewController {
     case let .loaded(_, destination, route):
       self.routeTitleLabel.text = "\(destination.name)까지"
       guard let progress = self.viewModel.progress else { return }
+
       if progress.hasArrived {
         self.routeInfoLabel.text = "목적지에 도착했어요!"
         return
       }
+
       /// 총 거리와 예상 소요 시간은 진행률과 별도로 항상 표시한다.
       let total = [
         PlaceFormatters.distanceText(meters: route.distanceMeters),
         PlaceFormatters.walkingDurationText(seconds: route.expectedTravelTimeSeconds)
       ].joined(separator: " · ")
+
       /// 남은 거리를 기준으로 계산한 예상 도착 시각이다.
       let arrival = Date().addingTimeInterval(TimeInterval(progress.remainingSeconds))
+
       /// 남은 거리와 시간, 도착 시각을 한 줄로 요약한다.
       let summary = [
         PlaceFormatters.walkingDurationText(seconds: progress.remainingSeconds),
         PlaceFormatters.distanceText(meters: progress.remainingMeters),
         arrival.formatted(date: .omitted, time: .shortened) + " 도착 예정"
       ].joined(separator: " · ")
+
       /// 경로 이탈 또는 측정 오류가 있으면 마지막 추정값을 실시간 정보로 표시하지 않는다.
       let warning = self.viewModel.trackingMessage
         ?? (progress.isOffRoute ? "경로에서 벗어났어요." : nil)
+
       if let warning {
         self.routeInfoLabel.text = warning + "\n전체 경로 " + total
       } else {
@@ -985,12 +1053,12 @@ final class MainMapViewController: UIViewController {
 
   /// 앱 활성 상태가 바뀌면 지도 렌더링을 켜고 끄도록 구독한다.
   private func observeAppActivity() {
-    guard self.activityObservers.isEmpty else {
-      return
-    }
-    /// 알림을 주고받는 기본 알림 센터.
+    guard self.activityObservers.isEmpty else { return }
+
+    /// 알림을 주고받는 기본 알림 센터다.
     let center = NotificationCenter.default
-    /// 앱이 비활성화될 때 지도 렌더링을 멈추는 관찰자.
+
+    /// 앱이 비활성화될 때 지도 렌더링을 멈추는 관찰자다.
     let resign = center.addObserver(
       forName: UIApplication.willResignActiveNotification,
       object: nil,
@@ -1001,7 +1069,8 @@ final class MainMapViewController: UIViewController {
         self?.mapDisplay.setActive(false)
       }
     }
-    /// 앱이 활성화될 때 지도 렌더링을 켜는 관찰자.
+
+    /// 앱이 활성화될 때 지도 렌더링을 켜는 관찰자다.
     let become = center.addObserver(
       forName: UIApplication.didBecomeActiveNotification,
       object: nil,
@@ -1015,6 +1084,7 @@ final class MainMapViewController: UIViewController {
         self?.coordinator?.openPendingActivity()
       }
     }
+
     self.activityObservers = [resign, become]
   }
 
@@ -1039,6 +1109,7 @@ extension MainMapViewController: MapDisplayingDelegate {
   /// - Parameter map: 이벤트를 보낸 지도 표시 객체.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
     guard self.mapDisplay === map else { return }
+
     MapRetryPrompt.dismiss(in: self.mapContainerView)
     self.render()
   }
@@ -1050,6 +1121,7 @@ extension MainMapViewController: MapDisplayingDelegate {
   ///   - id: 탭한 마커의 장소 ID.
   func mapDisplay(_ map: MapDisplaying, didTapMarkerWith id: String) {
     guard let place = self.viewModel.visiblePlaces.first(where: { $0.id == id }) else { return }
+
     self.coordinator?.openPlace(place, mode: self.viewModel.resultMode ?? .keyword)
   }
 
@@ -1081,8 +1153,10 @@ extension MainMapViewController: MapDisplayingDelegate {
   ///   - message: 사용자에게 보여줄 메시지.
   func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
     guard self.mapDisplay === map else { return }
+
     MapRetryPrompt.show(message, in: self.mapContainerView) { [weak self, weak map] in
       guard let self, let map, self.mapDisplay === map else { return }
+
       map.attach(to: self.mapContainerView)
     }
   }
@@ -1093,6 +1167,7 @@ extension MainMapViewController: ResultBannerPositioning {
   /// 검색창과 진행 중인 활동 카드, 상태 안내 중 가장 아래에 보이는 뷰다.
   var resultBannerReferenceView: UIView? {
     guard self.viewIfLoaded?.window != nil else { return nil }
+
     self.view.layoutIfNeeded()
     return [self.searchBarView, self.activityCard, self.statusBannerView]
       .compactMap { $0 }

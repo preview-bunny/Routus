@@ -13,7 +13,9 @@ final class ExplorerStatusImageView: UIImageView {
     case failure
   }
 
-  /// 원본 72장 중 재생할 프레임의 간격이다. 2로 바꾸면 같은 3초 동안 12fps로 재생한다.
+  /// 원본 72장 중 재생할 프레임의 간격이다.
+  ///
+  /// 2로 바꾸면 같은 3초 동안 12fps로 재생한다.
   private static let frameStep = 1
 
   /// 화면에 마지막으로 요청된 상태다.
@@ -45,7 +47,7 @@ final class ExplorerStatusImageView: UIImageView {
     self.updatePlayback()
   }
 
-  /// 같은 검색의 대기 문구가 바뀌어도 재생 위치를 유지한다.
+  /// 검색 상태에 맞는 그림을 표시하고 같은 상태에서는 재생 위치를 유지한다.
   ///
   /// - Parameter state: 표시할 검색 상태다. nil이면 이미지를 숨긴다.
   func display(_ state: State?) {
@@ -85,6 +87,7 @@ final class ExplorerStatusImageView: UIImageView {
       self.playback = Task { [weak self] in
         /// 프레임 처리 시간이 누적되어 재생이 느려지지 않도록 정한 시작 시각이다.
         let start = CACurrentMediaTime()
+
         while !Task.isCancelled, self?.window != nil {
           /// 원본의 초당 24장 기준으로 경과한 프레임 수다.
           let elapsed = Int((CACurrentMediaTime() - start) * 24)
@@ -92,6 +95,7 @@ final class ExplorerStatusImageView: UIImageView {
           let frame = elapsed - elapsed % Self.frameStep
           /// 01부터 72까지 순환하는 두 자리 프레임 번호를 포함한 에셋 이름이다.
           let name = String(format: "explorer-loading-24fps-%02d", frame % 72 + 1)
+
           self?.image = UIImage(named: name)
 
           /// 다음 프레임을 표시할 시각까지 남은 초 단위 시간이다.

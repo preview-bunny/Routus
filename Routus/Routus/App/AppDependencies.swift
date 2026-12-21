@@ -2,11 +2,11 @@ import Foundation
 
 /// 앱 전체에서 공유하는 서비스 묶음. `SceneDelegate`에서 한 번 만들어 Coordinator에 전달한다.
 final class AppDependencies {
-  /// 장소를 검색하는 서비스.
+  /// 장소를 검색하는 서비스다.
   let placeSearchService: PlaceSearchService
   /// 앱의 검색 결과와 상세, 즐겨찾기 탭이 공유하는 저장소다.
   let favoritesStore: FavoritesEditingStore
-  /// 도보 경로를 조회하는 서비스.
+  /// 도보 경로를 조회하는 서비스다.
   let walkingRouteService: WalkingRouteService
   /// 자전거 미리보기 전용 경로 조회 서비스다.
   let bicycleRouteService: WalkingRouteService
@@ -14,13 +14,13 @@ final class AppDependencies {
   let drivingRouteService: WalkingRouteService
   /// 버스와 지하철 경로 후보를 조회하는 서비스다.
   let transitRouteService: RouteOptionsService
-  /// 검색 기준 지역을 찾는 서비스.
+  /// 검색 기준 지역을 찾는 서비스다.
   let regionSearchService: RegionSearchService
-  /// 위치 권한과 현재 위치를 다루는 서비스.
+  /// 위치 권한과 현재 위치를 다루는 서비스다.
   let locationService: LocationService & LocationAuthorizing
-  /// 최근 검색어를 보관하는 저장소.
+  /// 최근 검색어를 보관하는 저장소다.
   let recentSearchStore: RecentSearchStore
-  /// 지도 표시 객체를 만드는 함수.
+  /// 지도 표시 객체를 만드는 함수다.
   private let mapDisplayFactory: () -> MapDisplaying
 
   /// 서비스 묶음을 만든다. 값이 없으면 앱 실행 환경에서 기본 서비스를 구성한다.
@@ -72,6 +72,7 @@ final class AppDependencies {
   }
 
   /// 지도 표시 객체를 새로 만든다.
+  ///
   /// - Returns: 새로 만든 지도 표시 객체.
   func makeMapDisplay() -> MapDisplaying {
     return self.mapDisplayFactory()
@@ -93,10 +94,13 @@ final class AppDependencies {
 }
 
 /// 저장소 초기화 실패를 각 화면의 기존 오류 처리로 전달한다.
-private struct UnavailableFavoritesStore: FavoritesEditingStore {
+private struct UnavailableFavoritesStore {
   /// 저장소를 여는 과정에서 발생한 오류다.
   let error: Error
+}
 
+/// 저장소를 준비하지 못한 원인을 즐겨찾기 요청에 전달한다.
+extension UnavailableFavoritesStore: FavoritesEditingStore {
   /// 즐겨찾기 목록을 조회한다.
   ///
   /// - Returns: 기기에 저장된 즐겨찾기 목록.

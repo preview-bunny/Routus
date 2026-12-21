@@ -158,10 +158,12 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   /// 콘텐츠 뷰를 화면 좌우와 아래에 맞춘 프레임이다.
   override var frameOfPresentedViewInContainerView: CGRect {
     guard let container = self.containerView else { return .zero }
+
     /// 선택한 높이에서 차지하는 콘텐츠 높이(포인트)다.
     let height = self.sheet.height == .large
       ? BottomSheetTransition.maximumHeight(in: container)
       : BottomSheetTransition.mediumHeight(in: container)
+
     return CGRect(
       x: container.bounds.minX,
       y: container.bounds.maxY - height,
@@ -173,6 +175,7 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   /// 시트의 배경과 높이 조절 손잡이를 연결한다.
   override func presentationTransitionWillBegin() {
     guard let container = self.containerView, let panel = self.presentedView else { return }
+
     panel.layer.cornerRadius = BottomSheetTransition.cornerRadius
     panel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     panel.clipsToBounds = true
@@ -196,6 +199,7 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   /// - Parameter completed: 표시 전환을 완료했으면 참이다.
   override func presentationTransitionDidEnd(_ completed: Bool) {
     guard completed, let window = self.containerView?.window as? BottomSheetWindow else { return }
+
     self.allowsBackgroundTouches = true
     window.activeSheet = self
   }
@@ -204,6 +208,7 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   override func containerViewDidLayoutSubviews() {
     super.containerViewDidLayoutSubviews()
     guard self.presentedView?.transform.isIdentity == true else { return }
+
     self.presentedView?.frame = self.frameOfPresentedViewInContainerView
   }
 
@@ -236,11 +241,19 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   ///   - event: UIKit 터치 이벤트다.
   /// - Returns: 배경 화면의 터치 대상이다. 시트가 처리해야 하면 nil이다.
   func backgroundHit(at point: CGPoint, in window: UIWindow, event: UIEvent?) -> UIView? {
-    guard self.allowsBackgroundTouches, self.sheet.height == .medium,
+    guard
+      self.allowsBackgroundTouches,
+      self.sheet.height == .medium,
       self.presentedViewController.presentedViewController == nil,
-      let panel = self.presentedView, panel.window === window,
-      panel.frame.minY > 0, panel.convert(point, from: window).y < 0,
-      let background = self.presentingViewController.viewIfLoaded else { return nil }
+      let panel = self.presentedView,
+      panel.window === window,
+      panel.frame.minY > 0,
+      panel.convert(point, from: window).y < 0,
+      let background = self.presentingViewController.viewIfLoaded
+    else {
+      return nil
+    }
+
     return background.hitTest(background.convert(point, from: window), with: event)
   }
 
@@ -287,13 +300,16 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
     switch gesture.state {
     case .changed:
       guard let container = self.containerView else { return }
+
       /// 현재 높이 단계에서의 시트 프레임이다.
       let frame = self.frameOfPresentedViewInContainerView
+
       /// 사용자가 드래그 중인 시트의 높이(포인트)다.
       let height = min(
         BottomSheetTransition.maximumHeight(in: container),
         max(150, frame.height - movement)
       )
+
       self.presentedView?.frame = CGRect(
         x: frame.minX,
         y: frame.maxY - height,
@@ -366,10 +382,13 @@ extension BottomSheetAnimator: UIViewControllerAnimatedTransitioning {
   ///
   /// - Parameter transitionContext: 시트와 컨테이너를 전달하는 전환 정보다.
   func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
-    guard let panel = transitionContext.view(forKey: self.isPresenting ? .to : .from) else {
+    guard
+      let panel = transitionContext.view(forKey: self.isPresenting ? .to : .from)
+    else {
       transitionContext.completeTransition(false)
       return
     }
+
     if self.isPresenting, let controller = transitionContext.viewController(forKey: .to) {
       panel.frame = transitionContext.finalFrame(for: controller)
       transitionContext.containerView.addSubview(panel)

@@ -47,11 +47,15 @@ nonisolated struct ActivityTiming: Equatable, Sendable {
   ///
   /// 서버의 도착 상한에도 마감이 반영되므로 두 상한을 함께 넘기면 마감 초과로 구분한다.
   var violation: Violation? {
-    if self.endAt > self.deadline { return .afterDeadline }
+    if self.endAt > self.deadline {
+      return .afterDeadline
+    }
     if let earliest = self.earliestArrivalAt, self.arrivalAt < earliest {
       return .beforeOpening
     }
-    if self.arrivalAt > self.latestArrivalAt { return .afterLastEntry }
+    if self.arrivalAt > self.latestArrivalAt {
+      return .afterLastEntry
+    }
     return nil
   }
 

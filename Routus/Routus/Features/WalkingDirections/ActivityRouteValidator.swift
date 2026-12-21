@@ -108,16 +108,24 @@ final class ActivityRouteValidator {
     self.generation += 1
     /// 두 비동기 단계에서 같은 요청인지 확인할 번호다.
     let request = self.generation
+
     try Task.checkCancellation()
-    guard let recommendation = place.recommendation,
-          let activityID = recommendation.activityID, !activityID.isEmpty,
-          let activity = recommendation.estimatedDurationSeconds, activity > 0,
-          let walking = recommendation.walkingDurationSeconds, walking >= 0,
-          let total = recommendation.totalDurationSeconds, total >= activity,
-          total - activity == walking,
-          let verified = recommendation.hoursVerified,
-          !verified || recommendation.earliestArrivalAt != nil,
-          let latest = recommendation.latestArrivalAt else {
+
+    guard
+      let recommendation = place.recommendation,
+      let activityID = recommendation.activityID,
+      !activityID.isEmpty,
+      let activity = recommendation.estimatedDurationSeconds,
+      activity > 0,
+      let walking = recommendation.walkingDurationSeconds,
+      walking >= 0,
+      let total = recommendation.totalDurationSeconds,
+      total >= activity,
+      total - activity == walking,
+      let verified = recommendation.hoursVerified,
+      !verified || recommendation.earliestArrivalAt != nil,
+      let latest = recommendation.latestArrivalAt
+    else {
       return .requiresNewRecommendation
     }
 
@@ -152,6 +160,7 @@ final class ActivityRouteValidator {
     let estimate = plan(from: searchCenter, seconds: walking, estimated: true)
     /// 검색 기준점 대신 기기에서 확인한 출발지다.
     let origin: Coordinate
+
     do {
       origin = try await self.locationService.currentCoordinate()
     } catch {
@@ -161,6 +170,7 @@ final class ActivityRouteValidator {
         estimate: estimate
       )
     }
+
     try self.checkCurrent(request)
     if origin == place.coordinate {
       return .verified(plan(from: origin, seconds: 0))
@@ -169,8 +179,16 @@ final class ActivityRouteValidator {
     do {
       /// 목적지와 출발지가 다르면 시간 누락을 도보 0초로 사용하지 않는다.
       let route = try await self.walkingService.route(from: origin, to: place.coordinate)
-      guard route.expectedTravelTimeSeconds > 0, route.coordinates.count >= 2,
-            route.driving == nil, route.transit == nil else { throw ServiceError.noRoute }
+
+      guard
+        route.expectedTravelTimeSeconds > 0,
+        route.coordinates.count >= 2,
+        route.driving == nil,
+        route.transit == nil
+      else {
+        throw ServiceError.noRoute
+      }
+
       try self.checkCurrent(request)
       return .verified(plan(from: origin, seconds: route.expectedTravelTimeSeconds, route: route))
     } catch {
@@ -187,6 +205,7 @@ final class ActivityRouteValidator {
   /// - Throws: 현재 진행 중인 요청이 아니면 CancellationError를 던진다.
   private func checkCurrent(_ request: Int, error: Error? = nil) throws {
     try Task.checkCancellation()
+
     if request != self.generation || error is CancellationError
       || (error as? URLError)?.code == .cancelled {
       throw CancellationError()

@@ -10,10 +10,13 @@ struct SimulatorApp: App {
       Text("저장소 검사").task {
         /// 저장값은 기록하지 않고 단계별 성공 여부만 외부에 전달한다.
         let report = URL.documentsDirectory.appendingPathComponent("result.txt")
+
         do {
           try await self.run()
+
           try "PASS".write(to: report, atomically: true, encoding: .utf8)
         } catch {
+          // 실패 보고서를 쓰지 못하면 실행 측에서 시간 초과로 감지한다.
           try? "FAIL \(error)".write(to: report, atomically: true, encoding: .utf8)
         }
       }
@@ -31,21 +34,43 @@ struct SimulatorApp: App {
     /// 문자열 변환 없이 그대로 보존할 가상 바이트다.
     let sample = Data([0, 255, 1])
     if ProcessInfo.processInfo.arguments.contains("write") {
-      guard try await store.data(forKey: "first") == nil else { throw Issue.initial }
+      guard
+        try await store.data(forKey: "first") == nil
+      else {
+        throw Issue.initial
+      }
+
       try await store.save(Data([2]), forKey: "first")
+
       try await store.save(sample, forKey: "first")
+
       try await store.save(Data(), forKey: "second")
+
       try await other.save(Data([3]), forKey: "first")
+
       return
     }
 
-    guard try await store.data(forKey: "first") == sample else { throw Issue.reload }
+    guard
+      try await store.data(forKey: "first") == sample
+    else {
+      throw Issue.reload
+    }
+
     try await store.remove(forKey: "first")
+
     try await store.remove(forKey: "first")
-    guard try await store.data(forKey: "first") == nil,
+
+    guard
+      try await store.data(forKey: "first") == nil,
       try await store.data(forKey: "second") == Data(),
-      try await other.data(forKey: "first") == Data([3]) else { throw Issue.isolation }
+      try await other.data(forKey: "first") == Data([3])
+    else {
+      throw Issue.isolation
+    }
+
     try await store.remove(forKey: "second")
+
     try await other.remove(forKey: "first")
   }
 

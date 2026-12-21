@@ -21,8 +21,14 @@ struct PlaceDetailViewModel {
     if let point = self.coordinate {
       return Coordinate(latitude: point.latitude, longitude: point.longitude)
     }
-    guard self.place.isApproximateLocation != true,
-      let latitude = self.place.latitude, let longitude = self.place.longitude else { return nil }
+    guard
+      self.place.isApproximateLocation != true,
+      let latitude = self.place.latitude,
+      let longitude = self.place.longitude
+    else {
+      return nil
+    }
+
     return Coordinate(latitude: latitude, longitude: longitude)
   }
 
@@ -48,6 +54,7 @@ struct PlaceDetailViewModel {
     let rating = self.place.details?.rating?.formatted(
       .number.precision(.fractionLength(1)).locale(self.locale)
     )
+
     /// 천 단위 구분 기호를 적용한 리뷰 수입니다.
     let reviewCount = self.place.details?.reviewCount?.formatted(.number.locale(self.locale))
 
@@ -69,9 +76,12 @@ struct PlaceDetailViewModel {
   /// 무료 여부와 정보 누락을 구분해 표시한 1인 가격입니다.
   var priceText: String {
     /// 장소에서 제공한 1인당 가격이며 단위는 원입니다.
-    guard let price = self.place.details?.priceKRWPerPerson else {
+    guard
+      let price = self.place.details?.priceKRWPerPerson
+    else {
       return "1인 가격 · \(self.missingText)"
     }
+
     if price == 0 {
       return "1인 무료"
     }
@@ -86,10 +96,12 @@ struct PlaceDetailViewModel {
     if distance < 1_000 {
       return "직선거리 \(distance.formatted(.number.locale(self.locale)))m"
     }
+
     /// 소수점 아래 최대 한 자리까지 표시한 킬로미터 단위 거리입니다.
     let kilometers = (Double(distance) / 1_000).formatted(
       .number.precision(.fractionLength(0...1)).locale(self.locale)
     )
+
     return "직선거리 \(kilometers)km"
   }
 
@@ -99,9 +111,13 @@ struct PlaceDetailViewModel {
   /// - Returns: 표시할 내용이 있으면 원문을, 없으면 정보 없음 문구를 반환합니다.
   func displayText(_ text: String?) -> String {
     /// 공백 외의 문자가 포함된 원문입니다.
-    guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+    guard
+      let text,
+      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    else {
       return self.missingText
     }
+
     return text
   }
 }

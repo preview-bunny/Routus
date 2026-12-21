@@ -52,10 +52,12 @@ final class TransitRouteListView: UIView {
     self.endpoints.text = "\(from) → \(to)"
     self.routes = routes
     self.selectedIndex = selectedIndex
+
     /// 원본 순번으로 찾은 선택 경로의 탭이다.
-    let selected = selectedIndex.flatMap {
-      routes.indices.contains($0) ? routes[$0].transit?.category : nil
+    let selected = selectedIndex.flatMap { index in
+      routes.indices.contains(index) ? routes[index].transit?.category : nil
     }
+
     /// 버스부터 결과가 있는 첫 탭을 확인한다.
     let first = TransitCategory.allCases.first { !$0.indices(in: routes).isEmpty }
     self.tabs.selectedSegmentIndex = (selected ?? first ?? .bus).rawValue
@@ -66,6 +68,7 @@ final class TransitRouteListView: UIView {
   /// 서버 재조회 없이 해당 탭의 후보만 갱신한다.
   @IBAction private func changeTab() {
     guard let category = TransitCategory(rawValue: self.tabs.selectedSegmentIndex) else { return }
+
     self.indices = category.indices(in: self.routes)
     self.status.text = "\(category.title) 경로가 없어요.\n다른 탭을 선택해 주세요."
     self.status.isHidden = !self.indices.isEmpty
@@ -113,11 +116,13 @@ extension TransitRouteListView: UITableViewDataSource {
     if let from = rides.first?.stops.first, let to = rides.last?.stops.last {
       lines.append("\(from) → \(to)")
     }
+
     /// 전체 소요 시간을 표시한다.
     let duration = PlaceFormatters.durationText(
       seconds: route.expectedTravelTimeSeconds,
       transport: "총"
     )
+
     /// 시스템 글자 크기에 따라 줄바꿈되는 셀 내용이다.
     var content = cell.defaultContentConfiguration()
     content.text = duration + "  ·  " + transit.costSummary
@@ -147,6 +152,7 @@ extension TransitRouteListView: UITableViewDelegate {
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: false)
     guard self.indices.indices.contains(indexPath.row) else { return }
+
     self.onSelect?(self.indices[indexPath.row])
   }
 }

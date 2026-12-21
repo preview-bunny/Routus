@@ -16,6 +16,7 @@ struct ActivityHistoryViewModel {
     /// 같은 시점에 계산한 완료 횟수와 시간이다.
     let month = self.summary
     guard month.completedCount > 0 else { return "이번 달 완료한 활동이 없어요" }
+
     return "이번 달 \(month.completedCount)회 · 총 \(month.totalMinutes)분"
   }
 
@@ -24,7 +25,9 @@ struct ActivityHistoryViewModel {
     /// 모든 실제 지출과 입력 횟수를 합산한 결과다.
     let month = self.summary
     guard month.expenseCount > 0 else { return "입력한 지출 없음" }
-    return "지출 \(month.totalCostKRW.formatted())원 · 입력 \(month.expenseCount)회 · 무료 \(month.freeCount)회"
+
+    return "지출 \(month.totalCostKRW.formatted())원"
+      + " · 입력 \(month.expenseCount)회 · 무료 \(month.freeCount)회"
   }
 
   /// 유형별 완료 횟수를 많은 순서로 표시하고 동점은 코드순으로 정렬한다.
@@ -34,9 +37,13 @@ struct ActivityHistoryViewModel {
       "rest": "휴식", "walk": "운동·산책", "solo": "혼자만의 시간", "food": "맛집 탐방",
       "date": "데이트", "culture": "문화·전시", "preview": "미리보기"
     ]
-    return self.summary.countsByActivityType.sorted {
-      $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value
-    }.map { "\(titles[$0.key] ?? $0.key) \($0.value)회" }.joined(separator: " · ")
+
+    return self.summary.countsByActivityType
+      .sorted { lhs, rhs in
+        lhs.value == rhs.value ? lhs.key < rhs.key : lhs.value > rhs.value
+      }
+      .map { "\(titles[$0.key] ?? $0.key) \($0.value)회" }
+      .joined(separator: " · ")
   }
 
   /// 실제 지출이 없으면 추천 예상 금액으로 대신하지 않는다.

@@ -30,12 +30,16 @@ nonisolated struct MapCredentials: Sendable {
   ///   - bundleID: 실행 중인 앱 식별자다.
   /// - Throws: 값이 없거나 허용된 형식이 아니면 발생한다.
   init(token: String?, bundleID: String?) throws {
-    guard let token, token.utf8.count == 43,
+    guard
+      let token,
+      token.utf8.count == 43,
       token.range(of: #"\A[A-Za-z0-9_-]+\z"#, options: .regularExpression) != nil,
       let bundleID,
-      Self.isValidBundleID(bundleID) else {
+      Self.isValidBundleID(bundleID)
+    else {
       throw MapConfigurationError.invalidCredentials
     }
+
     self.token = token
     self.bundleID = bundleID
   }
@@ -80,7 +84,10 @@ nonisolated struct MapConfigurationResponse: Decodable, Sendable {
 }
 
 /// 인증 요청의 리디렉션을 거부한다.
-nonisolated private final class MapRedirectPolicy: NSObject, URLSessionTaskDelegate {
+nonisolated private final class MapRedirectPolicy: NSObject {}
+
+/// 지도 설정 요청이 다른 주소로 전달되는 것을 막는다.
+nonisolated extension MapRedirectPolicy: URLSessionTaskDelegate {
   /// 이동 응답을 그대로 호출자에게 돌려준다.
   ///
   /// - Parameters:
@@ -135,9 +142,14 @@ nonisolated struct MapConfigurationClient: Sendable {
     version: Int?
   ) async throws -> MapConfigurationResponse {
     try Task.checkCancellation()
-    guard let url = URL(
-      string: "https://4cozzav08e.execute-api.ap-southeast-2.amazonaws.com/dev/config/map"
-    ) else { throw MapConfigurationError.network }
+
+    guard
+      let url = URL(
+        string: "https://4cozzav08e.execute-api.ap-southeast-2.amazonaws.com/dev/config/map"
+      )
+    else {
+      throw MapConfigurationError.network
+    }
 
     /// 인증 정보는 헤더로만 전달한다.
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
@@ -150,33 +162,42 @@ nonisolated struct MapConfigurationClient: Sendable {
 
     /// 오류 본문을 호출자에게 전달하지 않는다.
     let result: (Data, URLResponse)
+
     do {
       result = try await self.session.data(for: request, delegate: MapRedirectPolicy())
     } catch let error as URLError where error.code == .cancelled {
       throw CancellationError()
     } catch {
       try Task.checkCancellation()
+
       throw MapConfigurationError.network
     }
 
     try Task.checkCancellation()
-    guard let http = result.1 as? HTTPURLResponse else {
+
+    guard
+      let http = result.1 as? HTTPURLResponse
+    else {
       throw MapConfigurationError.invalidResponse
     }
+
     switch http.statusCode {
     case 401, 403: throw MapConfigurationError.accessDenied(http.statusCode)
     case 200: break
     default: throw MapConfigurationError.http(http.statusCode)
     }
 
-    guard let value = try? JSONDecoder().decode(MapConfigurationResponse.self, from: result.0),
+    guard
+      let value = try? JSONDecoder().decode(MapConfigurationResponse.self, from: result.0),
       (1...999_999_999).contains(value.version),
       (1...999_999_999).contains(value.refreshAfterSeconds),
       value.updated == (value.version != version),
       value.updated == (value.nativeAppKey != nil),
-      value.nativeAppKey.map(MapConfigurationResponse.isValidKey) ?? true else {
+      value.nativeAppKey.map(MapConfigurationResponse.isValidKey) ?? true
+    else {
       throw MapConfigurationError.invalidResponse
     }
+
     return value
   }
 }

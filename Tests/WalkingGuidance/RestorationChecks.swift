@@ -10,12 +10,14 @@ extension Checks {
     let search = Search()
     search.places = self.markerPlaces(count: 12)
     search.recommendationUnavailable = true
+
     /// 검색 결과와 상세 복귀 상태를 확인할 지도 모델이다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 세 가지 서버 응답을 동일한 검색 조건에서 비교하기 위한 요청이다.
     let request = PlaceSearchRequest.conditions(center: self.start, keyword: nil, filters: .init())
 
@@ -93,6 +95,7 @@ extension Checks {
         latitude: self.end.latitude,
         longitude: self.end.longitude + Double(count - index - 1) / 1000
       )
+
       return Place(
         id: "marker-\(index)",
         name: "장소 \(index)",
@@ -119,6 +122,7 @@ extension Checks {
     let tracker = Tracker()
     /// 같은 경로를 불필요하게 다시 요청하는지 확인할 서비스다.
     let routes = Routes()
+
     /// 상세 진입과 길찾기 상태를 관리하는 실제 지도 모델이다.
     let model = MainMapViewModel(
       placeSearchService: search,
@@ -146,12 +150,16 @@ extension Checks {
       model.submitSearchAtCenter { .nearby(center: $0) }
     }
     try await self.wait("결과 목록이 열리지 않음") { model.isResultsSheetVisible }
-    if mode == .conditions { model.showMoreRecommendations() }
+    if mode == .conditions {
+      model.showMoreRecommendations()
+    }
 
     /// 더보기 이후에도 처음 공개한 장소를 포함하는 전체 목록이다.
     let expected = search.places
     model.resultsScrollOffset = 87
-    if !open { model.handleBlankMapTap() }
+    if !open {
+      model.handleBlankMapTap()
+    }
     try check(model.isResultsSheetVisible == open, "상세 진입 전 목록 상태")
     try check(model.isChromeVisible, "목록을 접을 때 검색창까지 숨김")
     try check(model.visiblePlaces == expected, "목록 표시 상태에 따라 마커 변경")
@@ -162,7 +170,9 @@ extension Checks {
     model.updateCamera(camera)
     /// 실제 마커 선택과 같은 방식으로 화면의 장소 식별자를 조회한다.
     let markerID = expected[expected.count - 1].id
-    guard let target = model.visiblePlaces.first(where: { $0.id == markerID }) else {
+    guard
+      let target = model.visiblePlaces.first(where: { $0.id == markerID })
+    else {
       throw Failure(description: "선택한 마커의 장소 누락")
     }
 
@@ -175,7 +185,9 @@ extension Checks {
     } else {
       model.selectPlace(id: markerID)
     }
-    if mode == .conditions { model.showMoreRecommendations() }
+    if mode == .conditions {
+      model.showMoreRecommendations()
+    }
     try check(model.isSheetOpen != open, "목록 상태 변경 실패")
 
     model.beginWalkingRoute(origin: self.start, destination: target, preview: self.route)
@@ -186,12 +198,19 @@ extension Checks {
     try self.checkAppReturn(model: model, tracker: tracker, destination: target)
 
     /// 종료 전에 등록된 위치 수신 함수로 늦은 좌표 전달을 재현한다.
-    guard let receive = tracker.send else {
+    guard
+      let receive = tracker.send
+    else {
       throw Failure(description: "앱 복귀 후 위치 수신 누락")
     }
 
     /// 안내 중 마지막으로 확인한 위치다.
-    guard let lastLocation = model.userCoordinate else { throw Failure(description: "위치 누락") }
+    guard
+      let lastLocation = model.userCoordinate
+    else {
+      throw Failure(description: "위치 누락")
+    }
+
     model.centerOnGuidanceLocation()
     try check(model.consumePendingCameraTarget()?.center == lastLocation, "내 위치 이동 실패")
     model.endWalkingRoute()
@@ -215,6 +234,7 @@ extension Checks {
     model.selectRegion(region)
     try check(model.searchState == .idle && model.lastRequest == nil, "지역 변경 시 이전 검색 재실행")
     try check(search.count == 1, "복귀 시 재검색 발생")
+
     try check(await routes.requests.isEmpty, "앱 전환 중 경로 재조회 발생")
   }
 
@@ -245,7 +265,9 @@ extension Checks {
     let zoomed = MapCamera(center: mid, zoomLevel: 17, rotation: 0.7)
     try check(model.consumePendingCameraTarget() == zoomed, "안내 지도 확대 실패")
 
-    guard let receive = tracker.send else {
+    guard
+      let receive = tracker.send
+    else {
       throw Failure(description: "위치 수신 시작 실패")
     }
 
@@ -300,30 +322,36 @@ extension Checks {
     let routes = Routes()
     /// 종료 후 위치 수신이 다시 시작되는지 확인할 센서다.
     let tracker = Tracker()
+
     /// 목록과 마커를 공유하는 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: routes,
       tracker: tracker
     )
+
     model.setMapActive(true)
 
     /// 검색 지역은 경로의 출발지와 구분한다.
     let region = SearchRegion(id: "manual", name: "선택 지역", center: self.responseEnd)
     model.selectRegion(region)
+
     /// 취소 후에 비울 검색어와 조건이다.
     let request = PlaceSearchRequest.keyword(
       center: region.center,
       keyword: "공원",
       filters: SearchFilters(maxDistanceMeters: 800, maxBudgetKRWPerPerson: 15000)
     )
+
     model.submitSearch(request)
     try await self.wait("검색 결과 준비 실패") { model.isResultsSheetVisible }
 
     /// 길찾기 목적지와 구분되는 기존 선택 마커다.
     let selected = places[1].id
     model.selectPlace(id: selected)
-    if retrying { model.closeSheet() }
+    if retrying {
+      model.closeSheet()
+    }
 
     /// 상세를 열기 직전 탐색하던 위치와 확대 단계, 회전각이다.
     let camera = MapCamera(center: places[2].coordinate, zoomLevel: 15, rotation: 0.25)
@@ -344,6 +372,7 @@ extension Checks {
     let target = places[4]
     if retrying {
       await routes.respond(0, with: .failure(.noRoute))
+
       model.beginWalkingRoute(origin: self.start, destination: target)
       try await self.wait("첫 조회 실패 누락") { model.routeFailureMessage != nil }
     }
@@ -361,6 +390,7 @@ extension Checks {
 
     /// 응답을 보류한 요청의 순번이다.
     let index = retrying ? 1 : 0
+
     try await self.wait("조회 시작 누락") { await routes.requests.count == index + 1 }
     try check(pending != nil && model.isRouteActive, "응답 전 요청 종료")
     try check(model.visiblePlaces.isEmpty && !model.isResultsSheetVisible, "조회 중 결과 노출")
@@ -385,6 +415,7 @@ extension Checks {
     try check(model.consumePendingCameraTarget() == home, "종료 직후 지도 초기화 요청 누락")
 
     await routes.respond(index, with: retrying ? .failure(.network) : .success(self.route))
+
     try await self.wait("지연 응답 처리 시간 초과") { pending == nil }
     try verifyReturn()
     try check(model.consumePendingCameraTarget() == nil, "지연 응답이 지도 재이동")
@@ -397,12 +428,14 @@ extension Checks {
     /// 검색을 시작한 다음 실행 순서에 결과를 돌려주는 서비스다.
     let search = Search()
     search.places = self.markerPlaces(count: 2)
+
     /// 검색과 안내가 같은 화면을 공유하는 지도다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 이전 검색 작업이 끝나면 해제되는 표식이다.
     weak var pending: RequestToken?
     self.token.withValue(RequestToken()) {

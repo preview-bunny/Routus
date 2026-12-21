@@ -43,14 +43,18 @@ extension FavoritesChecks {
     let model = review(first)
     /// 직접 완료한 시각을 고정한다.
     let now = first.schedule.endAt
+
     do {
       try await model.complete(minutes: "20", cost: "", at: now)
+
       preconditionFailure("평가 누락")
     } catch ActivityReviewViewModel.Issue.rating {}
+
     model.rating = .good
     for minutes in ["", "0", "181", "1.5", "-2", "+30", "3 0"] {
       do {
         try await model.complete(minutes: minutes, cost: "0", at: now)
+
         preconditionFailure("시간 범위")
       } catch ActivityReviewViewModel.Issue.minutes {}
     }
@@ -77,20 +81,27 @@ extension FavoritesChecks {
     for cost in ["-1", "1.2", "1,00", "1,,000", "무료", String(repeating: "9", count: 30)] {
       do {
         try await model.complete(minutes: "1", cost: cost, at: now)
+
         preconditionFailure("지출 범위")
       } catch ActivityReviewViewModel.Issue.cost {}
     }
     try FileManager.default.moveItem(at: folder, to: backup)
+
     do {
       try await model.complete(minutes: "1", cost: "0", at: now)
+
       preconditionFailure("저장 실패")
     } catch is CocoaError {}
+
     precondition(store.activeExecution() == first && store.records().isEmpty)
     precondition(cancelled.isEmpty && finished.isEmpty)
     try FileManager.default.moveItem(at: backup, to: folder)
+
     try await model.complete(minutes: "1", cost: "0", at: now)
+
     do {
       try await model.complete(minutes: "1", cost: "0", at: now)
+
       preconditionFailure("중복 저장")
     } catch ActivityReviewViewModel.Issue.changed {}
 
@@ -100,19 +111,26 @@ extension FavoritesChecks {
     /// 실제 지출이 없는 두 번째 입력 화면이다.
     let next = review(second)
     next.rating = .normal
+
     try await next.complete(minutes: "180", cost: " ", at: now.addingTimeInterval(1))
+
     /// 이미 교체된 실행에 대한 요청을 거절한다.
     let old = self.execution()
     try store.replace(old, replacing: nil)
     /// 새로운 실행은 취소만 하고 완료 횟수에 포함하지 않는다.
     let current = self.execution()
     try store.replace(current, replacing: old.executionID)
+
     do {
       try await review(old).cancel()
+
       preconditionFailure("이전 실행 취소")
     } catch ActivityReviewViewModel.Issue.changed {}
+
     precondition(store.activeExecution() == current)
+
     try await review(current).cancel()
+
     /// 저장 이후 다시 읽은 기록이다.
     let restored = try FileActivityStore(fileURL: url)
     /// 실제 완료 두 건의 월간 요약이다.

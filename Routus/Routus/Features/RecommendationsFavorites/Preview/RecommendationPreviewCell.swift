@@ -28,6 +28,7 @@ final class RecommendationPreviewCell: UITableViewCell {
       self.titleLabel.accessibilityCustomActions = self.onHide == nil ? nil : [
         UIAccessibilityCustomAction(name: "관심 없음") { [weak self] _ in
           guard let hide = self?.onHide else { return false }
+
           hide()
           return true
         }
@@ -41,6 +42,7 @@ final class RecommendationPreviewCell: UITableViewCell {
     /// 버튼 전체가 화면 밖에서 들어오도록 실제 너비로 계산한다.
     let offset = self.swipeHint.bounds.width + 16
     guard self.swipeHint.bounds.height <= self.contentView.bounds.height else { return }
+
     self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
     self.swipeHint.isHidden = false
     UIView.animate(withDuration: 0.32, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
@@ -48,13 +50,18 @@ final class RecommendationPreviewCell: UITableViewCell {
       self.swipeHint.transform = .identity
     }
     self.hintTask = Task { [weak self] in
+      // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
       try? await Task.sleep(for: .milliseconds(1300))
+
       guard !Task.isCancelled, let self else { return }
+
       UIView.animate(withDuration: 0.3, delay: 0, options: [.allowUserInteraction]) {
         self.resultRow.transform = .identity
         self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
       } completion: { [weak self] finished in
-        if finished { self?.resetSwipeHint() }
+        if finished {
+          self?.resetSwipeHint()
+        }
       }
     }
   }
@@ -116,9 +123,11 @@ final class RecommendationPreviewCell: UITableViewCell {
   func configure(with place: Place) {
     /// 응답에 추천이 들어오기 전 미리보기에서 사용할 예시다.
     let example = place.recommendation == nil
+
     /// 활동, 시간, 비용을 표시할 추천 데이터다.
     let recommendation = place.recommendation
       ?? SamplePlaceSearchService.exampleRecommendation(for: place.category)
+
     self.titleLabel.text = recommendation.activityName
     self.placeLabel.text = "\(place.name) · \(place.category)"
     /// 확인 가능한 시간과 비용을 조합한 문구다.
@@ -137,10 +146,12 @@ final class RecommendationPreviewCell: UITableViewCell {
     let duration = recommendation.estimatedDurationSeconds.map { seconds in
       "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
     }
+
     /// 원 단위의 1인 예상 비용 문구다.
     let cost = recommendation.estimatedCostKRWPerPerson.map { cost in
       "1인 \(cost.formatted())원"
     }
+
     return [duration, cost].compactMap { $0 }.joined(separator: " · ")
   }
 
@@ -154,8 +165,10 @@ final class RecommendationPreviewCell: UITableViewCell {
       url: place.details?.imageURL
     )
     guard let url = place.details?.imageURL else { return }
+
     self.photoTask = Task { [weak self] in
       guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
+
       self?.photoView.image = image
     }
   }

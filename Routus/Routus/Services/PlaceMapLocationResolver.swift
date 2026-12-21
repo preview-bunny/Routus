@@ -29,14 +29,22 @@ nonisolated struct PlaceMapLocationResolver {
   /// - Throws: 요청이 취소되거나 주소 조회에 실패하면 발생한다.
   func resolve(coordinate: Coordinate?, address: String?) async throws -> Location? {
     try Task.checkCancellation()
+
     if let coordinate, coordinate.isRoutePoint {
       return Location(center: coordinate, isApproximate: false)
     }
-    guard let query = address?.trimmingCharacters(in: .whitespacesAndNewlines),
-      !query.isEmpty else { return nil }
+    guard
+      let query = address?.trimmingCharacters(in: .whitespacesAndNewlines),
+      !query.isEmpty
+    else {
+      return nil
+    }
+
     /// 상세 주소가 확인되지 않은 좌표도 지도에는 표시한다.
     let result = try await self.regions.mapAddress(query)
+
     guard let center = result.center, center.isRoutePoint else { return nil }
+
     return Location(center: center, isApproximate: !result.hasSpecificAddress)
   }
 }

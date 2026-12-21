@@ -51,6 +51,7 @@ final class WalkingRouteDetailsViewController: UIViewController {
       return
     }
     guard let onStart = self.onStart else { return }
+
     self.startButton.isEnabled = false
     self.dismiss(animated: false, completion: onStart)
   }
@@ -65,8 +66,12 @@ extension WalkingRouteDetailsViewController: UITableViewDataSource {
   ///   - section: 목록의 구역 번호다.
   /// - Returns: 출발지와 도착지를 포함한 전체 행 수다.
   func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-    if self.details.mode == .transit { return self.details.transitSteps.count + 2 }
-    if self.details.mode == .driving { return self.details.drivingGuides.count + 2 }
+    if self.details.mode == .transit {
+      return self.details.transitSteps.count + 2
+    }
+    if self.details.mode == .driving {
+      return self.details.drivingGuides.count + 2
+    }
     return max(2, self.details.steps.count + 1)
   }
 
@@ -162,6 +167,7 @@ private final class RouteDetailsPresentationController: UIPresentationController
   /// 상단 안전 영역과 짧은 화면에서 목록에 필요한 높이를 고려한 시트 영역이다.
   override var frameOfPresentedViewInContainerView: CGRect {
     guard let container = self.containerView else { return .zero }
+
     /// 배경 지도가 차지하는 전체 영역이다.
     let bounds = container.bounds
     /// 확장 시 상태 표시줄 아래에 남길 위쪽 여백(포인트)이다.
@@ -176,6 +182,7 @@ private final class RouteDetailsPresentationController: UIPresentationController
   /// 지도 위에 닫기용 배경을 넣고 시트 상단에 끌기 동작을 연결한다.
   override func presentationTransitionWillBegin() {
     guard let container = self.containerView else { return }
+
     self.backdrop.frame = container.bounds
     self.backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     self.backdrop.backgroundColor = UIColor.black.withAlphaComponent(0.32)
@@ -208,6 +215,7 @@ private final class RouteDetailsPresentationController: UIPresentationController
   /// - Parameter gesture: 헤더에서 시작한 수직 끌기 동작이다.
   @objc private func drag(_ gesture: UIPanGestureRecognizer) {
     guard gesture.state == .ended else { return }
+
     /// 수직으로 움직인 거리(포인트)다.
     let offset = gesture.translation(in: self.containerView).y
     if offset > 32 {
@@ -235,6 +243,7 @@ extension RouteDetailsPresentationController: UIGestureRecognizerDelegate {
   /// - Returns: 헤더를 세로로 끌기 시작했으면 참이다.
   func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
     guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+
     /// 시트 위에서 손가락이 이동하는 속도(포인트/초)다.
     let velocity = pan.velocity(in: self.presentedView)
     return pan.location(in: self.presentedView).y < 96 && abs(velocity.y) > abs(velocity.x)

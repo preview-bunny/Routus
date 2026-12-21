@@ -21,6 +21,7 @@ extension Checks {
       distanceMeters: distance,
       expectedTravelTimeSeconds: 80
     )
+
     return WalkingRouteProgress(route: route, destination: self.north(0))
   }
 
@@ -70,6 +71,7 @@ extension Checks {
       (29, 100, 1, false), (29, 100, 2, true), (29, 100, 15, true), (29, 100, 16, false),
       (30, 100, 2, true), (31, 100, 2, false), (20, 200, 2, true), (20, 205, 2, false)
     ]
+
     for (meters, distance, elapsed, expected) in cases {
       /// 직선거리와 도보 거리를 별도로 반영하는 진행 상태다.
       var progress = self.straightPath(distance: distance)
@@ -90,12 +92,14 @@ extension Checks {
   static func checkTrackingRecovery() throws {
     /// 위치 수신과 중단을 관찰하는 모의 센서다.
     let tracker = Tracker()
+
     /// 실제 안내와 같은 위치 콜백을 받는 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: Search(),
       walkingRouteService: Routes(),
       tracker: tracker
     )
+
     model.setMapActive(true)
     model.beginWalkingRoute(
       origin: self.start,
@@ -115,6 +119,7 @@ extension Checks {
         accuracy: 5,
         date: Date(timeIntervalSince1970: seconds)
       )
+
       tracker.send?(.success(fix))
     }
 

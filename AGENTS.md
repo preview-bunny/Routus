@@ -99,12 +99,13 @@ self.fetchPlaces(
 
 ### 조건문과 반복문
 
-- `guard`의 실패 처리가 `return`, `continue`, `break` 중 한 문장이고 전체가 99자 이내면 한 줄로 작성할 수 있다.
+- `guard`의 실패 처리가 `return`, `return 값`, `continue`, `break` 중 한 문장이고 들여쓰기를 포함해 전체가 99자 이내면 한 줄로 작성한다.
 - 여러 줄로 작성할 때는 `guard`와 `else {`를 각각 별도 줄에 둔다. 쉼표로 구분하는 조건은 한 줄에 하나씩 공백 2칸을 들여쓴다. 실패 처리도 다음 줄에 공백 2칸을 들여쓴다.
 - `if`, `for`, `while`의 실행문은 한 문장이어도 중괄호 안에서 개행한다. `else`, `else if`, `catch`는 앞 블록의 닫는 중괄호와 같은 줄에 둔다.
 
 ```swift
 guard self.isActive else { return }
+guard start.index < end.index else { return points }
 
 guard
   self.pending[key]?.id == id,

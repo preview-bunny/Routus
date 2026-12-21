@@ -29,8 +29,11 @@ final class WalkingRoutePreview {
       self.last = (entry.origin, entry.destination.coordinate, route)
       self.deadline = .now + .seconds(30)
       self.expiry = Task { [weak self] in
+        // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
         try? await Task.sleep(for: .seconds(30))
+
         guard !Task.isCancelled else { return }
+
         self?.last = nil
       }
     }
@@ -45,8 +48,15 @@ final class WalkingRoutePreview {
       for entry: WalkingRouteEntry,
       at now: ContinuousClock.Instant = .now
     ) -> WalkingRoute? {
-      guard now < self.deadline, let last = self.last, last.origin == entry.origin,
-        last.destination == entry.destination.coordinate else { return nil }
+      guard
+        now < self.deadline,
+        let last = self.last,
+        last.origin == entry.origin,
+        last.destination == entry.destination.coordinate
+      else {
+        return nil
+      }
+
       return last.route
     }
   }
@@ -68,6 +78,7 @@ final class WalkingRoutePreview {
   /// 경로 상세와 안내 시작에 재사용할 성공 응답이다.
   var route: WalkingRoute? {
     guard let index = self.selectedIndex, self.options.indices.contains(index) else { return nil }
+
     return self.options[index]
   }
 
@@ -86,6 +97,7 @@ final class WalkingRoutePreview {
   ///   - service: 최초 도보 경로를 조회할 서비스다.
   func prepare(_ entry: WalkingRouteEntry, using service: RouteOptionsService) {
     guard self.mode == .walking, self.entry == nil else { return }
+
     self.entry = entry
     if let route = self.recent?.route(for: entry) {
       self.options = [route]
@@ -94,6 +106,7 @@ final class WalkingRoutePreview {
     }
     self.initialRequest = Task.detached(priority: .userInitiated) {
       try Task.checkCancellation()
+
       return try await service.routes(from: entry.origin, to: entry.destination.coordinate)
     }
   }
@@ -111,9 +124,15 @@ final class WalkingRoutePreview {
   ///   - destination: 안내할 목적지다.
   /// - Returns: 도착 좌표가 같고 출발 위치가 가까운 도보 경로다.
   func reusableRoute(from origin: Coordinate, to destination: Place) -> WalkingRoute? {
-    guard self.mode == .walking, let entry = self.entry,
+    guard
+      self.mode == .walking,
+      let entry = self.entry,
       entry.destination.coordinate == destination.coordinate,
-      GeoMath.distanceMeters(from: entry.origin, to: origin) <= 30 else { return nil }
+      GeoMath.distanceMeters(from: entry.origin, to: origin) <= 30
+    else {
+      return nil
+    }
+
     return self.route
   }
 
@@ -122,6 +141,7 @@ final class WalkingRoutePreview {
   /// - Parameter index: 현재 후보 목록의 순번이다.
   func chooseRoute(at index: Int) {
     guard self.options.indices.contains(index) else { return }
+
     self.selectedIndex = index
   }
 
@@ -130,6 +150,7 @@ final class WalkingRoutePreview {
   /// - Parameter mode: 새로 선택한 이동 수단이다.
   func select(_ mode: RouteTransportMode) {
     guard self.mode != mode else { return }
+
     self.cancelPreparation()
     self.mode = mode
     self.options = []
@@ -152,10 +173,15 @@ final class WalkingRoutePreview {
   func resolveEntry(
     _ resolve: () async throws -> WalkingRouteEntry
   ) async throws -> WalkingRouteEntry {
-    if let entry = self.entry { return entry }
+    if let entry = self.entry {
+      return entry
+    }
+
     /// 위치와 주소를 모두 확인한 최초 요청이다.
     let entry = try await resolve()
+
     try Task.checkCancellation()
+
     self.entry = entry
     return entry
   }
@@ -166,8 +192,14 @@ final class WalkingRoutePreview {
   /// - Returns: 첫 추천 경로다. 대중교통은 목록 선택 전까지 지도 경로를 비운다.
   /// - Throws: 좌표가 없거나 조회가 실패 또는 취소되면 오류를 전달한다.
   func load(using service: RouteOptionsService) async throws -> WalkingRoute {
-    guard let entry = self.entry else { throw ServiceError.noRoute }
+    guard
+      let entry = self.entry
+    else {
+      throw ServiceError.noRoute
+    }
+
     try Task.checkCancellation()
+
     /// 한 요청으로 받은 후보를 서버 순서대로 보관한다.
     let routes: [WalkingRoute]
     if let request = self.initialRequest {
@@ -180,9 +212,18 @@ final class WalkingRoutePreview {
     } else {
       routes = try await service.routes(from: entry.origin, to: entry.destination.coordinate)
     }
+
     try Task.checkCancellation()
-    guard let route = routes.first else { throw ServiceError.noRoute }
-    if self.mode == .walking { self.recent?.store(route, for: entry) }
+
+    guard
+      let route = routes.first
+    else {
+      throw ServiceError.noRoute
+    }
+
+    if self.mode == .walking {
+      self.recent?.store(route, for: entry)
+    }
     self.options = routes
     self.selectedIndex = self.mode == .transit ? nil : 0
     return route

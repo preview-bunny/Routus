@@ -41,9 +41,19 @@ nonisolated struct RoutusAPIClient: Sendable {
     body: Input
   ) async throws -> Output {
     try Task.checkCancellation()
-    guard let base = self.baseURL, base.scheme?.lowercased() == "https",
-      let host = base.host, !host.isEmpty, base.user == nil, base.password == nil,
-      base.query == nil, base.fragment == nil else { throw ServiceError.network }
+
+    guard
+      let base = self.baseURL,
+      base.scheme?.lowercased() == "https",
+      let host = base.host,
+      !host.isEmpty,
+      base.user == nil,
+      base.password == nil,
+      base.query == nil,
+      base.fragment == nil
+    else {
+      throw ServiceError.network
+    }
 
     /// 주소 검색어와 좌표를 URL에 기록하지 않는 요청이다.
     var request = URLRequest(url: base.appendingPathComponent(path))
@@ -52,20 +62,33 @@ nonisolated struct RoutusAPIClient: Sendable {
     request.httpBody = try JSONEncoder().encode(body)
     /// 서버가 반환한 원본 데이터와 응답이다.
     let result: (Data, URLResponse)
+
     do {
       result = try await self.session.data(for: request)
     } catch let error as URLError where error.code == .cancelled {
       throw CancellationError()
     } catch {
       try Task.checkCancellation()
+
       throw ServiceError.network
     }
+
     try Task.checkCancellation()
-    guard let http = result.1 as? HTTPURLResponse else { throw ServiceError.network }
+
+    guard
+      let http = result.1 as? HTTPURLResponse
+    else {
+      throw ServiceError.network
+    }
+
     /// 정상 응답과 오류 코드에 같은 JSON 해석기를 사용한다.
     let decoder = JSONDecoder()
-    if http.statusCode == 429 { throw ServiceError.rateLimited }
-    guard http.statusCode == 200 else {
+    if http.statusCode == 429 {
+      throw ServiceError.rateLimited
+    }
+    guard
+      http.statusCode == 200
+    else {
       switch try? decoder.decode(Failure.self, from: result.0).error.code {
       case "invalid_route_response": throw ServiceError.decoding
       case "no_route": throw ServiceError.noRoute
@@ -75,9 +98,12 @@ nonisolated struct RoutusAPIClient: Sendable {
       default: throw ServiceError.server(statusCode: http.statusCode)
       }
     }
-    guard let value = try? decoder.decode(Output.self, from: result.0) else {
+    guard
+      let value = try? decoder.decode(Output.self, from: result.0)
+    else {
       throw ServiceError.decoding
     }
+
     return value
   }
 }

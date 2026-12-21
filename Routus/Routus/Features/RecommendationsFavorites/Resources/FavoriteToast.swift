@@ -14,6 +14,7 @@ final class FavoriteToast {
   ///   - feedbackView: 즐겨찾기를 변경한 하트 버튼이다.
   func show(saved: Bool, in view: UIView, feedbackView: UIButton?) {
     guard let window = view.window else { return }
+
     if let button = feedbackView, button.window === window {
       Self.stopFeedback(on: button)
       /// 저장과 해제를 서로 다른 강도로 한 번만 알린다.
@@ -30,7 +31,8 @@ final class FavoriteToast {
       message: message,
       symbol: saved ? "heart.fill" : "heart",
       tint: saved ? .systemRed : .secondaryLabel
-    ).show(in: view)
+    )
+      .show(in: view)
   }
 
   /// 이전 하트 효과를 지우되 버튼의 기본 터치 효과는 유지한다.
@@ -38,9 +40,11 @@ final class FavoriteToast {
   /// - Parameter button: 다른 장소에 재사용하거나 다시 누른 버튼이다.
   static func stopFeedback(on button: UIButton) {
     button.imageView?.layer.removeAnimation(forKey: Self.effectKey)
-    button.layer.sublayers?.filter { $0.name == Self.effectKey }.forEach {
-      $0.removeFromSuperlayer()
-    }
+    button.layer.sublayers?
+      .filter { $0.name == Self.effectKey }
+      .forEach { layer in
+        layer.removeFromSuperlayer()
+      }
   }
 
   /// 저장할 때만 하트가 살짝 튀어 오르고 해제하면 작아졌다 돌아온다.
@@ -51,6 +55,7 @@ final class FavoriteToast {
   private func animateHeart(on button: UIButton, saved: Bool) {
     button.layoutIfNeeded()
     guard let image = button.imageView else { return }
+
     /// 글래스 배경과 터치 영역은 그대로 두고 아이콘 크기만 바꾼다.
     let pop = CAKeyframeAnimation(keyPath: "transform.scale")
     pop.values = saved ? [1, 0.78, 1.2, 0.97, 1] : [1, 0.8, 1]

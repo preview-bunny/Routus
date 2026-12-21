@@ -112,6 +112,7 @@ final class QuickSearchConditionsViewController: UIViewController {
     let criteria = self.viewModel.criteria
     /// 사용자가 수정할 분 또는 원 단위 값이다.
     let value = isTime ? criteria.time?.minutes : criteria.budget?.maximum
+
     /// 직접 입력만 담당하는 시스템 입력창이다.
     let alert = UIAlertController(
       title: isTime ? "남은 시간" : "1인 예산 상한",
@@ -119,6 +120,7 @@ final class QuickSearchConditionsViewController: UIViewController {
         : "원 단위로 입력하세요. 0원은 무료, 빈칸은 제한 없음입니다.",
       preferredStyle: .alert
     )
+
     alert.addTextField { field in
       field.keyboardType = .numberPad
       field.placeholder = isTime ? "분" : "제한 없음"
@@ -126,12 +128,15 @@ final class QuickSearchConditionsViewController: UIViewController {
       field.clearButtonMode = .whileEditing
     }
     guard let field = alert.textFields?.first else { return }
+
     /// 확인한 값만 편집 중인 조건에 반영한다.
     let apply = UIAlertAction(title: "적용", style: .default) { [weak self, weak field] _ in
       guard let self, let field else { return }
+
       self.viewModel.apply(field.text ?? "", isTime: isTime)
       self.updateSelections()
     }
+
     field.addAction(UIAction { [weak field, weak apply] _ in
       apply?.isEnabled = QuickSearchConditionsViewModel.accepts(field?.text ?? "", isTime: isTime)
     }, for: .editingChanged)
@@ -145,6 +150,7 @@ final class QuickSearchConditionsViewController: UIViewController {
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func activityButtonDidTap(_ sender: UIButton) {
     guard let activity = RecommendationCriteria.Activity(rawValue: sender.tag) else { return }
+
     self.viewModel.toggleActivity(activity)
     self.updateSelections()
   }
@@ -160,11 +166,13 @@ final class QuickSearchConditionsViewController: UIViewController {
         message: "시간은 30분, 60분, 2시간 이상 중에서 선택하고 실내 선호를 꺼 주세요.",
         preferredStyle: .alert
       )
+
       alert.addAction(UIAlertAction(title: "확인", style: .default))
       self.present(alert, animated: true)
       return
     }
     guard let onSubmit = self.onSubmit, let criteria = self.viewModel.submit() else { return }
+
     sender.isEnabled = false
     onSubmit(criteria)
   }
@@ -201,6 +209,7 @@ final class QuickSearchConditionsViewController: UIViewController {
 
     for button in self.activityButtons {
       guard let activity = RecommendationCriteria.Activity(rawValue: button.tag) else { continue }
+
       /// 해당 활동을 현재 조건에서 선택했는지 나타낸다.
       let isSelected = self.viewModel.criteria.activities.contains(activity)
       button.backgroundColor = isSelected ? .routusAccent : .routusPill

@@ -35,6 +35,7 @@ struct ResultBanner {
     }
 
     window.subviews.compactMap { $0 as? ResultBannerView }.forEach { $0.removeFromSuperview() }
+
     toast.configure(result: self, isActivityComplete: isActivityComplete)
     toast.topSpacing.constant = self.topInset(in: window, source: view)
 
@@ -47,8 +48,11 @@ struct ResultBanner {
 
     UIView.animate(withDuration: 0.15) { toast.alpha = 1 }
     Task { [weak toast] in
+      // 대기 중 취소돼도 화면에 남은 알림은 제거한다.
       try? await Task.sleep(for: .seconds(1.45))
+
       guard let toast, toast.superview != nil else { return }
+
       UIView.animate(withDuration: 0.2) {
         toast.alpha = 0
       } completion: { _ in
@@ -72,15 +76,22 @@ struct ResultBanner {
     let navigation = selected as? UINavigationController
     /// 전체 화면으로 열린 상세 화면은 자체 상단 버튼을 우선한다.
     let current = navigation?.topViewController ?? selected
+
     /// 현재 화면에서 안내가 가리면 안 되는 마지막 요소다.
     let reference = (source.next as? ResultBannerPositioning)?.resultBannerReferenceView
       ?? (current as? ResultBannerPositioning)?.resultBannerReferenceView
       ?? navigation.flatMap { $0.isNavigationBarHidden ? nil : $0.navigationBar }
+
     /// 검색창이나 내비게이션 바와 구분되는 공통 여백이다.
     let spacing: CGFloat = 16
-    guard let reference, reference.window === window, !reference.isHidden else {
+    guard
+      let reference,
+      reference.window === window,
+      !reference.isHidden
+    else {
       return 52 + spacing
     }
+
     /// 창 좌표로 환산한 상단 요소의 하단 위치다.
     let bottom = reference.convert(reference.bounds, to: window).maxY
     return max(0, bottom - window.safeAreaInsets.top) + spacing
@@ -115,6 +126,7 @@ final class ResultBannerView: UIView {
     self.messageLabel.text = result.message
     self.messageLabel.font = AppFont.preferred(.subheadline)
     self.messageLabel.isAccessibilityElement = false
+
     self.card.accessibilityIdentifier = "result.banner"
     self.card.layer.shadowOpacity = 0.08
     self.card.layer.shadowOffset = CGSize(width: 0, height: 3)

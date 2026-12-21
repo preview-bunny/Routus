@@ -88,8 +88,13 @@ final class ActivityRouteRescheduler {
     plan: ActivityRoutePlan,
     departureAt: Date
   ) -> Review {
-    guard !plan.isEstimated, let route = plan.route,
-          plan.destination == previous.destination else { return .needsRoute }
+    guard
+      !plan.isEstimated,
+      let route = plan.route,
+      plan.destination == previous.destination
+    else {
+      return .needsRoute
+    }
 
     // 기존 활동 시간과 원래 마감 시각은 그대로 유지한다.
     return self.review(
@@ -114,14 +119,22 @@ final class ActivityRouteRescheduler {
     route: WalkingRoute,
     departureAt: Date
   ) -> Review {
-    guard route.expectedTravelTimeSeconds > 0, route.coordinates.count >= 2,
-      route.driving == nil, route.transit == nil else { return .needsRoute }
+    guard
+      route.expectedTravelTimeSeconds > 0,
+      route.coordinates.count >= 2,
+      route.driving == nil,
+      route.transit == nil
+    else {
+      return .needsRoute
+    }
+
     /// 현재 위치에서 다시 계산한 도착과 종료 시각이다.
     let timing = self.timing(
       basedOn: previous.timing,
       departureAt: departureAt,
       walkingSeconds: route.expectedTravelTimeSeconds
     )
+
     guard timing.isFeasible else { return .blocked(timing) }
 
     /// 종료 기준만 이동하며 마감과 직접 지정 시각은 기존 기준을 유지한다.
@@ -132,6 +145,7 @@ final class ActivityRouteRescheduler {
       deadline: timing.deadline,
       customFireAt: previous.reminder.fireAt
     )
+
     /// 기존 실행 ID는 유지하고 새 알림 응답을 구별할 요청 ID만 발급한다.
     let updated = Schedule(
       requestID: UUID(),
@@ -141,6 +155,7 @@ final class ActivityRouteRescheduler {
       timing: timing,
       reminder: reminder
     )
+
     return .ready(Proposal(previous: previous, updated: updated, route: route))
   }
 
@@ -163,19 +178,27 @@ final class ActivityRouteRescheduler {
   ) async throws -> Outcome {
     /// 승인과 예약 결과를 연결하는 요청 ID다.
     let id = proposal.updated.requestID
-    guard !self.pending.contains(id), try current() == proposal.previous else {
+    guard
+      !self.pending.contains(id),
+      try current() == proposal.previous
+    else {
       return .superseded
     }
-    if proposal.requiresConfirmation && !approved { return .needsReconfirmation }
+
+    if proposal.requiresConfirmation && !approved {
+      return .needsReconfirmation
+    }
 
     /// 확인 중 흐른 시간은 저장 가능 여부에만 반영하고 승인한 종료 시각은 고정한다.
     let updated = proposal.updated
+
     /// 마감과 입장 조건이 여전히 유효한지 확인한다.
     let check = self.timing(
       basedOn: updated.timing,
       departureAt: max(self.now(), updated.timing.departureAt),
       walkingSeconds: updated.timing.walkingSeconds
     )
+
     guard check.isFeasible else { return .blocked(check) }
 
     self.pending.insert(id)
@@ -188,11 +211,13 @@ final class ActivityRouteRescheduler {
     let status: ReminderStatus
     if alreadyElapsed || proposal.previous.reminder.blockingStatus(at: self.now()) == .elapsed {
       await self.notifications.cancel(executionID: reminder.executionID)
+
       status = .elapsed
     } else {
       status = await self.notifications.schedule(reminder, executionID: reminder.executionID)
     }
     guard try current() == updated else { return .superseded }
+
     return .applied(route: proposal.route, status: status)
   }
 

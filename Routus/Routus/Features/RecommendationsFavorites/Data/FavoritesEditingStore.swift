@@ -52,6 +52,7 @@ extension FavoritePlace {
   func includes(_ candidate: Place, placeOnly: Bool = false) -> Bool {
     guard self.place.id == candidate.id else { return false }
     guard !placeOnly, let activity = candidate.recommendation else { return true }
+
     return self.recommendation?.activityName == activity.activityName
   }
 }

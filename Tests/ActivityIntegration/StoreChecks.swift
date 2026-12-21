@@ -53,8 +53,13 @@ extension IntegrationChecks {
   /// - Parameter store: 임시 파일에 연결한 활동 저장소다.
   /// - Returns: 현재 진행 기록이 있으면 화면이 비교할 일정이다.
   static func current(_ store: FileActivityStore) -> Schedule? {
-    guard let active = store.activeExecution(),
-          let mode = ActivityReminder.Mode(rawValue: active.reminder.mode) else { return nil }
+    guard
+      let active = store.activeExecution(),
+      let mode = ActivityReminder.Mode(rawValue: active.reminder.mode)
+    else {
+      return nil
+    }
+
     /// 실제 저장소에서 읽은 시간 제약이다.
     let value = active.schedule
     return Schedule(
@@ -93,6 +98,7 @@ extension IntegrationChecks {
     let departure = start.addingTimeInterval(300)
     /// 마감은 14시 45분이다.
     let deadline = start.addingTimeInterval(2_700)
+
     /// 도보 5분, 현장 30분으로 14시 40분에 종료하는 최초 일정이다.
     let timing = ActivityTiming(
       departureAt: departure,
@@ -102,8 +108,10 @@ extension IntegrationChecks {
       latestArrivalAt: departure.addingTimeInterval(600),
       deadline: deadline
     )
+
     /// 같은 실행의 여러 알림 요청을 구분한다.
     let id = UUID()
+
     /// 저장 후 재조회할 최초 계획이다.
     let original = Schedule(
       requestID: UUID(),
@@ -113,6 +121,7 @@ extension IntegrationChecks {
       timing: timing,
       reminder: ActivityReminder(executionID: id, endAt: timing.endAt, deadline: deadline)
     )
+
     /// 개인 기록이 없는 임시 파일이다.
     let file = folder.appendingPathComponent("integration.json")
     /// 처음 실행한 앱에서 사용하는 실제 파일 저장소다.
@@ -122,20 +131,30 @@ extension IntegrationChecks {
     let device = TestCenter()
     /// 실제 기기 전송만 대체한 알림 서비스다.
     let notifications = LocalActivityNotificationService(center: device, now: { departure })
+
     /// 최초 알림의 등록 결과다.
     let first = await notifications.schedule(original.reminder, executionID: id)
+
     try store.applyReminderStatus(first.rawValue, executionID: id, requestID: original.requestID)
     /// 기존 저장 일정의 제약으로 새 경로를 검사한다.
     let scheduler = ActivityRouteRescheduler(notifications: notifications, now: { departure })
+
     /// 도보 12분은 마감을 2분 넘긴다.
     let late = try await self.plan(place: place, center: center, deadline: deadline, seconds: 720)
-    guard case .blocked(let over) = scheduler.review(
-      previous: original,
-      plan: late,
-      departureAt: departure
-    ) else { preconditionFailure("저장 일정의 마감 초과를 놓침") }
+
+    guard
+      case .blocked(let over) = scheduler.review(
+        previous: original,
+        plan: late,
+        departureAt: departure
+      )
+    else {
+      preconditionFailure("저장 일정의 마감 초과를 놓침")
+    }
+
     precondition(over.remainingSeconds == -120 && self.current(store) == original)
     precondition(device.dates == [original.reminder.identifier: start.addingTimeInterval(2_400)])
+
     do {
       try store.replace(
         self.execution(original, place: place, decidedAt: departure),
@@ -143,6 +162,7 @@ extension IntegrationChecks {
       )
       preconditionFailure("잘못된 이전 실행 ID로 교체됨")
     } catch FileActivityStore.StoreError.staleExecution {}
+
     /// 교체 거절 시 이전 일정과 기기 알림이 함께 남아야 한다.
     let preserved = try FileActivityStore(fileURL: file)
     precondition(self.current(preserved) == original)
@@ -155,12 +175,19 @@ extension IntegrationChecks {
       deadline: deadline,
       seconds: 420
     )
-    guard case .ready(let proposal) = scheduler.review(
-      previous: original,
-      plan: shorter,
-      departureAt: departure
-    ) else { preconditionFailure("새 경로 승인 불가") }
+
+    guard
+      case .ready(let proposal) = scheduler.review(
+        previous: original,
+        plan: shorter,
+        departureAt: departure
+      )
+    else {
+      preconditionFailure("새 경로 승인 불가")
+    }
+
     device.fails = true
+
     /// 새 요청을 저장한 뒤 실제 등록 결과를 저장소에 전달한다.
     let outcome = try await scheduler.apply(
       proposal,
@@ -168,7 +195,13 @@ extension IntegrationChecks {
       current: { self.current(store) },
       save: { try store.update(self.execution($0, place: place, decidedAt: departure)) }
     )
-    guard case .applied(_, .failed) = outcome else { preconditionFailure("알림 실패 상태 누락") }
+
+    guard
+      case .applied(_, .failed) = outcome
+    else {
+      preconditionFailure("알림 실패 상태 누락")
+    }
+
     try store.applyReminderStatus(
       ReminderStatus.failed.rawValue,
       executionID: id,
@@ -177,9 +210,13 @@ extension IntegrationChecks {
     /// 예약만 실패해도 승인된 새 일정은 디스크에 남는다.
     let failed = try FileActivityStore(fileURL: file)
     precondition(self.current(failed) == proposal.updated && device.dates.isEmpty)
-    guard var retry = failed.activeExecution(), retry.reminder.status == "failed" else {
+    guard
+      var retry = failed.activeExecution(),
+      retry.reminder.status == "failed"
+    else {
       preconditionFailure("예약 실패로 진행 기록 유실")
     }
+
     /// 같은 실행 ID를 유지하고 재시도 요청 ID만 바꾼다.
     let requestID = UUID()
     retry.reminder = .init(
@@ -191,9 +228,12 @@ extension IntegrationChecks {
     )
     try failed.update(retry)
     device.fails = false
+
     /// 새 요청의 성공 이후 늦게 도착한 이전 실패가 기록되지 않아야 한다.
     let result = await notifications.schedule(proposal.updated.reminder, executionID: id)
+
     try failed.applyReminderStatus(result.rawValue, executionID: id, requestID: requestID)
+
     do {
       try failed.applyReminderStatus(
         "failed",
@@ -205,26 +245,39 @@ extension IntegrationChecks {
 
     /// 앱 재실행처럼 새 인스턴스로 파일을 다시 읽는다.
     let restored = try FileActivityStore(fileURL: file)
-    guard let active = restored.activeExecution() else { preconditionFailure("진행 기록 누락") }
+    guard
+      let active = restored.activeExecution()
+    else {
+      preconditionFailure("진행 기록 누락")
+    }
+
     precondition(restored.activeExecution()?.reminder.requestID == requestID)
     precondition(self.current(restored)?.timing == proposal.updated.timing)
     precondition(active.reminder.status == "scheduled")
     precondition(active.reminder.fireAt == active.schedule.endAt)
     precondition(device.dates == [active.reminder.identifier: start.addingTimeInterval(2_520)])
     precondition(restored.records().isEmpty)
-    guard let completion = ActivityCompletion(
-      executionID: id,
-      completedAt: active.schedule.endAt,
-      actualMinutes: 30,
-      actualCostKRW: 0,
-      rating: .good
-    ) else { preconditionFailure("완료 입력 오류") }
+    guard
+      let completion = ActivityCompletion(
+        executionID: id,
+        completedAt: active.schedule.endAt,
+        actualMinutes: 30,
+        actualCostKRW: 0,
+        rating: .good
+      )
+    else {
+      preconditionFailure("완료 입력 오류")
+    }
+
     try restored.complete(completion)
+
     await notifications.cancel(executionID: id)
+
     do {
       try restored.complete(completion)
       preconditionFailure("완료 기록 중복")
     } catch FileActivityStore.StoreError.staleExecution {}
+
     /// 완료 후 다시 열어 진행 해제와 무료 기록을 확인한다.
     let finished = try FileActivityStore(fileURL: file)
     /// 완료 통계는 한 번만 반영한다.

@@ -37,13 +37,25 @@ struct ActivityPreferences: Codable {
   ///   - date: 이번 선택 시각이다.
   /// - Returns: 새 감점 기록을 저장할지 나타낸다.
   mutating func dismiss(_ place: Place, at date: Date) -> Bool {
-    guard self.enabled, let activity = place.recommendation,
-      let id = activity.activityID, !id.isEmpty, let type = activity.activityType
-    else { return false }
+    guard
+      self.enabled,
+      let activity = place.recommendation,
+      let id = activity.activityID,
+      !id.isEmpty,
+      let type = activity.activityType
+    else {
+      return false
+    }
+
     self.dismissals.removeAll { $0.date < date.addingTimeInterval(-Self.window) }
-    guard !self.dismissals.contains(where: {
-      $0.placeID == place.id && $0.activityID == id
-    }) else { return false }
+    guard
+      !self.dismissals.contains(where: { dismissal in
+        dismissal.placeID == place.id && dismissal.activityID == id
+      })
+    else {
+      return false
+    }
+
     self.dismissals.append(Dismissal(placeID: place.id, activityID: id, type: type, date: date))
     return true
   }
@@ -61,6 +73,7 @@ struct ActivityPreferences: Codable {
     at date: Date
   ) -> [String]? {
     guard self.enabled else { return nil }
+
     /// 서버에서 허용하는 유형만 요청에 포함한다.
     let codes = Set(RecommendationCriteria.Activity.allCases.map(\.serverCode))
     /// 유형별 점수와 가장 최근에 반응한 시각이다.
@@ -73,27 +86,47 @@ struct ActivityPreferences: Codable {
     ///   - time: 발생 시각이다.
     ///   - points: 더할 점수다.
     func add(_ type: String, _ time: Date, _ points: Int) {
-      guard codes.contains(type), time <= date, time > (self.clearedAt ?? .distantPast),
-        date.timeIntervalSince(time) <= Self.window else { return }
+      guard
+        codes.contains(type),
+        time <= date,
+        time > (self.clearedAt ?? .distantPast),
+        date.timeIntervalSince(time) <= Self.window
+      else {
+        return
+      }
+
       /// 기존 점수가 없으면 최초 신호부터 시작한다.
       let previous = scores[type] ?? (0, time)
       scores[type] = (previous.0 + points, max(previous.1, time))
     }
 
-    for (type, time) in saved { add(type, time, 1) }
+    for (type, time) in saved {
+      add(type, time, 1)
+    }
     for record in history {
       /// 완료 2점에 현재 평가가 좋았어요인 경우만 3점을 더한다.
       let bonus = record.completion.rating == .good ? 3 : 0
       add(record.activityType, record.completion.completedAt, 2 + bonus)
     }
-    for item in self.dismissals { add(item.type, item.date, -3) }
+    for item in self.dismissals {
+      add(item.type, item.date, -3)
+    }
 
     /// 동점에서는 최근 반응을 우선하고 시각까지 같으면 코드 오름차순이다.
-    let types = scores.filter { $0.value.points > 0 }.sorted {
-      if $0.value.points != $1.value.points { return $0.value.points > $1.value.points }
-      if $0.value.latest != $1.value.latest { return $0.value.latest > $1.value.latest }
-      return $0.key < $1.key
-    }.prefix(2).map(\.key)
+    let types = scores
+      .filter { $0.value.points > 0 }
+      .sorted { lhs, rhs in
+        if lhs.value.points != rhs.value.points {
+          return lhs.value.points > rhs.value.points
+        }
+        if lhs.value.latest != rhs.value.latest {
+          return lhs.value.latest > rhs.value.latest
+        }
+        return lhs.key < rhs.key
+      }
+      .prefix(2)
+      .map(\.key)
+
     return types.isEmpty ? nil : types
   }
 }
@@ -150,9 +183,17 @@ extension RecommendationCriteria {
     at date: Date,
     preferredTypes: () throws -> [String]?
   ) rethrows -> PlaceSearchRequest? {
-    guard let time = self.time, !time.isOpenEnded, (5...180).contains(time.minutes),
-      time.minutes.isMultiple(of: 5), deadline > date, includedIDs?.isEmpty != true
-    else { return nil }
+    guard
+      let time = self.time,
+      !time.isOpenEnded,
+      (5...180).contains(time.minutes),
+      time.minutes.isMultiple(of: 5),
+      deadline > date,
+      includedIDs?.isEmpty != true
+    else {
+      return nil
+    }
+
     /// 일반 선택 조건과 동의한 취향을 별도로 전달한다.
     let preferences = RecommendationPreferences(
       availableMinutes: time.minutes,
@@ -163,6 +204,7 @@ extension RecommendationCriteria {
       includedPlaceIDs: includedIDs.map { Set($0).sorted() },
       excludedPlaceIDs: excludedIDs.isEmpty ? nil : Set(excludedIDs).sorted()
     )
+
     return .conditions(
       center: center,
       keyword: nil,

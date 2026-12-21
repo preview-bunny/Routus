@@ -21,8 +21,13 @@ extension WalkingInstruction.Direction {
 extension DrivingDetails {
   /// 첫 안내가 출발지일 때만 해당 행을 제외하고 목적지와 구간 안내를 유지한다.
   var displayGuides: [Guide] {
-    guard self.guides.first?.guidance.trimmingCharacters(in: .whitespacesAndNewlines)
-      == "출발지" else { return self.guides }
+    guard
+      self.guides.first?.guidance.trimmingCharacters(in: .whitespacesAndNewlines)
+        == "출발지"
+    else {
+      return self.guides
+    }
+
     return Array(self.guides.dropFirst())
   }
 }

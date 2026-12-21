@@ -33,6 +33,7 @@ extension FavoritesChecks {
     let place = self.candidate("selected", cost: 4500)
     /// 서울 오전 9시를 기준으로 시간을 비교한다.
     let now = Date(timeIntervalSince1970: 0)
+
     /// 25분 1초가 걸리고 여유가 59초 남은 일정이다.
     let schedule = ActivityExecution.Schedule(
       origin: place.coordinate,
@@ -45,6 +46,7 @@ extension FavoritesChecks {
       endAt: now.addingTimeInterval(1501),
       deadline: now.addingTimeInterval(1560)
     )
+
     /// 동일 장소, 만료, 미확인, 동가와 더 저렴한 후보를 섞은 입력이다.
     let context = RecommendationDetailViewModel.Context(
       candidates: [
@@ -60,6 +62,7 @@ extension FavoritesChecks {
     ) { candidate, date in
       candidate.id != "expired" && date <= now.addingTimeInterval(59) ? schedule : nil
     }
+
     /// 공통 응답 확장 이전과 이후의 화면 상태를 비교한다.
     var model = RecommendationDetailViewModel(place: place, store: store)
     precondition(model.reason.isEmpty && model.title == "책 읽기")
@@ -76,12 +79,14 @@ extension FavoritesChecks {
     precondition(model.alternative(at: now)?.place.id == "first")
     precondition(model.alternative(at: now)?.savings == 2500)
     precondition(model.alternative(at: now.addingTimeInterval(60)) == nil)
+
     /// 가격이 없는 장소는 무료로 간주하거나 비교하지 않는다.
     let unknown = RecommendationDetailViewModel(
       place: self.candidate("unknown", cost: nil),
       store: store,
       context: context
     )
+
     precondition(unknown.cost == "가격 미확인" && unknown.alternative(at: now) == nil)
     /// 0원이 확인된 장소는 무료로 표시한다.
     let free = RecommendationDetailViewModel(place: self.candidate("free", cost: 0), store: store)

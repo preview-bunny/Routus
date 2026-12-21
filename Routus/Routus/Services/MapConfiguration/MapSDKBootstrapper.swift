@@ -29,20 +29,30 @@ final class MapSDKBootstrapper {
   /// - Throws: 설정 조회에 실패하거나 대기하던 화면이 취소되면 발생한다.
   func prepare() async throws {
     try Task.checkCancellation()
+
     guard !self.initialized else { return }
+
     /// 개별 화면이 취소돼도 다른 화면의 초기화는 계속 진행한다.
     let task = self.pending ?? Task {
       defer { self.pending = nil }
+
       /// 검증된 키만 초기화 함수에 넘긴다.
       let key = try await self.load()
-      guard MapConfigurationResponse.isValidKey(key) else {
+
+      guard
+        MapConfigurationResponse.isValidKey(key)
+      else {
         throw MapConfigurationError.invalidResponse
       }
+
       self.initialize(key)
       self.initialized = true
     }
+
     self.pending = task
+
     try await task.value
+
     try Task.checkCancellation()
   }
 }

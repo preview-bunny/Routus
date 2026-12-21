@@ -43,8 +43,8 @@ final class PlaceSearchViewModel {
     /// 화면에서 필터링하기 전의 전체 기록이다.
     let history = self.store.keywords()
     self.hasHistory = !history.isEmpty
-    self.keywords = self.query.isEmpty ? history : history.filter {
-      $0.localizedCaseInsensitiveContains(self.query)
+    self.keywords = self.query.isEmpty ? history : history.filter { keyword in
+      keyword.localizedCaseInsensitiveContains(self.query)
     }
   }
 

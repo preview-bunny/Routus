@@ -29,12 +29,26 @@ final class WalkingOriginRequest {
     using service: LocationService,
     prepare: @escaping (Coordinate) -> WalkingRoutePreview
   ) {
-    guard !self.isChecking, self.pressTask == nil,
-      let authorization = service as? LocationAuthorizing else { return }
+    guard
+      !self.isChecking,
+      self.pressTask == nil,
+      let authorization = service as? LocationAuthorizing
+    else {
+      return
+    }
+
     self.pressTask = Task { [weak self] in
-      guard !Task.isCancelled, Self.canPrepare(authorization),
+      guard
+        !Task.isCancelled,
+        Self.canPrepare(authorization),
         let origin = try? await service.currentCoordinate(),
-        !Task.isCancelled, Self.canPrepare(authorization), let self else { return }
+        !Task.isCancelled,
+        Self.canPrepare(authorization),
+        let self
+      else {
+        return
+      }
+
       self.pressedPreview = prepare(origin)
     }
   }
@@ -45,9 +59,16 @@ final class WalkingOriginRequest {
   /// - Returns: 같은 장소와 좌표로 시작한 도보 조회가 있을 때만 반환한다.
   func takePreview(for entry: WalkingRouteEntry) -> WalkingRoutePreview? {
     defer { self.cancelPress() }
-    guard let preview = self.pressedPreview, let previous = preview.entry,
-      previous.origin == entry.origin, previous.destination.id == entry.destination.id,
-      previous.destination.coordinate == entry.destination.coordinate else { return nil }
+    guard
+      let preview = self.pressedPreview,
+      let previous = preview.entry,
+      previous.origin == entry.origin,
+      previous.destination.id == entry.destination.id,
+      previous.destination.coordinate == entry.destination.coordinate
+    else {
+      return nil
+    }
+
     self.pressedPreview = nil
     return preview
   }
@@ -80,10 +101,18 @@ final class WalkingOriginRequest {
   ///
   /// - Parameter service: 실제 출발지 확인에도 사용할 위치 서비스다.
   func prepare(using service: LocationService) {
-    guard self.preparation == nil, !self.isChecking,
-      let authorization = service as? LocationAuthorizing else { return }
+    guard
+      self.preparation == nil,
+      !self.isChecking,
+      let authorization = service as? LocationAuthorizing
+    else {
+      return
+    }
+
     self.preparation = Task {
       guard !Task.isCancelled, Self.canPrepare(authorization) else { return }
+
+      // 미리 위치를 얻지 못해도 길찾기를 시작할 때 다시 요청할 수 있다.
       _ = try? await service.currentCoordinate()
     }
   }
@@ -98,16 +127,21 @@ final class WalkingOriginRequest {
     completion: @escaping (Result<Coordinate, LocationError>) -> Void
   ) {
     guard !self.isChecking else { return }
+
     self.task = Task { [weak self] in
       guard !Task.isCancelled else { return }
+
       /// 상세에서 처리할 위치 확인 결과다.
       let result: Result<Coordinate, LocationError>
+
       do {
         result = .success(try await service.currentCoordinate())
       } catch {
         result = .failure(error as? LocationError ?? .unavailable)
       }
+
       guard let self, !Task.isCancelled else { return }
+
       self.task = nil
       defer { self.cancelPress() }
       completion(result)

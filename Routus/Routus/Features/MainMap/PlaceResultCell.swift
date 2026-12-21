@@ -2,20 +2,20 @@ import UIKit
 
 /// 검색 결과 시트에서 장소와 추천 활동을 표시하는 행이다.
 final class PlaceResultCell: UITableViewCell {
-  /// 셀 재사용 식별자.
+  /// 셀 재사용 식별자다.
   static let reuseIdentifier = "PlaceResultCell"
 
   /// 추천 행의 배경이다.
   @IBOutlet private weak var cardView: UIView!
-  /// 지도에서 선택된 장소를 표시하는 배경.
+  /// 지도에서 선택된 장소를 표시하는 배경이다.
   @IBOutlet private weak var selectionHighlightView: UIView!
-  /// 장소 사진을 표시하는 이미지 뷰.
+  /// 장소 사진을 표시하는 이미지 뷰다.
   @IBOutlet private weak var iconImageView: UIImageView!
-  /// 장소 이름.
+  /// 장소 이름이다.
   @IBOutlet private weak var nameLabel: UILabel!
-  /// 카테고리와 직선거리.
+  /// 카테고리와 직선거리다.
   @IBOutlet private weak var metaLabel: UILabel!
-  /// 장소 주소.
+  /// 장소 주소다.
   @IBOutlet private weak var addressLabel: UILabel!
 
   /// 추천 활동 이름이다.
@@ -143,15 +143,20 @@ final class PlaceResultCell: UITableViewCell {
     let total = activity.totalDurationSeconds ?? activity.walkingDurationSeconds.flatMap { walk in
       activity.estimatedDurationSeconds.map { walk + $0 }
     }
+
     /// 추천에 등록된 필수 비용이며 이전 응답에서는 장소 가격을 사용한다.
     let price = activity.estimatedCostKRWPerPerson
       ?? (activity.activityID == nil ? place.details?.priceKRWPerPerson : nil)
+
     /// 가격 미확인과 무료를 구분한 비용 문구다.
     let cost = price.flatMap { value -> String? in
       guard value >= 0 else { return nil }
+
       return value == 0 ? "무료" : "1인 \(value.formatted())원"
     } ?? "가격 미확인"
+
     guard let total, total >= 0 else { return cost }
+
     return "총 \(Int(ceil(Double(total) / 60)))분 · \(cost)"
   }
 
@@ -162,6 +167,7 @@ final class PlaceResultCell: UITableViewCell {
     /// 빨간색으로 표시할 현재 저장 상태의 하트 이미지다.
     let image = UIImage(systemName: isSaved ? "heart.fill" : "heart")?
       .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+
     self.favoriteButton.setImage(image, for: .normal)
     self.favoriteButton.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 추가"
     self.accessibilityCustomActions = self.onFavorite.map { _ in
@@ -173,12 +179,15 @@ final class PlaceResultCell: UITableViewCell {
           return true
         }
       )
+
       guard let hide = self.onHidePlace else { return [action] }
+
       /// 화면 읽기 사용자도 동일한 장소를 숨길 수 있다.
       let dismiss = UIAccessibilityCustomAction(name: "관심 없음") { _ in
         hide()
         return true
       }
+
       return [action, dismiss]
     }
   }
@@ -186,29 +195,41 @@ final class PlaceResultCell: UITableViewCell {
   /// 첫 행에서만 실제 동작 없이 스와이프 방향을 보여 준다.
   func showSwipeHint() {
     self.layoutIfNeeded()
+
     /// 읽기 방향에 맞춰 뒤쪽 동작을 드러낼 거리다.
     let offset = (self.swipeHint.bounds.width + 10)
       * (self.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -1 : 1)
+
     self.swipeHint.layer.cornerRadius = 14
     self.swipeHint.clipsToBounds = true
     self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
     self.swipeHint.isHidden = false
-    UIView.animate(withDuration: 0.32, animations: {
-      self.bodyStack.transform = CGAffineTransform(translationX: -offset, y: 0)
-      self.swipeHint.transform = .identity
-    }, completion: { [weak self] finished in
-      guard let self, finished, !self.swipeHint.isHidden else { return }
-      self.hintTask = Task { [weak self] in
-        try? await Task.sleep(for: .milliseconds(860))
-        guard let self, !Task.isCancelled else { return }
-        UIView.animate(withDuration: 0.32) {
-          self.bodyStack.transform = .identity
-          self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
-        } completion: { [weak self] finished in
-          if finished { self?.resetSwipeHint() }
+    UIView.animate(
+      withDuration: 0.32,
+      animations: {
+        self.bodyStack.transform = CGAffineTransform(translationX: -offset, y: 0)
+        self.swipeHint.transform = .identity
+      },
+      completion: { [weak self] finished in
+        guard let self, finished, !self.swipeHint.isHidden else { return }
+
+        self.hintTask = Task { [weak self] in
+          // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
+          try? await Task.sleep(for: .milliseconds(860))
+
+          guard let self, !Task.isCancelled else { return }
+
+          UIView.animate(withDuration: 0.32) {
+            self.bodyStack.transform = .identity
+            self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
+          } completion: { [weak self] finished in
+            if finished {
+              self?.resetSwipeHint()
+            }
+          }
         }
       }
-    })
+    )
   }
 
   /// 안내 중 드러난 버튼을 직접 눌러도 같은 장소를 숨긴다.
@@ -222,6 +243,7 @@ final class PlaceResultCell: UITableViewCell {
   /// 재사용이나 직접 조작 시 안내를 즉시 종료한다.
   func resetSwipeHint() {
     guard !self.swipeHint.isHidden else { return }
+
     self.hintTask?.cancel()
     self.hintTask = nil
     self.bodyStack.layer.removeAllAnimations()
@@ -256,8 +278,10 @@ final class PlaceResultCell: UITableViewCell {
       url: place.details?.imageURL
     )
     guard let url = place.details?.imageURL else { return }
+
     self.photoTask = Task { [weak self] in
       guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
+
       self?.iconImageView.image = image
     }
   }

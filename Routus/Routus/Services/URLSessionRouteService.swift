@@ -1,7 +1,7 @@
 import Foundation
 
 /// AWS에서 조회한 도보·자전거·자동차 경로를 기존 지도 모델로 변환한다.
-nonisolated struct URLSessionRouteService: WalkingRouteService {
+nonisolated struct URLSessionRouteService {
   /// 앱이 요청할 수 있는 이동 수단이다.
   enum Mode: String, Codable, Sendable {
     /// 도보 미리보기와 실제 안내에 사용한다.
@@ -71,7 +71,10 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
     self.mode = mode
     self.client = RoutusAPIClient(baseURL: baseURL, session: session)
   }
+}
 
+/// 이동 수단과 출발지에 맞는 경로를 조회한다.
+nonisolated extension URLSessionRouteService: WalkingRouteService {
   /// 실제 경로 한 건을 요청해 지도에 사용할 좌표와 안내를 반환한다.
   ///
   /// - Parameters:
@@ -81,20 +84,41 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
   /// - Throws: 취소, 잘못된 입력, 통신 실패 또는 경로 형식 오류가 발생하면 던진다.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
     try Task.checkCancellation()
-    guard origin.isRoutePoint, destination.isRoutePoint, origin != destination else {
+
+    guard
+      origin.isRoutePoint,
+      destination.isRoutePoint,
+      origin != destination
+    else {
       throw ServiceError.noRoute
     }
+
     /// 이동 수단과 두 지점만 전송한다.
     let body = Request(mode: self.mode, origin: origin, destination: destination)
+
     /// 요청한 이동 수단과 같은 경로만 사용한다.
     let response: Response = try await self.client.post("routes/search", body: body)
-    guard response.routes.count == 1, let route = response.routes.first,
-      route.mode == self.mode, route.distanceMeters >= 0, route.expectedTravelTimeSeconds >= 0,
-      route.coordinates.count >= 2 else { throw ServiceError.decoding }
+
+    guard
+      response.routes.count == 1,
+      let route = response.routes.first,
+      route.mode == self.mode,
+      route.distanceMeters >= 0,
+      route.expectedTravelTimeSeconds >= 0,
+      route.coordinates.count >= 2
+    else {
+      throw ServiceError.decoding
+    }
 
     if self.mode == .driving {
-      guard let details = route.driving, route.distanceMeters > 0, route.guidance.isEmpty,
-        details.guides.allSatisfy({ $0.distance >= 0 }) else { throw ServiceError.decoding }
+      guard
+        let details = route.driving,
+        route.distanceMeters > 0,
+        route.guidance.isEmpty,
+        details.guides.allSatisfy({ $0.distance >= 0 })
+      else {
+        throw ServiceError.decoding
+      }
     } else if route.driving != nil {
       throw ServiceError.decoding
     }
@@ -102,19 +126,35 @@ nonisolated struct URLSessionRouteService: WalkingRouteService {
     /// 서버 순번과 일치하도록 잘못된 좌표가 있으면 변환을 중단한다.
     let points = try route.coordinates.map { pair in
       try Task.checkCancellation()
-      guard pair.count == 2 else { throw ServiceError.decoding }
+
+      guard
+        pair.count == 2
+      else {
+        throw ServiceError.decoding
+      }
+
       /// 경도, 위도 배열을 지도 좌표로 옮긴다.
       let point = Coordinate(latitude: pair[1], longitude: pair[0])
-      guard point.isRoutePoint else { throw ServiceError.decoding }
+      guard
+        point.isRoutePoint
+      else {
+        throw ServiceError.decoding
+      }
+
       return point
     }
+
     /// 좌표 순번이 중복되거나 범위를 벗어나면 안내를 시작하지 않는다.
     var guidance: [Int: String] = [:]
     for item in route.guidance {
-      guard points.indices.contains(item.coordinateIndex), guidance[item.coordinateIndex] == nil,
-        !item.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      guard
+        points.indices.contains(item.coordinateIndex),
+        guidance[item.coordinateIndex] == nil,
+        !item.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      else {
         throw ServiceError.decoding
       }
+
       guidance[item.coordinateIndex] = item.text
     }
     return WalkingRoute(

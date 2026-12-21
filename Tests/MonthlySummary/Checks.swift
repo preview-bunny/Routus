@@ -13,20 +13,26 @@ enum MonthlySummaryChecks {
   static func summary(costs: [Int?]) -> MonthlySummary {
     /// 동점인 두 활동과 가장 많이 한 산책을 섞어 정렬 순서까지 검사한다.
     let types = ["walk", "culture", "walk", "rest"]
+
     /// 서울 기준으로 같은 달에 완료한 활동들이다.
-    let history = costs.enumerated().map { index, cost in
-      /// 첫 두 활동의 평균은 19.5분으로 반올림 대상이다.
-      let minutes = [19, 20, 21, 20]
-      /// 같은 월에 직접 완료한 활동 한 건이다.
-      let item = ActivityCompletion(
-        executionID: UUID(),
-        completedAt: self.date,
-        actualMinutes: minutes[index % minutes.count],
-        actualCostKRW: cost,
-        rating: .good
-      )!
-      return (String(index / 2), types[index % types.count], item)
-    }
+    let history = costs
+      .enumerated()
+      .map { index, cost in
+        /// 첫 두 활동의 평균은 19.5분으로 반올림 대상이다.
+        let minutes = [19, 20, 21, 20]
+
+        /// 같은 월에 직접 완료한 활동 한 건이다.
+        let item = ActivityCompletion(
+          executionID: UUID(),
+          completedAt: self.date,
+          actualMinutes: minutes[index % minutes.count],
+          actualCostKRW: cost,
+          rating: .good
+        )!
+
+        return (String(index / 2), types[index % types.count], item)
+      }
+
     return MonthlySummary(containing: self.date, history: history)
   }
 

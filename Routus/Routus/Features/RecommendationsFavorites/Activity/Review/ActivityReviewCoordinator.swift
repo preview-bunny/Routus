@@ -34,9 +34,13 @@ final class ActivityReviewCoordinator {
   /// - Returns: 완료 입력 상태이며 이전 실행이거나 이미 종료했다면 nil이다.
   /// - Throws: 진행 상태를 읽을 수 없으면 발생한다.
   func model(for id: UUID) throws -> ActivityReviewViewModel? {
-    guard let current = try self.store.activeExecution(), current.executionID == id else {
+    guard
+      let current = try self.store.activeExecution(),
+      current.executionID == id
+    else {
       return nil
     }
+
     return ActivityReviewViewModel(
       execution: current,
       store: self.store,
@@ -52,14 +56,20 @@ final class ActivityReviewCoordinator {
   ///   - date: 종료 예정 시각과 비교할 현재 시각이다.
   /// - Throws: 진행 상태를 읽을 수 없으면 발생한다.
   func askIfOverdue(from presenter: UIViewController, at date: Date) throws {
-    guard presenter.presentedViewController == nil,
+    guard
+      presenter.presentedViewController == nil,
       let current = try self.store.activeExecution(),
       current.schedule.endAt <= date,
       current.executionID != self.promptedID,
-      let model = try self.model(for: current.executionID) else { return }
+      let model = try self.model(for: current.executionID)
+    else {
+      return
+    }
+
     /// 실행 시점에 미완료 상태가 확인된 경우에만 생성하는 시트다.
     let screen = UIStoryboard(name: "ActivityReview", bundle: nil)
       .instantiateViewController(identifier: "ActivityReview") as ActivityReviewViewController
+
     self.prepare(screen, with: model, at: date)
     presenter.present(screen, animated: true)
   }

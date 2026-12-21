@@ -45,6 +45,7 @@ private enum Checks {
     let deadline = ContinuousClock.now + .seconds(3)
     while !ready() {
       precondition(.now < deadline, "위치 확인 상태 변경 시간 초과")
+
       await Task.yield()
     }
   }
@@ -59,7 +60,9 @@ private enum Checks {
       service.authorizationStatus = status
       request.prepare(using: service)
       request.beginPress(using: service) { _ in preconditionFailure("권한 없는 경로 조회") }
+
       await Task.yield()
+
       precondition(service.count == 0 && !request.isChecking)
       request.cancel()
     }
@@ -75,7 +78,9 @@ private enum Checks {
     await self.wait { !service.pending.isEmpty }
     request.cancelPress()
     service.pending.removeFirst().resume(returning: Coordinate(latitude: 37.54, longitude: 127.05))
+
     await Task.yield()
+
     print("✅ 길찾기 터치 취소 후 도착한 위치 무시")
     print("✅ 위치 권한 확인 후 한 번만 준비하고 길찾기 버튼 유지")
   }
@@ -85,7 +90,9 @@ private enum Checks {
   /// - Throws: 경로 재시도에서 예상하지 않은 오류가 발생하면 전달한다.
   static func main() async throws {
     await self.checkPreparation()
+
     try await checkPreviewRetry()
+
     try await checkEndpointSelection()
 
     /// 기기 대신 위치를 제공하는 서비스다.
@@ -120,6 +127,7 @@ private enum Checks {
     results.removeAll()
     /// 이전 요청의 완료 동작이 해제될 때까지 기다릴 표식이다.
     weak var pending: NSObject?
+
     do {
       /// 이전 요청의 완료 동작만 보관하는 객체다.
       let marker = NSObject()
@@ -128,6 +136,7 @@ private enum Checks {
         withExtendedLifetime(marker) { results.append(result) }
       }
     }
+
     await self.wait { !service.pending.isEmpty }
     request.cancel()
     precondition(!request.isChecking)

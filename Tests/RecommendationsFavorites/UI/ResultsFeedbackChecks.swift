@@ -1,14 +1,18 @@
 import UIKit
 
 /// 기기 시각에 맞춰 만료되지 않은 추천 10개를 응답한다.
-private struct FeedbackSearch: PlaceSearchService {
+private struct FeedbackSearch {
   /// 저장과 숨김을 검사할 원본 후보들이다.
   let places: [Place]
+}
 
+/// 피드백 검증용 장소 목록을 반환한다.
+extension FeedbackSearch: PlaceSearchService {
   /// 실제 서버에 접속하지 않고 정해진 순서로 응답한다.
   ///
   /// - Parameter request: 메인 지도가 제출한 조건이다.
   /// - Returns: 테스트 후보 10개다.
+  /// - Throws: 서비스 규약상 오류를 전달할 수 있으며 이 테스트에서는 항상 성공한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
     PlaceSearchResponse(places: self.places)
   }
@@ -27,13 +31,16 @@ extension IntegrationChecks {
     let store = try CoreDataFavoritesStore(
       storeURL: URL.temporaryDirectory.appending(path: "saved-heart.sqlite")
     )
+
     /// 추천 활동만 달라진 경우를 재현할 이전 기록이다.
     let previous = Recommendation(
       activityName: "책 읽기",
       estimatedDurationSeconds: 900,
       estimatedCostKRWPerPerson: 3000
     )
+
     try store.save(place, recommendation: previous)
+
     /// 실제 결과 시트와 상세에 같은 검색 상태를 전달한다.
     let coordinator = MainMapCoordinator(
       navigationController: UINavigationController(),
@@ -45,6 +52,7 @@ extension IntegrationChecks {
         mapDisplayFactory: { DetailMap() }
       )
     )
+
     /// 저장 장소 범위를 지정해 새 추천을 요청한다.
     let map = MainMapViewController()
     coordinator.start(with: map)
@@ -53,9 +61,11 @@ extension IntegrationChecks {
       center: SamplePlaceSearchService.center
     )
     try await self.wait { !map.viewModel.places.isEmpty }
+
     /// 하트와 저장소를 연결한 결과 시트다.
     let sheet = UIStoryboard(name: "SearchResults", bundle: nil)
       .instantiateViewController(identifier: "SearchResults") as SearchResultsViewController
+
     sheet.viewModel = map.viewModel
     sheet.coordinator = coordinator
     self.navigation.pushViewController(sheet, animated: false)
@@ -64,14 +74,20 @@ extension IntegrationChecks {
     sheet.view.layoutIfNeeded()
     /// 첫 행에 표시한 실제 하트다.
     let table = sheet.value(forKey: "resultsTableView") as! UITableView
-    guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+    guard
+      let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
       let heart = cell.value(forKey: "favoriteButton") as? UIButton
-    else { throw CocoaError(.fileReadUnknown) }
+    else {
+      throw CocoaError(.fileReadUnknown)
+    }
+
     if !UIAccessibility.isReduceMotionEnabled && !UIAccessibility.isVoiceOverRunning
       && !sheet.traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
       /// 첫 안내가 끝나면 별도 버튼 영역을 남기지 않는다.
       let hint = cell.value(forKey: "swipeHint") as! UIView
+
       try await Task.sleep(for: .milliseconds(580))
+
       self.record(!hint.isHidden, "첫 행에 스와이프 안내 노출")
       try self.captureFeedback(sheet, name: "swipe-hint")
       try await self.wait { hint.isHidden }
@@ -104,6 +120,7 @@ extension IntegrationChecks {
   func checkResultsFeedback(store: CoreDataFavoritesStore) async throws {
     /// 모든 활동이 끝날 수 있는 공통 마감 시각이다.
     let deadline = Date().addingTimeInterval(1800)
+
     /// 첫 세 장소의 저장 가점 합계가 관심 없음 한 번으로 상쇄된다.
     let places = (1...10).map { rank in
       Place(
@@ -125,7 +142,9 @@ extension IntegrationChecks {
         )
       )
     }
+
     try await self.checkSavedHeart(place: places[0], deadline: deadline)
+
     for height in [BottomSheetTransition.Height.medium, .large] {
       for rank in [2, 5] {
         try await self.checkScroll(
@@ -147,19 +166,23 @@ extension IntegrationChecks {
     /// 사용자가 숨기기 전 선호 유형이다.
     let before = try activities.preferredTypes(from: store, at: Date())
     self.record(before == ["rest"], "휴식 장소 세 곳 저장 후 선호 유형 반영")
+
     /// 실제 지도 모델을 사용하고 외부 통신만 대체한다.
     let model = MainMapViewModel(
       placeSearchService: FeedbackSearch(places: places),
       walkingRouteService: DecisionRoute()
     )
+
     model.submitActivitySearch(
       ActivitySearchInput(criteria: .init(), deadline: deadline, includedIDs: nil),
       center: SamplePlaceSearchService.center
     )
     try await self.wait { model.showsRecommendationPages && !model.places.isEmpty }
+
     /// 실제 결과 시트의 스토리보드 연결을 사용한다.
     let sheet = UIStoryboard(name: "SearchResults", bundle: nil)
       .instantiateViewController(identifier: "SearchResults") as SearchResultsViewController
+
     sheet.viewModel = model
     /// 결과 시트가 외부로 전달한 마지막 목록이다.
     var reported: RecommendationResultsPage?
@@ -176,11 +199,14 @@ extension IntegrationChecks {
     table.layoutIfNeeded()
     /// 추천 목록 첫 번째 행의 위치다.
     let first = IndexPath(row: 0, section: 0)
-    guard let cell = table.cellForRow(at: first),
+    guard
+      let cell = table.cellForRow(at: first),
       let config = sheet.tableView(table, trailingSwipeActionsConfigurationForRowAt: first),
-      let hide = config.actions.first else {
+      let hide = config.actions.first
+    else {
       throw CocoaError(.fileReadUnknown)
     }
+
     self.record(
       table.numberOfRows(inSection: 0) == 3 && hide.title == "관심 없음"
         && hide.image == nil && !config.performsFirstActionWithFullSwipe,
@@ -237,9 +263,11 @@ extension IntegrationChecks {
     try store.save(places[3], recommendation: places[3].recommendation)
     try activities.setPreferencesEnabled(false)
     table.layoutIfNeeded()
-    guard let next = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+    guard
+      let next = table.cellForRow(at: IndexPath(row: 0, section: 0)),
       let second = sheet.tableView(table, trailingSwipeActionsConfigurationForRowAt: first)?
-        .actions.first else {
+        .actions.first
+    else {
       throw CocoaError(.fileReadUnknown)
     }
     second.handler(second, next) { _ in }
@@ -255,9 +283,13 @@ extension IntegrationChecks {
     // 남은 후보를 모두 숨겨도 마감 전에는 시트가 유지되고 새로운 곳 추천을 안내한다.
     for _ in 0..<places.count {
       table.layoutIfNeeded()
-      guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+      guard
+        let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
         let hide = sheet.tableView(table, trailingSwipeActionsConfigurationForRowAt: first)?
-          .actions.first else { break }
+          .actions.first
+      else {
+        break
+      }
       hide.handler(hide, cell) { _ in }
     }
     sheet.view.layoutIfNeeded()
@@ -320,13 +352,16 @@ extension IntegrationChecks {
       transition.configure(sheet, height: height)
       self.navigation.present(sheet, animated: false)
       try await self.wait { sheet.viewIfLoaded?.window != nil }
+
       try await Task.sleep(for: .milliseconds(150))
+
       sheet.view.layoutIfNeeded()
       return sheet.value(forKey: "resultsTableView") as! UITableView
     }
 
     /// 상세 화면을 열기 전의 결과 목록이다.
     let table = try await presentResults()
+
     /// 상세로 열고 다시 숨길 대상의 위치다.
     let index = IndexPath(row: rank - 1, section: 0)
 
@@ -344,7 +379,7 @@ extension IntegrationChecks {
     )
     table.layoutIfNeeded()
 
-    /// 목록 상단 기준 카드의 세로 위치다(포인트).
+    /// 목록 상단 기준 카드의 세로 위치이며 단위는 포인트다.
     let before = table.rectForRow(at: index).minY - table.contentOffset.y
 
     table.delegate?.tableView?(table, didSelectRowAt: index)
@@ -355,6 +390,7 @@ extension IntegrationChecks {
     let detail = UIStoryboard(name: "RecommendationDetail", bundle: nil)
       .instantiateViewController(withIdentifier: "RecommendationDetail")
       as! RecommendationDetailViewController
+
     /// 선택한 추천 장소다.
     let place = places[index.row]
 
@@ -371,9 +407,10 @@ extension IntegrationChecks {
 
     /// 복귀한 결과 목록이다.
     let restored = try await presentResults()
+
     defer { self.navigation.dismiss(animated: false) }
 
-    /// 상세 복귀 후 카드의 세로 위치다(포인트).
+    /// 상세 복귀 후 카드의 세로 위치이며 단위는 포인트다.
     let after = restored.rectForRow(at: index).minY - restored.contentOffset.y
     self.record(
       abs(before - after) < 1 && restored.cellForRow(at: index) != nil,
@@ -392,21 +429,25 @@ extension IntegrationChecks {
       throw CocoaError(.fileReadUnknown)
     }
 
-    /// 관심 없음 처리 직전 카드 위치다(포인트).
+    /// 관심 없음 처리 직전 카드 위치이며 단위는 포인트다.
     let original = cell.frame.minY - restored.contentOffset.y
     /// 행이 줄어들기 전의 실제 스크롤 위치다.
     let priorOffset = restored.contentOffset.y
     hide.handler(hide, cell) { _ in }
+
     try await Task.sleep(for: .milliseconds(150))
+
     restored.layoutIfNeeded()
 
-    /// 다음 후보가 채운 자리의 세로 위치다(포인트).
+    /// 다음 후보가 채운 자리의 세로 위치이며 단위는 포인트다.
     let replacement = restored.rectForRow(at: index).minY - restored.contentOffset.y
+
     /// 마지막 행을 넘어 빈 공간이 생기는 경우에만 새 목록 끝까지 위치를 보정한다.
     let limit = max(
       -restored.adjustedContentInset.top,
       restored.contentSize.height - restored.bounds.height + restored.adjustedContentInset.bottom
     )
+
     /// 목록 끝에서는 줄어든 스크롤 범위만큼 다음 행이 아래로 이동한다.
     let expected = original + max(0, priorOffset - limit)
     self.record(
@@ -423,10 +464,12 @@ extension IntegrationChecks {
   /// - Throws: 이미지 저장에 실패하면 오류를 전달한다.
   func captureFeedback(_ sheet: UIViewController, name: String) throws {
     sheet.view.layoutIfNeeded()
+
     /// 현재 화면만 담은 검수용 이미지다.
     let image = UIGraphicsImageRenderer(bounds: sheet.view.bounds).image { _ in
       sheet.view.drawHierarchy(in: sheet.view.bounds, afterScreenUpdates: true)
     }
+
     try image.pngData()?.write(to: URL.documentsDirectory.appending(path: name + ".png"))
   }
 }

@@ -8,22 +8,26 @@ enum Checks {
   static func checkBrowsingLocation() async throws {
     /// 실제 검색 서비스 대신 들어온 요청을 보관하는 서비스다.
     let search = Search()
+
     /// 공통 검색 기준을 사용하는 메인 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 실제 위치와 다른 곳을 탐색하는 시나리오의 선택 지역이다.
     let region = SearchRegion(id: "gangnam", name: "강남역", center: self.end)
     model.updateUserCoordinate(self.start)
 
     try await self.checkSearchCenters(model, using: search, expected: self.start)
+
     model.selectRegion(region)
     /// 사용자가 지역 선택 이후 지도만 옮겼을 때의 카메라 상태다.
     let movedCamera = MapCamera(center: self.responseEnd, zoomLevel: 15, rotation: 0.5)
     model.updateCamera(movedCamera)
     try check(model.camera == movedCamera && model.searchCenter == region.center, "지도 이동과 기준 분리")
+
     try await self.checkSearchCenters(model, using: search, expected: region.center)
 
     model.updateCamera(movedCamera)
@@ -32,6 +36,7 @@ enum Checks {
     /// 내 위치로 복귀할 때 기존 확대 단계와 방향을 유지한 카메라다.
     let returnedCamera = MapCamera(center: self.start, zoomLevel: 15, rotation: 0.5)
     try check(model.consumePendingCameraTarget() == returnedCamera, "내 위치로 지도 복귀")
+
     try await self.checkSearchCenters(model, using: search, expected: self.start)
   }
 
@@ -41,12 +46,14 @@ enum Checks {
   static func checkSearchWithoutLocation() async throws {
     /// 위치를 받지 못한 동안 요청이 만들어지는지 기록한다.
     let search = Search()
+
     /// 현재 위치를 받지 못한 최초 앱 상태다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     for makeRequest in self.searchRequests {
       model.submitSearchAtCenter(makeRequest)
     }
@@ -57,6 +64,7 @@ enum Checks {
     /// 위치가 없어도 사용자가 직접 탐색할 수 있는 지역이다.
     let region = SearchRegion(id: "gangnam", name: "강남역", center: self.end)
     model.selectRegion(region)
+
     try await self.checkSearchCenters(model, using: search, expected: region.center)
 
     /// 위치 재조회 실패 직전의 지도 상태다.
@@ -66,9 +74,11 @@ enum Checks {
     model.returnToUserLocation(at: nil)
     try check(model.region == region && model.camera == camera, "실패 후 선택한 지역과 지도 유지")
     try check(model.lastRequest == lastRequest, "실패 후 기존 검색 유지")
+
     try await self.checkSearchCenters(model, using: search, expected: region.center)
 
     model.returnToUserLocation(at: self.start)
+
     try await self.checkSearchCenters(model, using: search, expected: self.start)
   }
 
@@ -109,18 +119,21 @@ enum Checks {
     /// 검색 결과를 고정하고 재검색 여부를 기록하는 서비스다.
     let search = Search()
     search.places = [PlaceDetailViewModel(place: self.place).destination(at: self.end)]
+
     /// 지도 버튼 입력을 처리할 화면 상태다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     /// 지도 조작 후에도 유지해야 하는 검색 조건이다.
     let request = PlaceSearchRequest.keyword(
       center: self.start,
       keyword: "카페",
       filters: SearchFilters()
     )
+
     model.submitSearch(request)
     try await self.wait("검색 결과 표시 실패") { model.isResultsSheetVisible }
     model.resultsScrollOffset = 36
@@ -160,12 +173,14 @@ enum Checks {
     /// 고정된 장소를 반환할 검색 서비스다.
     let search = Search()
     search.places = [place]
+
     /// 목록 선택과 지도 마커 선택을 같은 지도에서 재현한다.
     let model = MainMapViewModel(
       placeSearchService: search,
       walkingRouteService: Routes(),
       tracker: Tracker()
     )
+
     model.updateUserCoordinate(self.start)
     model.updateCamera(MapCamera(center: self.end, zoomLevel: 16, rotation: 0.35))
     model.submitSearchAtCenter { .nearby(center: $0) }
@@ -208,12 +223,14 @@ enum Checks {
     let left = Coordinate(latitude: 37.001, longitude: 127.001)
     /// 마지막으로 북쪽으로 진행해 만날 도착점이다.
     let end = Coordinate(latitude: 37.002, longitude: 127.001)
+
     /// 지도에 표시할 직각 회전 경로다.
     var route = WalkingRoute(
       coordinates: [start, right, left, end],
       distanceMeters: 311,
       expectedTravelTimeSeconds: 230
     )
+
     /// 이동과 함께 바뀌는 안내 상태다.
     var progress = WalkingRouteProgress(route: route, destination: end)
     try check(progress.upcoming.map(\.direction) == [.right, .left, .destination], "회전 순서")
@@ -254,8 +271,10 @@ enum Checks {
           latitude: origin.latitude + Double(dy) * 0.001,
           longitude: origin.longitude + Double(dx) * 0.001
         )
+
         /// 경로 중간에 양쪽 끝점보다 멀리 돌아가는 지점이다.
         let bend = Coordinate(latitude: 37.002, longitude: 126.998)
+
         /// 상단 안내와 하단 패널을 제외한 지도 범위다.
         let viewport = WalkingViewport(
           origin: origin,
@@ -266,6 +285,7 @@ enum Checks {
           bottom: 290,
           side: 56
         )
+
         try check(viewport.bounds.count == 2, "지도 경계 두 점 필요")
         /// 남서쪽 경계다.
         let low = viewport.bounds[0]
@@ -293,6 +313,7 @@ enum Checks {
     let mid = Coordinate(latitude: 37.001, longitude: 127)
     /// 목적지 좌표다.
     let end = Coordinate(latitude: 37.002, longitude: 127)
+
     /// 안내할 장소다.
     let place = Place(
       id: "A",
@@ -303,22 +324,26 @@ enum Checks {
       details: nil,
       recommendation: nil
     )
+
     /// 중복 좌표와 긴 직선 구간을 포함하는 경로다.
     let route = WalkingRoute(
       coordinates: [start, start, end],
       distanceMeters: 240,
       expectedTravelTimeSeconds: 180
     )
+
     /// 센서 역할을 대신하는 서비스다.
     let tracker = Tracker()
     /// 요청을 기록하는 경로 서비스다.
     let routes = Routes()
+
     /// 검증할 지도 상태다.
     let model = MainMapViewModel(
       placeSearchService: Search(),
       walkingRouteService: routes,
       tracker: tracker
     )
+
     /// 모의 측정의 기준 시각이다.
     let time = Date()
 
@@ -335,6 +360,7 @@ enum Checks {
         accuracy: accuracy,
         date: time.addingTimeInterval(seconds)
       )
+
       tracker.send?(.success(fix))
     }
 
@@ -357,9 +383,12 @@ enum Checks {
     try check(model.progress?.remainingMeters == 240 && tracker.send == nil, "초기 잔여 거리")
     model.setMapActive(true)
     /// 안내 종료 뒤 도착한 위치를 재현할 함수다.
-    guard let late = tracker.send else {
+    guard
+      let late = tracker.send
+    else {
       throw Failure(description: "추적이 시작되지 않았습니다.")
     }
+
     /// 안내 중에는 탐색 화면과 다른 중심과 방향으로 확대한다.
     let overview = MapCamera(center: end, zoomLevel: 16, rotation: 1.3)
     model.updateCamera(overview)
@@ -430,8 +459,10 @@ enum Checks {
     /// 도착 후에는 마지막 위치를 중심으로 기본 배율을 적용한다.
     let home = MapCamera(center: end, zoomLevel: MapCamera.defaultZoomLevel)
     try check(model.consumePendingCameraTarget() == home && !model.isRouteActive, "지도 초기화")
+
     /// 미리보기 경로를 재사용할 때 발생한 조회 횟수다.
     let count = await routes.requests.count
+
     try check(count == 0, "미리보기 재사용")
   }
 }

@@ -2,14 +2,14 @@ import Foundation
 
 /// 최근 검색어를 `UserDefaults`에 보관한다. 간단한 설정성 데이터라 별도 저장소를 쓰지 않는다.
 final class RecentSearchStore {
-  /// 최근 검색어를 보관하는 최대 개수.
+  /// 최근 검색어를 보관하는 최대 개수다.
   static let maximumCount = 5
-  /// 최근 검색어를 저장하는 UserDefaults 키.
+  /// 최근 검색어를 저장하는 UserDefaults 키다.
   private static let storageKey = "routus.recentSearchKeywords"
   /// 기존 장소 검색 화면이 최근 검색어를 저장하던 키다.
   private static let legacyStorageKey = "placeSearch.recentKeywords"
 
-  /// 값을 저장하는 UserDefaults.
+  /// 값을 저장하는 UserDefaults다.
   private let defaults: UserDefaults
 
   /// 값을 저장할 UserDefaults로 저장소를 만든다.
@@ -42,12 +42,11 @@ final class RecentSearchStore {
   /// - Returns: 추가 후 기기에 보관되는 최근 검색어 목록이다.
   @discardableResult
   func add(_ keyword: String) -> [String] {
-    /// 앞뒤 공백을 제거한 검색어.
+    /// 앞뒤 공백을 제거한 검색어다.
     let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else {
-      return self.keywords()
-    }
-    /// 새 검색어를 반영한 목록.
+    guard !trimmed.isEmpty else { return self.keywords() }
+
+    /// 새 검색어를 반영한 목록이다.
     var updated = self.keywords().filter { $0.caseInsensitiveCompare(trimmed) != .orderedSame }
     updated.insert(trimmed, at: 0)
     updated = Array(updated.prefix(Self.maximumCount))

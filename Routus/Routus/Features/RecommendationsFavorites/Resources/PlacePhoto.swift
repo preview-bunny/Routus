@@ -19,11 +19,11 @@ enum PlacePhoto {
     defaultAsset: String = "PlaceDetailRest"
   ) -> UIImage? {
     if let url, url.scheme == "routus-sample", let name = url.host,
-       let image = UIImage(named: "RoutusPhoto_\(name)") {
+      let image = UIImage(named: "RoutusPhoto_\(name)") {
       return image
     }
     if let group = PlaceCategoryGroup(category: category),
-       let image = UIImage(named: "RoutusPhoto_\(group.rawValue)") {
+      let image = UIImage(named: "RoutusPhoto_\(group.rawValue)") {
       return image
     }
     return UIImage(named: defaultAsset) ?? self.placeholder
@@ -46,6 +46,7 @@ enum PlacePhoto {
     else {
       return nil
     }
+
     return UIImage(data: data)
   }
 }
