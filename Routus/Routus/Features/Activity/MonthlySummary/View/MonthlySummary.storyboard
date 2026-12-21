@@ -46,7 +46,7 @@
                           <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
                           <state key="normal" title="첫 활동 찾기"/>
                           <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule" title="첫 활동 찾기">
-                            <color key="baseForegroundColor" name="RoutusCanvas"/>
+                            <color key="baseForegroundColor" name="RoutusOnTint"/>
                             <color key="baseBackgroundColor" name="RoutusTint"/>
                           </buttonConfiguration>
                           <connections>
@@ -63,7 +63,7 @@
                     <constraint firstItem="OverviewStack" firstAttribute="bottom" secondItem="OverviewContent" secondAttribute="bottom" constant="-22" id="Overview-bottom"/>
                   </constraints>
                 </tableViewCellContentView>
-                <color key="backgroundColor" name="CardLightGreen"/>
+                <color key="backgroundColor" name="RoutusHighlight"/>
                 <accessibility key="accessibilityConfiguration" isElement="NO"/>
                 <connections>
                   <outlet property="monthLabel" destination="month" id="monthLabel-out"/>
@@ -141,8 +141,11 @@
     <namedColor name="RoutusTint">
       <color red="0.22745098039215686" green="0.396078431372549" blue="0.094117647058823528" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
     </namedColor>
-    <namedColor name="CardLightGreen">
+    <namedColor name="RoutusHighlight">
       <color red="0.9098039" green="0.9372549" blue="0.7960784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
     </namedColor>
-  </resources>
+        <namedColor name="RoutusOnTint">
+            <color red="0.9803921568627451" green="0.9686274509803922" blue="0.9254901960784314" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
 </document>

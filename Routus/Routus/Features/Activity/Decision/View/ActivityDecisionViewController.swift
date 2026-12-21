@@ -127,7 +127,7 @@ final class ActivityDecisionViewController: UIViewController {
       let selected = choice == model.choice
       button.isEnabled = !retry && (choice == .custom || model.allows(choice, at: now))
       button.configuration?.baseBackgroundColor = selected ? .routusAccent : .routusPill
-      button.configuration?.baseForegroundColor = selected ? .white : .routusText
+      button.configuration?.baseForegroundColor = selected ? .routusOnAccent : .routusText
       button.configuration?.titleLineBreakMode = .byWordWrapping
       button.configuration?.titleAlignment = .center
       if selected {
