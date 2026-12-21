@@ -552,6 +552,18 @@ extension IntegrationChecks {
     halfHour.sendActions(for: .touchUpInside)
     self.record(minutes.text == "30" && !save.isEnabled, "30분 선택 후 평가 대기")
     good.sendActions(for: .touchUpInside)
+    self.record(
+      [halfHour, good].allSatisfy {
+        $0.configuration?.image == nil && $0.contentHorizontalAlignment == .center
+          && $0.configuration?.titleAlignment == .center
+          && $0.accessibilityTraits.contains(.selected)
+      },
+      "시간과 평가 선택 시 체크 없이 제목 중앙 정렬과 선택 상태 유지"
+    )
+    self.record(
+      minutes.inputAccessoryView == nil && cost.inputAccessoryView == nil,
+      "시간과 지출 입력에 별도 완료 버튼 미표시"
+    )
     /// 알림을 끈 활동에는 저장 위치만 안내한다.
     let hint = screen.value(forKey: "hintLabel") as! UILabel
     self.record(hint.text?.contains("마이페이지") == true, "종료 알림이 없을 때 저장 위치 안내")
