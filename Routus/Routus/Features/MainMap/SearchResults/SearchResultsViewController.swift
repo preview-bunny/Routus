@@ -104,7 +104,7 @@ final class SearchResultsViewController: UIViewController {
     super.viewWillAppear(animated)
     guard self.endpointQuery == nil else { return }
     self.savedFavorites = (try? self.coordinator?.loadFavorites()) ?? []
-    self.refreshFavoriteButtons()
+    self.resultsTableView.indexPathsForVisibleRows?.forEach { self.refreshFavoriteButton(at: $0) }
   }
 
   /// 시트가 보이기 전에 실제 너비와 높이에 맞춰 스크롤을 복원한다.
@@ -548,13 +548,13 @@ final class SearchResultsViewController: UIViewController {
   }
 
   /// 행 높이와 스크롤 위치를 유지하면서 보이는 하트만 갱신한다.
-  private func refreshFavoriteButtons() {
-    for indexPath in self.resultsTableView.indexPathsForVisibleRows ?? [] {
-      guard self.renderedPlaces.indices.contains(indexPath.row),
-        let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell
-      else { continue }
-      cell.showFavorite(isSaved: self.isFavorite(self.renderedPlaces[indexPath.row]))
-    }
+  ///
+  /// - Parameter indexPath: 현재 화면에 보이는 행의 위치다.
+  private func refreshFavoriteButton(at indexPath: IndexPath) {
+    guard self.renderedPlaces.indices.contains(indexPath.row),
+      let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell
+    else { return }
+    cell.showFavorite(isSaved: self.isFavorite(self.renderedPlaces[indexPath.row]))
   }
 
   /// 선택한 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
@@ -570,7 +570,9 @@ final class SearchResultsViewController: UIViewController {
         self.savedFavorites.append(favorite)
       }
 
-      self.refreshFavoriteButtons()
+      for indexPath in self.resultsTableView.indexPathsForVisibleRows ?? [] {
+        self.refreshFavoriteButton(at: indexPath)
+      }
       self.favoriteToast.show(saved: saved, in: self.view)
     } catch {
       /// 저장소에서 변경에 실패했을 때 표시하는 안내다.
