@@ -60,8 +60,7 @@ final class ActivityReviewCoordinator {
     /// 실행 시점에 미완료 상태가 확인된 경우에만 생성하는 시트다.
     let screen = UIStoryboard(name: "ActivityReview", bundle: nil)
       .instantiateViewController(identifier: "ActivityReview") as ActivityReviewViewController
-    self.promptedID = current.executionID
-    self.prepare(screen, with: model)
+    self.prepare(screen, with: model, at: date)
     presenter.present(screen, animated: true)
   }
 
@@ -70,7 +69,16 @@ final class ActivityReviewCoordinator {
   /// - Parameters:
   ///   - screen: 직접 완료 또는 종료 확인 화면이다.
   ///   - model: 진행 상태를 대조한 입력 상태다.
-  func prepare(_ screen: ActivityReviewViewController, with model: ActivityReviewViewModel) {
+  ///   - date: 종료 후 확인 여부를 판단할 화면 진입 시각이다.
+  func prepare(
+    _ screen: ActivityReviewViewController,
+    with model: ActivityReviewViewModel,
+    at date: Date = Date()
+  ) {
+    // 알림을 눌러 연 완료 화면도 닫은 직후 자동으로 다시 열지 않는다.
+    if model.execution.schedule.endAt <= date {
+      self.promptedID = model.execution.executionID
+    }
     screen.viewModel = model
     screen.sheetPresentationController?.prefersGrabberVisible = true
   }

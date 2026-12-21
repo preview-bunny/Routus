@@ -38,6 +38,7 @@ final class ActivityDecisionViewController: UIViewController {
       self.saveButton.isEnabled = false
       return
     }
+    self.presentationController?.delegate = self
     self.clock.locale = Locale(identifier: "ko_KR")
     self.clock.timeZone = TimeZone(identifier: "Asia/Seoul")
     self.clock.dateFormat = "M/d HH:mm"
@@ -92,12 +93,16 @@ final class ActivityDecisionViewController: UIViewController {
     }
     if model.draft.schedule.isEstimated { notes.append("선택 지역 기준 예상 일정이에요.") }
     if model.isPreview { notes.append("미리보기에서는 실제 알림이 울리지 않아요.") }
+    if !model.isPreview && !model.isEditing {
+      notes.append("저장 후 지도에서 진행 카드를 눌러 길찾기를 시작하세요.")
+    }
+
     self.noticeLabel.text = notes.joined(separator: "\n")
     if retry {
       self.saveButton.configuration?.title = "알림 다시 시도"
       self.cancelButton.accessibilityLabel = "닫기"
       self.noticeLabel.text = self.saveButton.isEnabled
-        ? "활동을 저장했지만 알림 예약에 실패했어요."
+        ? "활동은 저장했어요. 알림을 다시 시도하거나 닫고 지도에서 변경하세요."
         : "알림 시각이 지났어요. 활동은 저장됐어요."
     }
   }
@@ -181,7 +186,8 @@ final class ActivityDecisionViewController: UIViewController {
         let status = try await model.save(at: Date(), replacing: id)
         switch status {
         case "failed": self.render()
-        case "denied": self.finish("활동은 저장했어요. 알림 권한이 꺼져 있어요.")
+        case "denied":
+          self.finish("활동은 저장했어요. 지도에서 진행 카드를 눌러 알림 권한을 허용하고 다시 설정해 주세요.")
         case "elapsed": self.finish("활동은 저장했어요. 알림 시각이 지났어요.")
         default: self.closeSheet()
         }
@@ -209,5 +215,17 @@ final class ActivityDecisionViewController: UIViewController {
       self?.closeSheet()
     })
     self.present(alert, animated: true)
+  }
+}
+
+/// 예약 실패 후 시트를 쓸어내려도 저장된 활동의 진행 카드로 돌아간다.
+extension ActivityDecisionViewController: UIAdaptivePresentationControllerDelegate {
+  /// 사용자가 저장 전에 닫은 경우에는 추천 상세를 유지한다.
+  ///
+  /// - Parameter presentationController: 사용자가 직접 닫은 알림 설정 시트다.
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    guard self.viewModel?.saved != nil else { return }
+
+    self.onSaved?()
   }
 }

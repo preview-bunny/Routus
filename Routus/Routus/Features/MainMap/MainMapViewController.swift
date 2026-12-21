@@ -402,6 +402,7 @@ final class MainMapViewController: UIViewController {
   @IBAction private func routeEndDidTap(_ sender: UIButton) {
     self.viewModel.endWalkingRoute()
     self.onEndGuidance?()
+    self.coordinator?.openPendingActivity()
   }
 
   /// 위치 권한 안내에서 계속을 눌러 시스템 권한 요청으로 이동한다.
@@ -661,6 +662,9 @@ final class MainMapViewController: UIViewController {
       return
     }
     self.activityCard.isHidden = false
+    self.activityCard.configuration?.image = UIImage(systemName: "chevron.forward")
+    self.activityCard.configuration?.imagePlacement = .trailing
+    self.activityCard.configuration?.imagePadding = 8
     self.activityCard.configuration?.title = active.placeName + " · " + active.activityName
     /// 카드와 VoiceOver가 동일한 종료 예정과 알림 상태를 읽는다.
     let progress = active.progressText

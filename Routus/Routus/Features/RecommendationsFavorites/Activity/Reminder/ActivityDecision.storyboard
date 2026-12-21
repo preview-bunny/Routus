@@ -132,7 +132,7 @@
                             </scrollView>
                             <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="save" customClass="ProminentGlassButton" customModule="Routus">
                                 <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="save-h"/></constraints>
-                                <buttonConfiguration key="configuration" style="plain" title="활동 저장" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="plain" title="활동 저장하고 지도 보기" cornerStyle="capsule">
                                     <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                     <color key="baseBackgroundColor" name="RoutusAccent"/>
                                 </buttonConfiguration>
