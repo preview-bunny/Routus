@@ -178,12 +178,15 @@ struct Checks {
     print("PASS 잘못된 서비스와 항목 이름 차단")
 
     /// 잠금 또는 권한 오류를 모의한다.
-    let denied = KeychainStore(service: "test", client: KeychainClient(
-      read: { _ in (errSecInteractionNotAllowed, nil) },
-      add: { _ in errSecAuthFailed },
-      update: { _, _ in fatalError("추가 실패 후 갱신 금지") },
-      remove: { _ in errSecInteractionNotAllowed }
-    ))
+    let denied = KeychainStore(
+      service: "test",
+      client: KeychainClient(
+        read: { _ in (errSecInteractionNotAllowed, nil) },
+        add: { _ in errSecAuthFailed },
+        update: { _, _ in fatalError("추가 실패 후 갱신 금지") },
+        remove: { _ in errSecInteractionNotAllowed }
+      )
+    )
 
     try await self.expect(.status(errSecInteractionNotAllowed)) {
       _ = try await denied.data(forKey: "item")
@@ -197,12 +200,15 @@ struct Checks {
     print("PASS 읽기·추가·삭제 오류 보존")
 
     /// 시스템의 잘못된 반환과 중복 갱신 실패를 모의한다.
-    let broken = KeychainStore(service: "test", client: KeychainClient(
-      read: { _ in (errSecSuccess, nil) },
-      add: { _ in errSecDuplicateItem },
-      update: { _, _ in errSecAuthFailed },
-      remove: { _ in fatalError("갱신 중 기존 항목 삭제 금지") }
-    ))
+    let broken = KeychainStore(
+      service: "test",
+      client: KeychainClient(
+        read: { _ in (errSecSuccess, nil) },
+        add: { _ in errSecDuplicateItem },
+        update: { _, _ in errSecAuthFailed },
+        remove: { _ in fatalError("갱신 중 기존 항목 삭제 금지") }
+      )
+    )
 
     try await self.expect(.invalidResponse) { _ = try await broken.data(forKey: "item") }
     try await self.expect(.status(errSecAuthFailed)) {

@@ -322,9 +322,11 @@ nonisolated struct MapRoutePath: Equatable, Sendable {
     guard let points = self.displayPoints else { return [] }
 
     /// 실선이 없는 짧은 경로에서도 각 보조선을 개별적으로 관리한다.
-    var lines = self.connections.enumerated().map { index, pair in
-      Line(id: "walkingConnection" + String(index), points: pair, isConnection: true)
-    }
+    var lines = self.connections
+      .enumerated()
+      .map { index, pair in
+        Line(id: "walkingConnection" + String(index), points: pair, isConnection: true)
+      }
 
     if points.count >= 2 {
       lines.append(Line(id: "walkingRoute", points: points, isConnection: false))

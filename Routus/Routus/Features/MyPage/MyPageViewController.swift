@@ -373,12 +373,15 @@ final class MyPageViewController: UIViewController {
     label.isAccessibilityElement = false
     button.accessibilityValue = label.text
     button.showsMenuAsPrimaryAction = true
-    button.menu = UIMenu(options: .singleSelection, children: options.map { option in
-      UIAction(
-        title: MyPagePreferences.text("\(key).\(option.rawValue)"),
-        state: option == selection ? .on : .off
-      ) { _ in onSelect(option) }
-    })
+    button.menu = UIMenu(
+      options: .singleSelection,
+      children: options.map { option in
+        UIAction(
+          title: MyPagePreferences.text("\(key).\(option.rawValue)"),
+          state: option == selection ? .on : .off
+        ) { _ in onSelect(option) }
+      }
+    )
   }
 }
 

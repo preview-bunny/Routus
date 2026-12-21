@@ -240,8 +240,10 @@ extension RecommendationDetailViewModel {
       steps: detail.steps,
       taste: detail.personalization?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
       comparisons: Array(comparisons.prefix(2)),
-      keywords: detail.keywords.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-        .filter { !$0.isEmpty }.map { "#\($0)" }
+      keywords: detail.keywords
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
+        .map { "#\($0)" }
     )
   }
 }

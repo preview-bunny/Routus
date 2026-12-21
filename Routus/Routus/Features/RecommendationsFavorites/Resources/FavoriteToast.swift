@@ -40,9 +40,11 @@ final class FavoriteToast {
   /// - Parameter button: 다른 장소에 재사용하거나 다시 누른 버튼이다.
   static func stopFeedback(on button: UIButton) {
     button.imageView?.layer.removeAnimation(forKey: Self.effectKey)
-    button.layer.sublayers?.filter { $0.name == Self.effectKey }.forEach { layer in
-      layer.removeFromSuperlayer()
-    }
+    button.layer.sublayers?
+      .filter { $0.name == Self.effectKey }
+      .forEach { layer in
+        layer.removeFromSuperlayer()
+      }
   }
 
   /// 저장할 때만 하트가 살짝 튀어 오르고 해제하면 작아졌다 돌아온다.

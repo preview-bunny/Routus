@@ -276,9 +276,12 @@ final class MainMapCoordinator: NSObject {
     guard !self.viewModel.isRouteActive else { return }
 
     self.cancelPendingInput()
-    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.returnToUserLocation()
-    }) { [weak self] coordinate in
+    self.requestCurrentCoordinate(
+      showsErrors: true,
+      retry: { [weak self] in
+        self?.returnToUserLocation()
+      }
+    ) { [weak self] coordinate in
       self?.viewModel.returnToUserLocation(at: coordinate)
     }
   }
@@ -959,9 +962,12 @@ final class MainMapCoordinator: NSObject {
       return
     }
 
-    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.resolveCenter(submit)
-    }) { [weak self] coordinate in
+    self.requestCurrentCoordinate(
+      showsErrors: true,
+      retry: { [weak self] in
+        self?.resolveCenter(submit)
+      }
+    ) { [weak self] coordinate in
       guard let self else { return }
 
       /// 지도를 기본 화면에서 현재 위치로 처음 옮겨야 하는지 나타낸다.

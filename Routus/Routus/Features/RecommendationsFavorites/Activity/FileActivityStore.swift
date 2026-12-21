@@ -314,8 +314,11 @@ extension FileActivityStore: ActivityStore {
   /// - Parameter date: 조회할 월에 속하는 날짜다.
   /// - Returns: 해당 월의 집계 결과다.
   func monthlySummary(containing date: Date) -> MonthlySummary {
-    MonthlySummary(containing: date, history: self.state.history.map { record in
-      (record.placeID, record.activityType, record.completion)
-    })
+    MonthlySummary(
+      containing: date,
+      history: self.state.history.map { record in
+        (record.placeID, record.activityType, record.completion)
+      }
+    )
   }
 }

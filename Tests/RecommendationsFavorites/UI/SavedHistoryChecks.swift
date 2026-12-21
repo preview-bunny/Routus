@@ -155,9 +155,15 @@ extension IntegrationChecks {
       )
 
       try store.replace(visit, replacing: nil)
-      try store.complete(ActivityCompletion(
-        executionID: id, completedAt: now, actualMinutes: 20, actualCostKRW: cost, rating: .good
-      )!)
+      try store.complete(
+        ActivityCompletion(
+          executionID: id,
+          completedAt: now,
+          actualMinutes: 20,
+          actualCostKRW: cost,
+          rating: .good
+        )!
+      )
     }
     /// 앱과 같은 탭 전환을 사용하고 지도와 위치 서비스는 테스트 대역을 사용한다.
     guard

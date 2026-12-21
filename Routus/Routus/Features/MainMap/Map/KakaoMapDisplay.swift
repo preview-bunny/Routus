@@ -480,9 +480,11 @@ extension KakaoMapDisplay: MapDisplaying {
   private func applyCurrentLocation(_ content: MapContent, to map: KakaoMap) {
     /// 현재 위치 점과 방향 화살표를 표시할 레이블 레이어다.
     guard
-      let layer = map.getLabelManager().getLabelLayer(
-        layerID: Identifier.currentLocationLayer
-      )
+      let layer = map
+        .getLabelManager()
+        .getLabelLayer(
+          layerID: Identifier.currentLocationLayer
+        )
     else {
       return
     }

@@ -23,8 +23,11 @@ struct URLSessionRecommendationDetailService {
       return nil
     }
 
-    self.endpoint = searchEndpoint.deletingLastPathComponent().deletingLastPathComponent()
-      .appendingPathComponent("recommendations").appendingPathComponent("detail")
+    self.endpoint = searchEndpoint
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .appendingPathComponent("recommendations")
+      .appendingPathComponent("detail")
     self.session = session
   }
 }

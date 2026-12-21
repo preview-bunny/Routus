@@ -91,9 +91,11 @@ extension DetailProbe: RecommendationDetailService {
       reason: request.detailContext.summary,
       steps: [.init(minutes: self.minutes, text: "쉬어 보세요.")],
       personalization: request.allowPersonalization == true ? "선호한 활동" : nil,
-      comparisons: ["B", "D"].filter { $0 != request.placeID }.map { id in
-        .init(placeID: id, activityID: id + "-rest", advantage: "가까워요", tradeoff: "비싸요")
-      },
+      comparisons: ["B", "D"]
+        .filter { $0 != request.placeID }
+        .map { id in
+          .init(placeID: id, activityID: id + "-rest", advantage: "가까워요", tradeoff: "비싸요")
+        },
       keywords: ["휴식"]
     )
   }

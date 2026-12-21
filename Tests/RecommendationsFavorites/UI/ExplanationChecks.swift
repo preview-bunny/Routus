@@ -115,12 +115,20 @@ extension IntegrationChecks {
 
     /// 실제 화면의 조건과 같은 입력을 사용한다.
     let context = RecommendationDetailViewModel.Context(
-      candidates: response.places, budget: nil, hoursVerified: true, explanation: binding
+      candidates: response.places,
+      budget: nil,
+      hoursVerified: true,
+      explanation: binding
     ) { _, _ in
       ActivityExecution.Schedule(
-        origin: place.coordinate, isEstimated: false, departureAt: now,
-        walkingSeconds: 300, activitySeconds: 1200, earliestArrivalAt: nil,
-        latestArrivalAt: now.addingTimeInterval(600), endAt: now.addingTimeInterval(1500),
+        origin: place.coordinate,
+        isEstimated: false,
+        departureAt: now,
+        walkingSeconds: 300,
+        activitySeconds: 1200,
+        earliestArrivalAt: nil,
+        latestArrivalAt: now.addingTimeInterval(600),
+        endAt: now.addingTimeInterval(1500),
         deadline: now.addingTimeInterval(3600)
       )
     }
@@ -303,11 +311,13 @@ extension IntegrationChecks {
 
         self.record(
           keywords.bounds.height > 100 && pills.count == long.keywords.count
-            && pills.dropFirst().allSatisfy { pill in
-              guard let label = pill.subviews.first as? UILabel else { return false }
+            && pills
+              .dropFirst()
+              .allSatisfy { pill in
+                guard let label = pill.subviews.first as? UILabel else { return false }
 
-              return label.bounds.height <= label.font.lineHeight + 2
-            },
+                return label.bounds.height <= label.font.lineHeight + 2
+              },
           "큰 글자 긴 키워드 줄바꿈과 짧은 태그 한 줄 표시"
         )
       }

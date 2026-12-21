@@ -57,9 +57,11 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
   ) {
     self.hiddenPlaceIDs = hiddenPlaceIDs
     self.isExpanded = isExpanded
-    self.eligiblePlaces = places.prefix(Self.maximumCount).filter { place in
-      !hiddenPlaceIDs.contains(place.id)
-    }
+    self.eligiblePlaces = places
+      .prefix(Self.maximumCount)
+      .filter { place in
+        !hiddenPlaceIDs.contains(place.id)
+      }
     self.removeExpiredPlaces(departureAt: departureAt, deadline: deadline)
   }
 

@@ -204,28 +204,32 @@ final class PlaceResultCell: UITableViewCell {
     self.swipeHint.clipsToBounds = true
     self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
     self.swipeHint.isHidden = false
-    UIView.animate(withDuration: 0.32, animations: {
-      self.bodyStack.transform = CGAffineTransform(translationX: -offset, y: 0)
-      self.swipeHint.transform = .identity
-    }, completion: { [weak self] finished in
-      guard let self, finished, !self.swipeHint.isHidden else { return }
+    UIView.animate(
+      withDuration: 0.32,
+      animations: {
+        self.bodyStack.transform = CGAffineTransform(translationX: -offset, y: 0)
+        self.swipeHint.transform = .identity
+      },
+      completion: { [weak self] finished in
+        guard let self, finished, !self.swipeHint.isHidden else { return }
 
-      self.hintTask = Task { [weak self] in
-        // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
-        try? await Task.sleep(for: .milliseconds(860))
+        self.hintTask = Task { [weak self] in
+          // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
+          try? await Task.sleep(for: .milliseconds(860))
 
-        guard let self, !Task.isCancelled else { return }
+          guard let self, !Task.isCancelled else { return }
 
-        UIView.animate(withDuration: 0.32) {
-          self.bodyStack.transform = .identity
-          self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
-        } completion: { [weak self] finished in
-          if finished {
-            self?.resetSwipeHint()
+          UIView.animate(withDuration: 0.32) {
+            self.bodyStack.transform = .identity
+            self.swipeHint.transform = CGAffineTransform(translationX: offset, y: 0)
+          } completion: { [weak self] finished in
+            if finished {
+              self?.resetSwipeHint()
+            }
           }
         }
       }
-    })
+    )
   }
 
   /// 안내 중 드러난 버튼을 직접 눌러도 같은 장소를 숨긴다.

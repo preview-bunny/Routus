@@ -454,7 +454,9 @@ extension Checks {
 
       /// 마감 시각을 공유하는 두 요청의 추천 조건이다.
       let input = ActivitySearchInput(
-        criteria: .init(), deadline: Date().addingTimeInterval(1800), includedIDs: nil
+        criteria: .init(),
+        deadline: Date().addingTimeInterval(1800),
+        includedIDs: nil
       )
 
       /// 이전 요청의 비동기 작업 종료를 확인할 표식이다.

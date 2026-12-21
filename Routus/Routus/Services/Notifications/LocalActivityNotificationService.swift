@@ -68,13 +68,15 @@ extension SystemActivityNotificationCenter: ActivityNotificationCenter {
   /// - Parameter identifier: 취소할 예약 ID다.
   func remove(_ identifier: String) async {
     await withCheckedContinuation { continuation in
-      DispatchQueue.global(qos: .utility).async {
-        /// 시스템 연결이 응답을 기다릴 수 있어 알림 센터도 이 큐에서 가져온다.
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+      DispatchQueue
+        .global(qos: .utility)
+        .async {
+          /// 시스템 연결이 응답을 기다릴 수 있어 알림 센터도 이 큐에서 가져온다.
+          let center = UNUserNotificationCenter.current()
+          center.removePendingNotificationRequests(withIdentifiers: [identifier])
 
-        continuation.resume()
-      }
+          continuation.resume()
+        }
     }
   }
 
