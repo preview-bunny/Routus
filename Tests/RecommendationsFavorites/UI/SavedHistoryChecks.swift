@@ -177,6 +177,25 @@ extension IntegrationChecks {
     coordinator.start()
     window.rootViewController = tabs
     try await self.wait { home.viewIfLoaded?.window != nil }
+    guard let map = home.topViewController as? MainMapViewController,
+      let integration = map.coordinator else { throw CocoaError(.fileReadUnknown) }
+    tabs.selectedViewController = home
+    try await self.wait { map.viewIfLoaded?.window != nil && tabs.transitionCoordinator == nil }
+    map.viewModel.selectRegion(
+      SearchRegion(id: "test", name: "성수역", center: SamplePlaceSearchService.center)
+    )
+    integration.openSavedRecommendations(["saved-test"])
+    try await self.wait {
+      home.topViewController is QuickSearchConditionsViewController
+        && home.transitionCoordinator == nil
+    }
+    self.record(true, "저장 장소 추천 조건 진입")
+    (home.topViewController as? QuickSearchConditionsViewController)?.onSubmit?(.init())
+    try await self.wait { map.viewModel.currentActivitySearch?.includedIDs == ["saved-test"] }
+    self.record(true, "저장 장소 추천 요청에 대상 ID 전달")
+    try await self.wait { home.transitionCoordinator == nil && map.viewModel.waitStage == nil }
+    map.viewModel.closeSheet()
+    try await self.wait { map.presentedViewController == nil }
     tabs.selectedViewController = navigation
     try await self.wait { page.viewIfLoaded?.window != nil && tabs.transitionCoordinator == nil }
     /// 마이페이지에 표시되는 월간 요약을 읽는 버튼이다.
@@ -265,6 +284,15 @@ extension IntegrationChecks {
     )
     if let conditions = home.topViewController as? QuickSearchConditionsViewController {
       try self.captureFeedback(conditions, name: "first-activity")
+      conditions.onSubmit?(.init())
+      try await self.wait {
+        home.topViewController === map && map.viewModel.currentActivitySearch != nil
+          && map.viewModel.currentActivitySearch?.includedIDs == nil
+      }
+      self.record(true, "첫 활동 찾기 일반 추천에서 이전 저장 장소 ID 제외")
+      try await self.wait { home.transitionCoordinator == nil && map.viewModel.waitStage == nil }
+      map.viewModel.closeSheet()
+      try await self.wait { map.presentedViewController == nil }
     }
     tabs.selectedViewController = navigation
     try await self.wait { month.view.window != nil && tabs.transitionCoordinator == nil }

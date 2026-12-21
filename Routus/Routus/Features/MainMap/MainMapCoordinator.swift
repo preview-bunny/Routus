@@ -65,6 +65,8 @@ final class MainMapCoordinator: NSObject {
   private var afterResultsPresentation: ((MainMapViewController) -> Void)?
   /// 화면 가장자리에 붙는 검색 결과 시트 전환이다.
   private let resultsTransition = BottomSheetTransition()
+  /// 표시 중인 시트가 만들어졌을 때의 검색 요청 번호다.
+  private var resultsGeneration: Int?
   /// 지역 선택이나 상세에서 돌아왔을 때 복원할 결과 시트 높이다.
   private var resultsHeight = BottomSheetTransition.Height.medium
 
@@ -485,6 +487,7 @@ final class MainMapCoordinator: NSObject {
       let results = storyboard.instantiateViewController(
         identifier: "SearchResults"
       ) as SearchResultsViewController
+      self.resultsGeneration = self.viewModel.searchGeneration
       results.viewModel = self.viewModel
       results.coordinator = self
       self.resultsTransition.configure(results, height: self.resultsHeight)
@@ -502,7 +505,8 @@ final class MainMapCoordinator: NSObject {
         }
       }
     case .results:
-      if self.viewModel.isResultsSheetVisible {
+      if self.resultsGeneration == self.viewModel.searchGeneration,
+        self.viewModel.isResultsSheetVisible {
         (self.searchModal as? SearchResultsViewController)?.renderResults()
       } else {
         self.dismissSearchModal {}
@@ -541,10 +545,14 @@ final class MainMapCoordinator: NSObject {
     /// 새 탐색은 30분으로 시작하고 결과에서 다시 열면 적용한 조건을 사용한다.
     let criteria = editing && self.viewModel.recommendationCriteria.time != nil
       ? self.viewModel.recommendationCriteria : RecommendationCriteria()
+    /// 일반 신규 추천에만 한 번 전달할 대기 화면 선택이다.
+    let store = !editing && self.savedScope == nil ? try? FileActivityStore.shared.get() : nil
     viewController.viewModel = QuickSearchConditionsViewModel(
       criteria: criteria,
-      supportsMinutePreferences: true
+      supportsMinutePreferences: true,
+      pendingActivity: store?.pendingActivity
     )
+    store?.pendingActivity = nil
     viewController.hidesBottomBarWhenPushed = true
     viewController.onSubmit = { [weak self, weak viewController] criteria in
       guard let self, let viewController, self.searchSurface == .pushed,

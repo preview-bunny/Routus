@@ -71,6 +71,8 @@ final class SearchResultsViewController: UIViewController {
   private var recordsScrollOffset = false
   /// 스크롤 위치를 복원하는 중인지 여부.
   private var isRestoringScrollOffset = false
+  /// 추천 카드의 실제 높이를 같은 스토리보드 제약으로 측정하는 셀이다.
+  private var sizingCell: PlaceResultCell?
 
   /// 스토리보드의 목록을 설정하고 현재 결과를 표시한다.
   override func viewDidLoad() {
@@ -93,7 +95,18 @@ final class SearchResultsViewController: UIViewController {
     self.renderResults()
   }
 
-  /// 실제 시트 크기에 맞춰 목록 스크롤을 복원한다.
+  /// 시트가 보이기 전에 실제 너비와 높이에 맞춰 스크롤을 복원한다.
+  ///
+  /// - Parameter animated: 시트가 애니메이션으로 나타나는지 여부다.
+  override func viewIsAppearing(_ animated: Bool) {
+    super.viewIsAppearing(animated)
+    guard self.usesMeasuredHeights else { return }
+
+    self.view.layoutIfNeeded()
+    self.restoreScrollOffset()
+  }
+
+  /// 시트 전환이 끝난 뒤부터 스크롤을 기록한다.
   ///
   /// - Parameter animated: 나타날 때 애니메이션을 사용할지 여부.
   override func viewDidAppear(_ animated: Bool) {
@@ -487,6 +500,14 @@ final class SearchResultsViewController: UIViewController {
   /// 목록이 새로 배치되는 동안 보관한 스크롤 위치를 덮어쓰지 않고 행을 갱신한다.
   private func reloadResultRows() {
     self.isRestoringScrollOffset = true
+    if self.viewModel.showsRecommendationPages && self.sizingCell == nil {
+      self.sizingCell = self.resultsTableView.dequeueReusableCell(
+        withIdentifier: PlaceResultCell.reuseIdentifier
+      ) as? PlaceResultCell
+    }
+
+    // 최대 열 개의 추천은 화면 밖 행까지 높이를 확정한 뒤 저장된 위치를 적용한다.
+    self.resultsTableView.estimatedRowHeight = self.usesMeasuredHeights ? 0 : 88
     self.resultsTableView.reloadData()
     self.isRestoringScrollOffset = false
     self.restoreScrollOffset()
@@ -612,6 +633,43 @@ extension SearchResultsViewController: UITableViewDataSource {
 
 /// 결과 시트 목록의 선택과 스크롤 이벤트를 처리한다.
 extension SearchResultsViewController: UITableViewDelegate {
+  /// 직접 높이를 계산할 추천 목록인지 나타낸다.
+  private var usesMeasuredHeights: Bool {
+    self.sizingCell != nil && self.viewModel.showsRecommendationPages
+  }
+
+  /// 추천 카드의 줄바꿈과 버튼을 포함한 높이를 계산한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 현재 시트의 결과 목록이다.
+  ///   - indexPath: 높이를 구할 행의 위치다.
+  /// - Returns: 추천 카드의 높이(포인트) 또는 일반 목록의 자동 높이 설정이다.
+  func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+    guard
+      self.usesMeasuredHeights,
+      let cell = self.sizingCell,
+      tableView.bounds.width > 0
+    else {
+      return UITableView.automaticDimension
+    }
+
+    /// 화면에 표시할 후보와 같은 순서의 장소다.
+    let place = self.renderedPlaces[indexPath.row]
+
+    cell.configureContent(
+      with: place,
+      number: indexPath.row + 1,
+      context: self.viewModel.recommendationContext(for: place),
+      showsHide: self.recommendationPage != nil,
+      showsFavorite: true
+    )
+    return cell.contentView.systemLayoutSizeFitting(
+      CGSize(width: tableView.bounds.width, height: 0),
+      withHorizontalFittingPriority: .required,
+      verticalFittingPriority: .fittingSizeLevel
+    ).height
+  }
+
   /// 선택한 장소의 상세 화면을 연다.
   ///
   /// - Parameters:

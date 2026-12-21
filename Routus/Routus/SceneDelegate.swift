@@ -26,11 +26,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
-    // 지도 연결 전에도 알림을 보관해 첫 화면에서 현재 활동과 대조한다.
-    if let response = connectionOptions.notificationResponse {
-      (UIApplication.shared.delegate as? AppDelegate)?.receiveActivityResponse(response)
-    }
-
     // Main.storyboard가 만든 탭 바 컨트롤러에 Coordinator와 서비스를 연결한다.
     guard let windowScene = scene as? UIWindowScene,
           let storyboardWindow = self.window,
@@ -54,6 +49,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     MyPagePreferences.apply(to: window)
     self.window = window
     window.makeKeyAndVisible()
+    if let response = connectionOptions.notificationResponse {
+      (UIApplication.shared.delegate as? AppDelegate)?.openActivityNotification(response)
+    }
   }
 
   /// 앱이 백그라운드로 가기 전에 Core Data 변경 사항을 저장한다.

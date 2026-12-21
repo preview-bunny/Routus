@@ -15,7 +15,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   /// 지도 준비를 기다리는 알림의 실행 ID다.
   var pendingActivityID: UUID?
   /// 장면 연결과 알림 센터가 같은 알림을 전달해도 한 번만 연다.
-  private var lastActivityTap: (id: UUID, deliveredAt: Date)?
+  private var lastActivityNotification: (id: UUID, date: Date)?
   /// 알림을 눌렀을 때 현재 진행 상태를 다시 확인할 지도다.
   weak var activityMap: MainMapCoordinator?
 
@@ -132,13 +132,13 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     _ center: UNUserNotificationCenter,
     didReceive response: UNNotificationResponse
   ) async {
-    self.receiveActivityResponse(response)
+    self.openActivityNotification(response)
   }
 
   /// 실행 중이거나 새 장면으로 시작할 때 동일한 알림 검증을 적용한다.
   ///
   /// - Parameter response: 사용자가 기기에서 선택한 알림이다.
-  func receiveActivityResponse(_ response: UNNotificationResponse) {
+  func openActivityNotification(_ response: UNNotificationResponse) {
     guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
 
     self.receiveActivityTap(
@@ -157,11 +157,11 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
       let raw = request.content.userInfo[ActivityReminder.executionIDKey] as? String,
       let id = UUID(uuidString: raw),
       request.identifier == ActivityReminder.identifier(for: id),
-      self.lastActivityTap?.id != id || self.lastActivityTap?.deliveredAt != deliveredAt
+      self.lastActivityNotification?.id != id || self.lastActivityNotification?.date != deliveredAt
     else {
       return
     }
-    self.lastActivityTap = (id, deliveredAt)
+    self.lastActivityNotification = (id, deliveredAt)
     self.pendingActivityID = id
     self.activityMap?.openPendingActivity()
   }
