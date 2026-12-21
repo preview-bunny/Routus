@@ -160,6 +160,15 @@ ViewController는 스토리보드와 함께 화면을 담당합니다. ViewModel
 Coordinator는 화면 전환과 데이터 전달을 준비합니다. 예를 들어 검색 결과는 메인 지도의 상태를 공유하므로
 목록을 닫고 지도로 돌아갈 때 같은 ViewModel을 사용합니다.
 
+### 데이터 관계도
+
+장소 한 곳에는 여러 행사와 활동이 연결됩니다. 즐겨찾기는 기기에서 장소별로 한 건만 저장하고,
+같은 활동을 여러 번 완료하면 실행별로 기록을 남깁니다. 아래 논리적 ERD(개체 관계도)는 서버와 기기 데이터를 연결하는 식별자를 보여줍니다.
+
+[![Routus 장소·행사·활동·즐겨찾기 관계도](docs/erd/Routus-ERD.png)](docs/erd/Routus-ERD.png)
+
+[제출용 PDF](docs/erd/Routus-ERD.pdf) · [데이터 정의서](docs/erd/data-dictionary.md) · [draw.io 편집 원본](docs/erd/Routus-ERD.drawio)
+
 ### 프로젝트 구조
 
 ```text
