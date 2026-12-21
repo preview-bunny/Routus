@@ -5,6 +5,7 @@
       "idiom" : "universal"
     },
     {
+      "filename" : "launch-explorer-dark.svg",
       "appearances" : [
         {
           "appearance" : "luminosity",
