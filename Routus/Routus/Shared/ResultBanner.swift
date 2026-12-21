@@ -1,5 +1,12 @@
 import UIKit
 
+/// 결과 안내가 가리지 않아야 하는 상단 영역을 제공한다.
+@MainActor
+protocol ResultBannerPositioning: AnyObject {
+  /// 현재 화면에서 결과 안내 바로 위에 놓이는 뷰다.
+  var resultBannerReferenceView: UIView? { get }
+}
+
 /// 즐겨찾기와 활동 처리 결과를 같은 위치와 모양으로 잠시 보여 준다.
 @MainActor
 struct ResultBanner {
@@ -62,13 +69,15 @@ struct ResultBanner {
 
     /// 모달 시트 높이와 무관하게 안전 영역 안에서 상단 제목과 버튼 아래에 띄운다.
     let guide = window.safeAreaLayoutGuide
+    /// 화면 전환으로 기준 뷰가 사라져도 창에 남는 안내의 위치를 유지한다.
+    let topInset = self.topInset(in: window, source: view)
     window.addSubview(toast)
     NSLayoutConstraint.activate([
       icon.widthAnchor.constraint(equalToConstant: 24),
       icon.heightAnchor.constraint(equalToConstant: 24),
       toast.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
       toast.leadingAnchor.constraint(greaterThanOrEqualTo: guide.leadingAnchor, constant: 16),
-      toast.topAnchor.constraint(equalTo: guide.topAnchor, constant: 56),
+      toast.topAnchor.constraint(equalTo: guide.topAnchor, constant: topInset),
     ])
     UIAccessibility.post(notification: .announcement, argument: self.message)
 
@@ -83,5 +92,34 @@ struct ResultBanner {
         toast.removeFromSuperview()
       }
     }
+  }
+
+  /// 상단 조작 영역의 실제 높이에 16pt 여백을 더한다.
+  ///
+  /// - Parameters:
+  ///   - window: 결과 안내를 표시할 창이다.
+  ///   - source: 안내를 요청한 화면의 뷰 또는 창이다.
+  /// - Returns: 창의 상단 안전 영역에서 안내까지의 거리다. 단위는 포인트다.
+  private func topInset(in window: UIWindow, source: UIView) -> CGFloat {
+    /// 하단 시트에서 요청한 경우에도 뒤쪽 탭의 검색창을 기준으로 삼는다.
+    let root = window.rootViewController
+    /// 현재 선택한 탭 또는 단독 화면이다.
+    let selected = (root as? UITabBarController)?.selectedViewController ?? root
+    /// 현재 화면을 관리하는 내비게이션 컨트롤러다.
+    let navigation = selected as? UINavigationController
+    /// 전체 화면으로 열린 상세 화면은 자체 상단 버튼을 우선한다.
+    let current = navigation?.topViewController ?? selected
+    /// 현재 화면에서 안내가 가리면 안 되는 마지막 요소다.
+    let reference = (source.next as? ResultBannerPositioning)?.resultBannerReferenceView
+      ?? (current as? ResultBannerPositioning)?.resultBannerReferenceView
+      ?? navigation.flatMap { $0.isNavigationBarHidden ? nil : $0.navigationBar }
+    /// 검색창이나 내비게이션 바와 구분되는 공통 여백이다.
+    let spacing: CGFloat = 16
+    guard let reference, reference.window === window, !reference.isHidden else {
+      return 52 + spacing
+    }
+    /// 창 좌표로 환산한 상단 요소의 하단 위치다.
+    let bottom = reference.convert(reference.bounds, to: window).maxY
+    return max(0, bottom - window.safeAreaInsets.top) + spacing
   }
 }
