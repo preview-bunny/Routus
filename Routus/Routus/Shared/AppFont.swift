@@ -107,6 +107,21 @@ class RoutusButton: UIButton {
   /// 스토리보드가 지정한 글꼴과 버튼 설정을 반영한다.
   override func awakeFromNib() {
     super.awakeFromNib()
+    // 고정된 버튼 안에서 아이콘이 글자 크기를 따라 커지거나 여백에 눌리지 않게 한다.
+    if var style = self.configuration,
+      (style.image ?? self.currentImage)?.isSymbolImage == true,
+      style.title?.isEmpty != false,
+      style.attributedTitle?.characters.isEmpty != false,
+      style.subtitle?.isEmpty != false,
+      style.attributedSubtitle?.characters.isEmpty != false {
+      self.traitOverrides.preferredContentSizeCategory = .large
+      style.contentInsets = .zero
+      style.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+        pointSize: 18,
+        weight: .semibold
+      )
+      self.configuration = style
+    }
     if self.configuration == nil, let label = self.titleLabel, let original = label.font {
       label.font = AppFont.matching(
         original,

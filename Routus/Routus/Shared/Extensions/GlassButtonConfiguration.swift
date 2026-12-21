@@ -14,6 +14,7 @@ class GlassButton: RoutusButton {
     glass.title = original.title ?? self.title(for: .normal)
     glass.subtitle = original.subtitle
     glass.image = original.image ?? self.image(for: .normal)
+    glass.preferredSymbolConfigurationForImage = original.preferredSymbolConfigurationForImage
     glass.imagePlacement = original.imagePlacement
     glass.imagePadding = original.imagePadding
     glass.titleAlignment = original.titleAlignment

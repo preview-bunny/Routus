@@ -2,6 +2,39 @@ import UIKit
 
 /// 일반·추천 상세에서 같은 장소를 선택해 공유와 길찾기, 복귀를 대조한다.
 extension IntegrationChecks {
+  /// 글자를 최대로 키워도 지도 버튼의 터치 영역과 심벌 표시 공간이 유지되는지 확인한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 스토리보드에서 표시한 홈 또는 길찾기 화면이다.
+  ///   - keys: 검사할 버튼의 아웃렛 이름이다.
+  private func checkMapIcons(on screen: UIViewController, keys: [String]) {
+    defer {
+      screen.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+      screen.view.layoutIfNeeded()
+    }
+    for size in [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge] {
+      screen.traitOverrides.preferredContentSizeCategory = size
+      screen.view.layoutIfNeeded()
+      for key in keys {
+        /// 실제 화면의 고정 크기 버튼이다.
+        let button = screen.value(forKey: key) as! UIButton
+        button.layoutIfNeeded()
+        guard let icon = button.imageView, let image = icon.image else {
+          self.record(false, "\(key) 아이콘 누락")
+          continue
+        }
+        /// 아이콘이 잘리는지 버튼 내부 좌표로 검사한다.
+        let frame = icon.convert(icon.bounds, to: button)
+        self.record(
+          button.bounds.width >= 44 && button.bounds.height >= 44
+            && button.bounds.contains(frame) && frame.width + 1 >= image.size.width
+            && frame.height + 1 >= image.size.height,
+          "\(type(of: screen)) \(key) \(size.rawValue) 아이콘 \(frame.size) 원본 \(image.size)"
+        )
+      }
+    }
+  }
+
   /// 실제 저장소를 임시 기기에 만들고 두 상세 화면을 차례대로 검사한다.
   ///
   /// - Throws: 저장소나 화면 전환이 실패하면 검사를 중단한다.
@@ -281,6 +314,7 @@ extension IntegrationChecks {
     coordinator.start(with: map)
     self.navigation.setViewControllers([map], animated: false)
     try await self.wait { map.viewIfLoaded?.window != nil }
+    self.checkMapIcons(on: map, keys: ["locateButton", "zoomInButton", "zoomOutButton"])
     /// 기존 지도에 실패를 두 번 전달해도 안내와 재시도는 하나만 남아야 한다.
     let display = map.mapDisplay as! DetailMap
     /// 지도에 표시된 오류 안내를 확인할 영역이다.
@@ -1076,6 +1110,10 @@ extension IntegrationChecks {
     defer { self.navigation.popViewController(animated: false) }
     try await self.wait { editor.viewIfLoaded?.window != nil && map.content.route != nil }
     map.delegate?.mapDisplayDidBecomeReady(map)
+    self.checkMapIcons(
+      on: editor,
+      keys: ["locateButton", "zoomInButton", "zoomOutButton", "swapButton", "previewBackButton"]
+    )
     /// 실제 이동 수단 버튼을 포함하는 영역이다.
     let tabs = editor.value(forKey: "transportControl") as! UIStackView
     /// 이전 지도가 노출되는지 검사할 영역이다.
