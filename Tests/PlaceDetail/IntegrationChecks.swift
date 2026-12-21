@@ -359,10 +359,15 @@ extension IntegrationChecks {
     on map: MainMapViewController
   ) async throws {
     /// 기존 기록과 분리해 저장 횟수를 확인할 파일이다.
-    let url = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let folder = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    /// 임시 폴더 안에서만 저장 경로를 바꿔 쓰기 실패를 재현한다.
+    let storage = folder.appendingPathComponent("activity")
+    /// 완료 입력과 재시도에서 같은 파일을 사용한다.
+    let url = storage.appendingPathComponent("records.json")
+
     defer {
       // 임시 파일 삭제 실패는 활동 완료 검사 결과에 영향을 주지 않는다.
-      try? FileManager.default.removeItem(at: url)
+      try? FileManager.default.removeItem(at: folder)
     }
 
     /// 완료 전 활동을 한 건만 등록한 저장소다.
@@ -388,11 +393,12 @@ extension IntegrationChecks {
       return
     }
 
-    /// 필수 항목을 입력한 뒤 저장 버튼을 연속해서 누른다.
-    let minutes = review.value(forKey: "minutesField") as! UITextField
-    minutes.text = "30"
-    minutes.sendActions(for: .editingChanged)
-    (review.value(forKey: "goodButton") as! UIButton).sendActions(for: .touchUpInside)
+    try await self.checkRetryInputs(review, storage: storage)
+    self.record(
+      store.activeExecution() == active && store.records().isEmpty
+        && notifications.cancelledIDs.isEmpty,
+      "저장 실패 시 기존 활동과 예약 유지"
+    )
 
     /// 첫 입력을 처리하는 동안 두 번째 요청을 차단해야 한다.
     let save = review.value(forKey: "saveButton") as! UIButton
@@ -403,10 +409,110 @@ extension IntegrationChecks {
       map.presentedViewController == nil && !notifications.cancelledIDs.isEmpty
     }
 
+    /// 재시도로 저장한 최종 평가와 금액을 다시 읽는다.
+    let completion = store.records().first?.completion
+
+    self.record(
+      completion?.rating == .normal && completion?.actualMinutes == 180
+        && completion?.actualCostKRW == 12_500,
+      "재입력 없이 다시 저장한 시간·평가·지출 일치"
+    )
     self.record(
       store.activeExecution() == nil && store.records().count == 1
         && notifications.cancelledIDs == [active.executionID],
       "알림 취소 응답 전 화면 닫기와 중복 저장·취소 방지"
+    )
+  }
+
+  /// 다크 모드와 큰 글씨에서 입력을 변경하고 쓰기 실패 후 같은 값으로 재시도한다.
+  ///
+  /// - Parameters:
+  ///   - screen: 실제 완료 입력 화면이다.
+  ///   - storage: 이 검사에서만 사용하는 임시 저장 폴더다.
+  /// - Throws: 임시 폴더를 옮기지 못하거나 오류 안내가 나타나지 않으면 실패한다.
+  private func checkRetryInputs(
+    _ screen: ActivityReviewViewController,
+    storage: URL
+  ) async throws {
+    screen.overrideUserInterfaceStyle = .dark
+    screen.traitOverrides.preferredContentSizeCategory = .accessibilityLarge
+    screen.view.layoutIfNeeded()
+
+    /// 직접 입력한 시간과 증감 버튼이다.
+    let minutes = screen.value(forKey: "minutesField") as! UITextField
+    /// 하한에서 비활성화되는 버튼이다.
+    let less = screen.value(forKey: "lessButton") as! UIButton
+    /// 상한에서 비활성화되는 버튼이다.
+    let more = screen.value(forKey: "moreButton") as! UIButton
+    /// 잘못된 입력에서는 비활성화되어야 한다.
+    let save = screen.value(forKey: "saveButton") as! UIButton
+    /// 빠른 시간 선택 표시를 확인할 버튼이다.
+    let choices = screen.value(forKey: "durationStack") as! UIStackView
+
+    minutes.text = "+30"
+    minutes.sendActions(for: .editingChanged)
+    self.record(
+      !less.isEnabled && !more.isEnabled && !save.isEnabled
+        && choices.arrangedSubviews.allSatisfy { !$0.accessibilityTraits.contains(.selected) },
+      "부호가 있는 시간의 빠른 선택과 조절 차단"
+    )
+
+    minutes.text = " 3 "
+    minutes.sendActions(for: .editingChanged)
+    less.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "1" && !less.isEnabled, "공백 포함 시간 조절과 1분 하한")
+
+    minutes.text = " 179 "
+    minutes.sendActions(for: .editingChanged)
+    more.sendActions(for: .touchUpInside)
+    self.record(minutes.text == "180" && !more.isEnabled, "공백 포함 시간 조절과 180분 상한")
+
+    /// 큰 글씨로 바뀌어도 평가와 지출 선택에 모두 접근할 수 있어야 한다.
+    let ratings = screen.value(forKey: "ratingStack") as! UIStackView
+    /// 처음 고른 평가다.
+    let good = screen.value(forKey: "goodButton") as! UIButton
+    /// 저장 전에 바꾼 평가다.
+    let normal = screen.value(forKey: "normalButton") as! UIButton
+    /// 금액을 붙여 넣는 입력란이다.
+    let cost = screen.value(forKey: "costField") as! UITextField
+    /// 기존 원 단위 잔액에 더할 금액 버튼 모음이다.
+    let amounts = screen.value(forKey: "amountStack") as! UIStackView
+
+    good.sendActions(for: .touchUpInside)
+    normal.sendActions(for: .touchUpInside)
+    cost.text = " 2,500 "
+    cost.sendActions(for: .editingChanged)
+    (amounts.viewWithTag(10_000) as! UIButton).sendActions(for: .touchUpInside)
+    screen.view.layoutIfNeeded()
+    self.record(
+      screen.traitCollection.userInterfaceStyle == .dark && ratings.axis == .vertical
+        && amounts.axis == .vertical && !good.accessibilityTraits.contains(.selected)
+        && normal.accessibilityTraits.contains(.selected) && cost.text == "12,500"
+        && self.tappable(save, in: screen.view),
+      "다크 모드·큰 글씨에서 평가 변경과 공백 포함 지출 누적"
+    )
+
+    /// 쓰기 실패 후 동일한 폴더를 복원해 실제 저장 버튼으로 재시도한다.
+    let backup = storage.appendingPathExtension("backup")
+
+    try FileManager.default.moveItem(at: storage, to: backup)
+    save.sendActions(for: .touchUpInside)
+
+    try await self.wait { screen.presentedViewController?.isBeingPresented == false }
+
+    self.record(
+      (screen.presentedViewController as? UIAlertController)?.title == "저장하지 못했어요. 다시 시도해 주세요.",
+      "저장 실패 시 재시도 안내"
+    )
+    screen.dismiss(animated: false)
+
+    try await self.wait { screen.presentedViewController == nil }
+    try FileManager.default.moveItem(at: backup, to: storage)
+
+    self.record(
+      minutes.text == "180" && normal.accessibilityTraits.contains(.selected)
+        && cost.text == "12,500" && save.isEnabled && screen.view.isUserInteractionEnabled,
+      "실패 후 시간·평가·지출과 저장 버튼 유지"
     )
   }
 
