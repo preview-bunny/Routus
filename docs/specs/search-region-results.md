@@ -4,7 +4,7 @@
 
 ## 소유 범위
 
-`PlaceSearch`, `RegionSelection`, `SearchResults`, `PlaceResultCell.swift`, 추천 폴더의 `RecommendationResultsPage.swift`, 신규 `MonthlySummary` 화면. 공개된 결과·ID와 선택을 ①에 전달한다. ③이 제공하는 월간 집계를 표시한다.
+`PlaceSearch`, `RegionSelection`, `SearchResults`, `PlaceResultCell.swift`, `MainMap/SearchResults/Model/RecommendationResultsPage.swift`, 신규 `MonthlySummary` 화면. 공개된 결과·ID와 선택을 ①에 전달한다. ③이 제공하는 월간 집계를 표시한다.
 
 ## 선행 작업
 

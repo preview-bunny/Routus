@@ -3,7 +3,7 @@ set -euo pipefail
 tests="$(cd "$(dirname "$0")" && pwd)"
 cd "$tests/../../Routus/Routus"
 # 카카오 REST 인증은 Lambda에서만 처리한다. 일치한 줄이나 키 값은 출력하지 않는다.
-if git grep -ilE 'restAPIKey|KAKAO_REST_API_KEY|KakaoAK|dapi\.kakao\.com|apis-navi\.kakaomobility\.com' \
+if git grep --untracked -ilE 'restAPIKey|KAKAO_REST_API_KEY|KakaoAK|dapi\.kakao\.com|apis-navi\.kakaomobility\.com' \
   -- '*.swift'; then
   echo "FAIL iOS 카카오 REST 키 또는 직접 호출 발견" >&2
   exit 1
@@ -16,39 +16,48 @@ echo "PASS iOS 카카오 REST 키 및 직접 호출 없음"
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 for name in recommendation-cases.json recommendation-detail-cases.json; do
-  sample="Features/RecommendationsFavorites/Resources/$name"
+  sample="Resources/MockData/$name"
   cmp "../../docs/specs/$name" "$sample"
   cp "$sample" "$build/"
 done
 
 xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/cache" \
-  Services/Persistence/RecentSearchStore.swift Features/PlaceSearch/PlaceSearchViewModel.swift \
-  Shared/Extensions/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
-  Shared/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
-  Shared/Services/ServiceProtocols.swift Services/URLSessionPlaceSearchService.swift \
-  Services/RoutusAPIClient.swift Services/URLSessionRouteService.swift \
-  Services/PlaceMapLocationResolver.swift \
-  Services/URLSessionRegionService.swift Services/URLSessionRecommendationDetailService.swift \
-  Services/RecommendationDetailCache.swift \
-  Services/RecommendationDetailBinding.swift Services/RecommendationDetailSession.swift \
+  Services/Persistence/RecentSearchStore.swift \
+  Features/PlaceSearch/ViewModel/PlaceSearchViewModel.swift \
+  Shared/Utilities/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
+  Shared/Models/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
+  Shared/Protocols/ServiceProtocols.swift \
+  Services/Network/Place/URLSessionPlaceSearchService.swift \
+  Services/Network/RoutusAPIClient.swift Services/Network/Route/URLSessionRouteService.swift \
+  Services/Network/Place/PlaceMapLocationResolver.swift \
+  Services/Network/Region/URLSessionRegionService.swift \
+  Services/Network/Recommendation/URLSessionRecommendationDetailService.swift \
+  Services/Network/Recommendation/RecommendationDetailCache.swift \
+  Services/Network/Recommendation/RecommendationDetailBinding.swift \
+  Services/Network/Recommendation/RecommendationDetailSession.swift \
   Services/Location/WalkingLocationTracker.swift \
-  Services/URLSessionTransitRouteService.swift \
-  Features/MainMap/WalkingRoutePreview.swift Shared/Extensions/PlaceFormatters.swift \
-  Features/WalkingDirections/RouteDirection+Presentation.swift \
-  Features/WalkingDirections/TransitDetails+Presentation.swift \
-  Features/PlaceDetail/{PlacesDetail,PlaceDetailViewModel}.swift \
+  Services/Network/Route/URLSessionTransitRouteService.swift \
+  Features/MainMap/Navigation/WalkingRoutePreview.swift Shared/Utilities/PlaceFormatters.swift \
+  Features/WalkingDirections/View/Formatting/RouteDirection+Presentation.swift \
+  Features/WalkingDirections/View/Formatting/TransitDetails+Presentation.swift \
+  Features/PlaceDetail/Model/PlaceDetail.swift \
+  Features/PlaceDetail/ViewModel/PlaceDetailViewModel.swift \
   Shared/Models/RecommendationDetail.swift \
   Shared/Models/ActivityTiming.swift \
-  Features/RecommendationsFavorites/Recommendations/RecommendationDetailViewModel.swift \
-  Features/RecommendationsFavorites/Activity/*.swift \
-  Features/RecommendationsFavorites/Recommendations/RecommendationResultsPage.swift \
-  Features/RecommendationsFavorites/Recommendations/QuickSearchConditionsViewModel.swift \
-  Features/RecommendationsFavorites/Resources/PlaceCategoryGroup.swift \
-  Features/RecommendationsFavorites/Data/SampleRecommendationDetailService.swift \
-  Features/RecommendationsFavorites/Data/{SamplePlaceSearchService,FavoritesEditingStore,CoreDataFavoritesStore}.swift \
-  Features/MainMap/{MainMapState,MainMapViewModel,WalkingRouteProgress}.swift \
+  Features/Recommendations/RecommendationDetail/ViewModel/RecommendationDetailViewModel.swift \
+  Features/Activity/Model/*.swift \
+  Features/Activity/Data/*.swift \
+  Features/Activity/{Decision,History,Review}/ViewModel/*.swift \
+  Features/MainMap/SearchResults/Model/RecommendationResultsPage.swift \
+  Features/Recommendations/QuickSearchConditions/ViewModel/QuickSearchConditionsViewModel.swift \
+  Shared/Models/PlaceCategoryGroup.swift \
+  Services/Mock/SampleRecommendationDetailService.swift \
+  Services/Mock/SamplePlaceSearchService.swift \
+  Features/Favorites/Data/{FavoritesEditingStore,CoreDataFavoritesStore}.swift \
+  Features/MainMap/ViewModel/{MainMapState,MainMapViewModel}.swift \
+  Features/MainMap/Navigation/WalkingRouteProgress.swift \
   Features/MainMap/Debug/{WalkingDebugRecorder,WalkingSimulation}.swift \
-  Features/MainMap/{WalkingInstructions,WalkingViewport}.swift \
+  Features/MainMap/Navigation/{WalkingInstructions,WalkingViewport}.swift \
   "$tests"/Field/Replay.swift "$tests"/Simulation/ReplayRoute.swift \
   "$tests"/*.swift -o "$build/checks"
 "$build/checks"

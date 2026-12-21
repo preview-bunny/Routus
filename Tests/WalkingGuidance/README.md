@@ -164,8 +164,8 @@ Xcode에서 Debug 구성으로 실행한다. 실제 기기에서는 모의 위�
 
 - 새 검사는 이 폴더에 Swift 파일로 추가하고 Runner.swift의 cases 목록에 등록합니다.
 - 앱 코드의 의존 파일이 늘어나면 run.sh의 컴파일 목록을 갱신합니다.
-- 장소 상세 검사는 [장소 모델](../../Routus/Routus/Features/PlaceDetail/PlacesDetail.swift)과
-  [화면 상태 모델](../../Routus/Routus/Features/PlaceDetail/PlaceDetailViewModel.swift)을 직접 컴파일합니다.
+- 장소 상세 검사는 [장소 모델](../../Routus/Routus/Features/PlaceDetail/Model/PlaceDetail.swift)과
+  [화면 상태 모델](../../Routus/Routus/Features/PlaceDetail/ViewModel/PlaceDetailViewModel.swift)을 직접 컴파일합니다.
 - 경로 요청은 앱의 AWS 서비스를 사용하고 테스트용 URLSession으로 통신을 대체합니다.
   대중교통은 Lambda와 공유하는 [응답 예시](transit-route.json)로 후보 선택, 환승, 요금과 부분 오류를 확인합니다. 실제 서버의 응답 형식, GPS 수신 품질, 지도 렌더링,
   화면 전환은 이 검사로 확인할 수 없습니다.

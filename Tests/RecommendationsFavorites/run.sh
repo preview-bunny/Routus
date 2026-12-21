@@ -5,17 +5,24 @@ build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 
 xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
-  Services/URLSessionPlaceSearchService.swift Shared/Extensions/GeoMath.swift Shared/PlaceSearchModels.swift \
-  Shared/Models/RecommendationDetail.swift Services/URLSessionRecommendationDetailService.swift \
-  Shared/Models/ActivityTiming.swift Services/RecommendationDetailCache.swift \
-  Services/RecommendationDetailBinding.swift Services/RecommendationDetailSession.swift \
-  Shared/Models/PlaceModels.swift Shared/Services/ServiceProtocols.swift \
-  Features/RecommendationsFavorites/Activity/*.swift \
-  Features/RecommendationsFavorites/Favorites/FavoritesViewModel.swift \
-  Features/RecommendationsFavorites/Data/SamplePlaceSearchService.swift \
-  Features/RecommendationsFavorites/Resources/PlaceCategoryGroup.swift \
-  Features/RecommendationsFavorites/Recommendations/RecommendationDetailViewModel.swift \
-  Features/RecommendationsFavorites/Recommendations/QuickSearchConditionsViewModel.swift \
-  Features/RecommendationsFavorites/Data/{CoreDataFavoritesStore,FavoritesEditingStore}.swift \
+  Services/Network/Place/URLSessionPlaceSearchService.swift \
+  Shared/Utilities/GeoMath.swift \
+  Shared/Models/PlaceSearchModels.swift \
+  Shared/Models/RecommendationDetail.swift \
+  Services/Network/Recommendation/URLSessionRecommendationDetailService.swift \
+  Shared/Models/ActivityTiming.swift \
+  Services/Network/Recommendation/RecommendationDetailCache.swift \
+  Services/Network/Recommendation/RecommendationDetailBinding.swift \
+  Services/Network/Recommendation/RecommendationDetailSession.swift \
+  Shared/Models/PlaceModels.swift Shared/Protocols/ServiceProtocols.swift \
+  Features/Activity/Model/*.swift \
+  Features/Activity/Data/*.swift \
+  Features/Activity/{Decision,History,Review}/ViewModel/*.swift \
+  Features/Favorites/ViewModel/FavoritesViewModel.swift \
+  Services/Mock/SamplePlaceSearchService.swift \
+  Shared/Models/PlaceCategoryGroup.swift \
+  Features/Recommendations/RecommendationDetail/ViewModel/RecommendationDetailViewModel.swift \
+  Features/Recommendations/QuickSearchConditions/ViewModel/QuickSearchConditionsViewModel.swift \
+  Features/Favorites/Data/{CoreDataFavoritesStore,FavoritesEditingStore}.swift \
   ../../Tests/RecommendationsFavorites/*.swift -o "$build/checks"
 "$build/checks" "$build"

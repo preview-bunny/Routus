@@ -13,13 +13,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# 개인 서명과 기기 설정은 복사하지 않는다. 앱의 실제 화면과 서비스는 작업 트리에서 읽는다.
+bash Tests/Support/prepare-ui-app.sh "$build"
 app="$build/Routus/Routus"
-mkdir -p "$app"
-git archive HEAD Routus/Routus.xcodeproj Routus/Routus/Info.plist | tar -x -C "$build"
-git ls-files -z -- docs/specs/recommendation-cases.json \
-  Routus/Routus/{App,Features,Shared,Services,Resources,Assets.xcassets} \
-  Routus/Routus/{AppDelegate.swift,Base.lproj,ko.lproj,Routus.xcdatamodeld} | tar -cf - --null -T - | tar -x -C "$build"
 cp Tests/PlaceDetail/{Fixtures,Runner}.swift "$app/"
 cp "$tests"/*.swift "$app/"
 

@@ -6,12 +6,12 @@ trap 'rm -rf "$build"' EXIT
 
 app=Routus/Routus
 xcrun swiftc -default-isolation MainActor -module-cache-path "$build/cache" \
-  "$app/Shared/Extensions/GeoMath.swift" "$app/Shared/PlaceSearchModels.swift" \
+  "$app/Shared/Utilities/GeoMath.swift" "$app/Shared/Models/PlaceSearchModels.swift" \
   "$app/Shared/Models/PlaceModels.swift" "$app/Shared/Models/ActivityTiming.swift" \
-  "$app/Shared/Models/ActivityReminder.swift" "$app/Shared/Services/ServiceProtocols.swift" \
-  "$app/Shared/Services/ActivityNotificationService.swift" \
+  "$app/Shared/Models/ActivityReminder.swift" "$app/Shared/Protocols/ServiceProtocols.swift" \
+  "$app/Shared/Protocols/ActivityNotificationService.swift" \
   "$app/Services/Notifications/LocalActivityNotificationService.swift" \
-  "$app/Features/WalkingDirections/ActivityRouteValidator.swift" \
-  "$app/Features/WalkingDirections/ActivityRouteRescheduler.swift" \
+  "$app/Features/WalkingDirections/Navigation/ActivityRouteValidator.swift" \
+  "$app/Features/WalkingDirections/Navigation/ActivityRouteRescheduler.swift" \
   Tests/ActivityRouteRescheduling/*.swift -o "$build/checks"
 "$build/checks"
