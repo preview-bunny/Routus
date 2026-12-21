@@ -128,7 +128,7 @@ final class ResultBannerView: UIView {
     self.messageLabel.isAccessibilityElement = false
 
     self.card.accessibilityIdentifier = "result.banner"
-    self.card.layer.shadowOpacity = 0.08
+    self.card.applyRoutusBorder(lightShadow: 0.08)
     self.card.layer.shadowOffset = CGSize(width: 0, height: 3)
     self.card.layer.shadowRadius = 10
 
@@ -137,7 +137,7 @@ final class ResultBannerView: UIView {
       self.card.backgroundColor = .secondarySystemGroupedBackground
     } else {
       self.glass.effect = UIGlassEffect()
-      self.glass.contentView.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.75)
+      self.glass.contentView.backgroundColor = UIColor.routusFloating.withAlphaComponent(0.75)
     }
   }
 }

@@ -30,7 +30,7 @@ final class FavoriteToast {
     ResultBanner(
       message: message,
       symbol: saved ? "heart.fill" : "heart",
-      tint: saved ? .systemRed : .secondaryLabel
+      tint: saved ? .routusFavorite : .secondaryLabel
     )
       .show(in: view)
   }
@@ -84,7 +84,8 @@ final class FavoriteToast {
       dot.bounds = CGRect(x: 0, y: 0, width: 4, height: 4)
       dot.cornerRadius = 2
       dot.backgroundColor = index.isMultiple(of: 2)
-        ? UIColor.systemRed.cgColor : UIColor(red: 1, green: 0.56, blue: 0.65, alpha: 1).cgColor
+        ? UIColor.routusFavorite.resolvedColor(with: button.traitCollection).cgColor
+        : UIColor(red: 1, green: 0.56, blue: 0.65, alpha: 1).cgColor
       dot.position = CGPoint(x: burst.bounds.midX, y: burst.bounds.midY)
       dot.opacity = 0
       burst.addSublayer(dot)
