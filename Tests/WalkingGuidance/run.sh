@@ -16,7 +16,7 @@ echo "PASS iOS 카카오 REST 키 및 직접 호출 없음"
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 for name in recommendation-cases.json recommendation-detail-cases.json; do
-  sample="Features/RecommendationsFavorites/Resources/$name"
+  sample="Resources/MockData/$name"
   cmp "../../docs/specs/$name" "$sample"
   cp "$sample" "$build/"
 done
