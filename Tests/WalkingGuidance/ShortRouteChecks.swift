@@ -226,6 +226,24 @@ extension Checks {
     /// 50미터를 초과하는 핀 간격도 진입로와 구분해 표시한다.
     let gap = MapRoutePath(origin: west, destination: end, points: [joint, end])
     try check(gap.connections == [[west, joint]], "긴 보조선 누락")
+    /// 보행로와 직각으로 만나는 출발 점선을 따라 이동하는 경우다.
+    let route = WalkingRoute(
+      coordinates: [joint, end],
+      distanceMeters: 105,
+      expectedTravelTimeSeconds: 70
+    )
+    /// 도로에서 50미터 넘게 떨어진 출발 핀도 점선 위에서는 정상이다.
+    var progress = WalkingRouteProgress(route: route, destination: end, origin: west)
+    progress.update(at: west, accuracy: 5, date: Date())
+    try check(!progress.isOffRoute && progress.remainingMeters == 105, "출발 점선에서 이탈")
+    try check(progress.simulationPoints == [west, joint, end], "모의 이동의 출발 점선 누락")
+    try check(progress.upcoming.first?.direction == .destination, "출발 점선에 가짜 회전 생성")
+
+    /// 지도에서 연결하지 않는 120미터 밖의 핀은 경로에 포함하지 않는다.
+    let distant = Coordinate(latitude: 37, longitude: 126.998)
+    progress = WalkingRouteProgress(route: route, destination: end, origin: distant)
+    progress.update(at: distant, accuracy: 5, date: Date())
+    try check(progress.isOffRoute && progress.simulationPoints == [joint, end], "먼 출발 핀 연결")
   }
 
   /// 온기 쇼룸 좌표와 가상의 횡단보도 우회 경로로 원본 보존과 지도 여백을 검증한다.

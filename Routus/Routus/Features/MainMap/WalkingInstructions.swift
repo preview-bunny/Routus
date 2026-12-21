@@ -83,8 +83,9 @@ struct WalkingInstructions {
   ///
   /// - Parameters:
   ///   - route: 좌표와 단계별 안내가 있는 경로다.
+  ///   - hasDeparture: 첫 구간이 출발 핀과 도로를 연결하는 점선인지 나타낸다.
   ///   - hasApproach: 마지막 구간이 도착 핀 연결용이고 회전 안내 대상에서 제외되는지 나타낸다.
-  init(route: WalkingRoute, hasApproach: Bool = false) {
+  init(route: WalkingRoute, hasDeparture: Bool = false, hasApproach: Bool = false) {
     /// 경로를 구성하는 좌표다.
     let points = route.coordinates
     /// 각 좌표까지의 누적 거리(미터)다.
@@ -101,14 +102,16 @@ struct WalkingInstructions {
     self.total = route.distanceMeters > 0 ? Double(route.distanceMeters) : measured
     guard measured > 0 else { return }
 
+    /// 출발 점선의 방향으로 첫 교차로의 회전 안내를 만들지 않는다.
+    let roadStart = hasDeparture ? 1 : 0
     /// 도착 핀 연결선은 보행로의 회전 방향을 판단할 때 사용하지 않는다.
     let roadEnd = points.count - (hasApproach ? 2 : 1)
-    for i in 0..<roadEnd {
+    for i in roadStart..<roadEnd {
       /// 카카오가 제공한 현재 지점의 안내다.
       let text = route.guidanceByIndex[i]?.trimmingCharacters(in: .whitespacesAndNewlines)
       /// 짧은 흔들림을 걸러내도록 앞뒤에서 최소 7미터 떨어진 점을 찾는다.
       var before = i
-      while before > 0 && lengths[i] - lengths[before] < 7 { before -= 1 }
+      while before > roadStart && lengths[i] - lengths[before] < 7 { before -= 1 }
       /// 진행 방향을 계산할 다음 좌표 순번이다.
       var after = i
       while after < roadEnd && lengths[after] - lengths[i] < 7 { after += 1 }
@@ -121,7 +124,8 @@ struct WalkingInstructions {
       let direction: WalkingInstruction.Direction
       if let text, let action = WalkingInstruction.Direction(guidance: text) {
         direction = action
-      } else if i > 0 && abs(angle) >= 45 && lengths[i] >= 5 && measured - lengths[i] >= 5 {
+      } else if i > roadStart && abs(angle) >= 45,
+        lengths[i] - lengths[roadStart] >= 5, measured - lengths[i] >= 5 {
         direction = abs(angle) > 155 ? .reverse : (angle > 0 ? .right : .left)
       } else if let text, !text.isEmpty, !text.contains("출발") {
         direction = .straight
@@ -135,7 +139,7 @@ struct WalkingInstructions {
         if previous.detail != nil || text == nil { continue }
         self.steps.removeLast()
       }
-      if i == 0 && direction == .straight {
+      if i == roadStart && direction == .straight {
         self.departureNote = text
         continue
       }
