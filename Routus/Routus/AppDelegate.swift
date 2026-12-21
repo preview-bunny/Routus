@@ -11,7 +11,7 @@ import UserNotifications
 
 /// 앱 실행과 화면 세션, Core Data 저장을 관리한다.
 @main
-class AppDelegate: UIResponder, UIApplicationDelegate {
+final class AppDelegate: UIResponder {
   /// 지도 준비를 기다리는 알림의 실행 ID다.
   var pendingActivityID: UUID?
   /// 장면 연결과 알림 센터가 같은 알림을 전달해도 한 번만 연다.
@@ -19,6 +19,45 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   /// 알림을 눌렀을 때 현재 진행 상태를 다시 확인할 지도다.
   weak var activityMap: MainMapCoordinator?
 
+  // MARK: - Core Data stack
+
+  /// 처음 접근할 때 앱의 영구 저장소를 불러오는 Core Data 컨테이너다.
+  lazy var persistentContainer: NSPersistentContainer = {
+    /// Routus 데이터 모델에 연결할 컨테이너다.
+    let container = NSPersistentContainer(name: "Routus")
+    container.loadPersistentStores(
+      completionHandler: { (storeDescription, error) in
+        if let error = error as NSError? {
+          // 저장 경로와 접근 권한, 기기 잠금, 남은 공간, 모델 마이그레이션 오류를 확인한다.
+          // 배포 전에는 앱 종료 대신 오류를 복구하는 처리가 필요하다.
+          fatalError("Unresolved error \(error), \(error.userInfo)")
+        }
+      }
+    )
+    return container
+  }()
+
+  // MARK: - Core Data Saving support
+
+  /// 화면에 연결된 데이터에 변경 사항이 있으면 저장한다.
+  func saveContext() {
+    /// 화면에서 사용하는 데이터 작업 공간이다.
+    let context = persistentContainer.viewContext
+    if context.hasChanges {
+      do {
+        try context.save()
+      } catch {
+        // 배포 전에는 앱 종료 대신 오류를 복구하는 처리가 필요하다.
+        /// 저장 실패 원인과 추가 정보를 담은 오류다.
+        let nserror = error as NSError
+        fatalError("Unresolved error \(nserror), \(nserror.userInfo)")
+      }
+    }
+  }
+}
+
+/// 앱 실행과 화면 세션 구성을 처리한다.
+extension AppDelegate: UIApplicationDelegate {
   /// 앱 실행 준비를 마친다.
   ///
   /// - Parameters:
@@ -65,42 +104,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     didDiscardSceneSessions sceneSessions: Set<UISceneSession>
   ) {
   }
-
-  // MARK: - Core Data stack
-
-  /// 처음 접근할 때 앱의 영구 저장소를 불러오는 Core Data 컨테이너다.
-  lazy var persistentContainer: NSPersistentContainer = {
-    /// Routus 데이터 모델에 연결할 컨테이너다.
-    let container = NSPersistentContainer(name: "Routus")
-    container.loadPersistentStores(
-      completionHandler: { (storeDescription, error) in
-        if let error = error as NSError? {
-          // 저장 경로와 접근 권한, 기기 잠금, 남은 공간, 모델 마이그레이션 오류를 확인한다.
-          // 배포 전에는 앱 종료 대신 오류를 복구하는 처리가 필요하다.
-          fatalError("Unresolved error \(error), \(error.userInfo)")
-        }
-      }
-    )
-    return container
-  }()
-
-  // MARK: - Core Data Saving support
-
-  /// 화면에 연결된 데이터에 변경 사항이 있으면 저장한다.
-  func saveContext() {
-    /// 화면에서 사용하는 데이터 작업 공간이다.
-    let context = persistentContainer.viewContext
-    if context.hasChanges {
-      do {
-        try context.save()
-      } catch {
-        // 배포 전에는 앱 종료 대신 오류를 복구하는 처리가 필요하다.
-        /// 저장 실패 원인과 추가 정보를 담은 오류다.
-        let nserror = error as NSError
-        fatalError("Unresolved error \(nserror), \(nserror.userInfo)")
-      }
-    }
-  }
 }
 
 /// 활동 알림을 누른 경우에만 실행 ID를 지도에 전달한다.
@@ -116,10 +119,17 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     willPresent notification: UNNotification
   ) async -> UNNotificationPresentationOptions {
     #if DEBUG
-    if notification.request.identifier == DebugReminder.identifier { return [.banner, .sound] }
+    if notification.request.identifier == DebugReminder.identifier {
+      return [.banner, .sound]
+    }
     #endif
-    guard let active = try? FileActivityStore.shared.get().activeExecution(),
-      active.reminder.identifier == notification.request.identifier else { return [] }
+    guard
+      let active = try? FileActivityStore.shared.get().activeExecution(),
+      active.reminder.identifier == notification.request.identifier
+    else {
+      return []
+    }
+
     return [.banner, .sound]
   }
 
@@ -161,6 +171,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     else {
       return
     }
+
     self.lastActivityNotification = (id, deliveredAt)
     self.pendingActivityID = id
     self.activityMap?.openPendingActivity()

@@ -95,17 +95,25 @@ extension RecommendationDetail {
     case 400..<500 where status != 429: throw RecommendationDetailError.invalidRequest
     default: throw RecommendationDetailError.unavailable
     }
-    guard let detail = try? JSONDecoder().decode(Self.self, from: data),
-      detail.placeID == request.placeID, detail.activityID == request.activityID,
+    guard
+      let detail = try? JSONDecoder().decode(Self.self, from: data),
+      detail.placeID == request.placeID,
+      detail.activityID == request.activityID,
       !request.hiddenPlaceIDs.contains(detail.placeID),
       request.allowPersonalization == true || detail.personalization == nil,
       !detail.reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-      !detail.steps.isEmpty, detail.steps.allSatisfy({ $0.minutes > 0 }),
+      !detail.steps.isEmpty,
+      detail.steps.allSatisfy({ $0.minutes > 0 }),
       detail.comparisons.count <= 2,
       Set(detail.comparisons.map(\.placeID)).count == detail.comparisons.count,
-      detail.comparisons.allSatisfy({
-        $0.placeID != detail.placeID && !request.hiddenPlaceIDs.contains($0.placeID)
-      }) else { throw RecommendationDetailError.invalidResponse }
+      detail.comparisons.allSatisfy({ comparison in
+        comparison.placeID != detail.placeID
+          && !request.hiddenPlaceIDs.contains(comparison.placeID)
+      })
+    else {
+      throw RecommendationDetailError.invalidResponse
+    }
+
     return detail
   }
 }
