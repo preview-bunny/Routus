@@ -52,7 +52,9 @@ final class FileActivityStore {
     var next = self.state
     next.preferences = preferences
     try self.persist(next)
-    if !enabled { self.pendingActivity = nil }
+    if !enabled {
+      self.pendingActivity = nil
+    }
   }
 
   /// 진행 활동과 예약을 보존한 채 기록과 취향을 함께 초기화한다.
@@ -75,8 +77,14 @@ final class FileActivityStore {
   ///   - date: 사용자가 선택한 시각이다.
   /// - Throws: 신호를 저장하지 못하면 발생한다.
   func dismissRecommendation(_ place: Place, at date: Date = Date()) throws {
-    guard var preferences = self.state.preferences, preferences.enabled,
-      preferences.dismiss(place, at: date) else { return }
+    guard
+      var preferences = self.state.preferences,
+      preferences.enabled,
+      preferences.dismiss(place, at: date)
+    else {
+      return
+    }
+
     /// 저장에 성공한 경우만 적용할 최신 신호다.
     var next = self.state
     next.preferences = preferences
@@ -91,7 +99,13 @@ final class FileActivityStore {
   /// - Returns: 양수인 상위 두 유형 또는 요청에서 생략할 nil이다.
   /// - Throws: 저장 활동을 읽을 수 없을 때 발생한다.
   func preferredTypes(from favorites: CoreDataFavoritesStore, at date: Date) throws -> [String]? {
-    guard let preferences = self.state.preferences, preferences.enabled else { return nil }
+    guard
+      let preferences = self.state.preferences,
+      preferences.enabled
+    else {
+      return nil
+    }
+
     return try preferences.rankedTypes(
       history: self.state.history,
       saved: favorites.savedActivityTypes(),
@@ -144,9 +158,14 @@ final class FileActivityStore {
   /// - Parameter executionID: 삭제를 확인한 방문의 실행 식별자다.
   /// - Throws: 이미 삭제된 기록이거나 파일 교체에 실패하면 발생한다.
   func deleteRecord(executionID: UUID) throws {
-    guard let index = self.state.history.firstIndex(where: {
-      $0.completion.executionID == executionID
-    }) else { throw StoreError.staleExecution }
+    guard
+      let index = self.state.history.firstIndex(where: { record in
+        record.completion.executionID == executionID
+      })
+    else {
+      throw StoreError.staleExecution
+    }
+
     /// 파일 저장이 끝날 때까지 기존 기록과 통계를 유지할 복사본이다.
     var next = self.state
     next.history.remove(at: index)
@@ -160,10 +179,15 @@ final class FileActivityStore {
   ///   - executionID: 목록에서 선택한 완료 기록의 실행 번호다.
   /// - Throws: 기록이 삭제되었거나 변경 사항을 저장할 수 없으면 발생한다.
   func updateRating(_ rating: ActivityCompletion.Rating, executionID: UUID) throws {
-    guard let index = self.state.history.firstIndex(where: {
-      $0.completion.executionID == executionID
-    }) else { throw StoreError.staleExecution }
+    guard
+      let index = self.state.history.firstIndex(where: { record in
+        record.completion.executionID == executionID
+      })
+    else {
+      throw StoreError.staleExecution
+    }
     guard self.state.history[index].completion.rating != rating else { return }
+
     /// 저장에 실패해도 원래 평가를 유지할 복사본이다.
     var next = self.state
     next.history[index].completion.rating = rating
@@ -178,10 +202,18 @@ final class FileActivityStore {
   ///   - requestID: 같은 실행에서 마지막으로 시도한 알림 요청의 ID다.
   /// - Throws: 실행이나 요청이 바뀌었거나 결과를 저장할 수 없으면 발생한다.
   func applyReminderStatus(_ status: String, executionID: UUID, requestID: UUID) throws {
-    guard var active = self.state.active, active.executionID == executionID else {
+    guard
+      var active = self.state.active,
+      active.executionID == executionID
+    else {
       throw StoreError.staleExecution
     }
-    guard active.reminder.requestID == requestID else { throw StoreError.staleReminder }
+    guard
+      active.reminder.requestID == requestID
+    else {
+      throw StoreError.staleReminder
+    }
+
     active.reminder.status = status
     try self.update(active)
   }
@@ -205,10 +237,14 @@ extension FileActivityStore: ActivityStore {
   ///   - previousID: 교체할 기존 실행 ID다.
   /// - Throws: 이전 실행이 일치하지 않거나 ID가 중복되거나 저장에 실패하면 발생한다.
   func replace(_ execution: ActivityExecution, replacing previousID: UUID?) throws {
-    guard self.state.active?.executionID == previousID,
+    guard
+      self.state.active?.executionID == previousID,
       execution.executionID != previousID,
       !self.state.history.contains(where: { $0.completion.executionID == execution.executionID })
-    else { throw StoreError.staleExecution }
+    else {
+      throw StoreError.staleExecution
+    }
+
     /// 기존 완료 기록을 보존하는 새 상태다.
     var next = self.state
     next.active = execution
@@ -220,9 +256,15 @@ extension FileActivityStore: ActivityStore {
   /// - Parameter execution: 변경할 진행 정보다.
   /// - Throws: 다른 실행이나 다른 장소·활동이면 거부하며 저장 오류를 전달한다.
   func update(_ execution: ActivityExecution) throws {
-    guard let active = self.state.active, active.executionID == execution.executionID,
-      active.placeID == execution.placeID, active.activityID == execution.activityID
-    else { throw StoreError.staleExecution }
+    guard
+      let active = self.state.active,
+      active.executionID == execution.executionID,
+      active.placeID == execution.placeID,
+      active.activityID == execution.activityID
+    else {
+      throw StoreError.staleExecution
+    }
+
     /// 현재 실행을 갱신한 상태다.
     var next = self.state
     next.active = execution
@@ -234,9 +276,13 @@ extension FileActivityStore: ActivityStore {
   /// - Parameter completion: 현재 실행에 대한 사용자 입력이다.
   /// - Throws: 이미 완료했거나 현재 실행이 다르거나 파일을 쓸 수 없으면 발생한다.
   func complete(_ completion: ActivityCompletion) throws {
-    guard let active = self.state.active, active.executionID == completion.executionID else {
+    guard
+      let active = self.state.active,
+      active.executionID == completion.executionID
+    else {
       throw StoreError.staleExecution
     }
+
     /// 진행 해제와 완료 기록을 함께 반영할 상태다.
     var next = self.state
     next.history.append(ActivityRecord(
@@ -256,7 +302,12 @@ extension FileActivityStore: ActivityStore {
   /// - Parameter executionID: 진행 중인 실행 ID다.
   /// - Throws: 현재 실행이 달라졌거나 취소 저장에 실패하면 발생한다.
   func cancel(executionID: UUID) throws {
-    guard self.state.active?.executionID == executionID else { throw StoreError.staleExecution }
+    guard
+      self.state.active?.executionID == executionID
+    else {
+      throw StoreError.staleExecution
+    }
+
     /// 완료 기록을 그대로 유지하고 진행만 해제한 상태다.
     var next = self.state
     next.active = nil
@@ -268,8 +319,8 @@ extension FileActivityStore: ActivityStore {
   /// - Parameter date: 조회할 월에 속하는 날짜다.
   /// - Returns: 해당 월의 집계 결과다.
   func monthlySummary(containing date: Date) -> MonthlySummary {
-    MonthlySummary(containing: date, history: self.state.history.map {
-      ($0.placeID, $0.activityType, $0.completion)
+    MonthlySummary(containing: date, history: self.state.history.map { record in
+      (record.placeID, record.activityType, record.completion)
     })
   }
 }

@@ -30,10 +30,15 @@ extension TestCenter: ActivityNotificationCenter {
   /// - Parameter request: 기기용 일회성 요청이다.
   /// - Throws: 실패를 지정한 경우 등록 오류를 발생시킨다.
   func add(_ request: UNNotificationRequest) async throws {
-    if self.fails { throw Failure() }
-    guard let trigger = request.trigger as? UNCalendarNotificationTrigger else {
+    if self.fails {
+      throw Failure()
+    }
+    guard
+      let trigger = request.trigger as? UNCalendarNotificationTrigger
+    else {
       preconditionFailure("달력 알림이 아님")
     }
+
     self.dates[request.identifier] = trigger.dateComponents.date
     self.onAdd?()
   }
@@ -66,7 +71,12 @@ extension LocationStub: LocationService {
   /// - Returns: 지정한 출발점이다.
   /// - Throws: 위치 미확인을 재현하면 오류를 전달한다.
   func currentCoordinate() async throws -> Coordinate {
-    guard let origin = self.origin else { throw LocationError.unavailable }
+    guard
+      let origin = self.origin
+    else {
+      throw LocationError.unavailable
+    }
+
     return origin
   }
 }

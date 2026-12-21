@@ -44,6 +44,7 @@ private actor WalkingStub {
     let limit = ContinuousClock.now + .seconds(3)
     while self.continuation == nil {
       precondition(.now < limit, "경로 조회 대기 시간 초과")
+
       await Task.yield()
     }
   }
@@ -71,7 +72,12 @@ extension WalkingStub: WalkingRouteService {
     if self.pause {
       await withCheckedContinuation { self.continuation = $0 }
     }
-    guard let duration else { throw ServiceError.network }
+    guard
+      let duration
+    else {
+      throw ServiceError.network
+    }
+
     return WalkingRoute(
       coordinates: [origin, destination],
       distanceMeters: 350,
@@ -92,18 +98,29 @@ private enum Checks {
     let file = URL(fileURLWithPath: "docs/specs/recommendation-cases.json")
     /// 실패 사례나 다른 응답 형식은 이 검사에서 해석하지 않는다.
     let document = try JSONSerialization.jsonObject(with: Data(contentsOf: file))
-    guard let root = document as? [String: Any],
-          let cases = root["cases"] as? [[String: Any]],
-          let saved = cases.first(where: { $0["id"] as? String == "saved" }),
-          let status = saved["status"] as? Int,
-          let body = saved["body"] else { preconditionFailure("saved 사례 없음") }
+    guard
+      let root = document as? [String: Any],
+      let cases = root["cases"] as? [[String: Any]],
+      let saved = cases.first(where: { $0["id"] as? String == "saved" }),
+      let status = saved["status"] as? Int,
+      let body = saved["body"]
+    else {
+      preconditionFailure("saved 사례 없음")
+    }
+
     /// 앱과 동일한 응답 검증기를 통과한 추천 장소다.
     let response = try PlaceSearchResponse.decode(
       status: status,
       data: JSONSerialization.data(withJSONObject: body),
       requiresActivity: true
     )
-    guard let place = response.places.first else { preconditionFailure("추천 장소 없음") }
+
+    guard
+      let place = response.places.first
+    else {
+      preconditionFailure("추천 장소 없음")
+    }
+
     return place
   }
 
@@ -146,43 +163,68 @@ private enum Checks {
       details: nil,
       recommendation: nil
     )
-    guard case .requiresNewRecommendation = try await validator.validate(
-      place: oldPlace,
-      searchCenter: center,
-      deadline: deadline
-    ) else {
+
+    guard
+      case .requiresNewRecommendation = try await validator.validate(
+        place: oldPlace,
+        searchCenter: center,
+        deadline: deadline
+      )
+    else {
       preconditionFailure("시간 정보가 없는 장소를 확정함")
     }
+
     /// 권한 거부를 도보 서비스 오류와 구분한다.
     let denied = try await validate()
-    guard case .requiresConfirmation(.location(.denied), let estimate) = denied else {
+
+    guard
+      case .requiresConfirmation(.location(.denied), let estimate) = denied
+    else {
       preconditionFailure("위치 거부 시 추정 사용 확인 누락")
     }
+
     precondition(estimate.origin == center && estimate.isEstimated)
     precondition(estimate.timing(departureAt: start).remainingSeconds == 300)
     precondition(estimate.guidanceRoute(departureAt: start) == nil)
     location.result = .success(place.coordinate)
-    guard case .verified(let here) = try await validate() else {
+    guard
+      case .verified(let here) = try await validate()
+    else {
       preconditionFailure("출발지와 목적지가 같음")
     }
+
     precondition(here.timing(departureAt: start).walkingSeconds == 0 && here.route == nil)
+
     /// 위치 거부와 동일 위치에서는 경로 API를 호출하지 않는다.
     let calls = await walking.count
+
     precondition(calls == 0)
 
     location.result = .success(origin)
-    guard case .requiresConfirmation(.route(.network), let fallback) = try await validate() else {
+    guard
+      case .requiresConfirmation(.route(.network), let fallback) = try await validate()
+    else {
       preconditionFailure("도보 조회 실패 시 선택지 누락")
     }
+
     precondition(fallback == estimate)
+
     await walking.prepare(seconds: 0)
-    guard case .requiresConfirmation(.route(.noRoute), _) = try await validate() else {
+
+    guard
+      case .requiresConfirmation(.route(.noRoute), _) = try await validate()
+    else {
       preconditionFailure("서로 다른 좌표의 도보 시간 누락")
     }
+
     await walking.prepare(seconds: 420)
-    guard case .verified(let plan) = try await validate() else {
+
+    guard
+      case .verified(let plan) = try await validate()
+    else {
       preconditionFailure("도보 재시도 실패")
     }
+
     precondition(!plan.isEstimated && plan.origin == origin)
     precondition(plan.guidanceRoute(departureAt: start)?.coordinates == [origin, place.coordinate])
     precondition(plan.timing(departureAt: start).remainingSeconds == 180)
@@ -194,21 +236,31 @@ private enum Checks {
 
     for duration in [300, nil] {
       await walking.prepare(seconds: duration, pause: true)
+
       /// 새 조회나 화면 종료보다 늦게 끝날 이전 요청이다.
       let previous = Task { try await validate() }
+
       await walking.waitForPending()
+
       if duration != nil {
         await walking.prepare(seconds: 720)
-        guard case .verified(let longer) = try await validate() else {
+
+        guard
+          case .verified(let longer) = try await validate()
+        else {
           preconditionFailure("새 요청이 적용되지 않음")
         }
+
         precondition(longer.timing(departureAt: start).remainingSeconds == -120)
       } else {
         validator.invalidate()
       }
+
       await walking.resume()
+
       do {
         _ = try await previous.value
+
         preconditionFailure("무효화된 응답이 반영됨")
       } catch is CancellationError {}
     }

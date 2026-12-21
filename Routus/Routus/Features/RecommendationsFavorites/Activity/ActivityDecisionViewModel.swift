@@ -114,9 +114,12 @@ final class ActivityDecisionViewModel {
   ///   - now: 현재 시각이다.
   /// - Returns: 알림 선택을 저장할 수 있으면 참이다.
   func allows(_ choice: ReminderChoice, at now: Date) -> Bool {
-    guard let date = choice.fireDate(for: self.draft.schedule, custom: self.customDate) else {
+    guard
+      let date = choice.fireDate(for: self.draft.schedule, custom: self.customDate)
+    else {
       return choice == .off
     }
+
     return now < date && date <= self.draft.schedule.deadline
   }
 
@@ -128,7 +131,12 @@ final class ActivityDecisionViewModel {
   /// - Returns: 현재 실행의 최종 알림 상태 코드다.
   /// - Throws: 일정 만료, 저장 실패, 중복 제출 또는 이전 실행의 응답일 때 발생한다.
   func save(at now: Date, replacing: UUID? = nil) async throws -> String {
-    guard !self.isSaving else { throw Issue.duplicate }
+    guard
+      !self.isSaving
+    else {
+      throw Issue.duplicate
+    }
+
     self.isSaving = true
     defer { self.isSaving = false }
     /// 현재 저장소와 화면을 열 당시의 실행을 대조한다.
@@ -136,19 +144,50 @@ final class ActivityDecisionViewModel {
     /// 새 예약 시도마다 다른 요청 번호를 부여한다.
     var next = self.draft
     if let saved = self.saved {
-      guard saved.reminder.status == "failed" else { throw Issue.duplicate }
-      guard current == saved else { throw Issue.changed }
+      guard
+        saved.reminder.status == "failed"
+      else {
+        throw Issue.duplicate
+      }
+      guard
+        current == saved
+      else {
+        throw Issue.changed
+      }
+
       next = saved
     } else {
-      guard current == self.previous else { throw Issue.changed }
+      guard
+        current == self.previous
+      else {
+        throw Issue.changed
+      }
+
       if self.isEditing {
-        guard current == self.draft else { throw Issue.changed }
+        guard
+          current == self.draft
+        else {
+          throw Issue.changed
+        }
       } else {
-        guard current?.executionID == replacing else { throw Issue.changed }
-        guard self.canStart(now) else { throw Issue.expired }
+        guard
+          current?.executionID == replacing
+        else {
+          throw Issue.changed
+        }
+        guard
+          self.canStart(now)
+        else {
+          throw Issue.expired
+        }
       }
     }
-    guard self.allows(self.choice, at: now) else { throw Issue.invalidTime }
+    guard
+      self.allows(self.choice, at: now)
+    else {
+      throw Issue.invalidTime
+    }
+
     next.reminder = .init(
       requestID: UUID(),
       identifier: "routus.activity." + next.executionID.uuidString,
@@ -166,17 +205,34 @@ final class ActivityDecisionViewModel {
     if let current {
       await self.services.cancel(current.executionID)
     }
-    guard try self.services.store.activeExecution() == next else { throw Issue.changed }
-    guard next.reminder.fireAt != nil else { return "off" }
+    guard
+      try self.services.store.activeExecution() == next
+    else {
+      throw Issue.changed
+    }
+    guard
+      next.reminder.fireAt != nil
+    else {
+      return "off"
+    }
+
     /// 늦은 응답이 새 활동의 상태를 덮지 않도록 요청 번호까지 대조한다.
     let result = await self.services.schedule(next)
-    guard try self.services.store.activeExecution() == next else { throw Issue.changed }
+
+    guard
+      try self.services.store.activeExecution() == next
+    else {
+      throw Issue.changed
+    }
+
     next.reminder.status = result
+
     do {
       try self.services.store.update(next)
     } catch {
       throw Issue.statusWrite
     }
+
     self.saved = next
     self.services.didChange(next)
     return result

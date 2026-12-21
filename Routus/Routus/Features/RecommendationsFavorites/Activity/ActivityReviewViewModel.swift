@@ -59,7 +59,13 @@ final class ActivityReviewViewModel {
   /// - Parameter planned: 계획된 현장 시간(분)이다.
   /// - Returns: 오름차순으로 정렬한 세 가지 시간(분)이다.
   static func durations(for planned: Int?) -> [Int] {
-    guard let planned, (1...180).contains(planned) else { return [15, 30, 60] }
+    guard
+      let planned,
+      (1...180).contains(planned)
+    else {
+      return [15, 30, 60]
+    }
+
     /// 예정 시간이 항상 선택지에 포함되도록 한다.
     let start = planned <= 10 ? planned : (planned > 170 ? planned - 20 : planned - 10)
     return [start, start + 10, start + 20]
@@ -91,8 +97,14 @@ final class ActivityReviewViewModel {
   static func amount(from text: String) -> Int? {
     /// 잘못된 쉼표나 소수점을 제거해 다른 금액으로 저장하지 않는다.
     let digits = text.replacingOccurrences(of: ",", with: "")
-    guard digits.allSatisfy(\.isNumber), let amount = Int(digits),
-      text == digits || text == self.grouped(amount) else { return nil }
+    guard
+      digits.allSatisfy(\.isNumber),
+      let amount = Int(digits),
+      text == digits || text == self.grouped(amount)
+    else {
+      return nil
+    }
+
     return amount
   }
 
@@ -109,7 +121,9 @@ final class ActivityReviewViewModel {
   /// - Parameter amount: 음수가 아닌 원 단위 지출이다.
   /// - Returns: 한글 단위로 읽을 수 있는 정확한 금액이다.
   static func amountDescription(_ amount: Int) -> String {
-    if amount == 0 { return "무료 · 0원" }
+    if amount == 0 {
+      return "무료 · 0원"
+    }
     /// 만 단위 이상의 금액이다.
     let high = amount / 10_000
     /// 만 단위 아래의 천 원 자리다.
@@ -118,9 +132,15 @@ final class ActivityReviewViewModel {
     let rest = amount % 1_000
     /// 값이 없는 단위는 생략한다.
     var parts: [String] = []
-    if high > 0 { parts.append(self.grouped(high) + "만") }
-    if thousands > 0 { parts.append("\(thousands)천") }
-    if rest > 0 { parts.append(String(rest)) }
+    if high > 0 {
+      parts.append(self.grouped(high) + "만")
+    }
+    if thousands > 0 {
+      parts.append("\(thousands)천")
+    }
+    if rest > 0 {
+      parts.append(String(rest))
+    }
     return parts.joined(separator: " ") + "원"
   }
 
@@ -174,13 +194,18 @@ final class ActivityReviewViewModel {
   ) async throws {
     /// 화면의 저장 가능 여부와 같은 기준을 적용한다.
     let input = try self.validatedInput(minutes: minutes, cost: cost)
-    guard let completion = ActivityCompletion(
-      executionID: self.execution.executionID,
-      completedAt: date,
-      actualMinutes: input.minutes,
-      actualCostKRW: input.cost,
-      rating: input.rating
-    ) else { throw Issue.minutes }
+    guard
+      let completion = ActivityCompletion(
+        executionID: self.execution.executionID,
+        completedAt: date,
+        actualMinutes: input.minutes,
+        actualCostKRW: input.cost,
+        rating: input.rating
+      )
+    else {
+      throw Issue.minutes
+    }
+
     try await self.finish(completion)
   }
 
@@ -198,9 +223,13 @@ final class ActivityReviewViewModel {
   private func finish(_ completion: ActivityCompletion?) async throws {
     /// 새로 교체된 활동의 예약을 지우지 않기 위한 원래 실행 번호다.
     let id = self.execution.executionID
-    guard !self.finished, try self.store.activeExecution()?.executionID == id else {
+    guard
+      !self.finished,
+      try self.store.activeExecution()?.executionID == id
+    else {
       throw Issue.changed
     }
+
     if let completion {
       try self.store.complete(completion)
     } else {
@@ -208,6 +237,7 @@ final class ActivityReviewViewModel {
     }
     self.finished = true
     self.didFinish(id)
+
     await self.cancelReminder(id)
   }
 }

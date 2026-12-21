@@ -70,12 +70,16 @@ struct MonthlySummaryViewModel {
       "rest": "휴식", "walk": "운동·산책", "solo": "혼자만의 시간", "food": "맛집 탐방",
       "date": "데이트", "culture": "문화·전시", "preview": "미리보기",
     ]
+
     /// 횟수가 많은 순서로 표시하고 동점은 코드순으로 정렬한다.
-    let activities = summary.countsByActivityType.sorted {
-      $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value
-    }.map {
-      Row(title: titles[$0.key] ?? $0.key, value: "\($0.value)회")
-    }
+    let activities = summary.countsByActivityType
+      .sorted { lhs, rhs in
+        lhs.value == rhs.value ? lhs.key < rhs.key : lhs.value > rhs.value
+      }
+      .map { item in
+        Row(title: titles[item.key] ?? item.key, value: "\(item.value)회")
+      }
+
     self.sections = [
       Section(title: "방문", rows: [Row(title: "첫 방문 장소", value: "\(summary.firstVisitCount)곳")]),
       Section(title: "실제 지출", rows: expenses),

@@ -15,7 +15,9 @@ final class MonthlySummaryViewController: UITableViewController {
   /// - Parameter summary: 활동 기록 화면에서 조회한 월간 집계다.
   func configure(with summary: MonthlySummary) {
     self.viewModel = MonthlySummaryViewModel(summary: summary)
-    if self.isViewLoaded { self.tableView.reloadData() }
+    if self.isViewLoaded {
+      self.tableView.reloadData()
+    }
   }
 
   /// 다른 화면에서 돌아오면 최초에 선택한 월을 다시 조회한다.
@@ -24,8 +26,15 @@ final class MonthlySummaryViewController: UITableViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     self.navigationController?.setNavigationBarHidden(false, animated: animated)
-    guard !self.isMovingToParent, let month = self.viewModel?.monthStart,
-      let summary = self.summaryForMonth?(month), summary.monthStart == month else { return }
+    guard
+      !self.isMovingToParent,
+      let month = self.viewModel?.monthStart,
+      let summary = self.summaryForMonth?(month),
+      summary.monthStart == month
+    else {
+      return
+    }
+
     self.configure(with: summary)
   }
 
@@ -34,6 +43,7 @@ final class MonthlySummaryViewController: UITableViewController {
   /// - Parameter sender: 요약 카드에 있는 첫 활동 찾기 버튼이다.
   @IBAction private func findFirstActivity(_ sender: UIButton) {
     guard self.viewModel?.isEmpty == true else { return }
+
     self.onFindFirstActivity?()
   }
 
@@ -44,7 +54,12 @@ final class MonthlySummaryViewController: UITableViewController {
   /// - Parameter tableView: 월간 요약 목록이다.
   /// - Returns: 집계를 받기 전에는 0개, 이후에는 카드와 통계 영역의 합이다.
   override func numberOfSections(in tableView: UITableView) -> Int {
-    guard let model = self.viewModel else { return 0 }
+    guard
+      let model = self.viewModel
+    else {
+      return 0
+    }
+
     return 1 + model.sections.count
   }
 
@@ -58,7 +73,12 @@ final class MonthlySummaryViewController: UITableViewController {
     _ tableView: UITableView,
     titleForHeaderInSection section: Int
   ) -> String? {
-    guard section > 0 else { return nil }
+    guard
+      section > 0
+    else {
+      return nil
+    }
+
     return self.viewModel?.sections[section - 1].title
   }
 
@@ -69,7 +89,12 @@ final class MonthlySummaryViewController: UITableViewController {
   ///   - section: 행 수를 구할 영역의 순번이다.
   /// - Returns: 상단 카드 한 개 또는 해당 통계의 항목 수다.
   override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-    guard let model = self.viewModel else { return 0 }
+    guard
+      let model = self.viewModel
+    else {
+      return 0
+    }
+
     return section == 0 ? 1 : model.sections[section - 1].rows.count
   }
 
@@ -83,11 +108,17 @@ final class MonthlySummaryViewController: UITableViewController {
     _ tableView: UITableView,
     cellForRowAt indexPath: IndexPath
   ) -> UITableViewCell {
-    guard let model = self.viewModel else { preconditionFailure("월간 집계가 필요합니다.") }
+    guard
+      let model = self.viewModel
+    else {
+      preconditionFailure("월간 집계가 필요합니다.")
+    }
+
     if indexPath.section == 0 {
       /// 빈 상태와 월간 완료 횟수를 함께 담당하는 카드다.
       let card = tableView.dequeueReusableCell(withIdentifier: "Overview", for: indexPath)
         as! MonthlyOverviewCell
+
       card.monthLabel.text = model.monthTitle
       card.headlineLabel.text = model.headline
       card.detailLabel.text = model.detail
@@ -99,6 +130,7 @@ final class MonthlySummaryViewController: UITableViewController {
     /// 이름과 값을 별도 열에 표시하는 통계 행이다.
     let cell = tableView.dequeueReusableCell(withIdentifier: "Metric", for: indexPath)
       as! MonthlyMetricCell
+
     /// 화면에 표시할 단위를 포함한 항목이다.
     let row = model.sections[indexPath.section - 1].rows[indexPath.row]
     cell.nameLabel.text = row.title

@@ -72,9 +72,15 @@ final class ActivityHistoryViewController: UITableViewController {
   ///   - sender: 선택한 월의 집계다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard segue.identifier == "showMonth",
+    guard
+      segue.identifier == "showMonth",
       let month = segue.destination as? MonthlySummaryViewController,
-      let summary = sender as? MonthlySummary, let store = self.viewModel?.store else { return }
+      let summary = sender as? MonthlySummary,
+      let store = self.viewModel?.store
+    else {
+      return
+    }
+
     ActivityHistoryCoordinator.prepareMonth(
       month,
       summary: summary,
@@ -150,7 +156,13 @@ final class ActivityHistoryViewController: UITableViewController {
     /// 스토리보드에서 만든 가변 높이 행이다.
     let cell = tableView.dequeueReusableCell(withIdentifier: "Record", for: indexPath)
       as! ActivityHistoryCell
-    guard let model = self.viewModel else { return cell }
+
+    guard
+      let model = self.viewModel
+    else {
+      return cell
+    }
+
     if indexPath.section == 0 {
       /// 완료한 현장 활동만 집계한 결과다.
       let month = model.summary
@@ -172,7 +184,8 @@ final class ActivityHistoryViewController: UITableViewController {
       let rating = row.completion.rating == .good ? "좋았어요" : "보통"
       cell.backgroundColor = UIColor(named: "RoutusCard")
       cell.titleLabel.text = row.activityName
-      cell.subtitleLabel.text = row.placeName + " · " + self.clock.string(from: row.completion.completedAt)
+      cell.subtitleLabel.text = row.placeName + " · "
+        + self.clock.string(from: row.completion.completedAt)
       cell.detailLabel.text = model.detail(for: row.completion)
       cell.ratingLabel.text = "\(rating) · 평가 수정"
       cell.selectionStyle = .default
@@ -203,14 +216,21 @@ final class ActivityHistoryViewController: UITableViewController {
     _ tableView: UITableView,
     trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
   ) -> UISwipeActionsConfiguration? {
-    guard self.tableView(tableView, canEditRowAt: indexPath) else { return nil }
+    guard
+      self.tableView(tableView, canEditRowAt: indexPath)
+    else {
+      return nil
+    }
+
     /// 확인 전에 행 순서가 바뀌어도 선택한 방문을 유지한다.
     let item = self.records[indexPath.row]
+
     /// 먼저 스와이프를 닫고 실제 삭제는 확인 후 처리한다.
     let action = UIContextualAction(style: .destructive, title: "삭제") { [weak self] _, _, done in
       done(false)
       self?.confirmDeletion(of: item)
     }
+
     action.image = UIImage(systemName: "trash")
     /// 실수로 길게 미는 경우를 보호한다.
     let configuration = UISwipeActionsConfiguration(actions: [action])
@@ -230,7 +250,12 @@ final class ActivityHistoryViewController: UITableViewController {
     contextMenuConfigurationForRowAt indexPath: IndexPath,
     point: CGPoint
   ) -> UIContextMenuConfiguration? {
-    guard self.tableView(tableView, canEditRowAt: indexPath) else { return nil }
+    guard
+      self.tableView(tableView, canEditRowAt: indexPath)
+    else {
+      return nil
+    }
+
     /// 메뉴가 열린 시점의 방문이다.
     let item = self.records[indexPath.row]
     return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
@@ -242,6 +267,7 @@ final class ActivityHistoryViewController: UITableViewController {
       ) { [weak self] _ in
         self?.confirmDeletion(of: item)
       }
+
       return UIMenu(children: [action])
     }
   }
@@ -258,6 +284,7 @@ final class ActivityHistoryViewController: UITableViewController {
         + "\n삭제한 기록은 복구할 수 없어요.",
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "취소", style: .cancel))
     alert.addAction(UIAlertAction(title: "삭제", style: .destructive) { [weak self] _ in
       self?.deleteRecord(executionID: item.completion.executionID)
@@ -270,16 +297,19 @@ final class ActivityHistoryViewController: UITableViewController {
   /// - Parameter executionID: 삭제를 확인한 방문의 실행 식별자다.
   func deleteRecord(executionID: UUID) {
     guard let model = self.viewModel else { return }
+
     do {
       try model.store.deleteRecord(executionID: executionID)
       ResultBanner(
         message: "활동 기록을 삭제했어요",
         symbol: "trash",
         tint: .secondaryLabel
-      ).show(in: self.view)
+      )
+        .show(in: self.view)
     } catch {
       self.showRoutusMessage("기록을 삭제하지 못했어요. 다시 시도해 주세요.")
     }
+
     self.refresh()
   }
 
@@ -291,18 +321,21 @@ final class ActivityHistoryViewController: UITableViewController {
   override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
     guard let model = self.viewModel else { return }
+
     if indexPath.section == 0 {
       self.onShowMonth?(model.summary, model.summary.monthStart)
       return
     }
     /// 대화상자를 연 뒤 목록이 바뀌어도 같은 실행만 수정한다.
     let item = self.records[indexPath.row]
+
     /// 기존 평가에서 다른 평가로 변경할지 묻는다.
     let alert = UIAlertController(
       title: item.activityName,
       message: item.placeName + " · " + self.clock.string(from: item.completion.completedAt),
       preferredStyle: .alert
     )
+
     /// 현재 평가에서 변경할 수 있는 다른 선택지다.
     let next: ActivityCompletion.Rating = item.completion.rating == .good ? .normal : .good
     /// 변경 후의 값을 명시한다.
@@ -316,11 +349,13 @@ final class ActivityHistoryViewController: UITableViewController {
             message: "평가를 변경했어요",
             symbol: "checkmark.circle.fill",
             tint: .routusAccent
-          ).show(in: view)
+          )
+            .show(in: view)
         }
       } catch {
         self?.showRoutusMessage("평가를 변경하지 못했어요. 다시 시도해 주세요.")
       }
+
       self?.refresh()
     })
     self.present(alert, animated: true)
