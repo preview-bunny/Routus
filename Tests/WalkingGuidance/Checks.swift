@@ -151,6 +151,51 @@ enum Checks {
     try check(model.visiblePlaces == search.places, "검색 결과 변경")
   }
 
+  /// 가까운 곳 버튼과 목록·마커 선택의 확대 및 상세 복귀를 검사한다.
+  ///
+  /// - Throws: 지도 확대, 검색 기준 또는 시트 상태가 달라지면 실패한다.
+  static func checkNearbyZoom() async throws {
+    /// 검색 중심과 다른 위치의 장소다.
+    let place = PlaceDetailViewModel(place: self.place).destination(at: self.end)
+    /// 고정된 장소를 반환할 검색 서비스다.
+    let search = Search()
+    search.places = [place]
+    /// 목록 선택과 지도 마커 선택을 같은 지도에서 재현한다.
+    let model = MainMapViewModel(
+      placeSearchService: search,
+      walkingRouteService: Routes(),
+      tracker: Tracker()
+    )
+    model.updateUserCoordinate(self.start)
+    model.updateCamera(MapCamera(center: self.end, zoomLevel: 16, rotation: 0.35))
+    model.submitSearchAtCenter { .nearby(center: $0) }
+    /// 검색 버튼으로 확대할 때 지도 방향을 유지한다.
+    let nearby = MapCamera(center: self.start, zoomLevel: 18, rotation: 0.35)
+    try check(model.consumePendingCameraTarget() == nearby, "가까운 곳 검색 기준 확대 실패")
+    try await self.wait("주변 결과 누락") { model.isResultsSheetVisible }
+
+    for fromList in [false, true] {
+      model.updateCamera(nearby)
+      if fromList {
+        model.selectPlace(id: place.id)
+      } else {
+        model.closeSheet()
+      }
+      model.highlightForDetail(place)
+      /// 장소를 선택한 뒤 상세에서 돌아와도 유지할 지도 범위다.
+      let target = MapCamera(center: self.end, zoomLevel: 19, rotation: 0.35)
+      try check(model.consumePendingCameraTarget() == target, "주변 장소 확대 실패")
+      model.prepareForDetailEntry()
+      model.updateCamera(.default)
+      model.restoreAfterDetail()
+      try check(model.camera == target && model.isSheetOpen == fromList, "상세 복귀 상태 변경")
+      try check(model.searchCenter == self.start && search.count == 1, "주변 검색 기준 변경")
+    }
+
+    model.submitSearchAtCenter { .nearby(center: $0) }
+    try check(model.camera.zoomLevel == 19, "가까운 곳 재검색 시 축소")
+  }
+
   /// 경로의 직진 거리와 회전 순서가 실제 이동에 따라 줄어드는지 확인한다.
   ///
   /// - Throws: 예상한 동작과 다르면 검사 위치와 원인을 전달한다.

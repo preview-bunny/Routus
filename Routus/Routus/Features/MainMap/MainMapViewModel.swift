@@ -491,8 +491,20 @@ final class MainMapViewModel {
     let request = makeRequest(center)
     self.submitSearch(request)
     if request.mode == .nearby {
-      self.moveCamera(to: center, zoomLevel: MapCamera.defaultZoomLevel)
+      self.focusNearby(on: center, minimumZoom: 18)
     }
+  }
+
+  /// 가까운 곳을 볼 때 사용자가 맞춘 방향과 더 높은 확대 단계를 유지한다.
+  ///
+  /// - Parameters:
+  ///   - center: 검색 기준점 또는 선택한 장소의 좌표다.
+  ///   - minimumZoom: 해당 위치를 보여 줄 최소 확대 단계다.
+  private func focusNearby(on center: Coordinate, minimumZoom: Int) {
+    self.camera.center = center
+    self.camera.zoomLevel = max(self.camera.zoomLevel, minimumZoom)
+    self.pendingCameraTarget = self.camera
+    self.notify()
   }
 
   /// 검색어 확인이나 추천 요청 준비 중에 기존 시트와 지도 마커를 숨긴다.
@@ -807,11 +819,14 @@ final class MainMapViewModel {
     self.notify()
   }
 
-  /// 상세 복귀 시 강조할 장소만 바꾸고 시트의 열림 상태를 보존한다.
+  /// 시트 상태를 유지하고 가까운 곳에서 선택한 장소는 상세 복귀 시에도 확대해서 보여 준다.
   ///
   /// - Parameter place: 마커 또는 결과 목록에서 연 장소다.
   func highlightForDetail(_ place: Place) {
     self.selectedPlaceID = place.id
+    if self.resultMode == .nearby {
+      self.focusNearby(on: place.coordinate, minimumZoom: 19)
+    }
   }
 
   /// 선택된 장소를 해제한다.
