@@ -383,93 +383,177 @@ extension MyPageViewController {
     self.menuStack.addArrangedSubview(button)
   }
 
-  /// 메뉴를 즉시 표시하고 기기 상태를 비동기로 갱신한다.
+  /// 권한과 실제 예약을 읽기 전에는 복사와 취소를 허용하지 않는다.
   ///
   /// - Parameter button: 등록 중 중복 입력을 막을 진입 버튼이다.
   @objc private func showReminderTest(_ button: UIButton) {
     guard button.isEnabled, self.presentedViewController == nil else { return }
-    /// 같은 테스트를 다시 선택하면 기존 테스트 알림만 교체한다.
+
+    /// 조회 도중 활동이 바뀌더라도 다른 활동의 알림을 복사하지 않는다.
+    let executionID = self.activityStore?.activeExecution()?.executionID
+
+    /// 조회가 늦어도 설정을 열거나 메뉴를 닫을 수 있다.
     let menu = UIAlertController(
       title: "개발용 알림 테스트",
       message: "기기 알림 상태를 확인하고 있어요.",
       preferredStyle: .alert
     )
-    for seconds in [10, 30] {
-      menu.addAction(UIAlertAction(title: "\(seconds)초 후 알림", style: .default) {
+
+    /// 복사할 원본이 확인되면 두 시간 선택지를 함께 활성화한다.
+    let copies = [10, 30].map { seconds in
+      /// 테스트 알림 한 건을 등록하거나 교체하는 동작이다.
+      let action = UIAlertAction(title: "\(seconds)초 후 알림", style: .default) {
         [weak self] _ in
-        self?.scheduleTest(seconds: seconds, button: button)
-      })
+        self?.scheduleTest(seconds: seconds, executionID: executionID, button: button)
+      }
+
+      action.isEnabled = false
+      menu.addAction(action)
+      return action
     }
-    menu.addAction(UIAlertAction(title: "테스트 예약 취소", style: .destructive) { _ in
-      Task { await DebugReminder().cancel() }
-    })
+
+    /// 실제 예약과 분리된 개발용 요청 한 건만 취소한다.
+    let cancel = UIAlertAction(title: "테스트 예약 취소", style: .destructive) { _ in
+      button.isEnabled = false
+
+      Task {
+        await DebugReminder().cancel()
+        button.isEnabled = true
+      }
+    }
+
+    cancel.isEnabled = false
+    menu.addAction(cancel)
     menu.addAction(UIAlertAction(title: "알림 설정 열기", style: .default) { _ in
       /// iOS의 앱별 알림 설정으로 연결한다.
       let path = UIApplication.openNotificationSettingsURLString
       guard let url = URL(string: path) else { return }
+
       UIApplication.shared.open(url)
     })
     menu.addAction(UIAlertAction(title: "닫기", style: .cancel))
-    self.present(menu, animated: true) { [weak menu] in
-      guard let menu else { return }
-      Self.refreshReminderMenu(menu)
+
+    self.present(menu, animated: true) { [weak self, weak menu] in
+      guard let self, let menu else { return }
+
+      self.refreshReminderMenu(
+        menu,
+        executionID: executionID,
+        copies: copies,
+        cancel: cancel,
+        button: button
+      )
     }
   }
 
-  /// 한쪽 응답이 늦더라도 다른 쪽 결과는 바로 표시한다.
+  /// 권한과 예약을 독립적으로 표시하고 응답 지연을 빈 목록과 구분한다.
   ///
-  /// - Parameter menu: 권한과 예약을 표시할 메뉴다.
-  private static func refreshReminderMenu(_ menu: UIAlertController) {
+  /// - Parameters:
+  ///   - menu: 권한과 예약을 표시할 메뉴다.
+  ///   - executionID: 메뉴를 열 때의 활동 실행 ID다.
+  ///   - copies: 실제 원본을 복사할 시간 선택지다.
+  ///   - cancel: 테스트 예약만 취소하는 동작이다.
+  ///   - button: 재조회 시 새 메뉴를 여는 버튼이다.
+  private func refreshReminderMenu(
+    _ menu: UIAlertController,
+    executionID: UUID?,
+    copies: [UIAlertAction],
+    cancel: UIAlertAction,
+    button: UIButton
+  ) {
     /// 현재 알림 권한에 대한 설명이다.
     var permission: String?
-    /// 실제로 대기 중인 알림 목록이다.
-    var pending: String?
-    /// 기기 응답이 오지 않으면 메뉴를 다시 열 수 있도록 안내한다.
+    /// 실제로 대기 중인 원본과 테스트 예약이다.
+    var preview: DebugReminder.Preview?
+    /// 응답이 늦으면 예약 없음으로 단정하지 않는다.
     var timedOut = false
 
-    /// 두 조회 결과를 한 화면에 표시한다.
-    func render() {
-      /// 기다리는 중과 조회 실패를 구분한다.
-      let loading = timedOut ? "응답 지연 · 다시 열어 주세요" : "조회 중"
-      menu.message = [
+    /// 닫힌 메뉴를 보관하지 않고 아직 표시 중인 메뉴만 갱신한다.
+    ///
+    /// - Parameter target: 조회 결과를 표시할 메뉴다.
+    func render(_ target: UIAlertController) {
+      /// 대기 중인 항목만 지연으로 표시한다.
+      let loading = timedOut ? "응답 지연" : "조회 중"
+
+      target.message = [
         permission ?? "권한 " + loading,
-        pending ?? "예약 " + loading,
-        "활동 알림을 복사해요. 원래 예약은 유지돼요."
+        preview?.message ?? "예약 " + loading
       ].joined(separator: "\n")
+
+      for action in copies {
+        action.isEnabled = permission != nil && preview?.original != nil
+      }
+      cancel.isEnabled = preview?.test != nil
     }
 
-    render()
-    Task {
+    render(menu)
+
+    Task { [weak menu] in
       permission = await DebugReminder.permissionText()
-      render()
+
+      guard let menu else { return }
+      render(menu)
     }
-    Task {
-      pending = await DebugReminder.pendingText()
-      render()
+    Task { [weak menu] in
+      preview = await DebugReminder().preview(executionID: executionID)
+
+      guard let menu else { return }
+      render(menu)
     }
-    Task {
-      try? await Task.sleep(for: .seconds(5))
-      guard permission == nil || pending == nil else { return }
+    Task { [weak self, weak menu, weak button] in
+      do {
+        try await Task.sleep(for: .seconds(5))
+      } catch {
+        return
+      }
+
+      guard
+        let menu,
+        self?.presentedViewController === menu,
+        permission == nil || preview == nil
+      else {
+        return
+      }
+
       timedOut = true
-      render()
+      render(menu)
+      menu.addAction(UIAlertAction(title: "다시 조회", style: .default) {
+        [weak self, weak button] _ in
+        guard let self, let button else { return }
+
+        if let transition = self.presentedViewController?.transitionCoordinator {
+          transition.animate(alongsideTransition: nil) { _ in
+            self.showReminderTest(button)
+          }
+        } else {
+          self.showReminderTest(button)
+        }
+      })
     }
   }
 
-  /// 권한 요청 중 중복 예약을 막고 성공과 실패를 구분한다.
+  /// 원본을 복사하기 직전에 활동이 바뀌지 않았는지 확인한다.
   ///
   /// - Parameters:
   ///   - seconds: 권한 확인 이후 기다릴 초 단위 시간이다.
+  ///   - executionID: 메뉴에 표시한 활동의 실행 ID다.
   ///   - button: 처리 결과를 표시할 테스트 버튼이다.
-  private func scheduleTest(seconds: Int, button: UIButton) {
+  private func scheduleTest(seconds: Int, executionID: UUID?, button: UIButton) {
     button.isEnabled = false
+
     Task { [weak self] in
       defer { button.isEnabled = true }
-      /// 실제 시스템에 등록을 요청한 결과다.
+
+      /// 테스트 메뉴를 연 뒤 종료하거나 교체한 활동은 예약하지 않는다.
       let result = await DebugReminder().schedule(
         seconds: seconds,
-        executionID: self?.activityStore?.activeExecution()?.executionID
-      )
+        executionID: executionID
+      ) { id in
+        self?.activityStore?.activeExecution()?.executionID == id
+      }
+
       guard let self, self.viewIfLoaded?.window != nil else { return }
+
       switch result {
       case .scheduled:
         self.showRoutusMessage(

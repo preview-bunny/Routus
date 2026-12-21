@@ -72,7 +72,19 @@ extension IntegrationChecks {
     self.record(menu.message?.contains("대기 중인 예약 없음") == true, "빈 테스트 예약 목록")
     self.record(menu.message?.contains("알림 권한") == true, "개발용 알림 권한 상태 조회")
     self.record(
-      menu.actions.compactMap(\.title) == [
+      menu.actions.prefix(3).allSatisfy { !$0.isEnabled },
+      "원본과 테스트 예약이 확인되지 않으면 복사와 취소 비활성화"
+    )
+    if menu.message?.contains("응답 지연") == true {
+      self.record(
+        menu.actions.contains { $0.title == "다시 조회" && $0.isEnabled },
+        "조회 지연 시 재시도 제공"
+      )
+    } else {
+      self.record(menu.message?.contains("먼저 예약") == true, "원본 예약 방법 안내")
+    }
+    self.record(
+      menu.actions.prefix(5).compactMap(\.title) == [
         "10초 후 알림", "30초 후 알림", "테스트 예약 취소", "알림 설정 열기", "닫기"
       ],
       "개발용 알림 메뉴 연결"
