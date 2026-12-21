@@ -69,29 +69,17 @@ nonisolated struct URLSessionTransitRouteService {
       /// 원본 순서와 우회 구간을 유지한 지도 좌표다.
       var points: [Coordinate] = []
       for pair in self.coordinates {
-        guard
-          pair.count == 2
-        else {
-          return nil
-        }
+        guard pair.count == 2 else { return nil }
 
         /// 서버의 경도와 위도를 앱 순서로 바꾼 좌표다.
         let point = Coordinate(latitude: pair[1], longitude: pair[0])
-        guard
-          point.isRoutePoint
-        else {
-          return nil
-        }
+        guard point.isRoutePoint else { return nil }
 
         if points.last != point {
           points.append(point)
         }
       }
-      guard
-        points.count >= 2
-      else {
-        return nil
-      }
+      guard points.count >= 2 else { return nil }
 
       return WalkingRoute(
         coordinates: points,
@@ -125,12 +113,7 @@ nonisolated struct URLSessionTransitRouteService {
 
     /// 무료를 보존하고 잘못된 범위는 표시하지 않는다.
     var range: ClosedRange<Int>? {
-      guard
-        self.min >= 0,
-        self.min <= self.max
-      else {
-        return nil
-      }
+      guard self.min >= 0, self.min <= self.max else { return nil }
 
       return self.min...self.max
     }

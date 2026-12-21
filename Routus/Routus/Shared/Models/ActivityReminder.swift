@@ -96,12 +96,7 @@ nonisolated struct ActivityReminder: Equatable, Sendable {
     if self.mode == .off {
       return .off
     }
-    guard
-      let fireAt = self.fireAt,
-      fireAt <= self.deadline
-    else {
-      return .failed
-    }
+    guard let fireAt = self.fireAt, fireAt <= self.deadline else { return .failed }
 
     return fireAt <= now ? .elapsed : nil
   }

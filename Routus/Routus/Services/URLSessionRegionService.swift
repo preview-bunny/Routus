@@ -55,11 +55,7 @@ nonisolated extension URLSessionRegionService: RegionSearchService {
   func searchRegions(matching query: String) async throws -> [SearchRegion] {
     /// 공백만 입력하면 네트워크 요청을 생략한다.
     let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard
-      !trimmed.isEmpty
-    else {
-      return []
-    }
+    guard !trimmed.isEmpty else { return [] }
 
     /// 서버가 정리한 지역 후보 목록이다.
     let result: Regions = try await self.client.post("regions/search", body: ["query": trimmed])

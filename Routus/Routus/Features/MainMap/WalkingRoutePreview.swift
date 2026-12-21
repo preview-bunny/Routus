@@ -77,12 +77,7 @@ final class WalkingRoutePreview {
   private(set) var entry: WalkingRouteEntry?
   /// 경로 상세와 안내 시작에 재사용할 성공 응답이다.
   var route: WalkingRoute? {
-    guard
-      let index = self.selectedIndex,
-      self.options.indices.contains(index)
-    else {
-      return nil
-    }
+    guard let index = self.selectedIndex, self.options.indices.contains(index) else { return nil }
 
     return self.options[index]
   }

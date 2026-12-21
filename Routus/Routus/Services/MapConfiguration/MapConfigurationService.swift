@@ -124,11 +124,7 @@ actor MapConfigurationService {
   /// - Throws: 저장소 접근에 실패하면 발생한다.
   private func storedCredentials() async throws -> MapCredentials? {
     do {
-      guard
-        let data = try await self.store.data(forKey: self.tokenAccount)
-      else {
-        return nil
-      }
+      guard let data = try await self.store.data(forKey: self.tokenAccount) else { return nil }
       guard
         let credentials = try? MapCredentials(
           token: String(data: data, encoding: .utf8),
@@ -172,11 +168,7 @@ actor MapConfigurationService {
   /// - Throws: Keychain을 읽거나 정리할 수 없으면 발생한다.
   private func load(scope: Data) async throws -> StoredMapConfiguration? {
     do {
-      guard
-        let data = try await self.store.data(forKey: self.account)
-      else {
-        return nil
-      }
+      guard let data = try await self.store.data(forKey: self.account) else { return nil }
       guard
         let saved = try? JSONDecoder().decode(StoredMapConfiguration.self, from: data),
         saved.matches(scope)

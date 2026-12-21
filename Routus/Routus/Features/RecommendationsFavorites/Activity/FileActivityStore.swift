@@ -99,12 +99,7 @@ final class FileActivityStore {
   /// - Returns: 양수인 상위 두 유형 또는 요청에서 생략할 nil이다.
   /// - Throws: 저장 활동을 읽을 수 없을 때 발생한다.
   func preferredTypes(from favorites: CoreDataFavoritesStore, at date: Date) throws -> [String]? {
-    guard
-      let preferences = self.state.preferences,
-      preferences.enabled
-    else {
-      return nil
-    }
+    guard let preferences = self.state.preferences, preferences.enabled else { return nil }
 
     return try preferences.rankedTypes(
       history: self.state.history,

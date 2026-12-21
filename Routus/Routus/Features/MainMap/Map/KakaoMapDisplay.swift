@@ -140,11 +140,7 @@ final class KakaoMapDisplay: NSObject {
 extension KakaoMapDisplay: MapDisplaying {
   /// 지도 엔진이 허용하는 최소와 최대 확대 단계를 전달한다.
   var zoomRange: ClosedRange<Int> {
-    guard
-      let map = self.kakaoMap
-    else {
-      return 0...0
-    }
+    guard let map = self.kakaoMap else { return 0...0 }
 
     return map.cameraMinLevel...map.cameraMaxLevel
   }
@@ -525,11 +521,7 @@ extension KakaoMapDisplay: MapDisplaying {
   ///   - map: 현재 회전각을 가진 카카오맵이다.
   /// - Returns: 위치 마커에 적용할 스타일 ID다.
   private func locationStyle(for heading: Double?, on map: KakaoMap) -> String {
-    guard
-      let heading
-    else {
-      return Identifier.currentLocationStyle
-    }
+    guard let heading else { return Identifier.currentLocationStyle }
 
     /// 카카오맵의 회전각을 더하고 10도 단위로 반올림한 방향이다.
     let sector = Int(((heading + map.rotationAngle) * 18 / .pi).rounded())
@@ -588,11 +580,7 @@ extension KakaoMapDisplay: MapDisplaying {
     self.departureArrowStyleID = nil
     self.departureArrowRotation = nil
 
-    guard
-      let route = route
-    else {
-      return
-    }
+    guard let route = route else { return }
 
     self.addEndpoint(
       styleID: Identifier.departurePin,
@@ -945,11 +933,7 @@ extension KakaoMapDisplay: MapDisplaying {
 
     /// 잠시 뒤 빈 곳 탭을 전달할 작업이다.
     let workItem = DispatchWorkItem { [weak self] in
-      guard
-        let self = self
-      else {
-        return
-      }
+      guard let self = self else { return }
 
       self.delegate?.mapDisplayDidTapBlankArea(self)
     }
@@ -997,11 +981,7 @@ extension KakaoMapDisplay: MapControllerDelegate {
   ///   - viewName: 지도 뷰 이름.
   ///   - viewInfoName: 지도 뷰 정보 이름.
   func addViewSucceeded(_ viewName: String, viewInfoName: String) {
-    guard
-      let map = self.controller?.getView(viewName) as? KakaoMap
-    else {
-      return
-    }
+    guard let map = self.controller?.getView(viewName) as? KakaoMap else { return }
 
     self.timeout?.cancel()
     self.timeout = nil
@@ -1109,11 +1089,7 @@ extension KakaoMapDisplay: KakaoMapEventDelegate {
   ///   - poiID: 마커 POI의 ID.
   ///   - position: 탭한 지도 위치.
   func poiDidTapped(kakaoMap: KakaoMap, layerID: String, poiID: String, position: MapPoint) {
-    guard
-      layerID == Identifier.markerLayer
-    else {
-      return
-    }
+    guard layerID == Identifier.markerLayer else { return }
 
     self.lastMarkerTapDate = Date()
     self.pendingBlankTap?.cancel()

@@ -35,11 +35,7 @@ struct FavoritesViewModel {
 
   /// 현재 카테고리에 해당하는 즐겨찾기다.
   var visibleFavorites: [FavoritePlace] {
-    guard
-      let category = self.category
-    else {
-      return self.favorites
-    }
+    guard let category = self.category else { return self.favorites }
 
     return self.favorites.filter { Self.filterName(for: $0.place.category) == category }
   }
@@ -111,12 +107,7 @@ struct FavoritesViewModel {
   /// - Throws: 삭제할 레코드를 조회하거나 삭제 결과를 저장하지 못하면 발생한다.
   @discardableResult
   mutating func delete(_ placeIDs: Set<String>) throws -> Bool {
-    guard
-      let store = self.store as? FavoritesEditingStore,
-      !placeIDs.isEmpty
-    else {
-      return false
-    }
+    guard let store = self.store as? FavoritesEditingStore, !placeIDs.isEmpty else { return false }
 
     try store.delete(placeIDs: placeIDs)
     self.favorites.removeAll { placeIDs.contains($0.place.id) }

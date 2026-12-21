@@ -279,11 +279,7 @@ extension UnavailableMapDisplay: MapDisplaying {
     containerView.addGestureRecognizer(tap)
 
     DispatchQueue.main.async { [weak self] in
-      guard
-        let self = self
-      else {
-        return
-      }
+      guard let self = self else { return }
 
       self.delegate?.mapDisplayDidBecomeReady(self)
     }

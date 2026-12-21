@@ -169,11 +169,7 @@ final class PlaceSearchViewController: UIViewController {
   /// 추천 키워드 버튼의 글자가 길면 줄어들도록 설정한다.
   private func configureSuggestedChips() {
     for button in self.suggestedKeywordsContent.allSubviews(ofType: UIButton.self) {
-      guard
-        button.superview is UIStackView
-      else {
-        continue
-      }
+      guard button.superview is UIStackView else { continue }
 
       button.titleLabel?.adjustsFontSizeToFitWidth = true
       button.titleLabel?.minimumScaleFactor = 0.7

@@ -36,12 +36,7 @@ nonisolated struct ActivityCompletion: Codable, Equatable, Sendable {
     actualCostKRW: Int?,
     rating: Rating
   ) {
-    guard
-      (1...180).contains(actualMinutes),
-      (actualCostKRW ?? 0) >= 0
-    else {
-      return nil
-    }
+    guard (1...180).contains(actualMinutes), (actualCostKRW ?? 0) >= 0 else { return nil }
 
     self.executionID = executionID
     self.completedAt = completedAt

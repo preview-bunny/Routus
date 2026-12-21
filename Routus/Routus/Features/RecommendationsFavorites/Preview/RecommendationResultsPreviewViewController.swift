@@ -247,11 +247,7 @@ extension RecommendationResultsPreviewViewController: UITableViewDelegate {
 
     /// 확인을 위해 사용자가 버튼을 직접 눌러야 한다.
     let hide = UIContextualAction(style: .normal, title: "관심 없음") { [weak self] _, _, done in
-      guard
-        let self
-      else {
-        return done(false)
-      }
+      guard let self else { return done(false) }
 
       done(true)
       self.hide(place)

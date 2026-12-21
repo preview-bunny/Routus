@@ -43,12 +43,7 @@ nonisolated struct PlaceMapLocationResolver {
     /// 상세 주소가 확인되지 않은 좌표도 지도에는 표시한다.
     let result = try await self.regions.mapAddress(query)
 
-    guard
-      let center = result.center,
-      center.isRoutePoint
-    else {
-      return nil
-    }
+    guard let center = result.center, center.isRoutePoint else { return nil }
 
     return Location(center: center, isApproximate: !result.hasSpecificAddress)
   }

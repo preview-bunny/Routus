@@ -56,11 +56,7 @@ nonisolated final class MemoryItem: Sendable {
         }
 
         return self.value.withLock { stored in
-          guard
-            stored == nil
-          else {
-            return errSecDuplicateItem
-          }
+          guard stored == nil else { return errSecDuplicateItem }
 
           stored = data
           return errSecSuccess
@@ -78,18 +74,10 @@ nonisolated final class MemoryItem: Sendable {
         return errSecSuccess
       },
       remove: { query in
-        guard
-          self.matches(query)
-        else {
-          return errSecParam
-        }
+        guard self.matches(query) else { return errSecParam }
 
         return self.value.withLock { stored in
-          guard
-            stored != nil
-          else {
-            return errSecItemNotFound
-          }
+          guard stored != nil else { return errSecItemNotFound }
 
           stored = nil
           return errSecSuccess

@@ -54,11 +54,7 @@ final class MonthlySummaryViewController: UITableViewController {
   /// - Parameter tableView: 월간 요약 목록이다.
   /// - Returns: 집계를 받기 전에는 0개, 이후에는 카드와 통계 영역의 합이다.
   override func numberOfSections(in tableView: UITableView) -> Int {
-    guard
-      let model = self.viewModel
-    else {
-      return 0
-    }
+    guard let model = self.viewModel else { return 0 }
 
     return 1 + model.sections.count
   }
@@ -73,11 +69,7 @@ final class MonthlySummaryViewController: UITableViewController {
     _ tableView: UITableView,
     titleForHeaderInSection section: Int
   ) -> String? {
-    guard
-      section > 0
-    else {
-      return nil
-    }
+    guard section > 0 else { return nil }
 
     return self.viewModel?.sections[section - 1].title
   }
@@ -89,11 +81,7 @@ final class MonthlySummaryViewController: UITableViewController {
   ///   - section: 행 수를 구할 영역의 순번이다.
   /// - Returns: 상단 카드 한 개 또는 해당 통계의 항목 수다.
   override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-    guard
-      let model = self.viewModel
-    else {
-      return 0
-    }
+    guard let model = self.viewModel else { return 0 }
 
     return section == 0 ? 1 : model.sections[section - 1].rows.count
   }

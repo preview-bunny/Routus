@@ -25,12 +25,7 @@ struct WalkingSimulation {
   ///
   /// - Parameter points: 진행률 계산에 사용한 좌표 목록이다.
   init?(points: [Coordinate]) {
-    guard
-      let first = points.first,
-      points.contains(where: { $0 != first })
-    else {
-      return nil
-    }
+    guard let first = points.first, points.contains(where: { $0 != first }) else { return nil }
 
     self.points = points
     self.position = first

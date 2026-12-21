@@ -37,12 +37,7 @@ final class ActivityDecisionViewController: UIViewController {
         tint: model.isEditing ? .secondaryLabel : .routusAccent
       )
     }
-    guard
-      reminder.status == "scheduled",
-      let fire = reminder.fireAt
-    else {
-      return nil
-    }
+    guard reminder.status == "scheduled", let fire = reminder.fireAt else { return nil }
 
     /// 종료 기준과 자투리 시간 마감 기준을 구분한다.
     let timing: String

@@ -150,21 +150,12 @@ final class PlaceResultCell: UITableViewCell {
 
     /// 가격 미확인과 무료를 구분한 비용 문구다.
     let cost = price.flatMap { value -> String? in
-      guard
-        value >= 0
-      else {
-        return nil
-      }
+      guard value >= 0 else { return nil }
 
       return value == 0 ? "무료" : "1인 \(value.formatted())원"
     } ?? "가격 미확인"
 
-    guard
-      let total,
-      total >= 0
-    else {
-      return cost
-    }
+    guard let total, total >= 0 else { return cost }
 
     return "총 \(Int(ceil(Double(total) / 60)))분 · \(cost)"
   }
@@ -189,11 +180,7 @@ final class PlaceResultCell: UITableViewCell {
         }
       )
 
-      guard
-        let hide = self.onHidePlace
-      else {
-        return [action]
-      }
+      guard let hide = self.onHidePlace else { return [action] }
 
       /// 화면 읽기 사용자도 동일한 장소를 숨길 수 있다.
       let dismiss = UIAccessibilityCustomAction(name: "관심 없음") { _ in

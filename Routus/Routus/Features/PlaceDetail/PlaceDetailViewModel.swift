@@ -91,11 +91,7 @@ struct PlaceDetailViewModel {
   /// 거리에 따라 미터 또는 킬로미터로 표시한 직선거리입니다.
   var distanceText: String? {
     /// 단위를 선택할 기준이 되는 미터 단위 직선거리입니다.
-    guard
-      let distance = self.distanceMeters
-    else {
-      return nil
-    }
+    guard let distance = self.distanceMeters else { return nil }
 
     if distance < 1_000 {
       return "직선거리 \(distance.formatted(.number.locale(self.locale)))m"

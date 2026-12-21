@@ -135,11 +135,7 @@ final class ActivityRouteRescheduler {
       walkingSeconds: route.expectedTravelTimeSeconds
     )
 
-    guard
-      timing.isFeasible
-    else {
-      return .blocked(timing)
-    }
+    guard timing.isFeasible else { return .blocked(timing) }
 
     /// 종료 기준만 이동하며 마감과 직접 지정 시각은 기존 기준을 유지한다.
     let reminder = ActivityReminder(
@@ -203,11 +199,7 @@ final class ActivityRouteRescheduler {
       walkingSeconds: updated.timing.walkingSeconds
     )
 
-    guard
-      check.isFeasible
-    else {
-      return .blocked(check)
-    }
+    guard check.isFeasible else { return .blocked(check) }
 
     self.pending.insert(id)
     defer { self.pending.remove(id) }
@@ -224,11 +216,7 @@ final class ActivityRouteRescheduler {
     } else {
       status = await self.notifications.schedule(reminder, executionID: reminder.executionID)
     }
-    guard
-      try current() == updated
-    else {
-      return .superseded
-    }
+    guard try current() == updated else { return .superseded }
 
     return .applied(route: proposal.route, status: status)
   }

@@ -23,11 +23,7 @@ struct RecommendationCriteria: Equatable {
 
   /// 선택한 남은 시간과 활동을 서버 요청 형식으로 바꾼다.
   var recommendationPreferences: RecommendationPreferences? {
-    guard
-      self.time != nil || !self.activities.isEmpty
-    else {
-      return nil
-    }
+    guard self.time != nil || !self.activities.isEmpty else { return nil }
 
     return RecommendationPreferences(
       availableTime: self.time?.serverCode,
@@ -204,12 +200,7 @@ struct QuickSearchConditionsViewModel {
   ///
   /// - Returns: 처음 제출한 조건. 이미 제출했다면 nil.
   mutating func submit() -> RecommendationCriteria? {
-    guard
-      !self.didSubmit,
-      !self.requiresNewContract
-    else {
-      return nil
-    }
+    guard !self.didSubmit, !self.requiresNewContract else { return nil }
 
     self.didSubmit = true
     return self.criteria

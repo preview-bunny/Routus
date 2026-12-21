@@ -194,11 +194,7 @@ final class MainMapViewController: UIViewController {
     self.coordinator?.syncSearchResults()
     self.coordinator?.openPendingActivity()
     self.coordinator?.activities?.restoreIfNeeded()
-    guard
-      !self.hasNotifiedFirstAppearance
-    else {
-      return
-    }
+    guard !self.hasNotifiedFirstAppearance else { return }
 
     self.hasNotifiedFirstAppearance = true
     self.coordinator?.mapDidAppearFirstTime()
@@ -511,11 +507,7 @@ final class MainMapViewController: UIViewController {
 
   /// ViewModel의 현재 상태를 지도와 화면 요소에 반영한다.
   private func render() {
-    guard
-      self.isViewLoaded
-    else {
-      return
-    }
+    guard self.isViewLoaded else { return }
 
     if let target = self.viewModel.consumePendingCameraTarget() {
       self.mapDisplay.moveCamera(to: target, animated: self.hasNotifiedFirstAppearance)
@@ -1049,11 +1041,7 @@ final class MainMapViewController: UIViewController {
 
   /// 앱 활성 상태가 바뀌면 지도 렌더링을 켜고 끄도록 구독한다.
   private func observeAppActivity() {
-    guard
-      self.activityObservers.isEmpty
-    else {
-      return
-    }
+    guard self.activityObservers.isEmpty else { return }
 
     /// 알림을 주고받는 기본 알림 센터다.
     let center = NotificationCenter.default
@@ -1166,11 +1154,7 @@ extension MainMapViewController: MapDisplayingDelegate {
 extension MainMapViewController: ResultBannerPositioning {
   /// 검색창과 진행 중인 활동 카드, 상태 안내 중 가장 아래에 보이는 뷰다.
   var resultBannerReferenceView: UIView? {
-    guard
-      self.viewIfLoaded?.window != nil
-    else {
-      return nil
-    }
+    guard self.viewIfLoaded?.window != nil else { return nil }
 
     self.view.layoutIfNeeded()
     return [self.searchBarView, self.activityCard, self.statusBannerView]

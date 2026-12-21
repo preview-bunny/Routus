@@ -304,11 +304,7 @@ extension IntegrationChecks {
         self.record(
           keywords.bounds.height > 100 && pills.count == long.keywords.count
             && pills.dropFirst().allSatisfy { pill in
-              guard
-                let label = pill.subviews.first as? UILabel
-              else {
-                return false
-              }
+              guard let label = pill.subviews.first as? UILabel else { return false }
 
               return label.bounds.height <= label.font.lineHeight + 2
             },

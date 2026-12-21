@@ -157,11 +157,7 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
 
   /// 콘텐츠 뷰를 화면 좌우와 아래에 맞춘 프레임이다.
   override var frameOfPresentedViewInContainerView: CGRect {
-    guard
-      let container = self.containerView
-    else {
-      return .zero
-    }
+    guard let container = self.containerView else { return .zero }
 
     /// 선택한 높이에서 차지하는 콘텐츠 높이(포인트)다.
     let height = self.sheet.height == .large

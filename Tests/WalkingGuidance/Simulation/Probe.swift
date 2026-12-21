@@ -45,11 +45,7 @@ extension Probe: UIApplicationDelegate {
       origin: source.origin
     )
     self.log.start()
-    guard
-      self.log.isRecording
-    else {
-      return false
-    }
+    guard self.log.isRecording else { return false }
 
     self.tracker.start { [weak self] result in
       guard let self else { return }

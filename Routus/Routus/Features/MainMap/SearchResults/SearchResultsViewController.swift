@@ -319,11 +319,7 @@ final class SearchResultsViewController: UIViewController {
     let outcome: RecommendationResultNotice.Outcome
     switch self.viewModel.searchState {
     case let .results(.conditions, response):
-      guard
-        self.viewModel.showsRecommendationPages
-      else {
-        return nil
-      }
+      guard self.viewModel.showsRecommendationPages else { return nil }
 
       outcome = .success(
         incomplete: response.walkingEvaluationIncomplete,
@@ -334,11 +330,7 @@ final class SearchResultsViewController: UIViewController {
     case .walkingEvaluationIncomplete:
       outcome = .success(incomplete: true, fallback: false)
     case let .failed(_, previous, walkingFailure):
-      guard
-        previous == nil || self.viewModel.resultMode == .conditions
-      else {
-        return nil
-      }
+      guard previous == nil || self.viewModel.resultMode == .conditions else { return nil }
 
       outcome = walkingFailure ? .walkingFailure : self.failureOutcome
     default:
@@ -349,11 +341,7 @@ final class SearchResultsViewController: UIViewController {
       // 지도가 보관한 묶음을 이어받아 숨김과 펼침 상태를 같은 기준으로 유지한다.
       self.recommendationPage = self.viewModel.recommendationPage
     }
-    guard
-      var page = self.recommendationPage
-    else {
-      return nil
-    }
+    guard var page = self.recommendationPage else { return nil }
 
     page.removeExpiredPlaces(departureAt: now, deadline: input.deadline)
     page.recordExposure()

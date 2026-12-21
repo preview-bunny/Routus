@@ -54,13 +54,7 @@ final class RecommendationDetailSession {
     allowPersonalization: Bool = false,
     now: @escaping () -> Date = { Date() }
   ) {
-    guard
-      let service,
-      response.detailContext != nil,
-      !response.places.isEmpty
-    else {
-      return nil
-    }
+    guard let service, response.detailContext != nil, !response.places.isEmpty else { return nil }
 
     self.consent = allowPersonalization
     self.cache = RecommendationDetailCache(service: service, now: now)

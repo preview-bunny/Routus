@@ -105,11 +105,7 @@ extension TransitRouteListView: UITableViewDataSource {
     let index = self.indices[indexPath.row]
     /// 총시간과 거리를 제공하는 후보 경로다.
     let route = self.routes[index]
-    guard
-      let transit = route.transit
-    else {
-      return cell
-    }
+    guard let transit = route.transit else { return cell }
 
     /// 환승 도보를 제외한 첫 승차와 마지막 하차 구간이다.
     let rides = transit.steps.filter { $0.kind != .walking }

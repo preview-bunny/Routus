@@ -7,11 +7,7 @@ nonisolated enum PlaceFormatters {
   /// - Parameter meters: 표시할 거리이며 단위는 미터다.
   /// - Returns: 거리에 맞는 단위를 붙인 문자열이다.
   static func distanceText(meters: Int) -> String {
-    guard
-      meters >= 1_000
-    else {
-      return "\(max(meters, 0))m"
-    }
+    guard meters >= 1_000 else { return "\(max(meters, 0))m" }
 
     /// 킬로미터 단위 거리다.
     let kilometers = Double(meters) / 1_000
@@ -40,11 +36,7 @@ nonisolated enum PlaceFormatters {
   static func durationText(seconds: Int, transport: String) -> String {
     /// 분 단위로 반올림한 소요 시간이다. 최소 1분이다.
     let minutes = max(Int((Double(seconds) / 60).rounded()), 1)
-    guard
-      minutes >= 60
-    else {
-      return "\(transport) \(minutes)분"
-    }
+    guard minutes >= 60 else { return "\(transport) \(minutes)분" }
 
     /// 소요 시간 중 시간 단위다.
     let hours = minutes / 60

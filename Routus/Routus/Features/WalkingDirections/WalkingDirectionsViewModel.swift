@@ -127,11 +127,7 @@ final class WalkingDirectionsViewModel {
     if let selected = self.selectedEndpoints {
       return selected
     }
-    guard
-      let entry = self.preview.entry ?? self.initialEntry
-    else {
-      return nil
-    }
+    guard let entry = self.preview.entry ?? self.initialEntry else { return nil }
 
     /// 출발지의 자동 주소가 늦게 표시되어도 실제 좌표는 바꾸지 않는다.
     var origin = WalkingEndpoint.current(at: entry.origin)
@@ -152,11 +148,7 @@ final class WalkingDirectionsViewModel {
   /// - Parameter field: 주소가 필요한 입력란이다.
   /// - Returns: 취소되거나 조회에 실패하면 nil, 성공하면 표시 주소다.
   func resolveAddress(for field: Field) async -> String? {
-    guard
-      let pair = self.selectedEndpoints
-    else {
-      return nil
-    }
+    guard let pair = self.selectedEndpoints else { return nil }
 
     /// 주소를 확인하는 동안 바뀔 수 있는 지점이다.
     let endpoint = field == .origin ? pair.origin : pair.destination
@@ -254,11 +246,7 @@ final class WalkingDirectionsViewModel {
     /// 기기 위치의 동 단위 주소입니다.
     let address = try? await self.addressService.address(at: coordinate)
 
-    guard
-      !Task.isCancelled
-    else {
-      return nil
-    }
+    guard !Task.isCancelled else { return nil }
 
     self.locationAddress = address
     return address

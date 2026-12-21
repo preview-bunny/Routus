@@ -178,13 +178,7 @@ final class WalkingDebugRecorder {
   /// - Parameter value: 거리(미터) 또는 속도(미터/초)다.
   /// - Returns: 측정값이 없으면 빈 문자열이다.
   private static func number(_ value: Double?) -> String {
-    guard
-      let value,
-      value.isFinite,
-      value >= 0
-    else {
-      return ""
-    }
+    guard let value, value.isFinite, value >= 0 else { return "" }
 
     return String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), value)
   }

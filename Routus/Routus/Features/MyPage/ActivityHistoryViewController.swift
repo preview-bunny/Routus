@@ -157,11 +157,7 @@ final class ActivityHistoryViewController: UITableViewController {
     let cell = tableView.dequeueReusableCell(withIdentifier: "Record", for: indexPath)
       as! ActivityHistoryCell
 
-    guard
-      let model = self.viewModel
-    else {
-      return cell
-    }
+    guard let model = self.viewModel else { return cell }
 
     if indexPath.section == 0 {
       /// 완료한 현장 활동만 집계한 결과다.
@@ -216,11 +212,7 @@ final class ActivityHistoryViewController: UITableViewController {
     _ tableView: UITableView,
     trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
   ) -> UISwipeActionsConfiguration? {
-    guard
-      self.tableView(tableView, canEditRowAt: indexPath)
-    else {
-      return nil
-    }
+    guard self.tableView(tableView, canEditRowAt: indexPath) else { return nil }
 
     /// 확인 전에 행 순서가 바뀌어도 선택한 방문을 유지한다.
     let item = self.records[indexPath.row]
@@ -250,11 +242,7 @@ final class ActivityHistoryViewController: UITableViewController {
     contextMenuConfigurationForRowAt indexPath: IndexPath,
     point: CGPoint
   ) -> UIContextMenuConfiguration? {
-    guard
-      self.tableView(tableView, canEditRowAt: indexPath)
-    else {
-      return nil
-    }
+    guard self.tableView(tableView, canEditRowAt: indexPath) else { return nil }
 
     /// 메뉴가 열린 시점의 방문이다.
     let item = self.records[indexPath.row]

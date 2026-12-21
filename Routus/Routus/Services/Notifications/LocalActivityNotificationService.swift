@@ -214,11 +214,7 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   /// - Returns: 이 예약 시도에 대한 상태다.
   @MainActor
   func schedule(_ reminder: ActivityReminder, executionID: UUID) async -> ReminderStatus {
-    guard
-      executionID == reminder.executionID
-    else {
-      return .failed
-    }
+    guard executionID == reminder.executionID else { return .failed }
 
     await self.acquire()
 
@@ -231,11 +227,7 @@ extension LocalActivityNotificationService: ActivityNotificationService {
       return status
     }
 
-    guard
-      let fireAt = reminder.fireAt
-    else {
-      return .failed
-    }
+    guard let fireAt = reminder.fireAt else { return .failed }
 
     do {
       guard
@@ -399,34 +391,16 @@ struct DebugReminder {
     executionID: UUID?,
     isCurrent: (UUID) -> Bool = { _ in true }
   ) async -> ReminderStatus {
-    guard
-      seconds == 10 || seconds == 30
-    else {
-      return .failed
-    }
-    guard
-      let executionID,
-      isCurrent(executionID)
-    else {
-      return .off
-    }
+    guard seconds == 10 || seconds == 30 else { return .failed }
+    guard let executionID, isCurrent(executionID) else { return .off }
 
     do {
-      guard
-        try await self.center.authorize()
-      else {
-        return .denied
-      }
+      guard try await self.center.authorize() else { return .denied }
 
       /// 메뉴를 연 뒤 예약이 바뀌거나 이미 전달됐을 수 있어 다시 확인한다.
       let preview = await self.preview(executionID: executionID)
 
-      guard
-        let original = preview.original,
-        isCurrent(executionID)
-      else {
-        return .off
-      }
+      guard let original = preview.original, isCurrent(executionID) else { return .off }
       guard
         let content = original.content.mutableCopy() as? UNMutableNotificationContent
       else {

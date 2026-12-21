@@ -166,11 +166,7 @@ final class MainMapViewModel {
 
   /// 목록과 마커에 표시할 결과다. 활동 추천이 있으면 현재 묶음만 돌려준다.
   var places: [Place] {
-    guard
-      !self.hasExpiredRecommendation
-    else {
-      return []
-    }
+    guard !self.hasExpiredRecommendation else { return [] }
 
     return self.showsRecommendationPages
       ? self.recommendationPage.visiblePlaces
@@ -186,12 +182,7 @@ final class MainMapViewModel {
 
   /// 이전 서버가 활동 없이 장소 목록만 반환해 안내가 필요한지 나타낸다.
   var isShowingRecommendationFallback: Bool {
-    guard
-      self.resultMode == .conditions,
-      !self.hasRankedFallback
-    else {
-      return false
-    }
+    guard self.resultMode == .conditions, !self.hasRankedFallback else { return false }
 
     switch self.searchState {
     case let .results(_, response):
@@ -262,11 +253,7 @@ final class MainMapViewModel {
         deadline: deadline
       )
 
-      guard
-        timing.isFeasible
-      else {
-        return nil
-      }
+      guard timing.isFeasible else { return nil }
 
       return ActivityExecution.Schedule(
         origin: origin,
@@ -318,13 +305,7 @@ final class MainMapViewModel {
 
   /// 지도 마커로 표시할 장소. 길찾기 중에는 일반 결과 마커를 숨긴다.
   var visiblePlaces: [Place] {
-    guard
-      !self.isRouteActive,
-      !self.isResolvingKeyword,
-      self.waitStage == nil
-    else {
-      return []
-    }
+    guard !self.isRouteActive, !self.isResolvingKeyword, self.waitStage == nil else { return [] }
 
     return self.places
   }
@@ -364,11 +345,7 @@ final class MainMapViewModel {
 
   /// 지도 위에 표시할 검색 상태 안내. 없으면 nil이다.
   var statusBanner: StatusBanner? {
-    guard
-      !self.isRouteActive
-    else {
-      return nil
-    }
+    guard !self.isRouteActive else { return nil }
 
     if self.hasExpiredRecommendation {
       return .expiredRecommendation
@@ -597,11 +574,7 @@ final class MainMapViewModel {
 
   /// 같은 마감으로 다시 요청한 대기 화면인지 나타낸다.
   var isRepeatRecommendationWait: Bool {
-    guard
-      let deadline = self.recommendationDeadline
-    else {
-      return false
-    }
+    guard let deadline = self.recommendationDeadline else { return false }
 
     return self.searchReturn?.map.recommendationDeadline == deadline
   }
@@ -910,11 +883,7 @@ final class MainMapViewModel {
   ///
   /// - Parameter id: 선택할 장소 ID.
   func selectPlace(id: String) {
-    guard
-      self.places.contains(where: { $0.id == id })
-    else {
-      return
-    }
+    guard self.places.contains(where: { $0.id == id }) else { return }
 
     self.selectedPlaceID = id
     self.isSheetOpen = true
@@ -934,11 +903,7 @@ final class MainMapViewModel {
 
   /// 선택된 장소를 해제한다.
   func deselectPlace() {
-    guard
-      self.selectedPlaceID != nil
-    else {
-      return
-    }
+    guard self.selectedPlaceID != nil else { return }
 
     self.selectedPlaceID = nil
     self.notify()
@@ -1010,11 +975,7 @@ final class MainMapViewModel {
     self.notify()
 
     self.routeTask = Task { [weak self] in
-      guard
-        let self = self
-      else {
-        return
-      }
+      guard let self = self else { return }
 
       do {
         /// 서버에서 받은 도보 경로다.
@@ -1044,11 +1005,7 @@ final class MainMapViewModel {
 
   /// 실패한 경로 조회를 같은 출발지와 목적지로 다시 보낸다.
   func retryWalkingRoute() {
-    guard
-      case let .failed(origin, destination) = self.routeState
-    else {
-      return
-    }
+    guard case let .failed(origin, destination) = self.routeState else { return }
 
     self.beginWalkingRoute(origin: origin, destination: destination)
   }
@@ -1094,12 +1051,7 @@ final class MainMapViewModel {
 
   /// 상세에서 뒤로 돌아왔을 때 진입 전 상태를 복원한다.
   func restoreAfterDetail() {
-    guard
-      !self.isRouteActive,
-      let snapshot = self.detailEntrySnapshot
-    else {
-      return
-    }
+    guard !self.isRouteActive, let snapshot = self.detailEntrySnapshot else { return }
 
     self.restore(snapshot)
     self.detailEntrySnapshot = nil
@@ -1257,11 +1209,7 @@ final class MainMapViewModel {
     request: PlaceSearchRequest,
     response: PlaceSearchResponse
   ) {
-    guard
-      generation == self.searchGeneration
-    else {
-      return
-    }
+    guard generation == self.searchGeneration else { return }
 
     self.searchTask = nil
     self.stopWaitDisplay()
@@ -1348,20 +1296,12 @@ final class MainMapViewModel {
   /// - Parameter now: 다시 확인할 출발 시각이다.
   /// - Returns: 목록에서 제외된 장소가 있으면 참이다.
   private func expireRecommendations(at now: Date) -> Bool {
-    guard
-      let deadline = self.recommendationDeadline
-    else {
-      return false
-    }
+    guard let deadline = self.recommendationDeadline else { return false }
 
     /// 만료 판정을 적용해 볼 추천 묶음의 사본이다.
     var page = self.recommendationPage
     page.removeExpiredPlaces(departureAt: now, deadline: deadline)
-    guard
-      page != self.recommendationPage
-    else {
-      return false
-    }
+    guard page != self.recommendationPage else { return false }
 
     self.recommendationPage = page
     if let id = self.selectedPlaceID, !page.visiblePlaceIDs.contains(id) {
@@ -1452,11 +1392,7 @@ final class MainMapViewModel {
   ///   - request: 실패한 검색 요청.
   ///   - error: 발생한 오류.
   private func failSearch(generation: Int, request: PlaceSearchRequest, error: Error) {
-    guard
-      generation == self.searchGeneration
-    else {
-      return
-    }
+    guard generation == self.searchGeneration else { return }
 
     self.searchTask = nil
     self.stopWaitDisplay()
@@ -1515,12 +1451,7 @@ final class MainMapViewModel {
     destination: Place,
     route: WalkingRoute
   ) {
-    guard
-      generation == self.routeGeneration,
-      self.isRouteActive
-    else {
-      return
-    }
+    guard generation == self.routeGeneration, self.isRouteActive else { return }
 
     self.routeState = .loaded(origin: origin, destination: destination, route: route)
     self.progress = WalkingRouteProgress(
@@ -1540,12 +1471,7 @@ final class MainMapViewModel {
   ///   - destination: 도착지 장소.
   ///   - error: 발생한 오류.
   private func failRoute(generation: Int, origin: Coordinate, destination: Place, error: Error) {
-    guard
-      generation == self.routeGeneration,
-      self.isRouteActive
-    else {
-      return
-    }
+    guard generation == self.routeGeneration, self.isRouteActive else { return }
 
     self.routeFailureMessage = (error as? ServiceError)?.userMessage
     self.routeState = .failed(origin: origin, destination: destination)

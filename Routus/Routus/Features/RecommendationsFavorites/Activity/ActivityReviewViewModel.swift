@@ -59,12 +59,7 @@ final class ActivityReviewViewModel {
   /// - Parameter planned: 계획된 현장 시간(분)이다.
   /// - Returns: 오름차순으로 정렬한 세 가지 시간(분)이다.
   static func durations(for planned: Int?) -> [Int] {
-    guard
-      let planned,
-      (1...180).contains(planned)
-    else {
-      return [15, 30, 60]
-    }
+    guard let planned, (1...180).contains(planned) else { return [15, 30, 60] }
 
     /// 예정 시간이 항상 선택지에 포함되도록 한다.
     let start = planned <= 10 ? planned : (planned > 170 ? planned - 20 : planned - 10)

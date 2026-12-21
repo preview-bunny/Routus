@@ -37,11 +37,7 @@ final class CoreLocationService: NSObject {
 extension CoreLocationService: LocationAuthorizing {
   /// 권한이 아직 결정되지 않았을 때만 시스템 권한 요청을 띄운다.
   func requestWhenInUseAuthorizationIfNeeded() {
-    guard
-      self.authorizationStatus == .notDetermined
-    else {
-      return
-    }
+    guard self.authorizationStatus == .notDetermined else { return }
 
     self.manager.requestWhenInUseAuthorization()
   }
@@ -108,11 +104,7 @@ extension CoreLocationService: LocationService {
       // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
       try? await Task.sleep(nanoseconds: Self.requestTimeoutNanoseconds)
 
-      guard
-        !Task.isCancelled
-      else {
-        return
-      }
+      guard !Task.isCancelled else { return }
 
       self?.finishLocationRequest(with: .failure(LocationError.unavailable))
     }
@@ -163,11 +155,7 @@ extension CoreLocationService: CLLocationManagerDelegate {
     _ manager: CLLocationManager,
     didUpdateLocations locations: [CLLocation]
   ) {
-    guard
-      let location = locations.last
-    else {
-      return
-    }
+    guard let location = locations.last else { return }
 
     /// 받은 위치를 앱 좌표로 바꾼 값이다.
     let coordinate = Coordinate(

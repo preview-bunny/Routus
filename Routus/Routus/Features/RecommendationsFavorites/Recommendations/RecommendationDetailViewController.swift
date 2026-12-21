@@ -271,11 +271,7 @@ final class RecommendationDetailViewController: UIViewController {
       layers.forEach { $0.removeAnimation(forKey: "explanationPulse") }
       return
     }
-    guard
-      layers.allSatisfy({ $0.animation(forKey: "explanationPulse") == nil })
-    else {
-      return
-    }
+    guard layers.allSatisfy({ $0.animation(forKey: "explanationPulse") == nil }) else { return }
 
     /// 한 트랜잭션에서 두 레이어에 같은 밝기 변화를 적용한다.
     let pulse = CABasicAnimation(keyPath: "opacity")

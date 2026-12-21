@@ -37,11 +37,7 @@ enum PlacePhoto {
     if url.scheme == "routus-sample", let name = url.host {
       return UIImage(named: "RoutusPhoto_\(name)")
     }
-    guard
-      url.scheme == "https" || url.scheme == "http"
-    else {
-      return nil
-    }
+    guard url.scheme == "https" || url.scheme == "http" else { return nil }
     guard
       let (data, response) = try? await URLSession.shared.data(from: url),
       let response = response as? HTTPURLResponse,

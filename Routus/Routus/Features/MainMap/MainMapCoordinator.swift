@@ -259,11 +259,7 @@ final class MainMapCoordinator: NSObject {
       self.refreshCurrentLocation(moveCamera: true, showsErrors: true)
     case .denied, .restricted:
       // 처음 요청에서 거부한 경우에도 지도 탐색은 계속할 수 있다.
-      guard
-        self.defaults.bool(forKey: Constant.hasSeenLocationIntroKey)
-      else {
-        return
-      }
+      guard self.defaults.bool(forKey: Constant.hasSeenLocationIntroKey) else { return }
 
       self.presentLocationProblem(.denied)
     case .notDetermined:
@@ -302,11 +298,7 @@ final class MainMapCoordinator: NSObject {
   ///   - showsErrors: 실패했을 때 오류 안내를 보여줄지 여부.
   private func refreshCurrentLocation(moveCamera: Bool, showsErrors: Bool) {
     self.requestCurrentCoordinate(showsErrors: showsErrors) { [weak self] coordinate in
-      guard
-        let self = self
-      else {
-        return
-      }
+      guard let self = self else { return }
 
       self.viewModel.updateUserCoordinate(coordinate)
       if moveCamera, self.viewModel.region == nil, self.searchSurface == .map {
@@ -340,11 +332,7 @@ final class MainMapCoordinator: NSObject {
         /// 확인한 현재 위치 좌표다.
         let coordinate = try await service.currentCoordinate()
 
-        guard
-          !Task.isCancelled
-        else {
-          return
-        }
+        guard !Task.isCancelled else { return }
 
         onSuccess(coordinate)
       } catch is CancellationError {
@@ -1294,11 +1282,7 @@ final class MainMapCoordinator: NSObject {
 
   /// 이 앱의 설정 화면을 연다.
   private func openSettings() {
-    guard
-      let url = URL(string: UIApplication.openSettingsURLString)
-    else {
-      return
-    }
+    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
 
     UIApplication.shared.open(url)
   }
@@ -1336,11 +1320,7 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     self.viewModel.showDetailExplanation(detail?.viewModel?.explanation)
 
     // 상세·추천 조건에서 지도로 돌아오면 진입 직전의 탐색 상태를 복원한다.
-    guard
-      viewController === self.mainMapViewController
-    else {
-      return
-    }
+    guard viewController === self.mainMapViewController else { return }
     guard self.searchSurface == .pushed || self.searchSurface == .map else { return }
 
     self.searchSurface = .transitioning

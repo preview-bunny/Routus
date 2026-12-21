@@ -21,11 +21,7 @@ nonisolated struct MonthlySummary: Equatable, Sendable {
 
   /// 분 단위로 반올림한 평균이며 기록이 없으면 0이다.
   var averageMinutes: Int {
-    guard
-      self.completedCount > 0
-    else {
-      return 0
-    }
+    guard self.completedCount > 0 else { return 0 }
 
     return Int((Double(self.totalMinutes) / Double(self.completedCount)).rounded())
   }

@@ -123,11 +123,7 @@ struct WalkingViewport {
   /// - Parameter size: 실제로 그릴 지도 크기(포인트)다.
   /// - Returns: 새 지도 크기에 맞춘 경로 표시 범위다.
   func resized(to size: CGSize) -> WalkingViewport {
-    guard
-      self.size.width != size.width || self.size.height != size.height
-    else {
-      return self
-    }
+    guard self.size.width != size.width || self.size.height != size.height else { return self }
 
     return WalkingViewport(
       origin: self.route.origin,

@@ -147,11 +147,7 @@ final class ActivityNavigationModel {
         store: self.store,
         cancel: { [notifications] in await notifications.cancel(executionID: $0) },
         schedule: { [notifications] value in
-          guard
-            let reminder = value.routeSchedule?.reminder
-          else {
-            return "failed"
-          }
+          guard let reminder = value.routeSchedule?.reminder else { return "failed" }
 
           return await notifications.schedule(reminder, executionID: value.executionID).rawValue
         },
@@ -175,11 +171,7 @@ final class ActivityNavigationModel {
     route: WalkingRoute,
     at date: Date
   ) -> ActivityRouteRescheduler.Review {
-    guard
-      let previous = active.routeSchedule
-    else {
-      return .needsRoute
-    }
+    guard let previous = active.routeSchedule else { return .needsRoute }
 
     return self.scheduler.review(
       previous: previous,
@@ -291,11 +283,7 @@ extension ActivityExecution.Schedule {
 extension ActivityExecution {
   /// 이전 요청과 새 요청을 대조하는 도보 일정이다.
   var routeSchedule: ActivityRouteRescheduler.Schedule? {
-    guard
-      let mode = ActivityReminder.Mode(rawValue: self.reminder.mode)
-    else {
-      return nil
-    }
+    guard let mode = ActivityReminder.Mode(rawValue: self.reminder.mode) else { return nil }
 
     return .init(
       requestID: self.reminder.requestID,

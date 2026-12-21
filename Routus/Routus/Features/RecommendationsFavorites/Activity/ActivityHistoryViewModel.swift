@@ -15,11 +15,7 @@ struct ActivityHistoryViewModel {
   var overview: String {
     /// 같은 시점에 계산한 완료 횟수와 시간이다.
     let month = self.summary
-    guard
-      month.completedCount > 0
-    else {
-      return "이번 달 완료한 활동이 없어요"
-    }
+    guard month.completedCount > 0 else { return "이번 달 완료한 활동이 없어요" }
 
     return "이번 달 \(month.completedCount)회 · 총 \(month.totalMinutes)분"
   }
@@ -28,11 +24,7 @@ struct ActivityHistoryViewModel {
   var spending: String {
     /// 모든 실제 지출과 입력 횟수를 합산한 결과다.
     let month = self.summary
-    guard
-      month.expenseCount > 0
-    else {
-      return "입력한 지출 없음"
-    }
+    guard month.expenseCount > 0 else { return "입력한 지출 없음" }
 
     return "지출 \(month.totalCostKRW.formatted())원"
       + " · 입력 \(month.expenseCount)회 · 무료 \(month.freeCount)회"

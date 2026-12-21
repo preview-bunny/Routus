@@ -27,11 +27,7 @@ final class RecommendationPreviewCell: UITableViewCell {
     didSet {
       self.titleLabel.accessibilityCustomActions = self.onHide == nil ? nil : [
         UIAccessibilityCustomAction(name: "관심 없음") { [weak self] _ in
-          guard
-            let hide = self?.onHide
-          else {
-            return false
-          }
+          guard let hide = self?.onHide else { return false }
 
           hide()
           return true

@@ -83,11 +83,7 @@ struct URLSessionPlaceSearchService {
 extension URLSessionPlaceSearchService: PlaceSearchService {
   /// 검색과 같은 서버 경로와 세션을 사용해 상세 서비스를 구성한다.
   var recommendationDetailService: (any RecommendationDetailService)? {
-    guard
-      let endpoint = self.endpoint
-    else {
-      return nil
-    }
+    guard let endpoint = self.endpoint else { return nil }
 
     return URLSessionRecommendationDetailService(searchEndpoint: endpoint, session: self.session)
   }

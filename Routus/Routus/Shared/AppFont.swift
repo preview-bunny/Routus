@@ -82,11 +82,7 @@ enum AppFont {
       let standard = UITraitCollection(preferredContentSizeCategory: .large)
       /// 시스템 설정으로 크기를 조절하기 전의 기준 글자 크기다.
       let size = UIFont.preferredFont(forTextStyle: style, compatibleWith: standard).pointSize
-      guard
-        let base = UIFont(name: selectedFace.rawValue, size: size)
-      else {
-        return original
-      }
+      guard let base = UIFont(name: selectedFace.rawValue, size: size) else { return original }
 
       return UIFontMetrics(forTextStyle: style).scaledFont(for: base, compatibleWith: traits)
     }

@@ -282,12 +282,7 @@ extension FavoritesViewController: UITableViewDelegate {
     _ tableView: UITableView,
     trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
   ) -> UISwipeActionsConfiguration? {
-    guard
-      self.viewModel?.isEditing == false,
-      self.viewModel?.canEdit == true
-    else {
-      return nil
-    }
+    guard self.viewModel?.isEditing == false, self.viewModel?.canEdit == true else { return nil }
 
     /// 스와이프 시점에 삭제할 장소의 식별자다.
     let placeID = self.favorites[indexPath.row].place.id

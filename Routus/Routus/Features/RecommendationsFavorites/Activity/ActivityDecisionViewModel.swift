@@ -210,11 +210,7 @@ final class ActivityDecisionViewModel {
     else {
       throw Issue.changed
     }
-    guard
-      next.reminder.fireAt != nil
-    else {
-      return "off"
-    }
+    guard next.reminder.fireAt != nil else { return "off" }
 
     /// 늦은 응답이 새 활동의 상태를 덮지 않도록 요청 번호까지 대조한다.
     let result = await self.services.schedule(next)

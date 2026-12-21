@@ -166,11 +166,7 @@ private final class RouteDetailsPresentationController: UIPresentationController
 
   /// 상단 안전 영역과 짧은 화면에서 목록에 필요한 높이를 고려한 시트 영역이다.
   override var frameOfPresentedViewInContainerView: CGRect {
-    guard
-      let container = self.containerView
-    else {
-      return .zero
-    }
+    guard let container = self.containerView else { return .zero }
 
     /// 배경 지도가 차지하는 전체 영역이다.
     let bounds = container.bounds
@@ -246,11 +242,7 @@ extension RouteDetailsPresentationController: UIGestureRecognizerDelegate {
   /// - Parameter gestureRecognizer: 시트에 연결한 끌기 동작이다.
   /// - Returns: 헤더를 세로로 끌기 시작했으면 참이다.
   func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-    guard
-      let pan = gestureRecognizer as? UIPanGestureRecognizer
-    else {
-      return false
-    }
+    guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
 
     /// 시트 위에서 손가락이 이동하는 속도(포인트/초)다.
     let velocity = pan.velocity(in: self.presentedView)

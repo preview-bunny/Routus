@@ -11,11 +11,7 @@ extension TransitDetails {
   var costSummary: String {
     /// 환승하지 않으면 직행으로 표시한다.
     let change = self.transfers == 0 ? "환승 없음" : "환승 \(self.transfers)회"
-    guard
-      let fare = self.fare
-    else {
-      return change + " · 요금 정보 없음"
-    }
+    guard let fare = self.fare else { return change + " · 요금 정보 없음" }
 
     /// 구간에 따라 요금이 달라질 때만 상한도 표시한다.
     let price = fare.lowerBound == fare.upperBound
@@ -59,11 +55,7 @@ extension TransitDetails.Step {
 
     /// 첫 정류장부터 마지막 정류장까지 이동하는 구간이다.
     let ride = "\(first) 승차 → \(last) 하차"
-    guard
-      self.vehicles.count > 1
-    else {
-      return ride
-    }
+    guard self.vehicles.count > 1 else { return ride }
 
     return ride + "\n다른 노선 · " + self.vehicles.dropFirst().joined(separator: ", ")
   }

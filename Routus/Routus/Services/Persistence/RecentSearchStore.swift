@@ -27,11 +27,7 @@ final class RecentSearchStore {
   func keywords() -> [String] {
     /// 최근 순서대로 기기에 저장된 검색어다.
     let stored = self.defaults.stringArray(forKey: Self.storageKey) ?? []
-    guard
-      stored.count > Self.maximumCount
-    else {
-      return stored
-    }
+    guard stored.count > Self.maximumCount else { return stored }
 
     /// 보관 상한 안에 들어가는 최신 검색어다.
     let recent = Array(stored.prefix(Self.maximumCount))
@@ -48,11 +44,7 @@ final class RecentSearchStore {
   func add(_ keyword: String) -> [String] {
     /// 앞뒤 공백을 제거한 검색어다.
     let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard
-      !trimmed.isEmpty
-    else {
-      return self.keywords()
-    }
+    guard !trimmed.isEmpty else { return self.keywords() }
 
     /// 새 검색어를 반영한 목록이다.
     var updated = self.keywords().filter { $0.caseInsensitiveCompare(trimmed) != .orderedSame }
@@ -71,11 +63,7 @@ final class RecentSearchStore {
     /// 선택한 항목을 삭제한 뒤 다시 저장할 최근 검색어다.
     var updated = self.keywords()
     /// 기기 저장소에 기록된 삭제 대상 항목의 위치다.
-    guard
-      let index = updated.firstIndex(of: keyword)
-    else {
-      return false
-    }
+    guard let index = updated.firstIndex(of: keyword) else { return false }
 
     updated.remove(at: index)
     self.defaults.set(updated, forKey: Self.storageKey)

@@ -72,11 +72,7 @@ struct ActivityPreferences: Codable {
     saved: [(String, Date)],
     at date: Date
   ) -> [String]? {
-    guard
-      self.enabled
-    else {
-      return nil
-    }
+    guard self.enabled else { return nil }
 
     /// 서버에서 허용하는 유형만 요청에 포함한다.
     let codes = Set(RecommendationCriteria.Activity.allCases.map(\.serverCode))

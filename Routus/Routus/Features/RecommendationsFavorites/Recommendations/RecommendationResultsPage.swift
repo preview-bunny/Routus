@@ -92,11 +92,7 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
         deadline: deadline
       )
 
-      guard
-        !timing.isFeasible
-      else {
-        return false
-      }
+      guard !timing.isFeasible else { return false }
 
       expiredIDs.insert(place.id)
       return true

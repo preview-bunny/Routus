@@ -454,19 +454,11 @@ final class RecommendationFavoritesPreview: UITabBarController {
         hoursVerified: false,
         previewNote: "미리보기 예시 · 편도 도보 \(walk / 60)분 가정"
       ) { candidate, now in
-        guard
-          let stay = candidate.recommendation?.estimatedDurationSeconds
-        else {
-          return nil
-        }
+        guard let stay = candidate.recommendation?.estimatedDurationSeconds else { return nil }
 
         /// 미리보기에서만 고정 도보 시간을 적용한 종료 예정 시각이다.
         let end = now.addingTimeInterval(Double(walk + stay))
-        guard
-          end <= deadline
-        else {
-          return nil
-        }
+        guard end <= deadline else { return nil }
 
         return ActivityExecution.Schedule(
           origin: SamplePlaceSearchService.center,

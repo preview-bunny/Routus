@@ -170,11 +170,7 @@ struct WalkingInstructions {
     /// 각 구간 거리의 시작 위치다.
     var previous = traveled
     return self.steps.compactMap { step in
-      guard
-        step.direction == .destination || step.distance + 3 >= self.passed
-      else {
-        return nil
-      }
+      guard step.direction == .destination || step.distance + 3 >= self.passed else { return nil }
 
       defer { previous = max(previous, step.distance) }
       return WalkingInstruction(

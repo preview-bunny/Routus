@@ -81,11 +81,7 @@ struct RecommendationDetailViewModel {
   /// - Parameter schedule: 현재 시각에 이용 가능한 일정이다.
   /// - Returns: 예상 시간 내역 또는 기존 응답의 현장 시간이다.
   func duration(for schedule: ActivityExecution.Schedule?) -> String? {
-    guard
-      let schedule
-    else {
-      return self.place.recommendation?.durationText.map { "현장 " + $0 }
-    }
+    guard let schedule else { return self.place.recommendation?.durationText.map { "현장 " + $0 } }
 
     /// 편도 도보와 현장 활동의 합계이며 단위는 초다.
     let total = schedule.walkingSeconds + schedule.activitySeconds
@@ -190,11 +186,7 @@ extension Recommendation {
   /// 예상 소요 시간을 분 단위로 올림해 표시한다.
   var durationText: String? {
     /// 서버에서 받은 예상 소요 시간이며 단위는 초다.
-    guard
-      let seconds = self.estimatedDurationSeconds
-    else {
-      return nil
-    }
+    guard let seconds = self.estimatedDurationSeconds else { return nil }
 
     return "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
   }
@@ -202,11 +194,7 @@ extension Recommendation {
   /// 원 단위 1인 비용을 표시한다.
   var costText: String? {
     /// 서버에서 받은 1인 예상 비용이며 단위는 원이다.
-    guard
-      let cost = self.estimatedCostKRWPerPerson
-    else {
-      return nil
-    }
+    guard let cost = self.estimatedCostKRWPerPerson else { return nil }
 
     return "1인 \(cost.formatted())원"
   }
@@ -243,11 +231,7 @@ extension RecommendationDetailViewModel {
 
       /// 화면에 표시할 비교 대상의 이름이다.
       let name = candidate.name.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard
-        !name.isEmpty
-      else {
-        return nil
-      }
+      guard !name.isEmpty else { return nil }
 
       return (name, item)
     }
