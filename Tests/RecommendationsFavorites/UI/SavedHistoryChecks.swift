@@ -315,15 +315,8 @@ extension IntegrationChecks {
     for record in store.records() {
       history.deleteRecord(executionID: record.completion.executionID)
 
-      /// 연속 삭제해도 한 창에는 최신 안내만 남아야 한다.
-      let banners = history.view.window?.subviews.filter { view in
-        view.accessibilityIdentifier == "result.banner"
-      }
-
       self.record(
-        banners?.count == 1 && banners?.first?.subviews.contains { view in
-          (view as? UILabel)?.text == "활동 기록을 삭제했어요"
-        } == true,
+        self.bannerMessages(in: history.view.window) == ["활동 기록을 삭제했어요"],
         "기록 삭제 후 공통 안내 한 개 표시"
       )
       table.layoutIfNeeded()

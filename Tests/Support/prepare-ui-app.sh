@@ -16,3 +16,5 @@ git ls-files -z --cached --others --exclude-standard -- docs/specs/recommendatio
       printf '%s\0' "$file"
     fi
   done | tar -cf - --null -T - | tar -x -C "$build"
+
+cp Tests/Support/ResultBannerChecks.swift "$app/"
