@@ -31,6 +31,7 @@ final class CoreDataFavoritesStore {
     /// 실제로 열거나 생성할 SQLite 파일의 위치다.
     let url = storeURL ?? URL.applicationSupportDirectory
       .appendingPathComponent("RoutusFavorites.sqlite")
+
     try FileManager.default.createDirectory(
       at: url.deletingLastPathComponent(),
       withIntermediateDirectories: true
@@ -104,10 +105,14 @@ extension CoreDataFavoritesStore {
     let request = NSFetchRequest<NSManagedObject>(entityName: Record.name)
     request.predicate = NSPredicate(format: "%K != nil", Record.recommendationData)
     return try self.context.fetch(request).compactMap { record in
-      guard let data = record.value(forKey: Record.recommendationData) as? Data,
+      guard
+        let data = record.value(forKey: Record.recommendationData) as? Data,
         let date = record.value(forKey: Record.updatedAt) as? Date,
         let type = try JSONDecoder().decode(Recommendation.self, from: data).activityType
-      else { return nil }
+      else {
+        return nil
+      }
+
       return (type, date)
     }
   }
@@ -164,17 +169,22 @@ extension CoreDataFavoritesStore: FavoritesStore {
     }
 
     return try self.context.fetch(request).map { record in
-      guard let data = record.value(forKey: Record.placeData) as? Data else {
+      guard
+        let data = record.value(forKey: Record.placeData) as? Data
+      else {
         throw CocoaError(.fileReadCorruptFile)
       }
+
       /// 저장된 JSON에서 복원한 장소다.
       let place = try decoder.decode(Place.self, from: data)
       /// 함께 저장한 추천 활동의 JSON 데이터다.
       let recommendationData = record.value(forKey: Record.recommendationData) as? Data
+
       /// 장소와 함께 복원할 추천 활동이다.
-      let recommendation = try recommendationData.map {
-        try decoder.decode(Recommendation.self, from: $0)
+      let recommendation = try recommendationData.map { data in
+        try decoder.decode(Recommendation.self, from: data)
       }
+
       return FavoritePlace(place: place, recommendation: recommendation)
     }
   }
@@ -199,9 +209,11 @@ extension CoreDataFavoritesStore: FavoritesStore {
     let placeData = try encoder.encode(place)
     /// 저장할 추천 활동의 선택적 JSON 데이터다.
     let recommendationData = try recommendation.map { try encoder.encode($0) }
+
     /// 이번에 갱신하거나 추가할 즐겨찾기 레코드다.
     let record = try self.context.fetch(request).first
       ?? NSEntityDescription.insertNewObject(forEntityName: Record.name, into: self.context)
+
     record.setValue(place.id, forKey: Record.placeID)
     record.setValue(placeData, forKey: Record.placeData)
 

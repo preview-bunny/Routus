@@ -30,10 +30,12 @@ extension FavoritesChecks {
     precondition(completion(180, 0, start) != nil)
     /// 무료 세 건, 유료 세 건, 미입력 두 건이다.
     let costs: [Int?] = [0, 0, 0, 4500, 4500, 4500, nil, nil]
+
     /// 이전에 방문한 장소와 이달에 두 번 방문한 장소를 포함한 전체 기록이다.
     var history = costs.enumerated().map { index, cost in
       (placeID: String(index / 2), activityType: "rest", completion: completion(20, cost, start)!)
     }
+
     history.append(("0", "walk", completion(10, nil, start.addingTimeInterval(-1))!))
     /// 다음 달 자정에 마친 활동은 이달에서 빠져야 한다.
     let next = ISO8601DateFormatter().date(from: "2027-01-01T00:00:00+09:00")!
@@ -44,10 +46,12 @@ extension FavoritesChecks {
     precondition(result.averageMinutes == 20 && result.firstVisitCount == 3)
     precondition(result.expenseCount == 6 && result.totalCostKRW == 13500)
     precondition(result.freeCount == 3 && result.countsByActivityType == ["rest": 8])
+
     /// 지출을 기록하지 않은 월의 평균 반올림과 무료 횟수를 확인한다.
     let unpaid = MonthlySummary(containing: next, history: history + [
       ("4", "walk", completion(11, nil, next)!)
     ])
+
     precondition(unpaid.expenseCount == 0 && unpaid.freeCount == 0 && unpaid.averageMinutes == 11)
     precondition(MonthlySummary(containing: start, history: []).completedCount == 0)
     print("완료 입력·월 경계·첫 방문·평균·무료와 미입력 검사 통과")

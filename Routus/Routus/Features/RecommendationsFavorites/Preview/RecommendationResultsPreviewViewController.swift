@@ -48,6 +48,7 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   /// - Parameter animated: 화면 전환에 애니메이션을 적용할지 여부.
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+
     do {
       self.savedIDs = Set(try self.store.loadFavorites().map { $0.place.id })
       self.tableView.reloadData()
@@ -63,12 +64,20 @@ final class RecommendationResultsPreviewViewController: UIViewController {
     super.viewDidAppear(animated)
     /// 미리보기 설치 단위로 기억하는 최초 안내 여부다.
     let key = "routus.preview.didShowDismissHint"
-    guard self.onDismissPlace != nil, !self.places.isEmpty,
+    guard
+      self.onDismissPlace != nil,
+      !self.places.isEmpty,
       !UserDefaults.standard.bool(forKey: key),
-      !UIAccessibility.isReduceMotionEnabled, !UIAccessibility.isVoiceOverRunning,
-      !self.tableView.isTracking, !self.tableView.isEditing,
+      !UIAccessibility.isReduceMotionEnabled,
+      !UIAccessibility.isVoiceOverRunning,
+      !self.tableView.isTracking,
+      !self.tableView.isEditing,
       let cell = self.tableView.cellForRow(at: IndexPath(row: 0, section: 0))
-        as? RecommendationPreviewCell else { return }
+        as? RecommendationPreviewCell
+    else {
+      return
+    }
+
     cell.showSwipeHint()
     UserDefaults.standard.set(true, forKey: key)
   }
@@ -93,6 +102,7 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func moreButtonDidTap(_ sender: UIButton) {
     guard self.page.canExpand else { return }
+
     self.page.expand()
     self.tableView.reloadData()
     self.tableView.setContentOffset(.zero, animated: false)
@@ -102,26 +112,37 @@ final class RecommendationResultsPreviewViewController: UIViewController {
   ///
   /// - Parameter place: 사용자가 숨길 장소다.
   private func hide(_ place: Place) {
-    guard let onDismissPlace = self.onDismissPlace,
-      self.places.contains(where: { $0.id == place.id }) else { return }
+    guard
+      let onDismissPlace = self.onDismissPlace,
+      self.places.contains(where: { $0.id == place.id })
+    else {
+      return
+    }
+
     self.stopSwipeHint()
     /// 다음 후보가 채워지지 않을 때만 행 하나를 제거하는 전환을 적용한다.
     let before = self.visiblePlaces
     self.places.removeAll { $0.id == place.id }
-    if !self.page.canExpand { self.tableView.tableFooterView = nil }
+    if !self.page.canExpand {
+      self.tableView.tableFooterView = nil
+    }
     if let row = before.firstIndex(where: { $0.id == place.id }),
       self.visiblePlaces.count == before.count - 1 {
       self.tableView.deleteRows(at: [IndexPath(row: row, section: 0)], with: .fade)
     } else {
       self.tableView.reloadData()
     }
+
     do {
       try onDismissPlace(place, self.places)
     } catch {
       self.showRoutusMessage("장소를 숨겼지만 취향 기록을 저장하지 못했어요.")
       return
     }
-    if self.places.isEmpty { self.dismiss(animated: true) }
+
+    if self.places.isEmpty {
+      self.dismiss(animated: true)
+    }
   }
 
   /// 추천 결과 시트를 닫는다.
@@ -159,6 +180,7 @@ extension RecommendationResultsPreviewViewController: UITableViewDataSource {
       withIdentifier: "RecommendationPreviewCell",
       for: indexPath
     )
+
     if let cell = cell as? RecommendationPreviewCell {
       /// 현재 결과 행에 대응하는 장소다.
       let place = self.visiblePlaces[indexPath.row]
@@ -167,6 +189,7 @@ extension RecommendationResultsPreviewViewController: UITableViewDataSource {
       cell.displayFavorite(self.savedIDs.contains(place.id))
       cell.onToggleFavorite = { [weak self, weak cell] in
         guard let self else { return }
+
         do {
           /// 하트 동작 이후의 저장 여부다.
           let saved = try self.store.toggleFavorite(place)
@@ -211,17 +234,29 @@ extension RecommendationResultsPreviewViewController: UITableViewDelegate {
     _ tableView: UITableView,
     trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
   ) -> UISwipeActionsConfiguration? {
-    guard self.onDismissPlace != nil, self.visiblePlaces.indices.contains(indexPath.row)
-    else { return nil }
+    guard
+      self.onDismissPlace != nil,
+      self.visiblePlaces.indices.contains(indexPath.row)
+    else {
+      return nil
+    }
+
     self.stopSwipeHint()
     /// 목록 변경 후에도 처음 선택한 장소만 숨긴다.
     let place = self.visiblePlaces[indexPath.row]
+
     /// 확인을 위해 사용자가 버튼을 직접 눌러야 한다.
     let hide = UIContextualAction(style: .normal, title: "관심 없음") { [weak self] _, _, done in
-      guard let self else { return done(false) }
+      guard
+        let self
+      else {
+        return done(false)
+      }
+
       done(true)
       self.hide(place)
     }
+
     hide.backgroundColor = UIColor(white: 0.46, alpha: 1)
     /// 끝까지 밀었을 때 실수로 감점되지 않도록 한다.
     let actions = UISwipeActionsConfiguration(actions: [hide])

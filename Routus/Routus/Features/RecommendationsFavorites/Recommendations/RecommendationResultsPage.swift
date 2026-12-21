@@ -57,8 +57,8 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
   ) {
     self.hiddenPlaceIDs = hiddenPlaceIDs
     self.isExpanded = isExpanded
-    self.eligiblePlaces = places.prefix(Self.maximumCount).filter {
-      !hiddenPlaceIDs.contains($0.id)
+    self.eligiblePlaces = places.prefix(Self.maximumCount).filter { place in
+      !hiddenPlaceIDs.contains(place.id)
     }
     self.removeExpiredPlaces(departureAt: departureAt, deadline: deadline)
   }
@@ -72,10 +72,12 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
     /// 이번 검사에서 시간 조건을 벗어난 장소를 모은다.
     var expiredIDs = Set<String>()
     self.eligiblePlaces.removeAll { place in
-      guard let activity = place.recommendation,
+      guard
+        let activity = place.recommendation,
         let walkingSeconds = activity.walkingDurationSeconds,
         let activitySeconds = activity.estimatedDurationSeconds,
-        let latestArrivalAt = activity.latestArrivalAt else {
+        let latestArrivalAt = activity.latestArrivalAt
+      else {
         // 이전 형식의 응답에는 시간 판정에 필요한 값이 없을 수 있다.
         return false
       }
@@ -89,7 +91,13 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
         latestArrivalAt: latestArrivalAt,
         deadline: deadline
       )
-      guard !timing.isFeasible else { return false }
+
+      guard
+        !timing.isFeasible
+      else {
+        return false
+      }
+
       expiredIDs.insert(place.id)
       return true
     }
@@ -120,10 +128,15 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
   /// - Returns: 해당 시각 직후 목록을 다시 판정해야 하는 기준 시각이다.
   func nextDepartureLimit(deadline: Date) -> Date {
     self.eligiblePlaces.reduce(deadline) { limit, place in
-      guard let activity = place.recommendation,
+      guard
+        let activity = place.recommendation,
         let walk = activity.walkingDurationSeconds,
         let stay = activity.estimatedDurationSeconds,
-        let latest = activity.latestArrivalAt else { return limit }
+        let latest = activity.latestArrivalAt
+      else {
+        return limit
+      }
+
       /// 입장과 종료 조건을 모두 만족하는 최종 도착 시각이다.
       let arrival = min(latest, deadline.addingTimeInterval(-Double(stay)))
       return min(limit, arrival.addingTimeInterval(-Double(walk)))
@@ -135,6 +148,7 @@ nonisolated struct RecommendationResultsPage: Equatable, Sendable {
   /// - Parameter placeID: 관심 없음을 선택한 장소 ID다.
   mutating func hide(placeID: String) {
     guard self.visiblePlaceIDs.contains(placeID) else { return }
+
     self.hiddenPlaceIDs.insert(placeID)
     self.eligiblePlaces.removeAll { $0.id == placeID }
   }
@@ -191,7 +205,9 @@ nonisolated struct RecommendationResultNotice: Equatable, Sendable {
     hasExclusions: Bool,
     savedOnly: Bool
   ) {
-    guard remaining > 0 else {
+    guard
+      remaining > 0
+    else {
       self.requiresNewTime = true
       self.message = "추천 시간이 지났어요."
       return
@@ -200,6 +216,7 @@ nonisolated struct RecommendationResultNotice: Equatable, Sendable {
     /// 처음부터 후보가 없었던 요청에만 재시도를 제공한다.
     let initiallyEmpty = page.eligiblePlaces.isEmpty && page.hiddenPlaceIDs.isEmpty
       && page.expiredPlaceIDs.isEmpty
+
     if page.eligiblePlaces.isEmpty && !page.hiddenPlaceIDs.isEmpty {
       self.message = "남은 추천이 없어요."
       self.canRequestNew = true
@@ -222,8 +239,12 @@ nonisolated struct RecommendationResultNotice: Equatable, Sendable {
       /// 일부 도보 미확인과 조건 기준 추천 안내는 함께 표시할 수 있다.
       var lines = [String]()
       if !page.eligiblePlaces.isEmpty {
-        if fallback { lines.append("조건 기준 추천이에요.") }
-        if incomplete { lines.append("일부 장소의 도보 시간을 확인하지 못했어요.") }
+        if fallback {
+          lines.append("조건 기준 추천이에요.")
+        }
+        if incomplete {
+          lines.append("일부 장소의 도보 시간을 확인하지 못했어요.")
+        }
         self.canRequestNew = !page.canExpand
       } else if incomplete && initiallyEmpty {
         lines.append("도보 시간 확인을 마치지 못했어요.")

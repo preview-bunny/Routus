@@ -50,8 +50,18 @@ extension FavoritePlace {
   ///   - placeOnly: 저장한 곳에서 추천받은 경우 활동명과 무관하게 장소만 비교한다.
   /// - Returns: 현재 화면에서 저장된 항목으로 표시할 때 참이다.
   func includes(_ candidate: Place, placeOnly: Bool = false) -> Bool {
-    guard self.place.id == candidate.id else { return false }
-    guard !placeOnly, let activity = candidate.recommendation else { return true }
+    guard
+      self.place.id == candidate.id
+    else {
+      return false
+    }
+    guard
+      !placeOnly,
+      let activity = candidate.recommendation
+    else {
+      return true
+    }
+
     return self.recommendation?.activityName == activity.activityName
   }
 }

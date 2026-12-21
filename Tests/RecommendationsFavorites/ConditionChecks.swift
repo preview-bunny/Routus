@@ -49,21 +49,25 @@ extension FavoritesChecks {
     precondition(original.budget?.maximum == 8250)
     model.toggleActivity(.walk)
     precondition(model.criteria.activities.isEmpty)
+
     /// 활동 선택을 해제하고 시간과 예산을 적용한 샘플 요청이다.
     let request = PlaceSearchRequest.conditions(
       center: SamplePlaceSearchService.center,
       keyword: nil,
       filters: model.criteria.filters
     )
+
     /// 기존 샘플 검색에 편집한 조건을 전달한다.
     let service = SamplePlaceSearchService(criteria: model.criteria)
+
     /// 35분과 8,250원 이내인 무료 및 유료 장소를 확인한다.
     let response = try await service.search(request)
+
     precondition(response.places.contains { $0.details?.priceKRWPerPerson == 0 })
     precondition(response.places.contains { ($0.details?.priceKRWPerPerson ?? 0) > 0 })
-    precondition(response.places.allSatisfy {
-      ($0.details?.priceKRWPerPerson ?? Int.max) <= 8250
-        && ($0.recommendation?.estimatedDurationSeconds ?? Int.max) <= 2100
+    precondition(response.places.allSatisfy { place in
+      (place.details?.priceKRWPerPerson ?? Int.max) <= 8250
+        && (place.recommendation?.estimatedDurationSeconds ?? Int.max) <= 2100
     })
     model.setIndoorPreference(true)
     precondition(model.submit()?.preferIndoor == true)

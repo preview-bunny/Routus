@@ -2,7 +2,7 @@ import CoreLocation
 import Foundation
 
 /// 지역과 추천 조건에 맞는 샘플 장소를 검색한다.
-struct SamplePlaceSearchService: PlaceSearchService {
+struct SamplePlaceSearchService {
   /// 샘플 장소 좌표의 기준점인 성수 지역 중심이다.
   static let center = Coordinate(latitude: 37.5446, longitude: 127.0561)
 
@@ -33,21 +33,29 @@ struct SamplePlaceSearchService: PlaceSearchService {
   /// - Throws: 파일이 없거나 시각·사례·응답을 읽을 수 없으면 발생한다.
   init(caseID: String, fileURL: URL? = nil) throws {
     /// 앱과 명령행 검사에서 같은 원본 JSON을 사용한다.
-    guard let url = fileURL ?? Bundle.main.url(
-      forResource: "recommendation-cases",
-      withExtension: "json"
-    ) else { throw CocoaError(.fileNoSuchFile) }
+    guard
+      let url = fileURL ?? Bundle.main.url(
+        forResource: "recommendation-cases",
+        withExtension: "json"
+      )
+    else {
+      throw CocoaError(.fileNoSuchFile)
+    }
+
     /// 사례의 body만 실제 검색 응답으로 전달한다.
     let document = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
-    guard let root = document as? [String: Any],
-          let timestamp = root["clock"] as? String,
-          let clock = ISO8601DateFormatter().date(from: timestamp),
-          let cases = root["cases"] as? [[String: Any]],
-          let selected = cases.first(where: { $0["id"] as? String == caseID }),
-          let status = selected["status"] as? Int,
-          let body = selected["body"] as? [String: Any] else {
+    guard
+      let root = document as? [String: Any],
+      let timestamp = root["clock"] as? String,
+      let clock = ISO8601DateFormatter().date(from: timestamp),
+      let cases = root["cases"] as? [[String: Any]],
+      let selected = cases.first(where: { $0["id"] as? String == caseID }),
+      let status = selected["status"] as? Int,
+      let body = selected["body"] as? [String: Any]
+    else {
       throw CocoaError(.fileReadCorruptFile)
     }
+
     self.example = Example(
       clock: clock,
       status: status,
@@ -60,9 +68,11 @@ struct SamplePlaceSearchService: PlaceSearchService {
   /// - Parameter category: 현재 추천 후보의 장소 카테고리다.
   /// - Returns: 화면 표시용 예시 추천이며, 분류가 확인되면 해당 샘플을 사용한다.
   static func exampleRecommendation(for category: String) -> Recommendation {
-    guard let categoryGroup = PlaceCategoryGroup(category: category),
-          let group = self.groups.first(where: { $0.image == categoryGroup.rawValue }),
-          let venue = group.venues.first else {
+    guard
+      let categoryGroup = PlaceCategoryGroup(category: category),
+      let group = self.groups.first(where: { $0.image == categoryGroup.rawValue }),
+      let venue = group.venues.first
+    else {
       return Recommendation(
         activityName: "주변 장소 둘러보기",
         reason: "잠깐 들러 주변 분위기를 둘러보는 활동 예시예요.",
@@ -70,6 +80,7 @@ struct SamplePlaceSearchService: PlaceSearchService {
         estimatedCostKRWPerPerson: 5_000
       )
     }
+
     return Recommendation(
       activityName: group.activityName,
       reason: group.reason,
@@ -77,7 +88,10 @@ struct SamplePlaceSearchService: PlaceSearchService {
       estimatedCostKRWPerPerson: venue.price
     )
   }
+}
 
+/// 예제 데이터를 사용해 장소 검색에 응답한다.
+extension SamplePlaceSearchService: PlaceSearchService {
   /// 지정한 조건 검색 사례를 재생하거나 기존 샘플을 거리순으로 조회한다.
   ///
   /// - Parameter request: 검색 방식과 기준점 및 필터를 담은 요청.
@@ -85,6 +99,7 @@ struct SamplePlaceSearchService: PlaceSearchService {
   /// - Throws: 요청 취소, 사례의 HTTP 오류 또는 본문 검증 실패 시 발생한다.
   func search(_ request: PlaceSearchRequest) async throws -> PlaceSearchResponse {
     try Task.checkCancellation()
+
     if case .conditions = request, let example = self.example {
       return try PlaceSearchResponse.decode(
         status: example.status,
@@ -115,6 +130,7 @@ struct SamplePlaceSearchService: PlaceSearchService {
     let location = CLLocation(latitude: origin.latitude, longitude: origin.longitude)
     /// 앞뒤 공백을 제거한 검색어다.
     let term = keyword?.trimmingCharacters(in: .whitespacesAndNewlines)
+
     /// 검색 조건을 통과한 샘플 장소 목록이다.
     let places = Self.groups.flatMap { group in
       group.venues.compactMap { venue -> Place? in
@@ -133,15 +149,24 @@ struct SamplePlaceSearchService: PlaceSearchService {
           latitude: Self.center.latitude + venue.latitudeOffset,
           longitude: Self.center.longitude + venue.longitudeOffset
         )
+
         /// 검색 기준점과 거리를 비교할 장소 위치다.
         let point = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
         /// 검색 기준점에서 장소까지의 직선거리이며 단위는 미터다.
         let distance = Int(location.distance(from: point).rounded())
 
-        if let maxDistance = filters.maxDistanceMeters, distance > maxDistance { return nil }
-        if let maxBudget = filters.maxBudgetKRWPerPerson, venue.price > maxBudget { return nil }
-        if case .nearby = request, distance > 1_000 { return nil }
-        if recommends && !self.matches(venue, activities: group.activities) { return nil }
+        if let maxDistance = filters.maxDistanceMeters, distance > maxDistance {
+          return nil
+        }
+        if let maxBudget = filters.maxBudgetKRWPerPerson, venue.price > maxBudget {
+          return nil
+        }
+        if case .nearby = request, distance > 1_000 {
+          return nil
+        }
+        if recommends && !self.matches(venue, activities: group.activities) {
+          return nil
+        }
 
         /// 조건 검색 결과에 포함할 추천 활동이다.
         let recommendation = recommends && venue.hasRecommendation
@@ -172,9 +197,10 @@ struct SamplePlaceSearchService: PlaceSearchService {
         )
       }
     }
+
     return PlaceSearchResponse(
-      places: places.sorted {
-        ($0.distanceMeters ?? 0, $0.id) < ($1.distanceMeters ?? 0, $1.id)
+      places: places.sorted { lhs, rhs in
+        (lhs.distanceMeters ?? 0, lhs.id) < (rhs.distanceMeters ?? 0, rhs.id)
       }
     )
   }

@@ -19,9 +19,14 @@ final class DetailIntegrationFixture {
     /// 분 단위 마감이 포함된 추천 입력이다.
     var criteria = RecommendationCriteria()
     criteria.time = .init(minutes: 30)
-    guard let input = ActivitySearchInput.submitted(
-      criteria: criteria, includedIDs: nil, at: self.probe.start
-    ) else { throw Failure(description: "추천 입력 누락") }
+    guard
+      let input = ActivitySearchInput.submitted(
+        criteria: criteria, includedIDs: nil, at: self.probe.start
+      )
+    else {
+      throw Failure(description: "추천 입력 누락")
+    }
+
     self.input = input
     self.map = MainMapViewModel(
       placeSearchService: self.search,
@@ -53,12 +58,24 @@ extension Checks {
     let fixture = try DetailIntegrationFixture()
     /// 기존 지도에 적용한 마지막 검색 결과다.
     let map = fixture.map
+
     try await fixture.submit()
-    guard let first = map.detailSession else { throw Failure(description: "세션 누락") }
+
+    guard
+      let first = map.detailSession
+    else {
+      throw Failure(description: "세션 누락")
+    }
+
     try check(fixture.probe.requests.isEmpty, "목록에서 미리 요청")
     first.open(fixture.probe.place("A"))
     try await self.wait("상세 누락") { first.state != .loading }
-    guard case .loaded = first.state else { throw Failure(description: "대체 상세 실패") }
+    guard
+      case .loaded = first.state
+    else {
+      throw Failure(description: "대체 상세 실패")
+    }
+
     first.close()
     map.prepareForDetailEntry()
     map.restoreAfterDetail()
@@ -68,10 +85,17 @@ extension Checks {
     first.open(fixture.probe.place("A"))
     try check(fixture.probe.requests.count == 1, "복귀 시 재전송")
     fixture.search.detailContext = .init(summary: "next", signature: "test")
+
     try await fixture.submit()
-    guard let next = map.detailSession, next !== first, first.state == .basic else {
+
+    guard
+      let next = map.detailSession,
+      next !== first,
+      first.state == .basic
+    else {
       throw Failure(description: "새 검색에 이전 세션 유지")
     }
+
     next.open(fixture.probe.place("A"))
     try await self.wait("새 설명 누락") { next.state != .loading }
     try check(fixture.probe.requests.map { $0.detailContext.summary } == ["first", "next"],
@@ -88,17 +112,23 @@ extension Checks {
     let fixture = try DetailIntegrationFixture()
     /// 검색 결과 종류에 따른 세션 교체를 확인할 지도다.
     let map = fixture.map
+
     try await fixture.submit()
+
     map.submitSearch(.nearby(center: self.end))
     try await self.wait("주변 결과 누락") {
       map.resultMode == .nearby && map.isResultsSheetVisible
     }
     try check(map.detailSession == nil, "주변 검색에 세션 유지")
     fixture.search.detailContext = nil
+
     try await fixture.submit()
+
     try check(map.detailSession == nil, "이전 형식에 상세 요청 허용")
     fixture.search.detailContext = .init(summary: "new", signature: "test")
+
     try await fixture.submit()
+
     fixture.search.places = []
     map.submitActivitySearch(fixture.input, center: self.end, at: fixture.probe.start)
     try await self.wait("빈 결과에서 이전 세션 유지") { map.detailSession == nil }
@@ -114,7 +144,9 @@ extension Checks {
   static func checkDetailNavigation() async throws {
     /// 서버에 접근하지 않는 지도 검색이다.
     let fixture = try DetailIntegrationFixture()
+
     try await fixture.submit()
+
     /// 최초 상세에서 지도로 복귀할 때 사용할 탐색 상태다.
     let map = fixture.map
     map.prepareForDetailEntry()
@@ -122,21 +154,31 @@ extension Checks {
     let place = fixture.probe.place("A")
     /// 즐겨찾기 저장소는 이번 검사 동안에만 유지한다.
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    defer { try? FileManager.default.removeItem(at: folder) }
+    defer {
+      // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
+      try? FileManager.default.removeItem(at: folder)
+    }
+
     /// 실제 화면이 사용하는 상세 모델이다.
     let model = RecommendationDetailViewModel(
       place: place,
       store: try CoreDataFavoritesStore(storeURL: folder.appendingPathComponent("test.sqlite")),
       context: map.recommendationContext(for: place)
     )
-    guard let first = model.explanation,
-      let other = map.recommendationContext(for: fixture.probe.place("C"))?.explanation else {
+
+    guard
+      let first = model.explanation,
+      let other = map.recommendationContext(for: fixture.probe.place("C"))?.explanation
+    else {
       throw Failure(description: "지도와 상세 연결 누락")
     }
+
     /// 뒤에 남은 첫 화면으로 다른 장소의 설명이 전달되지 않아야 한다.
     var delivered: [String] = []
     first.onChange = { state in
-      if case let .loaded(detail) = state { delivered.append(detail.placeID) }
+      if case let .loaded(detail) = state {
+        delivered.append(detail.placeID)
+      }
     }
     try check(first.state == .basic && fixture.probe.requests.isEmpty, "화면 준비 중 전송")
     map.showDetailExplanation(first)
@@ -144,7 +186,12 @@ extension Checks {
     try await self.wait("첫 설명 누락") { delivered == ["A"] }
     map.showDetailExplanation(other)
     try await self.wait("대안 누락") { other.state != .loading }
-    guard case let .loaded(detail) = other.state else { throw Failure(description: "대안 실패") }
+    guard
+      case let .loaded(detail) = other.state
+    else {
+      throw Failure(description: "대안 실패")
+    }
+
     try check(first.state == .basic && detail.placeID == "C", "대안과 최초 선택 혼동")
     map.showDetailExplanation(first)
     try check(delivered == ["A", "A"], "뒤로 가기 시 캐시 복원 실패")
@@ -160,19 +207,30 @@ extension Checks {
   static func checkBoundDetailRetry() async throws {
     /// 첫 요청에서 실패를 재현할 모의 서비스다.
     let fixture = try DetailIntegrationFixture()
+
     try await fixture.submit()
+
     /// 네 번째 장소를 숨긴 검색이다.
     let map = fixture.map
     map.updateDetailPreferences(hiddenPlaceIDs: ["D"])
-    guard let binding = map.recommendationContext(for: fixture.probe.place("A"))?.explanation
-    else { throw Failure(description: "상세 연결 누락") }
+    guard
+      let binding = map.recommendationContext(for: fixture.probe.place("A"))?.explanation
+    else {
+      throw Failure(description: "상세 연결 누락")
+    }
+
     fixture.probe.fail = true
     map.showDetailExplanation(binding)
     try await self.wait("실패 누락") { binding.state == .retryable }
     fixture.probe.fail = false
     binding.retry()
     try await self.wait("재시도 미완료") { binding.state != .loading }
-    guard case let .loaded(detail) = binding.state else { throw Failure(description: "복구 실패") }
+    guard
+      case let .loaded(detail) = binding.state
+    else {
+      throw Failure(description: "복구 실패")
+    }
+
     try check(detail.comparisons.map(\.placeID) == ["B"], "숨긴 장소 재노출")
     try check(fixture.probe.requests.allSatisfy { $0.hiddenPlaceIDs == ["D"] }, "숨김 전송 누락")
     try check(fixture.search.count == 1 && fixture.probe.requests.count == 2, "목록 재조회")
@@ -190,7 +248,10 @@ extension Checks {
   static func checkDetailStoreConsent() async throws {
     /// 실제 사용자 기록과 격리된 활동 저장 경로다.
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    defer { try? FileManager.default.removeItem(at: folder) }
+    defer {
+      // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
+      try? FileManager.default.removeItem(at: folder)
+    }
     /// 데이터 저장이 완료된 동의만 검색에 적용한다.
     let store = try FileActivityStore(fileURL: folder.appendingPathComponent("activity.json"))
     try store.setPreferencesEnabled(true)
@@ -199,21 +260,35 @@ extension Checks {
     /// 최초 동의를 읽고 이후 변경을 받을 지도다.
     let map = fixture.map
     map.observeDetailPreferences(in: store)
+
     try await fixture.submit()
+
     map.updateDetailPreferences(hiddenPlaceIDs: ["D"])
-    guard let binding = map.recommendationContext(for: fixture.probe.place("A"))?.explanation
-    else { throw Failure(description: "동의 검사 연결 실패") }
+    guard
+      let binding = map.recommendationContext(for: fixture.probe.place("A"))?.explanation
+    else {
+      throw Failure(description: "동의 검사 연결 실패")
+    }
+
     map.showDetailExplanation(binding)
     try await self.wait("동의 설명 누락") { binding.state != .loading }
-    guard case let .loaded(first) = binding.state, first.personalization != nil else {
+    guard
+      case let .loaded(first) = binding.state,
+      first.personalization != nil
+    else {
       throw Failure(description: "초기 동의 미반영")
     }
+
     try store.setPreferencesEnabled(false)
     try check(binding.state == .loading, "철회 직후 이전 설명 노출")
     try await self.wait("미동의 설명 누락") { binding.state != .loading }
-    guard case let .loaded(second) = binding.state, second.personalization == nil else {
+    guard
+      case let .loaded(second) = binding.state,
+      second.personalization == nil
+    else {
       throw Failure(description: "미동의 설명에 개인화 포함")
     }
+
     try store.setPreferencesEnabled(true)
     try await self.wait("재동의 미반영") { binding.state != .loading }
     try store.clearHistory()

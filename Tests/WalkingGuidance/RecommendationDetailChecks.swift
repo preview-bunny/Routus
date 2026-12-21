@@ -10,6 +10,7 @@ extension Checks {
     let base = """
       {"places":[{"id":"a","name":"카페","category":"카페","latitude":37,"longitude":127}]
       """
+
     /// 상세 정보가 없거나 불완전한 경우를 함께 검사한다.
     for suffix in [
       "}", #","detailContext":null}"#, #","detailContext":{"summary":"a"}}"#,
@@ -21,17 +22,25 @@ extension Checks {
         data: Data((base + suffix).utf8),
         requiresActivity: false
       )
+
       try check(response.detailContext == nil && response.places.count == 1, suffix)
     }
     /// 앱이 해석하지 않고 다시 보내야 하는 예시 문자열이다.
     let suffix = #","detailContext":{"summary":"a+/=","signature":"test-only"}}"#
+
     /// 상세 요청에 사용할 원본이다.
     let decoded = try PlaceSearchResponse.decode(
       status: 200,
       data: Data((base + suffix).utf8),
       requiresActivity: false
     )
-    guard let context = decoded.detailContext else { throw Failure(description: "검색 요약 누락") }
+
+    guard
+      let context = decoded.detailContext
+    else {
+      throw Failure(description: "검색 요약 누락")
+    }
+
     /// 동의를 따로 전달하지 않은 요청이다.
     let request = RecommendationDetailRequest(
       detailContext: context,
@@ -39,6 +48,7 @@ extension Checks {
       activityID: "a:rest:0",
       hiddenPlaceIDs: []
     )
+
     /// 실제 JSON으로 변환한 결과다.
     let data = try JSONEncoder().encode(request)
     /// 전송 대상 필드만 포함하는지 검사할 객체다.
@@ -62,15 +72,19 @@ extension Checks {
       "normal": 1, "noPersonalization": 1, "noComparison": 0, "twoComparisons": 2,
       "noWeather": 1, "fallback": 0, "comparisonRemoved": 1
     ]
+
     /// 목록이 유지되는 세 가지 실패 유형이다.
     let errors: [String: RecommendationDetailError] = [
       "invalid": .invalidRequest, "expired": .expired, "unavailable": .unavailable
     ]
+
     for (id, error) in errors {
       /// 오류 응답을 재생할 서비스다.
       let service = try SampleRecommendationDetailService(caseID: id)
+
       do {
         _ = try await service.detail(service.request)
+
         throw Failure(description: "오류 응답을 성공 처리함: \(id)")
       } catch let received as RecommendationDetailError {
         try check(received == error, id)
@@ -81,14 +95,22 @@ extension Checks {
       let service = try SampleRecommendationDetailService(caseID: id)
       /// 활동 ID와 시간은 원래 목록에서 가져온다.
       let search = try SamplePlaceSearchService(caseID: service.searchCaseID)
+
       /// 표시 중인 전체 후보를 포함하는 목록 응답이다.
       let list = try await search.search(
         .conditions(center: self.start, keyword: nil, filters: .init())
       )
+
       /// 실제 상세 서비스와 같은 경로로 응답을 받는다.
       let detail = try await service.detail(service.request)
-      guard let place = list.places.first(where: { $0.id == detail.placeID }),
-        let activity = place.recommendation else { throw Failure(description: id) }
+
+      guard
+        let place = list.places.first(where: { $0.id == detail.placeID }),
+        let activity = place.recommendation
+      else {
+        throw Failure(description: id)
+      }
+
       try check(list.recommendationUnavailable == (id == "fallback"), id)
       try check((activity.reason == nil) == (id == "fallback"), id)
       try check(activity.activityID == detail.activityID && !detail.reason.isEmpty, id)
@@ -101,8 +123,9 @@ extension Checks {
         try check(!detail.reason.contains("비") && !detail.reason.contains("날씨"), id)
       }
       for comparison in detail.comparisons {
-        try check(list.places.contains {
-          $0.id == comparison.placeID && $0.recommendation?.activityID == comparison.activityID
+        try check(list.places.contains { place in
+          place.id == comparison.placeID
+            && place.recommendation?.activityID == comparison.activityID
         }, id)
         try check(!comparison.advantage.isEmpty && !comparison.tradeoff.isEmpty, id)
       }
@@ -117,14 +140,17 @@ extension Checks {
     let original = try SampleRecommendationDetailService(caseID: "twoComparisons")
     /// 그중 하나를 숨긴 뒤의 기대 결과다.
     let removed = try SampleRecommendationDetailService(caseID: "comparisonRemoved")
+
     /// 최초 설명의 다른 부분은 유지한다.
     let before = try await original.detail(original.request)
+
     /// 숨긴 비교만 없는 설명이다.
     let after = try await removed.detail(removed.request)
+
     try check(original.request.detailContext == removed.request.detailContext, "검색 변경")
     try check(after.reason == before.reason && after.steps == before.steps, "기존 설명 변경")
-    try check(after.comparisons == before.comparisons.filter {
-      !removed.request.hiddenPlaceIDs.contains($0.placeID)
+    try check(after.comparisons == before.comparisons.filter { comparison in
+      !removed.request.hiddenPlaceIDs.contains(comparison.placeID)
     }, "숨긴 비교 제거 실패")
     /// 이전 응답을 현재 요청에 그대로 사용할 수 없는 경우다.
     let data = try JSONEncoder().encode(before)

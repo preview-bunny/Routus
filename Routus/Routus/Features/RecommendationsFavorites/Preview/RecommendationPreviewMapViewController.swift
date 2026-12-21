@@ -26,6 +26,7 @@ final class RecommendationPreviewMapViewController: UIViewController {
   /// 현재 활동을 기준으로 완료 화면 전환을 요청한다.
   @IBAction private func requestReview() {
     guard let id = self.activeID else { return }
+
     self.onReviewRequested?(id)
   }
 
@@ -34,8 +35,10 @@ final class RecommendationPreviewMapViewController: UIViewController {
   /// - Parameter id: 사용자가 완료를 누른 시점의 실행 번호다.
   func showReview(for id: UUID) {
     guard self.activeID == id, self.presentedViewController == nil else { return }
+
     do {
       guard let model = try self.reviewCoordinator?.model(for: id) else { return }
+
       self.performSegue(withIdentifier: "reviewActivity", sender: model)
     } catch {
       self.showRoutusMessage("진행 중인 활동을 읽지 못했어요.")
@@ -49,8 +52,13 @@ final class RecommendationPreviewMapViewController: UIViewController {
   ///   - sender: 전환을 요청한 버튼이다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard let screen = segue.destination as? ActivityReviewViewController,
-      let model = sender as? ActivityReviewViewModel else { return }
+    guard
+      let screen = segue.destination as? ActivityReviewViewController,
+      let model = sender as? ActivityReviewViewModel
+    else {
+      return
+    }
+
     self.reviewCoordinator?.prepare(screen, with: model)
   }
 
@@ -88,6 +96,7 @@ final class RecommendationPreviewMapViewController: UIViewController {
   func show(_ places: [Place]) {
     self.loadViewIfNeeded()
     self.mapView.removeAnnotations(self.mapView.annotations)
+
     /// 이번 검색 결과에 해당하는 지도 마커들이다.
     let pins = places.map { place in
       /// 장소의 좌표와 이름을 담은 마커다.
@@ -99,6 +108,7 @@ final class RecommendationPreviewMapViewController: UIViewController {
       annotation.title = place.name
       return annotation
     }
+
     self.mapView.addAnnotations(pins)
   }
 }
@@ -123,7 +133,9 @@ extension RecommendationPreviewMapViewController: UIGestureRecognizerDelegate {
     /// 컨트롤이나 마커에 속하는지 확인할 뷰다.
     var view = touch.view
     while let current = view {
-      if current is MKAnnotationView || current is UIControl { return false }
+      if current is MKAnnotationView || current is UIControl {
+        return false
+      }
       view = current.superview
     }
     return true

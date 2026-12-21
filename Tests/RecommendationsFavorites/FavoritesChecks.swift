@@ -17,9 +17,9 @@ enum FavoritesChecks {
       coordinate: Coordinate(latitude: 37.54, longitude: 127.05),
       distanceMeters: 100,
       details: nil,
-      recommendation: name.map {
+      recommendation: name.map { title in
         Recommendation(
-          activityName: $0,
+          activityName: title,
           reason: reason,
           estimatedDurationSeconds: 1200,
           estimatedCostKRWPerPerson: 4500
@@ -49,13 +49,17 @@ enum FavoritesChecks {
       /// 일반 장소가 있어도 아직 첫 활동은 저장되지 않았다.
       let alreadySaved = try store.isFavorite(first)
       precondition(!alreadySaved)
+
       /// 저장 장소 전용 추천은 일반 검색으로 저장한 경우에도 채운 하트다.
       let savedDetail = RecommendationDetailViewModel(
         place: first, store: store, isSavedPlaceSearch: true
       )
+
       /// 하트를 해제한 뒤에는 요청 ID에 남아 있어도 빈 하트로 표시한다.
       let filled = try savedDetail.isSaved()
+      /// 상세 화면에서 즐겨찾기를 해제한 뒤의 저장 여부다.
       let removed = try savedDetail.toggleFavorite()
+      /// 해제 후 저장소에서 다시 조회한 즐겨찾기 여부다.
       let empty = try savedDetail.isSaved()
       precondition(filled && !removed && !empty)
       try store.save(plain, recommendation: nil)
@@ -84,11 +88,16 @@ enum FavoritesChecks {
     precondition(!stillSaved && remaining.isEmpty)
     print("즐겨찾기 저장·활동 교체·재열기·해제 검사 통과")
     self.checkMonthlySummary()
+
     try await self.checkConditions()
+
     try self.checkActivityStore(in: url.deletingLastPathComponent())
+
     try await self.checkReview(in: url.deletingLastPathComponent())
+
     try self.checkHistory(in: url.deletingLastPathComponent())
     try self.checkPreferences(in: url.deletingLastPathComponent())
+
     try await self.checkDecision(in: url.deletingLastPathComponent())
   }
 }

@@ -12,10 +12,12 @@ extension FavoritesChecks {
     try Data(#"{"history":[]}"#.utf8).write(to: url)
     /// 진행 중 활동과 완료 기록을 관리할 저장소다.
     let store = try FileActivityStore(fileURL: url)
+
     /// 실제 사용자와 분리한 즐겨찾기다.
     let favorites = try CoreDataFavoritesStore(
       storeURL: directory.appendingPathComponent("preferences.sqlite")
     )
+
     /// 시간과 예산의 기본값을 사용하는 요청이다.
     let criteria = RecommendationCriteria()
     /// 저장과 숨김에 사용할 장소다.
@@ -38,14 +40,19 @@ extension FavoritesChecks {
     /// - Returns: 신규 형식의 추천 조건이다.
     /// - Throws: 즐겨찾기를 읽지 못하면 발생한다.
     func preferences() throws -> RecommendationPreferences {
-      guard case let .conditions(_, _, _, value?) = try criteria.activityRequest(
-        center: cafe.coordinate,
-        deadline: now.addingTimeInterval(1800),
-        includedIDs: model.savedPlaceIDs,
-        store: store,
-        favorites: favorites,
-        at: now
-      ) else { fatalError("추천 요청 누락") }
+      guard
+        case let .conditions(_, _, _, value?) = try criteria.activityRequest(
+          center: cafe.coordinate,
+          deadline: now.addingTimeInterval(1800),
+          includedIDs: model.savedPlaceIDs,
+          store: store,
+          favorites: favorites,
+          at: now
+        )
+      else {
+        fatalError("추천 요청 누락")
+      }
+
       return value
     }
 
@@ -61,6 +68,7 @@ extension FavoritesChecks {
     precondition(
       Set(keys.keys) == ["availableMinutes", "deadline", "includedPlaceIDs", "preferIndoor"]
     )
+
     /// 빈 저장 목록에서 전체 검색으로 바뀌지 않아야 한다.
     let empty = try criteria.activityRequest(
       center: cafe.coordinate,
@@ -70,6 +78,7 @@ extension FavoritesChecks {
       favorites: favorites,
       at: now
     )
+
     precondition(empty == nil)
     precondition(request.availableTime == nil && request.availableMinutes == 30)
     try store.setPreferencesEnabled(true)
@@ -130,6 +139,7 @@ extension FavoritesChecks {
     /// 동점과 90일 경계를 같은 시각으로 검증한다.
     var settings = ActivityPreferences()
     settings.enabled = true
+
     /// 기간 밖과 허용하지 않는 활동 유형은 제외한다.
     let ranked = settings.rankedTypes(
       history: [],
@@ -139,7 +149,9 @@ extension FavoritesChecks {
       ],
       at: now
     )
+
     precondition(ranked == ["food", "solo"])
+
     /// 90일을 넘은 신호와 미래 신호는 점수를 만들지 않는다.
     let expired = settings.rankedTypes(
       history: [],
@@ -148,6 +160,7 @@ extension FavoritesChecks {
       ],
       at: now
     )
+
     precondition(expired == nil)
     print("동의·저장 범위·평가 갱신·중복 감점·삭제 후 재동의 검사 통과")
   }

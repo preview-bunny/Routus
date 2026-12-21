@@ -23,7 +23,12 @@ struct RecommendationCriteria: Equatable {
 
   /// 선택한 남은 시간과 활동을 서버 요청 형식으로 바꾼다.
   var recommendationPreferences: RecommendationPreferences? {
-    guard self.time != nil || !self.activities.isEmpty else { return nil }
+    guard
+      self.time != nil || !self.activities.isEmpty
+    else {
+      return nil
+    }
+
     return RecommendationPreferences(
       availableTime: self.time?.serverCode,
       activityTypes: self.activities.isEmpty ? nil : self.activities.map(\.serverCode).sorted()
@@ -127,7 +132,9 @@ struct QuickSearchConditionsViewModel {
     self.criteria = criteria
     self.isBudgetLocked = isBudgetLocked
     self.supportsMinutePreferences = supportsMinutePreferences
-    if isBudgetLocked { self.criteria.budget = .init(maximum: 0) }
+    if isBudgetLocked {
+      self.criteria.budget = .init(maximum: 0)
+    }
     if let pendingActivity, criteria.activities.isEmpty {
       self.criteria.activities.insert(pendingActivity)
     }
@@ -140,10 +147,16 @@ struct QuickSearchConditionsViewModel {
   ///   - isTime: 시간 입력 여부다.
   /// - Returns: 예산 공란 또는 유효한 정수인지 나타낸다.
   static func accepts(_ text: String, isTime: Bool) -> Bool {
-    if text.isEmpty { return !isTime }
-    guard text.utf8.allSatisfy({ (48...57).contains($0) }), let value = Int(text) else {
+    if text.isEmpty {
+      return !isTime
+    }
+    guard
+      text.utf8.allSatisfy({ (48...57).contains($0) }),
+      let value = Int(text)
+    else {
       return false
     }
+
     return !isTime || ((5...180).contains(value) && value.isMultiple(of: 5))
   }
 
@@ -154,6 +167,7 @@ struct QuickSearchConditionsViewModel {
   ///   - isTime: 시간 변경 여부다.
   mutating func apply(_ text: String, isTime: Bool) {
     guard Self.accepts(text, isTime: isTime) else { return }
+
     if isTime, let minutes = Int(text) {
       self.criteria.time = .init(
         minutes: minutes,
@@ -190,7 +204,13 @@ struct QuickSearchConditionsViewModel {
   ///
   /// - Returns: 처음 제출한 조건. 이미 제출했다면 nil.
   mutating func submit() -> RecommendationCriteria? {
-    guard !self.didSubmit, !self.requiresNewContract else { return nil }
+    guard
+      !self.didSubmit,
+      !self.requiresNewContract
+    else {
+      return nil
+    }
+
     self.didSubmit = true
     return self.criteria
   }

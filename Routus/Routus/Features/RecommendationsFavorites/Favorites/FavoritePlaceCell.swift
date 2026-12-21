@@ -61,8 +61,10 @@ final class FavoritePlaceCell: UITableViewCell {
       url: place.details?.imageURL
     )
     guard let url = place.details?.imageURL else { return }
+
     self.photoTask = Task { [weak self] in
       guard let image = await PlacePhoto.load(url), !Task.isCancelled else { return }
+
       self?.photoView.image = image
     }
   }

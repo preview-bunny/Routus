@@ -25,6 +25,7 @@ struct FavoritesViewModel {
     /// 저장한 장소의 분류를 중복과 빈 이름 없이 모은다.
     let savedCategories = Set(self.favorites.map { Self.filterName(for: $0.place.category) })
       .subtracting([""])
+
     /// 기존 화면의 표시 순서를 적용할 분류다.
     let preferred = Self.preferredCategories.filter { savedCategories.contains($0) }
     /// 나머지 분류를 이름순으로 정렬한다.
@@ -34,7 +35,12 @@ struct FavoritesViewModel {
 
   /// 현재 카테고리에 해당하는 즐겨찾기다.
   var visibleFavorites: [FavoritePlace] {
-    guard let category = self.category else { return self.favorites }
+    guard
+      let category = self.category
+    else {
+      return self.favorites
+    }
+
     return self.favorites.filter { Self.filterName(for: $0.place.category) == category }
   }
 
@@ -82,6 +88,7 @@ struct FavoritesViewModel {
   /// 목록의 편집 모드를 전환하고 선택을 초기화한다.
   mutating func toggleEditing() {
     guard self.isEditing || self.canEdit else { return }
+
     self.isEditing.toggle()
     self.selectedIDs.removeAll()
   }
@@ -91,6 +98,7 @@ struct FavoritesViewModel {
   /// - Parameter placeID: 선택을 변경할 장소의 고유 식별자.
   mutating func toggleSelection(_ placeID: String) {
     guard self.isEditing else { return }
+
     if self.selectedIDs.remove(placeID) == nil {
       self.selectedIDs.insert(placeID)
     }
@@ -103,7 +111,10 @@ struct FavoritesViewModel {
   /// - Throws: 삭제할 레코드를 조회하거나 삭제 결과를 저장하지 못하면 발생한다.
   @discardableResult
   mutating func delete(_ placeIDs: Set<String>) throws -> Bool {
-    guard let store = self.store as? FavoritesEditingStore, !placeIDs.isEmpty else {
+    guard
+      let store = self.store as? FavoritesEditingStore,
+      !placeIDs.isEmpty
+    else {
       return false
     }
 

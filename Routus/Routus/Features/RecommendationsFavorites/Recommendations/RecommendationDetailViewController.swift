@@ -153,6 +153,7 @@ final class RecommendationDetailViewController: UIViewController {
     super.viewDidLoad()
     self.configureAppearance()
     guard let viewModel = self.viewModel else { return }
+
     self.renderPlaceInformation(viewModel.place)
     self.activityLabel.text = viewModel.title
     self.activityPlaceholder.isHidden = viewModel.title.isEmpty
@@ -161,9 +162,9 @@ final class RecommendationDetailViewController: UIViewController {
     self.loadingView.isAccessibilityElement = true
     self.loadingView.accessibilityLabel = "추천 상세 설명을 불러오는 중이에요."
     self.reasonPlaceholder.accessibilityElementsHidden = true
-    (self.loadingView.arrangedSubviews + self.reasonPlaceholder.arrangedSubviews).forEach {
-      $0.layer.cornerRadius = 7
-      $0.layer.cornerCurve = .continuous
+    (self.loadingView.arrangedSubviews + self.reasonPlaceholder.arrangedSubviews).forEach { view in
+      view.layer.cornerRadius = 7
+      view.layer.cornerCurve = .continuous
     }
     self.reasonTitleLabel.accessibilityTraits.insert(.header)
     NotificationCenter.default.addObserver(
@@ -207,6 +208,7 @@ final class RecommendationDetailViewController: UIViewController {
   ///   - preparing: 화면 전환 중 아직 설명 요청을 시작하기 전인지 나타낸다.
   private func renderExplanation(_ state: RecommendationDetailState, preparing: Bool = false) {
     guard let model = self.viewModel else { return }
+
     /// 실제 대기 화면을 본 경우에만 전환하고 캐시 응답은 즉시 표시한다.
     let wasLoading = !self.loadingView.isHidden
     /// 동의 철회나 만료 시 생성된 설명을 즉시 제거한다.
@@ -216,12 +218,15 @@ final class RecommendationDetailViewController: UIViewController {
     } else {
       detail = nil
     }
+
     /// 화면 전환 중에도 짧은 문구가 잠깐 노출되지 않도록 두 영역을 함께 준비한다.
     let pending = state == .loading
       || (preparing && state == .basic && model.explanation != nil)
+
     /// 화면 전환이나 동작 줄이기 설정에서는 애니메이션을 생략한다.
     let animate = wasLoading && detail != nil && self.view.window != nil
       && !UIAccessibility.isReduceMotionEnabled
+
     self.reasonTitleLabel.isHidden = pending
     self.activityLabel.isHidden = pending || self.activityPlaceholder.isHidden
     self.reasonTitleLabel.text = pending || detail != nil || !model.reason.isEmpty
@@ -259,13 +264,19 @@ final class RecommendationDetailViewController: UIViewController {
   @objc private func updateLoadingPulse() {
     /// 화면 전환이 끝나도 이미 진행 중인 밝기 변화는 이어 간다.
     let layers = [self.reasonPlaceholder.layer, self.loadingView.layer]
-    guard !self.loadingView.isHidden, !UIAccessibility.isReduceMotionEnabled else {
+    guard
+      !self.loadingView.isHidden,
+      !UIAccessibility.isReduceMotionEnabled
+    else {
       layers.forEach { $0.removeAnimation(forKey: "explanationPulse") }
       return
     }
-    guard layers.allSatisfy({ $0.animation(forKey: "explanationPulse") == nil }) else {
+    guard
+      layers.allSatisfy({ $0.animation(forKey: "explanationPulse") == nil })
+    else {
       return
     }
+
     /// 한 트랜잭션에서 두 레이어에 같은 밝기 변화를 적용한다.
     let pulse = CABasicAnimation(keyPath: "opacity")
     pulse.fromValue = 1
@@ -293,9 +304,11 @@ final class RecommendationDetailViewController: UIViewController {
     let activityHeight = self.activityPlaceholder.isHidden ? 0 : self.activityLabel.font.lineHeight
     /// 본문 두 줄과 제목 외에 활동명을 표시할지 반영한 줄 수다.
     let lines: CGFloat = self.activityPlaceholder.isHidden ? 3 : 4
+
     /// 실제 문구와 자리 표시의 줄 간격 차이를 보정한다.
     let spacing = self.reasonContent.spacing * (lines - 2)
       - self.reasonPlaceholder.spacing * (lines - 1)
+
     self.reasonLineHeight.constant = (self.reasonTitleLabel.font.lineHeight + activityHeight
       + height + spacing) / lines
   }
@@ -342,9 +355,11 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter date: 일정을 확인할 시각이다.
   private func renderPlan(at date: Date) {
     guard let model = self.viewModel else { return }
+
     /// 현재 출발해도 가능한 일정이며 검증에 실패하면 nil이다.
     let schedule = model.explanation?.state == .expired
       ? nil : model.context?.schedule(model.place, date)
+
     self.durationLabel.text = model.duration(for: schedule)
     self.durationRow.isHidden = self.durationLabel.text == nil
     /// 같은 일정에서 계산한 시간 정보를 각 열에 표시한다.
@@ -366,6 +381,7 @@ final class RecommendationDetailViewController: UIViewController {
       /// 위치를 추정한 경우에만 기준 지역을 함께 안내한다.
       let basis = model.context?.previewNote
         ?? (schedule?.isEstimated == true ? "선택 지역 기준" : nil)
+
       notes.append([basis, "복귀·대기 시간은 포함되지 않아요."].compactMap { $0 }.joined(separator: " · "))
     } else if model.context != nil {
       notes.append("현재 가능한 일정이 없어요. 더 짧은 활동을 찾아보세요.")
@@ -385,19 +401,25 @@ final class RecommendationDetailViewController: UIViewController {
   /// 버튼을 누른 시각을 고정하고 검증이 끝난 뒤 설정으로 이동한다.
   @IBAction private func decideActivity() {
     guard self.decisionTask == nil, let model = self.viewModel else { return }
+
     /// 결정 후 경로 응답을 기다린 시간은 저장 직전에 별도로 검증한다.
     let now = Date()
     model.explanation?.refresh()
-    guard model.explanation?.state != .expired,
-      let schedule = model.context?.schedule(model.place, now) else {
+    guard
+      model.explanation?.state != .expired,
+      let schedule = model.context?.schedule(model.place, now)
+    else {
       self.refreshPlan(at: now)
       self.showRoutusMessage("시간이 부족해요. 더 짧은 활동을 찾아보세요.")
       return
     }
-    guard let validator = self.activityValidator else {
+    guard
+      let validator = self.activityValidator
+    else {
       self.openReminder(schedule)
       return
     }
+
     self.decisionButton.isEnabled = false
     self.decisionButton.configuration?.showsActivityIndicator = true
     self.decisionTask = Task { [weak self] in
@@ -408,8 +430,11 @@ final class RecommendationDetailViewController: UIViewController {
           searchCenter: schedule.origin,
           deadline: schedule.deadline
         )
+
         try Task.checkCancellation()
+
         guard let self, self.viewIfLoaded?.window != nil else { return }
+
         self.stopDecision()
         switch result {
         case .verified(let plan):
@@ -421,6 +446,7 @@ final class RecommendationDetailViewController: UIViewController {
         }
       } catch {
         guard !Task.isCancelled else { return }
+
         self?.stopDecision()
         self?.showRoutusMessage("도보 시간을 확인하지 못했어요. 다시 시도해 주세요.")
       }
@@ -451,12 +477,14 @@ final class RecommendationDetailViewController: UIViewController {
     case .location: "현재 위치를 확인하지 못했어요."
     case .route: "도보 경로를 확인하지 못했어요."
     }
+
     /// 추정 사용을 직접 선택해야만 설정 단계로 넘어간다.
     let alert = UIAlertController(
       title: title,
       message: "검색 기준점에서 예상한 도보 시간으로 저장할 수 있어요.",
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "다시 시도", style: .default) { [weak self] _ in
       self?.decideActivity()
     })
@@ -475,10 +503,14 @@ final class RecommendationDetailViewController: UIViewController {
   private func confirmPlan(_ plan: ActivityRoutePlan, at date: Date) {
     /// 입장 가능 여부와 종료 예정 시각을 같은 기준으로 계산한다.
     let timing = plan.timing(departureAt: date)
-    guard timing.isFeasible, plan.timing(departureAt: Date()).isFeasible else {
+    guard
+      timing.isFeasible,
+      plan.timing(departureAt: Date()).isFeasible
+    else {
       self.showRoutusMessage("방문 가능 시간에 맞지 않아요. 조건을 바꾸거나 짧은 활동을 찾아보세요.")
       return
     }
+
     self.openReminder(.init(origin: plan.origin, estimated: plan.isEstimated, timing: timing))
   }
 
@@ -486,10 +518,17 @@ final class RecommendationDetailViewController: UIViewController {
   ///
   /// - Parameter schedule: 저장 직전까지 유지할 일정이다.
   private func openReminder(_ schedule: ActivityExecution.Schedule) {
-    guard let model = self.viewModel, let coordinator = self.decisionCoordinator,
-      self.presentedViewController == nil else { return }
+    guard
+      let model = self.viewModel,
+      let coordinator = self.decisionCoordinator,
+      self.presentedViewController == nil
+    else {
+      return
+    }
+
     model.explanation?.refresh()
     guard model.explanation?.state != .expired else { return }
+
     do {
       try coordinator.start(place: model.place, at: schedule.departureAt, schedule: schedule)
       self.performSegue(withIdentifier: "SetActivityReminder", sender: self)
@@ -507,6 +546,7 @@ final class RecommendationDetailViewController: UIViewController {
       place: PlaceDetail(place),
       distanceMeters: place.distanceMeters
     )
+
     self.placeLabel.lineBreakStrategy = [.hangulWordPriority, .pushOut]
     self.placeLabel.accessibilityTraits.insert(.header)
     self.placeLabel.text = place.name
@@ -547,6 +587,7 @@ final class RecommendationDetailViewController: UIViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     guard let place = self.viewModel?.place else { return }
+
     if self.hasAttachedMiniMap {
       self.prepareWalkingMap()
     } else {
@@ -584,7 +625,9 @@ final class RecommendationDetailViewController: UIViewController {
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
     self.mapTimeout?.cancel()
-    if self.hasAttachedMiniMap { self.mapDisplay.setActive(false) }
+    if self.hasAttachedMiniMap {
+      self.mapDisplay.setActive(false)
+    }
     if self.isMovingFromParent || self.isBeingDismissed {
       self.photoView.cancelLoading()
       self.routeTask?.cancel()
@@ -617,6 +660,7 @@ final class RecommendationDetailViewController: UIViewController {
       address: viewModel.place.details?.address,
       coordinate: viewModel.place.coordinate
     )
+
     MainMapCoordinator.presentPlaceShare(content, from: self, source: sender)
   }
 
@@ -625,6 +669,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// - Parameter sender: 사용자 입력이 발생한 컨트롤.
   @IBAction private func favoriteButtonDidTap(_ sender: UIButton) {
     guard let viewModel = self.viewModel else { return }
+
     do {
       /// 저장소에서 반환한 변경 후 저장 상태다.
       let isSaved = try viewModel.toggleFavorite()
@@ -637,8 +682,15 @@ final class RecommendationDetailViewController: UIViewController {
 
   /// 추천 상세의 길찾기 버튼을 누르면 손을 떼기 전부터 실제 경로를 준비한다.
   @IBAction private func beginWalkingPress() {
-    guard self.onPreviewWalkingRoute == nil, let place = self.viewModel?.place,
-      let service = self.originService, let coordinator = self.walkingCoordinator else { return }
+    guard
+      self.onPreviewWalkingRoute == nil,
+      let place = self.viewModel?.place,
+      let service = self.originService,
+      let coordinator = self.walkingCoordinator
+    else {
+      return
+    }
+
     self.originRequest.beginPress(using: service) { origin in
       coordinator.prepareWalkingPreview(WalkingRouteEntry(origin: origin, destination: place))
     }
@@ -652,6 +704,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// 독립 미리보기는 그대로 유지하고 실제 길찾기는 출발지를 확인한 뒤 연다.
   @IBAction private func requestWalkingDirections() {
     guard let place = self.viewModel?.place else { return }
+
     if let preview = self.onPreviewWalkingRoute {
       preview(place)
       return
@@ -670,9 +723,14 @@ final class RecommendationDetailViewController: UIViewController {
       self.decisionCoordinator?.prepare(screen)
       return
     }
-    guard segue.identifier == self.walkingSegueID,
+    guard
+      segue.identifier == self.walkingSegueID,
       let editor = segue.destination as? WalkingDirectionsViewController,
-      let preview = sender as? WalkingRoutePreview else { return }
+      let preview = sender as? WalkingRoutePreview
+    else {
+      return
+    }
+
     self.walkingCoordinator?.configureWalkingDirections(
       editor,
       preview: preview,
@@ -689,8 +747,13 @@ final class RecommendationDetailViewController: UIViewController {
     self.reasonLabel.lineBreakStrategy = .hangulWordPriority
     self.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
       (screen: RecommendationDetailViewController, _: UITraitCollection) in
-      guard let model = screen.viewModel, case .loaded(let detail) = model.explanation?.state
-      else { return }
+      guard
+        let model = screen.viewModel,
+        case .loaded(let detail) = model.explanation?.state
+      else {
+        return
+      }
+
       screen.populateSections(model.explanationText(for: detail))
     }
     self.categoryPill.layer.cornerRadius = 9
@@ -712,9 +775,13 @@ final class RecommendationDetailViewController: UIViewController {
   private func waitForMiniMap() {
     self.mapTimeout?.cancel()
     guard self.isWaitingForMap else { return }
+
     self.mapTimeout = Task { [weak self] in
+      // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
       try? await Task.sleep(for: .seconds(15))
+
       guard !Task.isCancelled else { return }
+
       self?.showMapRetry()
     }
   }
@@ -731,6 +798,7 @@ final class RecommendationDetailViewController: UIViewController {
   /// 실패한 지도만 교체하고 기존 도보 경로가 있으면 그대로 다시 그린다.
   @IBAction private func retryMiniMap() {
     guard !self.mapRetryButton.isHidden, let place = self.viewModel?.place else { return }
+
     self.mapRetryButton.isHidden = true
     self.mapDisplay.delegate = nil
     self.mapDisplay.setActive(false)
@@ -755,6 +823,7 @@ final class RecommendationDetailViewController: UIViewController {
   private func loadPreviewRoute(from origin: Coordinate, to destination: Coordinate) {
     /// 미리보기 경로가 꺾이는 지점의 경도다.
     let middle = origin.longitude + (destination.longitude - origin.longitude) * 0.45
+
     /// 미리보기에서 사용할 샘플 좌표다.
     let sample = [
       origin,
@@ -762,13 +831,19 @@ final class RecommendationDetailViewController: UIViewController {
       Coordinate(latitude: destination.latitude, longitude: middle),
       destination
     ]
+
     self.showRoute(from: origin, to: destination, points: sample, isSample: true)
 
     /// 미리보기에 실제 카카오 도보 경로를 제공하는 서비스다.
     let service = self.previewRouteService
     self.routeTask = Task { [weak self] in
-      guard let route = try? await service.route(from: origin, to: destination),
-            !Task.isCancelled else { return }
+      guard
+        let route = try? await service.route(from: origin, to: destination),
+        !Task.isCancelled
+      else {
+        return
+      }
+
       self?.showRoute(from: origin, to: destination, points: route.coordinates, isSample: false)
     }
   }
@@ -840,6 +915,7 @@ extension RecommendationDetailViewController: MapDisplayingDelegate {
   /// - Parameter map: 준비를 마친 지도다.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
     guard map === self.mapDisplay else { return }
+
     self.mapTimeout?.cancel()
     self.isWaitingForMap = false
     self.mapRetryButton.isHidden = true
@@ -858,6 +934,7 @@ extension RecommendationDetailViewController: MapDisplayingDelegate {
   ///   - message: 화면에 노출하지 않는 SDK 진단 문구다.
   func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
     guard map === self.mapDisplay else { return }
+
     self.showMapRetry()
   }
 
@@ -932,6 +1009,7 @@ private extension RecommendationDetailViewController {
     self.keywordsStack.isHidden = self.tags.isEmpty
     self.tagWidth = 0
     guard let text else { return }
+
     self.layoutTags()
     for (index, step) in text.steps.enumerated() {
       self.addStep(step, last: index == text.steps.count - 1)
@@ -1016,6 +1094,7 @@ private extension RecommendationDetailViewController {
       dot.centerYAnchor.constraint(equalTo: time.centerYAnchor)
     ])
     guard !last else { return }
+
     /// 여러 줄 본문에서도 다음 단계의 점 바로 앞까지 이어지는 선이다.
     let line = UIView()
     line.backgroundColor = time.textColor.withAlphaComponent(0.32)
@@ -1058,6 +1137,7 @@ private extension RecommendationDetailViewController {
     /// 현재 여백을 제외한 키워드 영역의 너비다.
     let width = self.keywordsStack.bounds.width
     guard !self.tags.isEmpty, width > 0, self.tagWidth != width else { return }
+
     self.tagWidth = width
     self.keywordsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
     /// 현재 행의 태그와 여백이 차지하는 너비다.
@@ -1107,7 +1187,9 @@ extension RecommendationDetailViewController: UIScrollViewDelegate {
   ///   - scrollView: 상세 화면의 스크롤 뷰다.
   ///   - decelerate: 관성 스크롤이 이어지는지 여부다.
   func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
-    if !decelerate { self.refreshVisibleMiniMap() }
+    if !decelerate {
+      self.refreshVisibleMiniMap()
+    }
   }
 
   /// 접근성 이동 등으로 시작한 스크롤 애니메이션이 끝난 뒤에도 갱신한다.
@@ -1120,12 +1202,15 @@ extension RecommendationDetailViewController: UIScrollViewDelegate {
   /// 화면에 들어온 지도만 다시 그린다.
   private func refreshVisibleMiniMap() {
     guard self.hasAttachedMiniMap, !self.mapContainerView.isHidden else { return }
+
     /// 스크롤 콘텐츠 좌표에서의 지도 영역이다.
     let rect = self.mapContainerView.convert(
       self.mapContainerView.bounds,
       to: self.detailScrollView
     )
+
     guard self.detailScrollView.bounds.intersects(rect) else { return }
+
     self.mapDisplay.refreshVisibleMap()
   }
 }
