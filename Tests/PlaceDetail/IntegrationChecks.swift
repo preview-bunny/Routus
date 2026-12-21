@@ -344,6 +344,70 @@ extension IntegrationChecks {
         && completion?.rating == .good,
       "직접 수정한 시간과 무료 지출 저장 후 진행 카드 해제"
     )
+
+    try await self.checkDelayedCancellation(active, on: map)
+  }
+
+  /// 기기 알림 취소를 기다리지 않고 저장을 마치며 연속 입력은 한 번만 반영한다.
+  ///
+  /// - Parameters:
+  ///   - active: 별도 저장소에서 완료할 활동이다.
+  ///   - map: 실제 완료 화면을 띄울 지도다.
+  /// - Throws: 저장소 준비나 화면 전환에 실패하면 검사 오류를 전달한다.
+  private func checkDelayedCancellation(
+    _ active: ActivityExecution,
+    on map: MainMapViewController
+  ) async throws {
+    /// 기존 기록과 분리해 저장 횟수를 확인할 파일이다.
+    let url = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer {
+      // 임시 파일 삭제 실패는 활동 완료 검사 결과에 영향을 주지 않는다.
+      try? FileManager.default.removeItem(at: url)
+    }
+
+    /// 완료 전 활동을 한 건만 등록한 저장소다.
+    let store = try FileActivityStore(fileURL: url)
+    try store.replace(active, replacing: nil)
+
+    /// 실제 기기 응답에 의존하지 않고 취소를 보류한다.
+    let notifications = DelayedReminderCancellation()
+    defer { notifications.resume() }
+
+    /// 앱과 같은 저장 및 알림 정리 동작을 연결한다.
+    let coordinator = ActivityNavigationCoordinator(
+      map: map,
+      model: ActivityNavigationModel(store: store, notifications: notifications)
+    )
+
+    coordinator.showReview(active)
+
+    try await self.wait { map.presentedViewController?.isBeingPresented == false }
+
+    guard let review = map.presentedViewController as? ActivityReviewViewController else {
+      self.record(false, "알림 취소 지연 검사 화면 열기")
+      return
+    }
+
+    /// 필수 항목을 입력한 뒤 저장 버튼을 연속해서 누른다.
+    let minutes = review.value(forKey: "minutesField") as! UITextField
+    minutes.text = "30"
+    minutes.sendActions(for: .editingChanged)
+    (review.value(forKey: "goodButton") as! UIButton).sendActions(for: .touchUpInside)
+
+    /// 첫 입력을 처리하는 동안 두 번째 요청을 차단해야 한다.
+    let save = review.value(forKey: "saveButton") as! UIButton
+    save.sendActions(for: .touchUpInside)
+    save.sendActions(for: .touchUpInside)
+
+    try await self.wait {
+      map.presentedViewController == nil && !notifications.cancelledIDs.isEmpty
+    }
+
+    self.record(
+      store.activeExecution() == nil && store.records().count == 1
+        && notifications.cancelledIDs == [active.executionID],
+      "알림 취소 응답 전 화면 닫기와 중복 저장·취소 방지"
+    )
   }
 
   /// 완료 화면에서 빠른 선택과 직접 입력, 평가와 선택 지출을 확인한다.

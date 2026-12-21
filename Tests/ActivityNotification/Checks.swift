@@ -22,6 +22,11 @@ private final class TestCenter {
   /// 보류한 등록을 재개할 지점이다.
   var resume: CheckedContinuation<Void, Never>?
 
+  /// 복원용 예약 조회를 의도적으로 보류할지 결정한다.
+  var pauseLookup = false
+  /// 활동을 완료한 뒤에만 조회 결과를 돌려줄 수 있도록 보관한다.
+  var resumeLookup: CheckedContinuation<Void, Never>?
+
   /// 기기처럼 ID별로 한 요청만 보관한다.
   var requests: [String: UNNotificationRequest] = [:]
 }
@@ -60,7 +65,14 @@ extension TestCenter: ActivityNotificationCenter {
   ///
   /// - Returns: 테스트 중 대기하는 모든 예약의 ID다.
   func pending() async -> [String] {
-    Array(self.requests.keys) + ["unrelated"]
+    /// 조회를 시작할 때의 목록으로 늦게 도착하는 응답을 재현한다.
+    let identifiers = Array(self.requests.keys) + ["unrelated"]
+
+    if self.pauseLookup {
+      await withCheckedContinuation { self.resumeLookup = $0 }
+    }
+
+    return identifiers
   }
 }
 
@@ -202,6 +214,50 @@ private enum Checks {
     precondition(elapsed == .elapsed && center.requests.isEmpty)
   }
 
+  /// 앱 복원 시 예약 목록 응답이 늦어도 완료한 활동의 알림은 먼저 제거한다.
+  static func checkCancellationDuringLookup() async {
+    /// 예약 등록은 즉시 끝내고 목록 조회만 보류한다.
+    let center = TestCenter()
+    center.pauseLookup = true
+
+    /// 앱 복원과 활동 완료가 같은 알림 서비스를 사용한다.
+    let service = LocalActivityNotificationService(center: center, now: { center.now })
+
+    /// 취소할 예약을 먼저 등록한다.
+    let reminder = self.reminder(.end)
+
+    /// 실제로 등록한 알림이 없으면 취소가 성공한 것으로 오인할 수 있다.
+    let status = await service.schedule(reminder, executionID: self.id)
+
+    precondition(status == .scheduled && center.requests[reminder.identifier] != nil)
+
+    /// 활동 완료보다 먼저 시작한 복원용 조회다.
+    let lookup = Task { await service.pendingIdentifiers() }
+
+    /// 등록된 알림을 취소하지 못해도 검사 자체는 종료한다.
+    let limit = ContinuousClock.now + .seconds(3)
+    while center.resumeLookup == nil {
+      precondition(.now < limit, "예약 목록 조회 시작 시간 초과")
+      await Task.yield()
+    }
+
+    /// 복원 응답 전에 처리해야 하는 실행별 취소다.
+    let cancellation = Task { await service.cancel(executionID: self.id) }
+    while center.requests[reminder.identifier] != nil && .now < limit {
+      await Task.yield()
+    }
+
+    /// 뒤늦은 조회 응답이 예약을 되살리는지도 확인한다.
+    let removedBeforeResponse = center.requests[reminder.identifier] == nil
+    center.resumeLookup?.resume()
+    center.resumeLookup = nil
+    _ = await lookup.value
+    await cancellation.value
+
+    precondition(removedBeforeResponse, "복원용 조회가 활동 완료 알림 취소를 막음")
+    precondition(center.requests[reminder.identifier] == nil)
+  }
+
   /// 늦은 등록 응답이 완료 후 취소한 알림을 되살리지 않는지 확인한다.
   static func checkCancellation() async {
     /// 등록 완료를 보류하는 센터다.
@@ -274,7 +330,7 @@ private enum Checks {
       let pending = await service.pendingIdentifiers()
       precondition(pending == Set(original.keys))
     }
-    debug.cancel()
+    await debug.cancel()
     precondition(center.requests == original)
     /// 앱 업데이트 전 예약처럼 현재 생성 규칙과 다른 문구도 그대로 복사한다.
     let legacy = UNMutableNotificationContent()
@@ -292,7 +348,7 @@ private enum Checks {
     let copy = center.requests[DebugReminder.identifier]?.content
     precondition(copy?.title == "(개발용) " + legacy.title && copy?.body == legacy.body)
     center.remove(identifier)
-    debug.cancel()
+    await debug.cancel()
     /// 원본이 이미 전달되거나 취소된 경우다.
     let missing = await debug.schedule(seconds: 10, executionID: self.id)
     precondition(missing == .off && center.requests.isEmpty)
@@ -309,6 +365,7 @@ private enum Checks {
     await self.checkRequests()
     await self.checkFailures()
     await self.checkCancellation()
+    await self.checkCancellationDuringLookup()
     print("활동 알림 통과 · 선택, 예약 교체, 시각 검증, 권한, 재시도, 취소")
   }
 }
