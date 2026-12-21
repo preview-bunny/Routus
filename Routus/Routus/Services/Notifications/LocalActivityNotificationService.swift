@@ -19,7 +19,7 @@ protocol ActivityNotificationCenter: AnyObject, Sendable {
   /// 대기 중인 예약 한 건을 제거한다.
   ///
   /// - Parameter identifier: 기기 예약 ID다.
-  func remove(_ identifier: String)
+  func remove(_ identifier: String) async
 
   /// 기기의 대기 예약 목록을 가져온다.
   ///
@@ -61,11 +61,21 @@ extension SystemActivityNotificationCenter: ActivityNotificationCenter {
     try await self.center.add(request)
   }
 
-  /// 실행 ID에 해당하는 알림만 해제한다.
+  /// 기기 응답이 지연돼도 화면 전환을 막지 않도록 별도 큐에서 예약을 해제한다.
+  ///
+  /// 서비스는 삭제 호출이 반환될 때까지 다음 변경을 기다려 같은 실행의 예약 순서를 지킨다.
   ///
   /// - Parameter identifier: 취소할 예약 ID다.
-  func remove(_ identifier: String) {
-    self.center.removePendingNotificationRequests(withIdentifiers: [identifier])
+  func remove(_ identifier: String) async {
+    await withCheckedContinuation { continuation in
+      DispatchQueue.global(qos: .utility).async {
+        /// 시스템 연결이 응답을 기다릴 수 있어 알림 센터도 이 큐에서 가져온다.
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+
+        continuation.resume()
+      }
+    }
   }
 
   /// 현재 대기 중인 알림 요청에서 ID를 추출한다.
@@ -203,28 +213,34 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   @MainActor
   func schedule(_ reminder: ActivityReminder, executionID: UUID) async -> ReminderStatus {
     guard executionID == reminder.executionID else { return .failed }
+
     await self.acquire()
     defer { self.release() }
 
     if let status = reminder.blockingStatus(at: self.now()) {
-      if status != .failed { self.center.remove(reminder.identifier) }
+      if status != .failed {
+        await self.center.remove(reminder.identifier)
+      }
       return status
     }
+
     guard let fireAt = reminder.fireAt else { return .failed }
 
     do {
       guard try await self.center.authorize() else {
-        self.center.remove(reminder.identifier)
+        await self.center.remove(reminder.identifier)
         return .denied
       }
+
       if let status = reminder.blockingStatus(at: self.now()) {
-        self.center.remove(reminder.identifier)
+        await self.center.remove(reminder.identifier)
         return status
       }
+
       try await self.center.add(self.request(for: reminder, at: fireAt))
       return .scheduled
     } catch {
-      self.center.remove(reminder.identifier)
+      await self.center.remove(reminder.identifier)
       return .failed
     }
   }
@@ -236,16 +252,21 @@ extension LocalActivityNotificationService: ActivityNotificationService {
   func cancel(executionID: UUID) async {
     await self.acquire()
     defer { self.release() }
-    self.center.remove(ActivityReminder.identifier(for: executionID))
+
+    await self.center.remove(ActivityReminder.identifier(for: executionID))
   }
 
-  /// 앞선 변경이 완료된 후 다른 종류의 알림을 제외한 예약을 조회한다.
+  /// 앞선 예약 변경을 기다린 뒤 복원에 필요한 활동 알림만 조회한다.
+  ///
+  /// 기기의 목록 응답이 늦어도 이후 활동 완료와 취소를 막지 않도록 조회 전에
+  /// 변경 순서를 넘긴다. 복원 화면은 응답 시점에 진행 중인 활동을 다시 확인한다.
   ///
   /// - Returns: 현재 대기 중인 활동 예약 ID 집합이다.
   @MainActor
   func pendingIdentifiers() async -> Set<String> {
     await self.acquire()
-    defer { self.release() }
+    self.release()
+
     return Set(await self.center.pending().filter { $0.hasPrefix(ActivityReminder.prefix) })
   }
 }
@@ -324,8 +345,8 @@ struct DebugReminder {
   }
 
   /// 실제 활동의 예약 및 전달된 알림을 유지하고 테스트 대기 건만 제거한다.
-  func cancel() {
-    self.center.remove(Self.identifier)
+  func cancel() async {
+    await self.center.remove(Self.identifier)
   }
 
   /// 권한을 요청하지 않고 기기의 현재 표시 권한을 조회한다.

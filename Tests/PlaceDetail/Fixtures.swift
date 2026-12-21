@@ -140,3 +140,50 @@ extension DecisionLocation: LocationAuthorizing {
   /// 시스템 위치 권한 창을 생략한다.
   func requestWhenInUseAuthorizationIfNeeded() {}
 }
+
+/// 활동 기록을 저장한 뒤 기기 알림 취소만 늦는 상황을 만든다.
+@MainActor
+final class DelayedReminderCancellation {
+  /// 중복 요청과 다른 활동의 예약 삭제를 검사할 실행 ID 목록이다.
+  private(set) var cancelledIDs: [UUID] = []
+  /// 완료 화면이 닫힌 뒤 취소 작업을 끝내는 대기 지점이다.
+  private var pending: CheckedContinuation<Void, Never>?
+
+  /// 화면 검사 종료 시 대기 중인 취소 작업을 해제한다.
+  func resume() {
+    self.pending?.resume()
+    self.pending = nil
+  }
+}
+
+/// 실제 알림 권한이나 기기 예약을 변경하지 않는 테스트 서비스다.
+extension DelayedReminderCancellation: ActivityNotificationService {
+  /// 이 검사는 알림을 끈 활동의 완료만 다룬다.
+  ///
+  /// - Parameters:
+  ///   - reminder: 사용자가 선택한 예약이다.
+  ///   - executionID: 예약을 요청한 실행 ID다.
+  /// - Returns: 실제 알림을 등록하지 않았음을 나타낸다.
+  func schedule(_ reminder: ActivityReminder, executionID: UUID) async -> ReminderStatus {
+    return .off
+  }
+
+  /// 완료 화면이 닫힐 때까지 첫 취소 응답을 보류한다.
+  ///
+  /// - Parameter executionID: 정리를 요청한 실행 ID다.
+  @MainActor
+  func cancel(executionID: UUID) async {
+    self.cancelledIDs.append(executionID)
+
+    guard self.cancelledIDs.count == 1 else { return }
+
+    await withCheckedContinuation { self.pending = $0 }
+  }
+
+  /// 진행 상태 복원 시 남아 있는 예약이 없는 상황을 재현한다.
+  ///
+  /// - Returns: 빈 예약 ID 집합이다.
+  func pendingIdentifiers() async -> Set<String> {
+    return []
+  }
+}

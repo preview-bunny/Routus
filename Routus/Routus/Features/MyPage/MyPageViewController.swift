@@ -401,7 +401,7 @@ extension MyPageViewController {
       })
     }
     menu.addAction(UIAlertAction(title: "테스트 예약 취소", style: .destructive) { _ in
-      DebugReminder().cancel()
+      Task { await DebugReminder().cancel() }
     })
     menu.addAction(UIAlertAction(title: "알림 설정 열기", style: .default) { _ in
       /// iOS의 앱별 알림 설정으로 연결한다.
