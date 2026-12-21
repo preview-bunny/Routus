@@ -42,6 +42,7 @@ struct ResultBanner {
     if !UIAccessibility.isReduceTransparencyEnabled {
       /// 화면의 밝기에 맞춰 배경이 바뀌는 캡슐이다.
       let glass = UIVisualEffectView(effect: UIGlassEffect())
+      glass.contentView.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.75)
       glass.frame = toast.bounds
       glass.autoresizingMask = [.flexibleWidth, .flexibleHeight]
       glass.layer.cornerRadius = 22
@@ -59,7 +60,7 @@ struct ResultBanner {
     toast.isUserInteractionEnabled = false
     toast.translatesAutoresizingMaskIntoConstraints = false
 
-    /// 모달 시트 높이와 무관하게 현재 창의 안전 영역을 사용한다.
+    /// 모달 시트 높이와 무관하게 안전 영역 안에서 상단 제목과 버튼 아래에 띄운다.
     let guide = window.safeAreaLayoutGuide
     window.addSubview(toast)
     NSLayoutConstraint.activate([
@@ -67,7 +68,7 @@ struct ResultBanner {
       icon.heightAnchor.constraint(equalToConstant: 24),
       toast.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
       toast.leadingAnchor.constraint(greaterThanOrEqualTo: guide.leadingAnchor, constant: 16),
-      toast.topAnchor.constraint(equalTo: guide.topAnchor, constant: 8),
+      toast.topAnchor.constraint(equalTo: guide.topAnchor, constant: 56),
     ])
     UIAccessibility.post(notification: .announcement, argument: self.message)
 
