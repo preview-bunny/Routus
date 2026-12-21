@@ -181,12 +181,26 @@ class PlaceSearchTests(unittest.TestCase):
                 self.assertNotIn(excluded, identifiers)
                 self.upstream.assert_not_called()
 
+    def test_nearby_returns_at_most_twenty_closest_places_within_radius(self):
+        for count in (0, 7, 20, 21):
+            with self.subTest(count=count):
+                data = {"places": [
+                    place("outside", "반경 밖", latitude_offset=0.005),
+                    *(place(str(i), f"장소 {i}", latitude_offset=i * 0.0001)
+                      for i in reversed(range(count))),
+                ]}
+                nearby = self.search("2026-12-18T15:00", data, mode="nearby")
+                self.assertEqual(
+                    [result["id"] for result in nearby],
+                    [str(i) for i in range(min(count, 20))],
+                )
+
     def test_demo_searches_stay_within_the_selected_station(self):
         data = json.loads(DEMO_DATA_PATH.read_text(encoding="utf-8"))
         places_by_id = {place["id"]: place for place in data["places"]}
-        for center, area_id, nearby_count, cafe_count in (
-            (CENTER, "seongsu", 301, 50),
-            (GANGNAM_CENTER, "gangnam", 30, 5),
+        for center, area_id, cafe_count in (
+            (CENTER, "seongsu", 50),
+            (GANGNAM_CENTER, "gangnam", 5),
         ):
             with self.subTest(area=area_id):
                 nearby = self.search("2026-12-18T15:00", data, mode="nearby", center=center)
@@ -194,7 +208,7 @@ class PlaceSearchTests(unittest.TestCase):
                     "2026-12-18T15:00", data, mode="keyword", center=center,
                     keyword="카페", filters={"maxDistanceMeters": 500},
                 )
-                self.assertEqual(len(nearby), nearby_count)
+                self.assertEqual(len(nearby), 20)
                 self.assertEqual(len(cafes), cafe_count)
                 self.assertTrue(all(places_by_id[result["id"]]["areaId"] == area_id
                                     for result in nearby + cafes))
