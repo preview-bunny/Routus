@@ -704,7 +704,7 @@ final class MainMapCoordinator: NSObject {
     self.connectRecommendationDetail(viewController, place: place)
   }
 
-  /// 최초 상세와 절약 대안에 같은 탐색을 연결하고 지도 복귀 위치는 덮어쓰지 않는다.
+  /// 추천 상세에 현재 탐색을 연결하고 지도 복귀 위치는 덮어쓰지 않는다.
   ///
   /// - Parameters:
   ///   - viewController: 선택한 활동의 상세 화면이다.
@@ -727,16 +727,6 @@ final class MainMapCoordinator: NSObject {
         self.viewModel.resetPlaceSearch()
         self.navigationController.popToRootViewController(animated: true)
       }
-    }
-    viewController.onOpenAlternative = { [weak self, weak viewController] alternative in
-      guard let self, let viewController,
-        self.navigationController.topViewController === viewController,
-        self.navigationController.transitionCoordinator == nil else { return }
-      /// 기존 상세와 같은 저장소를 쓰는 대안 화면이다.
-      let detail = RecommendationFavoritesScreens(store: self.dependencies.favoritesStore)
-        .recommendation(place: alternative)
-      self.connectRecommendationDetail(detail, place: alternative)
-      self.navigationController.pushViewController(detail, animated: true)
     }
     viewController.walkingCoordinator = self
     viewController.originService = self.dependencies.locationService
@@ -1167,7 +1157,7 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     didShow viewController: UIViewController,
     animated: Bool
   ) {
-    /// 카드, 마커, 절약 대안과 뒤로 가기 모두 실제 표시된 상세를 기준으로 한다.
+    /// 카드, 마커와 뒤로 가기 모두 실제 표시된 상세를 기준으로 한다.
     let detail = viewController as? RecommendationDetailViewController
     self.viewModel.showDetailExplanation(detail?.viewModel?.explanation)
 

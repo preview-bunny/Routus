@@ -154,6 +154,9 @@ protocol MapDisplaying: AnyObject {
   /// - Parameter isActive: 지도 렌더링을 활성화할지 여부.
   func setActive(_ isActive: Bool)
 
+  /// 지도 위치와 표시 내용을 유지한 채 현재 영역을 다시 그린다.
+  func refreshVisibleMap()
+
   /// 지도에 그릴 내용을 반영한다.
   ///
   /// - Parameter content: 지도에 그릴 내용.
@@ -176,6 +179,9 @@ protocol MapDisplaying: AnyObject {
 extension MapDisplaying {
   /// 엔진을 사용하지 않는 지도의 기본 동작이다.
   func prepareEngine() {}
+
+  /// 별도 그리기 처리가 없는 지도는 현재 화면을 유지한다.
+  func refreshVisibleMap() {}
 }
 
 /// 메인 지도와 길찾기에서 지도 영역만 다시 연결하는 안내다.

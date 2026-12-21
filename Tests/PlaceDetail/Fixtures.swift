@@ -58,6 +58,13 @@ final class DetailMap: MapDisplaying {
 
   /// 재시도에서 같은 지도를 한 번만 다시 연결했는지 확인한다.
   private(set) var attachments = 0
+  /// 지도 재연결 없이 표시 영역만 다시 그린 횟수다.
+  private(set) var refreshCount = 0
+
+  /// 스크롤 후 지도 갱신 요청을 기록한다.
+  func refreshVisibleMap() {
+    self.refreshCount += 1
+  }
 
   /// 실제 지도는 그리지 않고 연결 횟수만 기록한다.
   ///
