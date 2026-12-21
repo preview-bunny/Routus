@@ -30,6 +30,7 @@
 ## 참고 자료
 
 - [iOS 공통 Keychain 저장소와 자동 검사](../Tests/KeychainStorage/README.md)
+- [iOS 지도 설정 서비스와 개인 Scheme 설정](specs/ios-map-configuration.md)
 - [프로젝트 작업 규칙](../AGENTS.md) · [도보 안내 자동화](../Tests/WalkingGuidance/README.md) · [경로 재생](../Tests/WalkingGuidance/Simulation/README.md) · [현장 검증](../Tests/WalkingGuidance/Field/README.md)
 - [기존 HTML 시안](design/app-preview.html) · [화면별 디자인 참고](design/screen-reference.html)는 시각 자료로 보존한다. 로그인·종전 추천 방식이 표시되어도 현재 화면 명세를 따른다.
 - [자투리 시간](planning/routus-integrated-plan.html#c7) · [대기 경험](planning/routus-integrated-plan.html#c8) · [가성비](planning/routus-integrated-plan.html#c11)는 통합 기획서에서 확인한다. 기존 제안의 반영 범위는 [원본 반영표](planning/routus-integrated-plan.html#c21)에 정리했다.
