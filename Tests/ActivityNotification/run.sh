@@ -6,7 +6,7 @@ trap 'rm -rf "$build"' EXIT
 
 sources=(
   Routus/Routus/Shared/Models/ActivityReminder.swift
-  Routus/Routus/Shared/Services/ActivityNotificationService.swift
+  Routus/Routus/Shared/Protocols/ActivityNotificationService.swift
   Routus/Routus/Services/Notifications/LocalActivityNotificationService.swift
   Tests/ActivityNotification/Checks.swift
 )

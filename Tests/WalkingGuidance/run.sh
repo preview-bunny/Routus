@@ -23,17 +23,17 @@ done
 
 xcrun swiftc -D DEBUG -default-isolation MainActor -module-cache-path "$build/cache" \
   Services/Persistence/RecentSearchStore.swift Features/PlaceSearch/PlaceSearchViewModel.swift \
-  Shared/Extensions/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
-  Shared/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
-  Shared/Services/ServiceProtocols.swift Services/URLSessionPlaceSearchService.swift \
-  Services/RoutusAPIClient.swift Services/URLSessionRouteService.swift \
-  Services/PlaceMapLocationResolver.swift \
-  Services/URLSessionRegionService.swift Services/URLSessionRecommendationDetailService.swift \
-  Services/RecommendationDetailCache.swift \
-  Services/RecommendationDetailBinding.swift Services/RecommendationDetailSession.swift \
+  Shared/Utilities/GeoMath.swift Features/MainMap/Map/MapRoutePath.swift \
+  Shared/Models/PlaceSearchModels.swift Shared/Models/PlaceModels.swift \
+  Shared/Protocols/ServiceProtocols.swift Services/Network/Place/URLSessionPlaceSearchService.swift \
+  Services/Network/RoutusAPIClient.swift Services/Network/Route/URLSessionRouteService.swift \
+  Services/Network/Place/PlaceMapLocationResolver.swift \
+  Services/Network/Region/URLSessionRegionService.swift Services/Network/Recommendation/URLSessionRecommendationDetailService.swift \
+  Services/Network/Recommendation/RecommendationDetailCache.swift \
+  Services/Network/Recommendation/RecommendationDetailBinding.swift Services/Network/Recommendation/RecommendationDetailSession.swift \
   Services/Location/WalkingLocationTracker.swift \
-  Services/URLSessionTransitRouteService.swift \
-  Features/MainMap/WalkingRoutePreview.swift Shared/Extensions/PlaceFormatters.swift \
+  Services/Network/Route/URLSessionTransitRouteService.swift \
+  Features/MainMap/WalkingRoutePreview.swift Shared/Utilities/PlaceFormatters.swift \
   Features/WalkingDirections/RouteDirection+Presentation.swift \
   Features/WalkingDirections/TransitDetails+Presentation.swift \
   Features/PlaceDetail/{PlacesDetail,PlaceDetailViewModel}.swift \
