@@ -298,6 +298,27 @@ private enum Checks {
     }
     /// 권한 거부와 실패를 순차적으로 재현한다.
     let debug = DebugReminder(center: center)
+    /// 이전 활동의 본문은 다른 활동의 미리보기에 표시하지 않는다.
+    let unrelated = await debug.preview(executionID: UUID())
+
+    precondition(unrelated.original == nil && unrelated.test == nil)
+    precondition(!unrelated.message.contains(source.body))
+
+    /// 허용된 두 시간 이외의 값은 거절한다.
+    let invalid = await debug.schedule(seconds: 15, executionID: self.id)
+
+    precondition(invalid == .failed && center.requests == original)
+
+    /// 첫 확인 이후 기기 응답이 오는 동안 활동이 끝난 상황이다.
+    var checks = 0
+    /// 종료한 활동을 복사하지 않는지 확인한다.
+    let ended = await debug.schedule(seconds: 10, executionID: self.id) { id in
+      checks += 1
+      return checks == 1 && id == self.id
+    }
+
+    precondition(ended == .off && checks == 2 && center.requests == original)
+
     /// 실행이 없거나 이전 활동의 예약만 있으면 가짜 알림을 만들지 않는다.
     let empty = await debug.schedule(seconds: 10, executionID: nil)
     /// 다른 활동의 실행 번호다.
@@ -326,12 +347,26 @@ private enum Checks {
       precondition(request.content.title == "(개발용) " + source.title)
       precondition(request.content.body == source.body && request.content.body.contains("14:40"))
       precondition(request.content.subtitle == source.subtitle)
+      /// 원본 안내 문구와 별도의 테스트 전달 시각을 함께 확인한다.
+      let preview = await debug.preview(executionID: self.id)
+
+      precondition(preview.original?.content == source && preview.test == request)
+      precondition(preview.message.contains(source.title) && preview.message.contains(source.body))
+      precondition(preview.message.contains("테스트 · "))
+      precondition(!preview.message.contains(self.id.uuidString))
+
       /// 활동 복원 시 테스트 예약은 조회 대상에서 제외한다.
       let pending = await service.pendingIdentifiers()
       precondition(pending == Set(original.keys))
     }
     await debug.cancel()
     precondition(center.requests == original)
+    /// 취소 후에도 원본은 남고 테스트 시각만 사라진다.
+    let remaining = await debug.preview(executionID: self.id)
+
+    precondition(remaining.original != nil && remaining.test == nil)
+    precondition(!remaining.message.contains("테스트 · "))
+
     /// 앱 업데이트 전 예약처럼 현재 생성 규칙과 다른 문구도 그대로 복사한다.
     let legacy = UNMutableNotificationContent()
     legacy.title = "Routus 활동 알림"

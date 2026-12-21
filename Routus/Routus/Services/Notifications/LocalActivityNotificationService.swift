@@ -306,38 +306,113 @@ struct DebugReminder {
     self.center = center ?? SystemActivityNotificationCenter()
   }
 
+  /// 메뉴에서 확인한 현재 활동 원본과 기존 테스트 예약을 구분한다.
+  struct Preview {
+    /// 복사할 수 있는 현재 활동의 원본 알림이다.
+    let original: UNNotificationRequest?
+    /// 다른 실행의 예약과 구별되는 개발용 알림이다.
+    let test: UNNotificationRequest?
+
+    /// 실행 ID를 노출하지 않고 원본 문구와 예약 시각을 보여 준다.
+    var message: String {
+      /// 권한이나 예약 조회가 지연될 때는 이 문구를 사용하지 않는다.
+      var rows: [String] = []
+
+      if let original {
+        /// 기기에 등록된 달력 알림의 다음 전달 시각이다.
+        let date = (original.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()
+        rows.append("활동 · " + Self.time(date))
+        rows.append(original.content.title)
+        rows.append(original.content.body)
+      }
+
+      if let test {
+        /// 테스트 알림이 실제로 전달될 예정인 절대 시각이다.
+        let timestamp = test.content.userInfo["debugFireAt"] as? Double
+        rows.append("테스트 · " + Self.time(timestamp.map(Date.init(timeIntervalSince1970:))))
+      }
+
+      if rows.isEmpty {
+        rows.append("대기 중인 예약 없음")
+      }
+
+      rows.append(self.original == nil
+        ? "현재 활동의 종료 알림을 먼저 예약해 주세요."
+        : "제목 앞에 (개발용)만 붙여요. 원래 예약은 유지돼요.")
+      return rows.joined(separator: "\n")
+    }
+
+    /// 알림 전달 시각을 기기 시간대에서 초까지 표시한다.
+    ///
+    /// - Parameter date: 기기 예약에서 확인한 다음 전달 시각이다.
+    /// - Returns: 전달 시각 또는 시각을 확인할 수 없다는 안내다.
+    private static func time(_ date: Date?) -> String {
+      return date?.formatted(date: .omitted, time: .standard) ?? "시각 확인 불가"
+    }
+  }
+
+  /// 현재 실행과 개발용 식별자에 해당하는 예약만 확인한다.
+  ///
+  /// - Parameter executionID: 현재 진행 중인 활동이 없으면 nil이다.
+  /// - Returns: 실제로 등록된 원본과 테스트 예약이다.
+  func preview(executionID: UUID?) async -> Preview {
+    /// 다른 실행이나 다른 기능의 알림은 표시하거나 복사하지 않는다.
+    let identifier = executionID.map(ActivityReminder.identifier(for:))
+    /// 한 번의 응답에서 원본과 사본을 함께 찾는다.
+    let requests = await self.center.pendingRequests()
+
+    return Preview(
+      original: requests.first { $0.identifier == identifier },
+      test: requests.first { $0.identifier == Self.identifier }
+    )
+  }
+
   /// 현재 활동의 대기 예약을 복사하고 표시 문구는 제목 앞에만 표식을 붙인다.
   ///
   /// - Parameters:
   ///   - seconds: 10초 또는 30초의 대기 시간이다.
-  ///   - executionID: 현재 진행 중인 활동의 실행 ID다.
+  ///   - executionID: 메뉴에서 확인한 활동의 실행 ID다.
+  ///   - isCurrent: 기기 응답을 기다리는 동안 활동이 교체되었는지 확인한다.
   /// - Returns: 원본이 없으면 꺼짐, 그 외에는 테스트 예약 처리 결과다.
-  func schedule(seconds: Int, executionID: UUID?) async -> ReminderStatus {
+  func schedule(
+    seconds: Int,
+    executionID: UUID?,
+    isCurrent: (UUID) -> Bool = { _ in true }
+  ) async -> ReminderStatus {
     guard seconds == 10 || seconds == 30 else { return .failed }
-    guard let executionID else { return .off }
+    guard let executionID, isCurrent(executionID) else { return .off }
+
     do {
       guard try await self.center.authorize() else { return .denied }
-      /// 이전 활동이나 기존 테스트 예약을 복사하지 않는다.
-      let identifier = ActivityReminder.identifier(for: executionID)
-      guard let original = await self.center.pendingRequests().first(where: {
-        $0.identifier == identifier
-      }) else { return .off }
-      guard let content = original.content.mutableCopy() as? UNMutableNotificationContent else {
+
+      /// 메뉴를 연 뒤 예약이 바뀌거나 이미 전달됐을 수 있어 다시 확인한다.
+      let preview = await self.preview(executionID: executionID)
+
+      guard let original = preview.original, isCurrent(executionID) else { return .off }
+      guard
+        let content = original.content.mutableCopy() as? UNMutableNotificationContent
+      else {
         return .failed
       }
+
       content.title = "(개발용) " + original.content.title
       // 테스트를 눌러도 실제 활동의 완료 화면을 열지 않도록 전달 정보만 분리한다.
       content.userInfo = ["debugFireAt": Date().timeIntervalSince1970 + Double(seconds)]
+
       /// 반복 없이 한 번만 전달하는 요청이다.
       let trigger = UNTimeIntervalNotificationTrigger(
         timeInterval: TimeInterval(seconds),
         repeats: false
       )
-      try await self.center.add(UNNotificationRequest(
+
+      /// 같은 식별자로 기존 테스트만 교체한다.
+      let request = UNNotificationRequest(
         identifier: Self.identifier,
         content: content,
         trigger: trigger
-      ))
+      )
+
+      try await self.center.add(request)
       return .scheduled
     } catch {
       return .failed
@@ -366,34 +441,6 @@ struct DebugReminder {
     @unknown default: permission = "확인 불가"
     }
     return "알림 권한 · " + permission
-  }
-
-  /// 기기에서 실제로 대기 중인 예약만 조회한다.
-  ///
-  /// - Returns: 개인 정보와 실행 ID를 제외한 예약 목록이다.
-  static func pendingText() async -> String {
-    /// 표시할 시각은 기기 시간대에서 초까지 구분한다.
-    let requests = await UNUserNotificationCenter.current().pendingNotificationRequests()
-    /// 활동과 테스트 예약을 구분하고 다른 알림의 내용은 노출하지 않는다.
-    let rows = requests.compactMap { request -> String? in
-      /// 기기에 실제로 남아 있는 다음 전달 시각이다.
-      let date: Date?
-      /// 테스트 알림과 활동 예약의 구분이다.
-      let label: String
-      if request.identifier == Self.identifier {
-        label = "테스트"
-        date = (request.content.userInfo["debugFireAt"] as? Double).map {
-          Date(timeIntervalSince1970: $0)
-        }
-      } else if request.identifier.hasPrefix(ActivityReminder.prefix) {
-        label = "활동"
-        date = (request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()
-      } else {
-        return nil
-      }
-      return label + " · " + (date?.formatted(date: .omitted, time: .standard) ?? "시각 확인 불가")
-    }
-    return rows.isEmpty ? "대기 중인 예약 없음" : rows.sorted().joined(separator: "\n")
   }
 }
 #endif
