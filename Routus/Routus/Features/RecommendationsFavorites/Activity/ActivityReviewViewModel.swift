@@ -65,6 +65,25 @@ final class ActivityReviewViewModel {
     return [start, start + 10, start + 20]
   }
 
+  /// 직접 입력, 빠른 선택과 저장에 동일한 시간 범위를 적용한다.
+  ///
+  /// - Parameter text: 입력하거나 붙여 넣은 현장 활동 시간이다.
+  /// - Returns: 앞뒤 공백을 제외한 1~180분의 정수이며 잘못된 입력은 nil이다.
+  static func duration(from text: String) -> Int? {
+    /// 숫자 사이의 공백이나 부호가 있는 입력은 허용하지 않는다.
+    let digits = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
+    guard
+      digits.allSatisfy(\.isNumber),
+      let value = Int(digits),
+      (1...180).contains(value)
+    else {
+      return nil
+    }
+
+    return value
+  }
+
   /// 원 단위 숫자와 정상적인 천 단위 구분 기호가 있는 금액을 읽는다.
   ///
   /// - Parameter text: 사용자가 입력했거나 버튼으로 채운 금액이다.
@@ -116,17 +135,28 @@ final class ActivityReviewViewModel {
     minutes: String,
     cost: String
   ) throws(Issue) -> (minutes: Int, cost: Int?, rating: ActivityCompletion.Rating) {
-    /// 사용자가 입력한 실제 현장 시간이다.
-    let duration = minutes.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard duration.allSatisfy(\.isNumber), let value = Int(duration), (1...180).contains(value)
-    else { throw Issue.minutes }
+    guard
+      let value = Self.duration(from: minutes)
+    else {
+      throw Issue.minutes
+    }
+
     /// 공란을 무료와 구분하기 위해 숫자 변환 전에 공백을 제거한다.
     let amount = cost.trimmingCharacters(in: .whitespacesAndNewlines)
     /// 무료는 0원으로 보관하고 미입력은 nil로 남긴다.
     let costValue = Self.amount(from: amount)
-    guard amount.isEmpty || costValue != nil
-    else { throw Issue.cost }
-    guard let rating = self.rating else { throw Issue.rating }
+
+    guard
+      amount.isEmpty || costValue != nil
+    else {
+      throw Issue.cost
+    }
+    guard
+      let rating = self.rating
+    else {
+      throw Issue.rating
+    }
+
     return (value, costValue, rating)
   }
 

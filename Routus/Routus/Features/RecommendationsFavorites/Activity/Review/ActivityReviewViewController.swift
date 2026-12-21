@@ -116,9 +116,14 @@ final class ActivityReviewViewController: UIViewController {
     self.costField.addTarget(self, action: #selector(self.formatCost), for: .editingDidEnd)
   }
 
+  /// 지출 직접 입력과 빠른 금액 추가에 저장 시점과 같은 공백 처리 규칙을 적용한다.
+  private var costText: String {
+    return (self.costField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
   /// 직접 수정할 때는 숫자 사이의 쉼표가 삭제를 방해하지 않게 한다.
   @objc private func editCost() {
-    if let amount = ActivityReviewViewModel.amount(from: self.costField.text ?? "") {
+    if let amount = ActivityReviewViewModel.amount(from: self.costText) {
       self.costField.text = String(amount)
     }
     self.refreshForm()
@@ -126,7 +131,7 @@ final class ActivityReviewViewController: UIViewController {
 
   /// 입력을 마치면 금액을 천 단위로 나눈다.
   @objc private func formatCost() {
-    if let amount = ActivityReviewViewModel.amount(from: self.costField.text ?? "") {
+    if let amount = ActivityReviewViewModel.amount(from: self.costText) {
       self.costField.text = ActivityReviewViewModel.grouped(amount)
     }
     self.refreshForm()
@@ -136,9 +141,12 @@ final class ActivityReviewViewController: UIViewController {
   ///
   /// - Parameter sender: 태그가 증감할 분 수인 버튼이다.
   @IBAction private func adjustMinutes(_ sender: UIButton) {
-    guard let minutes = Int(self.minutesField.text ?? ""), (1...180).contains(minutes) else {
+    guard
+      let minutes = ActivityReviewViewModel.duration(from: self.minutesField.text ?? "")
+    else {
       return
     }
+
     self.endInput()
     self.minutesField.text = String(min(180, max(1, minutes + sender.tag)))
     self.refreshForm()
@@ -149,17 +157,25 @@ final class ActivityReviewViewController: UIViewController {
   /// - Parameter sender: 지우기는 음수, 무료는 0, 나머지는 더할 원 단위 금액이다.
   @IBAction private func changeCost(_ sender: UIButton) {
     self.endInput()
+
     if sender.tag < 0 {
       self.costField.text = ""
     } else if sender.tag == 0 {
       self.costField.text = "0"
     } else {
       /// 지출을 처음 추가할 때만 0원부터 시작한다.
-      let text = self.costField.text ?? ""
-      guard let value = ActivityReviewViewModel.amount(from: text.isEmpty ? "0" : text),
-        value <= Int.max - sender.tag else { return }
+      let text = self.costText
+
+      guard
+        let value = ActivityReviewViewModel.amount(from: text.isEmpty ? "0" : text),
+        value <= Int.max - sender.tag
+      else {
+        return
+      }
+
       self.costField.text = ActivityReviewViewModel.grouped(value + sender.tag)
     }
+
     self.refreshForm()
     UIAccessibility.post(notification: .announcement, argument: self.costHelp.text)
   }
@@ -167,7 +183,7 @@ final class ActivityReviewViewController: UIViewController {
   /// 빠른 입력과 직접 입력을 같은 금액으로 표시한다.
   private func refreshCost() {
     /// 저장 규칙에 맞게 앞뒤 공백을 제거한다.
-    let text = (self.costField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    let text = self.costText
     /// 잘못 입력한 금액은 더하기 버튼으로 덮어쓰지 않는다.
     let value = ActivityReviewViewModel.amount(from: text)
     self.clearCostButton.isEnabled = !text.isEmpty
@@ -261,21 +277,25 @@ final class ActivityReviewViewController: UIViewController {
   /// 입력한 값을 즉시 확인하고 저장 버튼 위에 다음 행동을 안내한다.
   @objc private func refreshForm() {
     guard let model = self.viewModel else { return }
+
     /// 빈 값과 잘못 입력한 값을 구분한다.
     let minutes = (self.minutesField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     /// 선택한 시간의 범위 안에서만 증감할 수 있다.
-    let current = Int(minutes) ?? 0
+    let current = ActivityReviewViewModel.duration(from: minutes) ?? 0
+
     self.lessButton.isEnabled = (2...180).contains(current)
     self.moreButton.isEnabled = (1..<180).contains(current)
     self.refreshCost()
+
     for case let button as UIButton in self.durationStack.arrangedSubviews {
-      self.style(button, selected: Int(minutes) == button.tag)
+      self.style(button, selected: current == button.tag)
     }
     self.style(self.goodButton, selected: model.rating == .good)
     self.style(self.normalButton, selected: model.rating == .normal)
 
     self.saveButton.isEnabled = false
     self.hintLabel.textColor = .secondaryLabel
+
     do {
       _ = try model.validatedInput(minutes: minutes, cost: self.costField.text ?? "")
       self.saveButton.isEnabled = true
@@ -303,6 +323,7 @@ final class ActivityReviewViewController: UIViewController {
         self.hintLabel.text = "진행 중인 활동을 다시 확인해 주세요."
       }
     }
+
     self.saveButton.accessibilityHint = self.hintLabel.text
   }
 
