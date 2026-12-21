@@ -991,6 +991,8 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
   ///
   /// - Parameter map: 준비된 지도다.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
+    guard self.map === map else { return }
+    MapRetryPrompt.dismiss(in: self.mapView)
     self.isMapLoading = false
     self.renderZoomButtons()
     guard !self.mapView.isHidden else { return }
@@ -1030,9 +1032,15 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
   ///   - map: 실패를 알린 지도입니다.
   ///   - message: 사용자에게 표시할 오류입니다.
   func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
+    guard self.map === map else { return }
     self.isMapLoading = false
     if !self.mapView.isHidden { self.loadingSpinner.stopAnimating() }
-    self.showMessage(message)
+    MapRetryPrompt.show(message, in: self.mapView) { [weak self, weak map] in
+      guard let self, let map, self.map === map, map.delegate === self else { return }
+      self.isMapLoading = true
+      self.loadingSpinner.startAnimating()
+      map.attach(to: self.mapView)
+    }
   }
 }
 

@@ -241,6 +241,29 @@ extension IntegrationChecks {
     coordinator.start(with: map)
     self.navigation.setViewControllers([map], animated: false)
     try await self.wait { map.viewIfLoaded?.window != nil }
+    /// 기존 지도에 실패를 두 번 전달해도 안내와 재시도는 하나만 남아야 한다.
+    let display = map.mapDisplay as! DetailMap
+    /// 지도에 표시된 오류 안내를 확인할 영역이다.
+    let host = map.value(forKey: "mapContainerView") as! UIView
+    /// 오류를 전달하기 전의 연결 횟수다.
+    let initialCount = display.attachments
+    map.mapDisplay(display, didFailWith: "지도 준비 실패")
+    map.mapDisplay(display, didFailWith: "다시 연결해 주세요.")
+    /// 재시도 버튼은 연속 입력에도 연결을 한 번만 시작한다.
+    let prompts = host.subviews.filter { $0.accessibilityIdentifier == "map.retry" }
+    self.record(prompts.count == 1, "지도 중복 오류 안내 한 건")
+    if let retry = prompts.first as? UIButton {
+      retry.sendActions(for: .touchUpInside)
+      retry.sendActions(for: .touchUpInside)
+    }
+    self.record(display.attachments == initialCount + 1, "같은 지도에 재시도 한 번")
+    map.mapDisplay(display, didFailWith: "다시 연결해 주세요.")
+    map.mapDisplayDidBecomeReady(display)
+    map.mapDisplay(DetailMap(), didFailWith: "이전 지도")
+    self.record(
+      !host.subviews.contains { $0.accessibilityIdentifier == "map.retry" },
+      "지도 준비 후 안내 제거와 이전 지도 오류 무시"
+    )
     guard let active = coordinator.activities?.model.store.activeExecution(),
       let app = UIApplication.shared.delegate as? AppDelegate else {
       self.record(false, "저장한 활동 복원")
