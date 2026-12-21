@@ -35,9 +35,6 @@ final class MainMapViewController: UIViewController {
   /// AI 추천과 가까운 곳 카드를 담은 스택이다.
   @IBOutlet private weak var cardsStackView: UIStackView!
 
-  /// 결과 시트를 접은 뒤 같은 목록으로 복귀하는 버튼이다.
-  @IBOutlet private weak var reopenResultsButton: UIButton!
-
   // MARK: Outlets - 검색 상태 안내
 
   /// 검색 중, 결과 없음, 실패를 알리는 배너.
@@ -368,14 +365,6 @@ final class MainMapViewController: UIViewController {
   /// - Parameter sender: 동작을 일으킨 버튼.
   @IBAction private func nearbyDidTap(_ sender: UIButton) {
     self.coordinator?.searchNearby()
-  }
-
-  /// 지도에 남아 있는 마커와 같은 결과 시트를 다시 연다.
-  ///
-  /// - Parameter sender: 접힌 결과 목록을 복원하는 버튼이다.
-  @IBAction private func reopenResultsDidTap(_ sender: UIButton) {
-    guard !self.viewModel.isSheetOpen else { return }
-    self.coordinator?.handleBlankMapTap()
   }
 
   /// 추천 대기 중 위치 확인과 요청을 모두 취소한다.
@@ -713,9 +702,6 @@ final class MainMapViewController: UIViewController {
     }
     self.cardsStackView.isHidden = !isChromeVisible || self.viewModel.isResultsSheetVisible
       || self.viewModel.waitStage != nil
-
-    self.reopenResultsButton.isHidden = !isChromeVisible || self.viewModel.isSheetOpen
-      || !self.viewModel.hasResultsSheetContent
 
     /// 하단 카드가 없으면 안전 영역이나 결과 시트를 기준으로 정렬한다.
     let usesBottom = !isRouteActive && self.cardsStackView.isHidden

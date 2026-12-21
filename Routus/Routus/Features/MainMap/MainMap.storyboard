@@ -110,12 +110,6 @@
 </constraints>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="24"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
-<button opaque="NO" contentMode="scaleToFill" hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="ReopenResults" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
-<rect key="frame" x="16" y="500" width="100" height="44"/>
-<constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="ReopenResultsHeight"/></constraints>
-<buttonConfiguration key="configuration" style="tinted" title="목록 보기" cornerStyle="capsule"><color key="baseForegroundColor" name="BrandGreen"/><color key="baseBackgroundColor" name="CardPaper"/></buttonConfiguration>
-<connections><action selector="reopenResultsDidTap:" destination="odH-Xx-7Cj" eventType="touchUpInside" id="ReopenResultsAction"/></connections>
-</button>
 <button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="ActivityCard">
 <rect key="frame" x="16" y="116" width="361" height="60"/>
 <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="ActivityHeight"/></constraints>
@@ -559,8 +553,6 @@
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="leading" secondItem="3dj-t4-n3G" secondAttribute="leading" constant="16" id="1Ia-2a-RQ0"/>
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" constant="-12" id="8V1-so-k8K"/>
 <constraint firstItem="Ywp-p0-FE1" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-16" id="mDB-rX-1E1"/>
-<constraint firstItem="ReopenResults" firstAttribute="leading" secondItem="Ywp-p0-FE1" secondAttribute="leading" id="ReopenResultsLeading"/>
-<constraint firstItem="ReopenResults" firstAttribute="bottom" secondItem="Ywp-p0-FE1" secondAttribute="top" constant="-12" id="ReopenResultsBottom"/>
 <constraint firstItem="walking-controls" firstAttribute="trailing" secondItem="3dj-t4-n3G" secondAttribute="trailing" constant="-15" id="map-controls-right"/>
 <constraint firstItem="walking-controls" firstAttribute="bottom" secondItem="e4K-hh-2iV" secondAttribute="top" constant="-12" priority="250" id="map-controls-bottom"/>
 <constraint firstItem="walking-controls" firstAttribute="bottom" secondItem="3dj-t4-n3G" secondAttribute="bottom" priority="250" constant="-12" id="browse-controls-bottom"/>
@@ -591,7 +583,6 @@
 <outlet property="locateButton" destination="walking-locate" id="out-route-locate"/>
 <outlet property="zoomInButton" destination="walking-zoom-in" id="out-route-in"/>
 <outlet property="zoomOutButton" destination="walking-zoom-out" id="out-route-out"/>
-<outlet property="reopenResultsButton" destination="ReopenResults" id="ReopenResultsOutlet"/>
 <outlet property="waitActivityButton" destination="WaitActivityButton" id="WaitActivityOutlet"/>
 <outlet property="waitCancelButton" destination="WaitCancelButton" id="WaitCancelOutlet"/>
 <outlet property="statusBannerView" destination="QfG-RJ-kwm" id="OqZ-vR-EbB"/>
