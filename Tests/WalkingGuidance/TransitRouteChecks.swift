@@ -44,8 +44,10 @@ extension Checks {
     /// 요청에 사용할 도착지다.
     let end = PlaceDetailViewModel(place: self.place).destination(at: self.responseEnd)
     _ = try await preview.resolveEntry { WalkingRouteEntry(origin: self.start, destination: end) }
+
     /// 첫 번째 추천 경로도 직접 선택하기 전에는 지도에 표시하지 않는다.
     let first = try await preview.load(using: service)
+
     try check(first.transit?.fare == 1550...1550 && preview.options.count == 2, "기본 요금")
     try check(preview.route == nil && preview.selectedIndex == nil, "선택 전 경로 미표시")
     try check(TransitCategory.bus.indices(in: preview.options).isEmpty, "버스 단독 없음")
@@ -64,10 +66,14 @@ extension Checks {
     try check(preview.route == first, "지도 선택 경로 복원")
     /// 전송한 요청과 본문이다.
     let sent = ActivitySearchStub.exchange.withLock { $0 }
-    guard let request = sent.request, let data = sent.body,
-      let body = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+    guard
+      let request = sent.request,
+      let data = sent.body,
+      let body = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    else {
       throw Failure(description: "경로 요청 누락")
     }
+
     try check(sent.count == 1 && request.httpMethod == "POST", "단일 요청")
     try check(request.url == RoutusAPI.baseURL?.appendingPathComponent("routes/search"), "AWS")
     try check(request.value(forHTTPHeaderField: "Authorization") == nil, "인증 헤더")
@@ -88,6 +94,7 @@ extension Checks {
     /// 오류 응답과 정상 빈 결과를 재현하는 세션이다.
     let session = self.makeSearchSession()
     defer { session.invalidateAndCancel() }
+
     /// 경로 없음과 일시적인 조회 실패를 구분한다.
     let cases: [(Int, String, ServiceError)] = [
       (422, #"{"error":{"code":"no_route"}}"#, .noRoute),
@@ -99,11 +106,14 @@ extension Checks {
       (429, "{}", .rateLimited),
       (502, #"{"error":{"code":"route_unavailable"}}"#, .server(statusCode: 502))
     ]
+
     for (status, json, expected) in cases {
       /// 해당 상태 코드를 반환하는 서비스다.
       let service = self.transitService(json, status: status, session: session)
+
       do {
         _ = try await service.routes(from: self.start, to: self.responseEnd)
+
         throw Failure(description: "대중교통 경로 없음 처리 실패")
       } catch let error as ServiceError {
         try check(error == expected, "대중교통 빈 결과와 오류 구분")
@@ -124,6 +134,7 @@ extension Checks {
     let last = Coordinate(latitude: 37.54580757, longitude: 127.05152066)
     /// 서버 장소 좌표다.
     let end = Coordinate(latitude: 37.543932, longitude: 127.051308)
+
     /// 핀만 먼저 표시하고 경로를 수신한 경우다.
     var path = MapRoutePath(
       origin: MapCamera.defaultCenter,
@@ -131,6 +142,7 @@ extension Checks {
       points: nil,
       mode: .transit
     )
+
     try check(path.lines.isEmpty, "조회 전 점선 생성")
     path.points = [first, last]
     try check(path.connections == [[path.origin, first], [last, end]], "승하차 점선 누락")
@@ -155,10 +167,14 @@ extension Checks {
     defer { session.invalidateAndCancel() }
     /// 정상 후보 사이에 잘못된 후보들을 추가할 원본이다.
     let data = Data(try self.transitSample().utf8)
-    guard let sample = try JSONSerialization.jsonObject(with: data) as? [String: [[String: Any]]],
-      let routes = sample["routes"], routes.count == 2 else {
+    guard
+      let sample = try JSONSerialization.jsonObject(with: data) as? [String: [[String: Any]]],
+      let routes = sample["routes"],
+      routes.count == 2
+    else {
       throw Failure(description: "대중교통 예시 누락")
     }
+
     /// 유효 범위를 벗어난 좌표가 있는 후보는 전체를 제외한다.
     var broken = routes[0]
     broken["coordinates"] = [[127, 37], [127, 91], [128, 38]]
@@ -171,8 +187,10 @@ extension Checks {
     let json = try JSONSerialization.data(withJSONObject: ["routes": items])
     /// 실제 서버 대신 응답 예시를 받는 서비스다.
     let service = self.transitService(String(decoding: json, as: UTF8.self), session: session)
+
     /// 앱에 전달할 최종 후보 목록이다.
     let options = try await service.routes(from: self.start, to: self.responseEnd)
+
     try check(options.count == 2, "일부 후보만 제외")
     try check(TransitCategory.mixed.indices(in: options) == [0], "혼합 노선 순서")
     try check(TransitCategory.subway.indices(in: options) == [1], "지하철 순서")
@@ -190,14 +208,18 @@ extension Checks {
     /// 요금 응답을 재현하는 세션이다.
     let session = self.makeSearchSession()
     defer { session.invalidateAndCancel() }
+
     /// 첫 후보는 무료이며 두 번째 후보의 범위는 뒤집혀 있다.
     let sample = try self.transitSample()
       .replacingOccurrences(of: "1550", with: "0")
       .replacingOccurrences(of: "2500", with: "1000")
+
     /// 두 요금 형태를 반환하는 서비스다.
     let service = self.transitService(sample, session: session)
+
     /// 요금이 없어도 두 후보를 모두 표시한다.
     let options = try await service.routes(from: self.start, to: self.responseEnd)
+
     try check(options.count == 2, "요금 누락 시 후보 보존")
     try check(options.first?.transit?.fare == 0...0, "무료 요금")
     try check(options.last?.transit?.costSummary == "환승 1회 · 요금 정보 없음", "잘못된 범위")
@@ -215,6 +237,7 @@ extension Checks {
     for end in [self.start, Coordinate(latitude: 91, longitude: 127)] {
       do {
         _ = try await service.routes(from: self.start, to: end)
+
         throw Failure(description: "잘못된 도착 좌표 허용")
       } catch ServiceError.noRoute {
         continue

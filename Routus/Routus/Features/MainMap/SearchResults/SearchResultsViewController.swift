@@ -60,19 +60,19 @@ final class SearchResultsViewController: UIViewController {
   /// 현재 안내가 진행 중인 셀이다.
   private weak var hintCell: PlaceResultCell?
 
-  /// 결과 목록에 현재 표시 중인 장소.
+  /// 결과 목록에 현재 표시 중인 장소다.
   private var renderedPlaces: [Place] = []
   /// 각 결과 행의 저장 상태를 표시하는 데 사용할 즐겨찾기 목록이다.
   private var savedFavorites: [FavoritePlace] = []
   /// 장소의 즐겨찾기 저장과 취소 결과를 잠시 표시한다.
   private let favoriteToast = FavoriteToast()
-  /// 목록에 선택 표시를 한 장소 ID.
+  /// 목록에 선택 표시를 한 장소 ID다.
   private var renderedSelectedPlaceID: String?
   /// 현재 행을 구성할 때 사용한 검색 모드다.
   private var renderedResultMode: PlaceSearchMode?
   /// 시트가 표시되어 실제 스크롤을 저장할 수 있는지 나타낸다.
   private var recordsScrollOffset = false
-  /// 스크롤 위치를 복원하는 중인지 여부.
+  /// 스크롤 위치를 복원하는 중인지 나타낸다.
   private var isRestoringScrollOffset = false
   /// 추천 카드의 실제 높이를 같은 스토리보드 제약으로 측정하는 셀이다.
   private var sizingCell: PlaceResultCell?
@@ -103,6 +103,8 @@ final class SearchResultsViewController: UIViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     guard self.endpointQuery == nil else { return }
+
+    // 저장소를 읽지 못해도 검색 결과는 표시한다.
     self.savedFavorites = (try? self.coordinator?.loadFavorites()) ?? []
     self.resultsTableView.indexPathsForVisibleRows?.forEach { self.refreshFavoriteButton(at: $0) }
   }
@@ -124,6 +126,7 @@ final class SearchResultsViewController: UIViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     guard self.endpointQuery == nil else { return }
+
     self.renderResults()
     self.restoreScrollOffset()
     self.recordsScrollOffset = true
@@ -136,7 +139,10 @@ final class SearchResultsViewController: UIViewController {
       !self.resultsTableView.isTracking,
       let cell = self.resultsTableView.cellForRow(at: IndexPath(row: 0, section: 0))
         as? PlaceResultCell
-    else { return }
+    else {
+      return
+    }
+
     Self.hasShownSwipeHint = true
     self.hintCell = cell
     cell.showSwipeHint()
@@ -193,6 +199,7 @@ final class SearchResultsViewController: UIViewController {
   /// 추천 버튼 자리에 진행 상태와 재시도를 표시하고 선택 가능한 장소를 불러온다.
   private func loadEndpointRows() {
     guard let load = self.loadEndpoints else { return }
+
     self.recommendationNoticeLabel.isHidden = true
     self.sheetConditionsButton.isEnabled = false
     self.sheetConditionsButton.setTitle("검색 중…", for: .normal)
@@ -201,7 +208,9 @@ final class SearchResultsViewController: UIViewController {
       do {
         /// 서버에서 받은 순서 그대로 표시할 장소다.
         let places = try await load()
+
         guard let self, !Task.isCancelled else { return }
+
         self.renderedPlaces = places
         self.resultsTableView.reloadData()
         /// 검색 결과 유무와 선택 방법을 알리는 문구다.
@@ -209,6 +218,7 @@ final class SearchResultsViewController: UIViewController {
         self.sheetConditionsButton.setTitle(title, for: .normal)
       } catch {
         guard let self, !Task.isCancelled else { return }
+
         self.sheetConditionsButton.isEnabled = true
         self.sheetConditionsButton.setTitle("다시 시도", for: .normal)
         self.recommendationNoticeLabel.isHidden = false
@@ -233,11 +243,11 @@ final class SearchResultsViewController: UIViewController {
   func renderResults() {
     guard self.isViewLoaded else { return }
 
-    /// 표시할 결과 장소 목록.
+    /// 표시할 결과 장소 목록이다.
     let recommendations = self.refreshRecommendations(at: Date())
     /// 지도에서 제공한 일반 검색 또는 현재 유효한 추천 목록이다.
     let places = recommendations ?? self.viewModel.places
-    /// 선택된 장소 ID.
+    /// 선택된 장소 ID다.
     let selectedID = self.viewModel.selectedPlaceID
 
     /// 행의 상세 종류와 저장 동작에 사용할 결과 모드다.
@@ -254,6 +264,7 @@ final class SearchResultsViewController: UIViewController {
 
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
     guard recommendations == nil else { return }
+
     self.recommendationNoticeLabel.isHidden = !self.viewModel.isShowingRecommendationFallback
     self.renderMoreRecommendations()
     self.sheetConditionsButton.isHidden = mode != .conditions
@@ -261,10 +272,13 @@ final class SearchResultsViewController: UIViewController {
 
   /// 지도 모델이 보관한 전체 응답에서 현재 공개된 장소를 제외한 개수를 표시한다.
   private func renderMoreRecommendations() {
-    guard self.viewModel.canShowMoreRecommendations else {
+    guard
+      self.viewModel.canShowMoreRecommendations
+    else {
       self.resultsTableView.tableFooterView = nil
       return
     }
+
     /// 재시도 중 이전 결과를 보여줄 때에도 해당 목록의 개수를 사용한다.
     let candidates: [Place]
     switch self.viewModel.searchState {
@@ -276,11 +290,14 @@ final class SearchResultsViewController: UIViewController {
       self.resultsTableView.tableFooterView = nil
       return
     }
+
     /// 한 묶음의 최대 표시 수를 반영한 더보기 개수다.
     let remaining = min(candidates.count, RecommendationResultsPage.maximumCount)
       - self.renderedPlaces.count
+
     self.moreRecommendationsButton.configuration?.title = "더보기 \(remaining)개"
     guard self.resultsTableView.tableFooterView !== self.moreRecommendationsFooter else { return }
+
     self.updateFooter()
   }
 
@@ -291,8 +308,10 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter now: 남은 시간과 활동 가능 여부를 함께 확인할 기준 시각이다.
   /// - Returns: 표시할 추천 장소이며 일반 검색 또는 이전 형식이면 nil이다.
   private func refreshRecommendations(at now: Date) -> [Place]? {
-    guard let input = self.viewModel.currentActivitySearch,
-      case let .conditions(_, _, _, preferences?) = self.viewModel.lastRequest else {
+    guard
+      let input = self.viewModel.currentActivitySearch,
+      case let .conditions(_, _, _, preferences?) = self.viewModel.lastRequest
+    else {
       return nil
     }
 
@@ -301,6 +320,7 @@ final class SearchResultsViewController: UIViewController {
     switch self.viewModel.searchState {
     case let .results(.conditions, response):
       guard self.viewModel.showsRecommendationPages else { return nil }
+
       outcome = .success(
         incomplete: response.walkingEvaluationIncomplete,
         fallback: response.recommendationUnavailable
@@ -311,6 +331,7 @@ final class SearchResultsViewController: UIViewController {
       outcome = .success(incomplete: true, fallback: false)
     case let .failed(_, previous, walkingFailure):
       guard previous == nil || self.viewModel.resultMode == .conditions else { return nil }
+
       outcome = walkingFailure ? .walkingFailure : self.failureOutcome
     default:
       return nil
@@ -321,6 +342,7 @@ final class SearchResultsViewController: UIViewController {
       self.recommendationPage = self.viewModel.recommendationPage
     }
     guard var page = self.recommendationPage else { return nil }
+
     page.removeExpiredPlaces(departureAt: now, deadline: input.deadline)
     page.recordExposure()
     self.recommendationPage = page
@@ -338,6 +360,7 @@ final class SearchResultsViewController: UIViewController {
       hasExclusions: preferences.excludedPlaceIDs?.isEmpty == false,
       savedOnly: input.includedIDs != nil
     )
+
     self.renderNotice(notice, page: page)
     self.scheduleRefresh(for: page, deadline: input.deadline, now: now)
     return notice.requiresNewTime ? [] : page.visiblePlaces
@@ -352,14 +375,20 @@ final class SearchResultsViewController: UIViewController {
   private func scheduleRefresh(for page: RecommendationResultsPage, deadline: Date, now: Date) {
     self.refreshTask?.cancel()
     guard deadline > now, self.view.window != nil else { return }
+
     /// 현재 후보가 만료되거나 제자리 안내가 사라지는 시각이다.
     var limit = page.nextDepartureLimit(deadline: deadline)
     /// 7분이 남은 시점까지 제자리 활동을 제공한다.
     let ideaLimit = deadline.addingTimeInterval(-420)
-    if page.eligiblePlaces.isEmpty && ideaLimit >= now { limit = ideaLimit }
+    if page.eligiblePlaces.isEmpty && ideaLimit >= now {
+      limit = ideaLimit
+    }
     self.refreshTask = Task { [weak self] in
+      // 대기 취소는 아래에서 작업 상태를 확인해 처리한다.
       try? await Task.sleep(for: .seconds(max(0, limit.timeIntervalSinceNow) + 0.05))
+
       guard !Task.isCancelled else { return }
+
       self?.renderResults()
     }
   }
@@ -367,6 +396,7 @@ final class SearchResultsViewController: UIViewController {
   /// 앱이 다시 활성화되면 백그라운드에서 지난 시간을 반영한다.
   @objc private func appDidBecomeActive() {
     guard self.viewIfLoaded?.window != nil, self.recommendationPage != nil else { return }
+
     self.renderResults()
   }
 
@@ -402,16 +432,21 @@ final class SearchResultsViewController: UIViewController {
       self.moreRecommendationsButton, self.newPlacesButton, self.revisitButton,
       self.allPlacesButton, self.retryButton,
     ]
-    guard actions.contains(where: { $0?.isHidden == false }) else {
+
+    guard
+      actions.contains(where: { $0?.isHidden == false })
+    else {
       self.resultsTableView.tableFooterView = nil
       return
     }
+
     /// 글자 크기와 표시 중인 버튼을 반영한 하단 영역의 실제 크기다.
     let size = self.moreRecommendationsFooter.systemLayoutSizeFitting(
       CGSize(width: self.resultsTableView.bounds.width, height: 0),
       withHorizontalFittingPriority: .required,
       verticalFittingPriority: .fittingSizeLevel
     )
+
     if self.resultsTableView.tableFooterView == nil
       || self.moreRecommendationsFooter.frame.size != size {
       self.moreRecommendationsFooter.frame.size = size
@@ -424,8 +459,10 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter place: 숨기려는 추천 장소다.
   private func hidePlace(_ place: Place) {
     guard self.recommendationPage?.visiblePlaceIDs.contains(place.id) == true else { return }
+
     self.recommendationPage?.hide(placeID: place.id)
     self.renderResults()
+
     do {
       try FileActivityStore.shared.get().dismissRecommendation(place)
     } catch {
@@ -440,8 +477,13 @@ final class SearchResultsViewController: UIViewController {
   ///
   /// - Parameter sender: 새로운 곳 추천 버튼이다.
   @IBAction private func newPlacesDidTap(_ sender: UIButton) {
-    guard case let .conditions(_, _, _, preferences?) = self.viewModel.lastRequest,
-      let page = self.recommendationPage else { return }
+    guard
+      case let .conditions(_, _, _, preferences?) = self.viewModel.lastRequest,
+      let page = self.recommendationPage
+    else {
+      return
+    }
+
     /// 이전 묶음과 이번에 본 장소를 합친 제외 목록이다.
     let excluded = page.exclusions(addingTo: preferences.excludedPlaceIDs ?? [])
     self.requestRecommendations(excluding: excluded)
@@ -466,6 +508,7 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter sender: 다시 시도 버튼이다.
   @IBAction private func retryDidTap(_ sender: UIButton) {
     guard case let .conditions(_, _, _, preferences?) = self.viewModel.lastRequest else { return }
+
     self.requestRecommendations(excluding: preferences.excludedPlaceIDs ?? [])
   }
 
@@ -475,19 +518,30 @@ final class SearchResultsViewController: UIViewController {
   ///   - excludedIDs: 이번 요청에서 제외할 장소 ID다.
   ///   - searchAll: 저장 장소 범위까지 해제할지 나타낸다.
   private func requestRecommendations(excluding excludedIDs: [String], searchAll: Bool = false) {
-    guard let current = self.viewModel.currentActivitySearch,
-      let center = self.viewModel.lastRequest?.center else { return }
-    if case .loading = self.viewModel.searchState { return }
-    guard current.deadline > Date() else {
+    guard
+      let current = self.viewModel.currentActivitySearch,
+      let center = self.viewModel.lastRequest?.center
+    else {
+      return
+    }
+
+    if case .loading = self.viewModel.searchState {
+      return
+    }
+    guard
+      current.deadline > Date()
+    else {
       self.renderResults()
       return
     }
+
     /// 기존 입력에서 요청 범위만 반영한 값이다.
     let input = ActivitySearchInput(
       criteria: current.criteria,
       deadline: current.deadline,
       includedIDs: searchAll ? nil : current.includedIDs
     )
+
     self.refreshTask?.cancel()
     self.viewModel.submitActivitySearch(input, center: center, excludedIDs: excludedIDs)
   }
@@ -498,16 +552,21 @@ final class SearchResultsViewController: UIViewController {
   ///   - oldID: 이전에 선택돼 있던 장소 ID. 없으면 nil이다.
   ///   - newID: 새로 선택된 장소 ID. 없으면 nil이다.
   private func updateSelection(from oldID: String?, to newID: String?) {
-    /// 선택 상태가 바뀐 장소 ID 목록.
+    /// 선택 상태가 바뀐 장소 ID 목록이다.
     let changedIDs = [oldID, newID].compactMap { $0 }
-    /// 선택 표시를 바꿀 행의 위치 목록.
+
+    /// 선택 표시를 바꿀 행의 위치 목록이다.
     let indexPaths = changedIDs.compactMap { id in
       self.renderedPlaces.firstIndex { $0.id == id }.map { IndexPath(row: $0, section: 0) }
     }
+
     for indexPath in indexPaths {
-      guard let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell else {
+      guard
+        let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell
+      else {
         continue
       }
+
       cell.setMarkerSelected(self.renderedPlaces[indexPath.row].id == newID)
     }
     // 지도에서 마커를 선택하면 같은 장소 행으로 목록을 이동한다.
@@ -542,8 +601,8 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter place: 결과 행에 표시한 장소다.
   /// - Returns: 현재 추천 범위의 기준에 맞는 저장 항목이 있으면 참이다.
   private func isFavorite(_ place: Place) -> Bool {
-    self.savedFavorites.contains {
-      $0.includes(place, placeOnly: self.viewModel.isSavedPlaceSearch)
+    self.savedFavorites.contains { favorite in
+      favorite.includes(place, placeOnly: self.viewModel.isSavedPlaceSearch)
     }
   }
 
@@ -551,9 +610,13 @@ final class SearchResultsViewController: UIViewController {
   ///
   /// - Parameter indexPath: 현재 화면에 보이는 행의 위치다.
   private func refreshFavoriteButton(at indexPath: IndexPath) {
-    guard self.renderedPlaces.indices.contains(indexPath.row),
+    guard
+      self.renderedPlaces.indices.contains(indexPath.row),
       let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell
-    else { return }
+    else {
+      return
+    }
+
     cell.showFavorite(isSaved: self.isFavorite(self.renderedPlaces[indexPath.row]))
   }
 
@@ -565,6 +628,7 @@ final class SearchResultsViewController: UIViewController {
   private func toggleFavorite(_ place: Place, button: UIButton?) {
     do {
       guard let saved = try self.coordinator?.toggleFavorite(place) else { return }
+
       self.savedFavorites.removeAll { $0.place.id == place.id }
       if saved {
         /// 목록을 다시 스크롤할 때 사용할 저장 항목이다.
@@ -583,6 +647,7 @@ final class SearchResultsViewController: UIViewController {
         message: nil,
         preferredStyle: .alert
       )
+
       alert.addAction(UIAlertAction(title: "확인", style: .default))
       self.present(alert, animated: true)
     }
@@ -591,17 +656,20 @@ final class SearchResultsViewController: UIViewController {
   /// 결과 목록의 스크롤 위치를 ViewModel에 보관한 값으로 되돌린다.
   private func restoreScrollOffset() {
     guard self.resultsTableView.window != nil else { return }
+
     self.isRestoringScrollOffset = true
     defer { self.isRestoringScrollOffset = false }
     self.resultsTableView.layoutIfNeeded()
-    /// 복원할 스크롤 위치.
+    /// 복원할 스크롤 위치다.
     let offset = CGPoint(x: 0, y: self.viewModel.resultsScrollOffset)
-    /// 스크롤할 수 있는 최대 위치.
+
+    /// 스크롤할 수 있는 최대 위치다.
     let maxOffset = max(
       self.resultsTableView.contentSize.height - self.resultsTableView.bounds.height
         + self.resultsTableView.adjustedContentInset.bottom,
       -self.resultsTableView.adjustedContentInset.top
     )
+
     /// 목록 상단까지 내릴 수 있는 최소 스크롤 위치다.
     let minOffset = -self.resultsTableView.adjustedContentInset.top
     self.resultsTableView.setContentOffset(
@@ -635,13 +703,16 @@ extension SearchResultsViewController: UITableViewDataSource {
     _ tableView: UITableView,
     cellForRowAt indexPath: IndexPath
   ) -> UITableViewCell {
-    guard let cell = tableView.dequeueReusableCell(
-      withIdentifier: PlaceResultCell.reuseIdentifier,
-      for: indexPath
-    ) as? PlaceResultCell else {
+    guard
+      let cell = tableView.dequeueReusableCell(
+        withIdentifier: PlaceResultCell.reuseIdentifier,
+        for: indexPath
+      ) as? PlaceResultCell
+    else {
       return UITableViewCell()
     }
-    /// 행에 표시할 장소.
+
+    /// 행에 표시할 장소다.
     let place = self.renderedPlaces[indexPath.row]
     if self.endpointQuery != nil {
       cell.configure(
@@ -726,18 +797,30 @@ extension SearchResultsViewController: UITableViewDelegate {
     _ tableView: UITableView,
     trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
   ) -> UISwipeActionsConfiguration? {
-    guard self.recommendationPage != nil, self.renderedPlaces.indices.contains(indexPath.row)
-    else { return nil }
+    guard
+      self.recommendationPage != nil,
+      self.renderedPlaces.indices.contains(indexPath.row)
+    else {
+      return nil
+    }
+
     self.hintCell?.resetSwipeHint()
     /// 순서가 바뀌어도 원래 고른 장소만 숨긴다.
     let place = self.renderedPlaces[indexPath.row]
+
     /// 기존 관심 없음 처리로 목록과 지도 및 취향 기록을 함께 갱신한다.
     let hide = UIContextualAction(style: .normal, title: "관심 없음") { [weak self] _, _, done in
-      guard let self, self.recommendationPage?.visiblePlaceIDs.contains(place.id) == true
-      else { return done(false) }
+      guard
+        let self,
+        self.recommendationPage?.visiblePlaceIDs.contains(place.id) == true
+      else {
+        return done(false)
+      }
+
       done(true)
       self.hidePlace(place)
     }
+
     hide.backgroundColor = UIColor(white: 0.46, alpha: 1)
     /// 끝까지 밀어도 실수로 숨기지 않도록 한다.
     let actions = UISwipeActionsConfiguration(actions: [hide])
@@ -773,11 +856,16 @@ extension SearchResultsViewController: UITableViewDelegate {
   ///
   /// - Parameter scrollView: 스크롤이 일어난 스크롤 뷰.
   func scrollViewDidScroll(_ scrollView: UIScrollView) {
-    guard scrollView === self.resultsTableView, self.recordsScrollOffset,
+    guard
+      scrollView === self.resultsTableView,
+      self.recordsScrollOffset,
       self.viewModel.isResultsSheetVisible,
-      !self.isRestoringScrollOffset, !self.viewModel.isRouteActive else {
+      !self.isRestoringScrollOffset,
+      !self.viewModel.isRouteActive
+    else {
       return
     }
+
     self.viewModel.resultsScrollOffset = Double(scrollView.contentOffset.y)
   }
 }

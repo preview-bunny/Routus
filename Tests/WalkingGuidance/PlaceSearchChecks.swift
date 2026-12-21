@@ -8,9 +8,12 @@ extension Checks {
   static func checkPlaceSearchHistory() throws {
     /// 실제 앱의 검색 기록과 분리된 테스트 저장소 이름이다.
     let suite = "Routus.PlaceSearch.\(UUID().uuidString)"
-    guard let defaults = UserDefaults(suiteName: suite) else {
+    guard
+      let defaults = UserDefaults(suiteName: suite)
+    else {
       throw Failure(description: "테스트 저장소 생성 실패")
     }
+
     defer { defaults.removePersistentDomain(forName: suite) }
 
     /// 지도에서 검색어를 저장할 때 사용하는 저장소다.

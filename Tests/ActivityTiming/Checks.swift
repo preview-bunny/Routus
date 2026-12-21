@@ -76,6 +76,7 @@ private enum Checks {
       latestArrivalAt: self.start.addingTimeInterval(300),
       deadline: self.start.addingTimeInterval(1_800)
     )
+
     precondition(timing.endAt == timing.deadline && timing.isFeasible)
   }
 

@@ -9,6 +9,7 @@ class GlassButton: RoutusButton {
   override func awakeFromNib() {
     super.awakeFromNib()
     guard let original = self.configuration else { return }
+
     /// 버튼에 표시할 새 시스템 글래스 설정이다.
     var glass = self.glassStyle
     glass.title = original.title ?? self.title(for: .normal)
@@ -85,6 +86,7 @@ final class GlassPressButton: RoutusButton {
   override var isHighlighted: Bool {
     didSet {
       guard self.isHighlighted != oldValue else { return }
+
       /// 움직임 줄이기 설정에 따라 즉시 적용하거나 짧게 전환할 글래스 효과다.
       let effect = self.isHighlighted ? UIGlassEffect() : nil
       UIView.animate(

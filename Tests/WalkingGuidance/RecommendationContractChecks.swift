@@ -18,11 +18,14 @@ extension Checks {
       ("partial", 1, false, true), ("incomplete", 0, false, true),
       ("partialFallback", 1, true, true)
     ]
+
     for (id, count, unavailable, incomplete) in cases {
       /// 앱 리소스에서 고정 응답을 읽은 서비스다.
       let service = try SamplePlaceSearchService(caseID: id)
+
       /// 독립적인 두 상태와 서버 순서를 확인할 결과다.
       let response = try await service.search(self.sampleRequest)
+
       try check(response.places.count == count, id)
       try check(response.detailContext == nil, "이전 목록에 상세 정보가 생김")
       try check(response.recommendationUnavailable == unavailable, id)
@@ -39,11 +42,12 @@ extension Checks {
     for id in ["walkingError", "invalid", "dataError"] {
       do {
         _ = try await SamplePlaceSearchService(caseID: id).search(self.sampleRequest)
+
         throw Failure(description: "오류 응답을 성공으로 처리함: \(id)")
       } catch let error as PlaceSearchError {
         switch (id, error) {
         case ("walkingError", .walkingRouteUnavailable), ("invalid", .invalidRequest),
-             ("dataError", .placeDataUnavailable):
+            ("dataError", .placeDataUnavailable):
           break
         default:
           throw error
@@ -64,6 +68,7 @@ extension Checks {
       "totalDurationSeconds":1500,"calculatedAt":"2026-12-22T05:00:00Z","hoursVerified":false,
       "latestArrivalAt":"2026-12-22T05:10:00Z"}}]}
       """
+
     _ = try PlaceSearchResponse.decode(status: 200, data: Data(body.utf8), requiresActivity: true)
     for invalid in [
       body.replacingOccurrences(of: "1500", with: "1499"),
@@ -90,6 +95,7 @@ extension Checks {
       {"id":"old","name":"책방","category":"서점","coordinate":{"latitude":37,"longitude":127},
       "recommendation":{"activityName":"독서","reason":"책을 읽어요.","estimatedDurationSeconds":600}}
       """
+
     /// 기존 저장 장소에는 새 활동 ID와 시간이 없어야 한다.
     let old = try JSONDecoder().decode(Place.self, from: Data(oldJSON.utf8))
     try check(old.recommendation?.reason == "책을 읽어요.", "이전 이유 복원")
@@ -97,15 +103,23 @@ extension Checks {
     /// 새 조건 기준 추천에는 이유가 없어도 활동과 비용이 있어야 한다.
     let service = try SamplePlaceSearchService(caseID: "fallback")
     /// 실제 검색 응답에서 저장할 첫 장소를 가져온다.
-    guard let place = try await service.search(self.sampleRequest).places.first else {
+    guard
+      let place = try await service.search(self.sampleRequest).places.first
+    else {
       throw Failure(description: "조건 기준 추천 누락")
     }
+
     try check(place.recommendation?.totalDurationSeconds == 1500, "총시간")
     try check(place.recommendation?.estimatedCostKRWPerPerson == 4500, "1인 비용")
+
     /// 검사 전용 임시 경로에만 저장한다.
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString)
-    defer { try? FileManager.default.removeItem(at: directory) }
+
+    defer {
+      // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
+      try? FileManager.default.removeItem(at: directory)
+    }
     /// 두 저장소 인스턴스가 공유할 임시 파일이다.
     let url = directory.appendingPathComponent("favorites.sqlite")
     /// 저장한 항목을 별도 인스턴스에서 다시 읽는다.

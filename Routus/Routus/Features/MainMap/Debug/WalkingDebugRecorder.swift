@@ -19,7 +19,7 @@ final class WalkingDebugRecorder {
   private(set) var errorMessage: String?
   /// 현재 센서와 안내 정보를 표시할 패널 문구다.
   private(set) var summary = "위치 수신 대기"
-  /// 패널을 접은 상태에서도 보이는 한 줄 현황이다. 예: `정상 · 320m`
+  /// 패널을 접은 상태에서도 보이는 한 줄 현황이다.
   private(set) var brief = "GPS"
   /// 파일 저장 여부와 독립적으로 센서 또는 모의 위치를 받은 시각이다.
   private(set) var lastReceived: Date?
@@ -44,6 +44,7 @@ final class WalkingDebugRecorder {
   /// - Parameter date: 실제 기록 또는 모의 보행의 시작 시각이다.
   func start(at date: Date = Date()) {
     guard !self.isRecording, !self.hasLog else { return }
+
     do {
       /// 첫 줄에만 붙이는 UTF-8 표시와 열 이름이다.
       let header = "\u{FEFF}" + Self.header.joined(separator: ",") + "\r\n"
@@ -64,7 +65,9 @@ final class WalkingDebugRecorder {
   /// - Parameter date: 실제 기록 또는 모의 보행의 종료 시각이다.
   func stop(at date: Date = Date()) {
     guard self.isRecording else { return }
+
     self.write(event: "종료", date: date)
+
     do {
       try self.file?.close()
       self.file = nil
@@ -76,6 +79,7 @@ final class WalkingDebugRecorder {
   /// 사용자가 삭제를 확인한 마지막 기록만 지운다.
   func deleteLog() {
     guard !self.isRecording, self.hasLog else { return }
+
     do {
       if FileManager.default.fileExists(atPath: self.url.path) {
         try FileManager.default.removeItem(at: self.url)
@@ -122,7 +126,9 @@ final class WalkingDebugRecorder {
       let speed = quality[1].isEmpty ? "—" : quality[1] + "m/s"
       /// 수평 오차와 속도를 한 줄에 표시한다.
       let sensor = "오차 \(quality[0])m  ·  속도 \(speed)"
-      guard (0...30).contains(fix.accuracy) else {
+      guard
+        (0...30).contains(fix.accuracy)
+      else {
         self.summary = sensor + "\n위치 부정확 · 진행률 보류"
         self.brief = "부정확 · \(quality[0])m"
         self.write(event: "위치 부정확", date: fix.date, fields: quality)
@@ -141,9 +147,11 @@ final class WalkingDebugRecorder {
       let next = progress.upcoming.first?.direction.rawValue ?? ""
       /// 경로 위에서 남은 거리(미터)와 시간(초)이다.
       let remaining = [String(progress.remainingMeters), String(progress.remainingSeconds)]
+
       /// 접은 패널과 펼친 패널 첫 줄에 보여 줄 현재 상태다.
       let status = progress.hasArrived ? "도착"
         : (progress.isConfirmingArrival ? "도착 확인 중" : state)
+
       self.brief = "\(status) · \(remaining[0])m"
       self.summary = [
         "\(status) · 진행 \(progress.completedPercent)%",
@@ -159,7 +167,9 @@ final class WalkingDebugRecorder {
         date: fix.date,
         fields: quality + [offset, distance] + remaining + [state, arrival, next]
       )
-      if progress.hasArrived { self.stop(at: fix.date) }
+      if progress.hasArrived {
+        self.stop(at: fix.date)
+      }
     }
   }
 
@@ -169,6 +179,7 @@ final class WalkingDebugRecorder {
   /// - Returns: 측정값이 없으면 빈 문자열이다.
   private static func number(_ value: Double?) -> String {
     guard let value, value.isFinite, value >= 0 else { return "" }
+
     return String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), value)
   }
 
@@ -180,13 +191,17 @@ final class WalkingDebugRecorder {
   ///   - fields: 좌표를 제외한 수치와 판정 결과다.
   private func write(event: String, date: Date, fields: [String] = []) {
     guard let file = self.file else { return }
+
     /// UTC 측정 시각과 이벤트를 포함한 한 행이다.
     var row = [date.ISO8601Format(.init(includingFractionalSeconds: true)), event]
     row += fields
     row += Array(repeating: "", count: Self.header.count - row.count)
+
     do {
       try file.write(contentsOf: Data((row.joined(separator: ",") + "\r\n").utf8))
-      if event != "시작" && event != "종료" { self.count += 1 }
+      if event != "시작" && event != "종료" {
+        self.count += 1
+      }
     } catch {
       self.fail()
     }
@@ -194,6 +209,7 @@ final class WalkingDebugRecorder {
 
   /// 저장 오류 시 기록을 중지하고 기존 데이터는 유지한다.
   private func fail() {
+    // 기록을 끝내는 단계라 닫기에 실패해도 다시 쓰지 않는다.
     try? self.file?.close()
     self.file = nil
     self.errorMessage = "기록 저장 실패 · 저장 공간을 확인하세요."

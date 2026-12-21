@@ -75,8 +75,8 @@ nonisolated struct ActivityReminder: Equatable, Sendable {
     case .off:
       selected = nil
     }
-    self.fireAt = selected.map {
-      Date(timeIntervalSince1970: $0.timeIntervalSince1970.rounded(.down))
+    self.fireAt = selected.map { date in
+      Date(timeIntervalSince1970: date.timeIntervalSince1970.rounded(.down))
     }
   }
 
@@ -93,8 +93,11 @@ nonisolated struct ActivityReminder: Equatable, Sendable {
   /// - Parameter now: 검증 시점의 현재 시각이다.
   /// - Returns: 예약을 진행할 수 있으면 nil, 중단해야 하면 해당 상태다.
   func blockingStatus(at now: Date) -> ReminderStatus? {
-    if self.mode == .off { return .off }
+    if self.mode == .off {
+      return .off
+    }
     guard let fireAt = self.fireAt, fireAt <= self.deadline else { return .failed }
+
     return fireAt <= now ? .elapsed : nil
   }
 }

@@ -30,6 +30,7 @@ extension Checks {
       ("목적지", "flag.checkered"),
       ("요금소", "car.fill")
     ]
+
     for (text, expected) in cases {
       /// 경로 상세에서 사용하는 자동차 구간이다.
       let guide = DrivingDetails.Guide(distance: 0, guidance: text)
@@ -47,6 +48,7 @@ extension Checks {
       DrivingDetails.Guide(distance: 315, guidance: "우회전"),
       DrivingDetails.Guide(distance: 276, guidance: "목적지")
     ]
+
     /// 출발지 안내가 포함된 응답과 생략된 응답을 모두 확인한다.
     let origin = DrivingDetails.Guide(distance: 0, guidance: "출발지")
     for guides in [[origin] + steps, steps] {
@@ -63,11 +65,13 @@ extension Checks {
   static func checkDrivingResponse() async throws {
     /// 출발 및 도착 핀에서 조금 떨어진 두 도로의 응답이다.
     let route = try await self.decode(self.drivingSample(), mode: .driving)
+
     try check(route.distanceMeters == 550 && route.expectedTravelTimeSeconds == 120, "단위")
     try check(route.driving?.toll == 0 && route.driving?.taxi == 4500, "요금")
     try check(route.driving?.guides.first?.guidance == "우회전", "운전 안내")
     try check(route.coordinates.count == 3, "도로 경계 중복 제거")
     try check(route.coordinates[1] == Coordinate(latitude: 37.003, longitude: 127), "우회 지점")
+
     /// 자동차 경로에는 보행자용 핀 보정이나 점선을 넣지 않는다.
     let path = MapRoutePath(
       origin: self.start,
@@ -75,6 +79,7 @@ extension Checks {
       points: route.coordinates,
       mode: .driving
     )
+
     try check(path.displayPoints == route.coordinates && path.connections.isEmpty, "도로 보존")
 
     /// 지도 크기가 바뀐 뒤에도 우회 구간이 보이는지 확인한다.
@@ -87,7 +92,9 @@ extension Checks {
       bottom: 110,
       side: 48,
       mode: .driving
-    ).resized(to: CGSize(width: 320, height: 500))
+    )
+      .resized(to: CGSize(width: 320, height: 500))
+
     /// 표시 범위의 남서쪽 모서리다.
     let lower = viewport.bounds[0]
     /// 표시 범위의 북동쪽 모서리다.
@@ -108,14 +115,17 @@ extension Checks {
     for toll in [nil, 0, 2400] as [Int?] {
       /// 통행료만 제공되거나 모든 요금이 누락된 응답이다.
       let fare = toll.map { #""toll":\#($0),"# } ?? ""
+
       /// 안내 목록이 없어도 도로 자체는 표시할 수 있다.
       let json = """
         {"routes":[{"mode":"driving","distanceMeters":550,"expectedTravelTimeSeconds":120,
         "coordinates":[[127,37],[127.003,37.002]],"guidance":[],
         "driving":{\(fare)"guides":[]}}]}
         """
+
       /// 지도 화면에 전달되는 자동차 경로다.
       let route = try await self.decode(json, mode: .driving)
+
       try check(route.driving == DrivingDetails(toll: toll, taxi: nil, guides: []), "요금 보존")
     }
   }
@@ -126,6 +136,7 @@ extension Checks {
   static func checkDrivingContract() async throws {
     /// 백엔드와 공유하는 자동차 응답이다.
     let sample = try self.drivingSample()
+
     /// 서버가 모드 또는 상세 정보를 잘못 전달한 경우다.
     let invalid = [
       try self.routeSample(),
@@ -135,9 +146,11 @@ extension Checks {
       sample.replacingOccurrences(of: "127.003", with: "181"),
       sample.replacingOccurrences(of: "[]", with: #"[{"coordinateIndex":0,"text":"직진"}]"#)
     ]
+
     for json in invalid {
       do {
         _ = try await self.decode(json, mode: .driving)
+
         throw Failure(description: "자동차 응답 형식 오류 허용")
       } catch ServiceError.decoding {}
     }
@@ -149,11 +162,13 @@ extension Checks {
   static func checkDrivingGuideOrder() async throws {
     /// 실제 네트워크 서비스로 해석한 예시다.
     let route = try await self.decode(self.drivingSample(), mode: .driving)
+
     /// 원본 구간 순서에 해당하는 자동차 안내다.
     let guides = [
       DrivingDetails.Guide(distance: 315, guidance: "우회전"),
       DrivingDetails.Guide(distance: 235, guidance: "목적지")
     ]
+
     try check(route.driving?.displayGuides == guides, "운전 안내 순서")
     try check(route.guidanceByIndex.isEmpty && route.transit == nil, "다른 이동 수단 정보 혼입")
   }
@@ -171,6 +186,7 @@ extension Checks {
       (503, "service_disabled", .serviceDisabled),
       (429, "rate_limited", .rateLimited)
     ]
+
     for (status, code, expected) in cases {
       do {
         _ = try await self.decode(

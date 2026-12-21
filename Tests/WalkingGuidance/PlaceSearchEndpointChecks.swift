@@ -20,12 +20,14 @@ extension Checks {
     let center = Coordinate(latitude: 37.544628, longitude: 127.055983)
     /// 반경 500미터 이내에서 검색한다.
     let filters = SearchFilters(maxDistanceMeters: 500)
+
     /// 서버가 구분하는 모드와 대응하는 앱 요청이다.
     let cases: [(String, PlaceSearchRequest)] = [
       ("keyword", .keyword(center: center, keyword: "카페", filters: filters)),
       ("nearby", .nearby(center: center)),
       ("conditions", .conditions(center: center, keyword: nil, filters: filters, preferences: nil))
     ]
+
     /// 모의 요청을 받는 세션이다.
     let session = self.makeSearchSession()
     defer { session.invalidateAndCancel() }
@@ -35,15 +37,20 @@ extension Checks {
     let service = URLSessionPlaceSearchService(session: session)
     for (mode, input) in cases {
       ActivitySearchStub.exchange.withLock { $0 = .init() }
+
       /// 정상 빈 응답을 디코딩한 결과다.
       let result = try await service.search(input)
+
       try check(result.places.isEmpty, "정상 0건 유지")
       /// 요청의 주소와 실제 전송된 본문이다.
       let sent = ActivitySearchStub.exchange.withLock { $0 }
-      guard let data = sent.body,
-        let body = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+      guard
+        let data = sent.body,
+        let body = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+      else {
         throw Failure(description: "요청 본문 누락")
       }
+
       try check(sent.count == 1, "정상 빈 결과에서 추가 요청 발생")
       try check(sent.request?.url == url && sent.request?.httpMethod == "POST", mode)
       try check(sent.request?.value(forHTTPHeaderField: "Authorization") == nil, "검색 인증 헤더")
@@ -67,15 +74,22 @@ extension Checks {
     defer { session.invalidateAndCancel() }
     /// 실제 앱에서 기본으로 생성하는 검색 서비스다.
     let search = URLSessionPlaceSearchService(session: session)
-    guard let detail = search.recommendationDetailService else {
+    guard
+      let detail = search.recommendationDetailService
+    else {
       throw Failure(description: "상세 연결 누락")
     }
+
     /// 서버에 보낼 예시 요청과 기대 응답을 제공한다.
     let sample = try SampleRecommendationDetailService(caseID: "comparisonRemoved")
+
     /// 검사 세션에서 반환할 설명이다.
     let data = try JSONEncoder().encode(try await sample.detail(sample.request))
+
     ActivitySearchStub.exchange.withLock { $0 = .init(data: data) }
+
     _ = try await detail.detail(sample.request)
+
     /// 실제 상세 요청 기록이다.
     let sent = ActivitySearchStub.exchange.withLock { $0 }
     try check(sent.count == 1, "상세 호출 횟수")
@@ -102,8 +116,10 @@ extension Checks {
       /// 잘못된 설정을 주입한 서비스다.
       let service = URLSessionPlaceSearchService(endpoint: URL(string: address), session: session)
       try check(service.recommendationDetailService == nil, "상세 주소 허용")
+
       do {
         _ = try await service.search(.nearby(center: self.start))
+
         throw Failure(description: "잘못된 주소 허용")
       } catch PlaceSearchError.endpointUnavailable {
         continue
@@ -119,16 +135,19 @@ extension Checks {
     /// 모든 요청을 기록하는 모의 세션이다.
     let session = self.makeSearchSession()
     defer { session.invalidateAndCancel() }
+
     /// 재시도에서도 유지할 검색어와 반경이다.
     let input = PlaceSearchRequest.keyword(
       center: self.start,
       keyword: "카페",
       filters: .init(maxDistanceMeters: 500)
     )
+
     /// 서버와 네트워크 오류를 각각 검사한다.
     let failures: [ActivitySearchStub.Exchange] = [
       .init(status: 502), .init(connectionError: .notConnectedToInternet)
     ]
+
     for failure in failures {
       /// 검색 재시도 상태를 관리하는 실제 지도 모델이다.
       let model = MainMapViewModel(
@@ -136,10 +155,13 @@ extension Checks {
         walkingRouteService: Routes(),
         tracker: Tracker()
       )
+
       ActivitySearchStub.exchange.withLock { $0 = failure }
       model.submitSearch(input)
       try await self.wait("검색 실패 누락") {
-        if case .failed = model.searchState { return true }
+        if case .failed = model.searchState {
+          return true
+        }
         return false
       }
       /// 사용자가 재시도하기 전 최초 요청이다.
@@ -151,11 +173,15 @@ extension Checks {
       /// 재시도로 전송된 요청이다.
       let retry = ActivitySearchStub.exchange.withLock { $0 }
       try check(retry.count == 1 && retry.request?.url == first.request?.url, "재시도 주소")
-      guard let original = first.body, let repeated = retry.body,
+      guard
+        let original = first.body,
+        let repeated = retry.body,
         let before = try JSONSerialization.jsonObject(with: original) as? NSDictionary,
-        let after = try JSONSerialization.jsonObject(with: repeated) as? NSDictionary else {
+        let after = try JSONSerialization.jsonObject(with: repeated) as? NSDictionary
+      else {
         throw Failure(description: "검색 조건 누락")
       }
+
       try check(before == after, "재시도 검색 조건 변경")
     }
   }

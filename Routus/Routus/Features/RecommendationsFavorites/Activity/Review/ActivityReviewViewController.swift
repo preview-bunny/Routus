@@ -43,10 +43,13 @@ final class ActivityReviewViewController: UIViewController {
   /// 예상 시간과 예상 금액을 실제 값으로 미리 채우지 않는다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    guard let model = self.viewModel else {
+    guard
+      let model = self.viewModel
+    else {
       self.saveButton.isEnabled = false
       return
     }
+
     self.configureChoices(model)
     self.activityLabel.text = model.execution.activityName
     self.placeLabel.text = model.execution.placeName
@@ -91,6 +94,7 @@ final class ActivityReviewViewController: UIViewController {
     let values = ActivityReviewViewModel.durations(for: model.plannedMinutes)
     for (view, value) in zip(self.durationStack.arrangedSubviews, values) {
       guard let button = view as? UIButton else { continue }
+
       button.tag = value
       button.configuration?.title = "\(value)분"
     }
@@ -218,8 +222,13 @@ final class ActivityReviewViewController: UIViewController {
 
   /// 입력을 시작하거나 키보드가 바뀔 때 현재 필드로 스크롤한다.
   @objc private func revealInput() {
-    guard let field = [self.minutesField, self.costField].compactMap({ $0 })
-      .first(where: { $0.isFirstResponder }) else { return }
+    guard
+      let field = [self.minutesField, self.costField].compactMap({ $0 })
+        .first(where: { $0.isFirstResponder })
+    else {
+      return
+    }
+
     /// 입력란 위아래에 여백을 둔다.
     let rect = field.convert(field.bounds, to: self.scrollView).insetBy(dx: 0, dy: -8)
     self.scrollView.scrollRectToVisible(rect, animated: false)
@@ -254,6 +263,7 @@ final class ActivityReviewViewController: UIViewController {
       title: button.configuration?.title ?? "",
       isSelected: selected
     )
+
     configuration.titleLineBreakMode = .byWordWrapping
     button.contentHorizontalAlignment = .center
     button.configuration = configuration
@@ -330,12 +340,14 @@ final class ActivityReviewViewController: UIViewController {
   /// 기록과 알림에 미칠 영향을 안내하고 취소 여부를 확인한다.
   @IBAction private func confirmCancellation() {
     self.endInput()
+
     /// 완료 기록을 생성하지 않고 진행을 해제하는 확인창이다.
     let alert = UIAlertController(
       title: "활동을 취소할까요?",
       message: "활동 기록을 남기지 않고 종료 알림도 해제해요.",
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "계속 진행", style: .cancel))
     alert.addAction(UIAlertAction(title: "활동 취소", style: .destructive) { [weak self] _ in
       self?.submit(cancelling: true)
@@ -348,6 +360,7 @@ final class ActivityReviewViewController: UIViewController {
   /// - Parameter cancelling: 사용자가 취소를 확인한 경우에만 참이다.
   private func submit(cancelling: Bool) {
     guard let model = self.viewModel, self.view.isUserInteractionEnabled else { return }
+
     self.endInput()
     self.view.isUserInteractionEnabled = false
     self.isModalInPresentation = true
@@ -358,6 +371,7 @@ final class ActivityReviewViewController: UIViewController {
         self.view.isUserInteractionEnabled = true
         self.isModalInPresentation = false
       }
+
       do {
         if cancelling {
           try await model.cancel()
@@ -372,11 +386,13 @@ final class ActivityReviewViewController: UIViewController {
         let window = self.view.window
         self.dismiss(animated: true) {
           guard let window else { return }
+
           ResultBanner(
             message: cancelling ? "활동을 취소했어요" : "내 활동 기록에 저장했어요",
             symbol: cancelling ? "xmark.circle" : "checkmark.circle.fill",
             tint: cancelling ? .secondaryLabel : .routusAccent
-          ).show(in: window)
+          )
+            .show(in: window)
         }
       } catch ActivityReviewViewModel.Issue.minutes {
         self.showRoutusMessage("활동 시간을 1~180분 사이의 정수로 입력해 주세요.")

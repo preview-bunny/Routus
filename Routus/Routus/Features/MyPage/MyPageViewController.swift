@@ -95,11 +95,14 @@ final class MyPageViewController: UIViewController {
 
   /// 진행 카드에서 사용한 저장소를 우선하여 이번 달 요약을 갱신한다.
   private func refreshActivity() {
-    if self.activityStore == nil { self.activityStore = try? FileActivityStore.shared.get() }
+    if self.activityStore == nil {
+      // 활동 기록을 읽지 못해도 나머지 설정은 사용할 수 있다.
+      self.activityStore = try? FileActivityStore.shared.get()
+    }
     self.configurePreferenceMenu()
     self.activityOverview.isAccessibilityElement = false
-    self.activityOverview.text = self.activityStore.map {
-      ActivityHistoryViewModel(store: $0, date: Date()).overview
+    self.activityOverview.text = self.activityStore.map { store in
+      ActivityHistoryViewModel(store: store, date: Date()).overview
     } ?? "활동 기록을 읽지 못했어요"
     self.activityButton.accessibilityValue = self.activityOverview.text
   }
@@ -125,8 +128,13 @@ final class MyPageViewController: UIViewController {
   ///   - sender: 내 활동 기록 버튼이다.
   override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
     super.prepare(for: segue, sender: sender)
-    guard let history = segue.destination as? ActivityHistoryViewController,
-      let store = self.activityStore else { return }
+    guard
+      let history = segue.destination as? ActivityHistoryViewController,
+      let store = self.activityStore
+    else {
+      return
+    }
+
     self.historyCoordinator.prepare(
       history,
       store: store,
@@ -137,16 +145,20 @@ final class MyPageViewController: UIViewController {
   /// 기존 추천 설정 행에 기기 내 동의 상태와 기록 관리 메뉴를 표시한다.
   private func configurePreferenceMenu() {
     /// 저장소 오류를 미동의로 표시하지 않는다.
-    guard let store = self.activityStore else {
+    guard
+      let store = self.activityStore
+    else {
       self.recommendationValue.text = "기록을 읽지 못했어요"
       self.recommendationButton.isEnabled = false
       return
     }
+
     self.recommendationButton.isEnabled = true
     /// 메뉴를 열기 전에도 현재 상태를 확인할 수 있다.
     let enabled = store.usesPreferences
     self.recommendationValue.text = enabled ? "취향 반영 켬" : "취향 반영 꺼짐"
     self.recommendationButton.accessibilityValue = self.recommendationValue.text
+
     /// 켜기 전에 전송 범위를 안내하고 철회는 바로 반영한다.
     let toggle = UIAction(title: enabled ? "취향 반영 끄기" : "취향 반영 켜기") { [weak self] _ in
       if enabled {
@@ -155,10 +167,12 @@ final class MyPageViewController: UIViewController {
         self?.confirmPreferenceChange(deleting: false)
       }
     }
+
     /// 활동 기록 삭제는 별도 확인 후에만 실행한다.
     let clear = UIAction(title: "활동 기록 전체 삭제", attributes: .destructive) { [weak self] _ in
       self?.confirmPreferenceChange(deleting: true)
     }
+
     self.recommendationButton.menu = UIMenu(children: [toggle, clear])
     self.recommendationButton.showsMenuAsPrimaryAction = true
   }
@@ -177,6 +191,7 @@ final class MyPageViewController: UIViewController {
           + "맞춤 추천을 요청할 때 선호 활동 유형만 최대 2개 전송해요. 언제든 끌 수 있어요.",
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "취소", style: .cancel))
     alert.addAction(UIAlertAction(
       title: deleting ? "전체 삭제" : "취향 반영 켜기",
@@ -194,6 +209,7 @@ final class MyPageViewController: UIViewController {
   ///   - deleting: 완료 기록까지 지울지 나타낸다.
   private func changePreferences(_ enabled: Bool, deleting: Bool = false) {
     guard let store = self.activityStore else { return }
+
     do {
       if deleting {
         try store.clearHistory()
@@ -216,6 +232,7 @@ final class MyPageViewController: UIViewController {
       message: MyPagePreferences.text("menu.pending"),
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: MyPagePreferences.text("menu.ok"), style: .default))
     self.present(alert, animated: true)
   }
@@ -225,6 +242,7 @@ final class MyPageViewController: UIViewController {
   /// - Parameter sender: 위치 권한 행의 버튼이다.
   @IBAction private func locationButtonDidTap(_ sender: UIButton) {
     guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+
     UIApplication.shared.open(url)
   }
 
@@ -355,12 +373,15 @@ final class MyPageViewController: UIViewController {
     label.isAccessibilityElement = false
     button.accessibilityValue = label.text
     button.showsMenuAsPrimaryAction = true
-    button.menu = UIMenu(options: .singleSelection, children: options.map { option in
-      UIAction(
-        title: MyPagePreferences.text("\(key).\(option.rawValue)"),
-        state: option == selection ? .on : .off
-      ) { _ in onSelect(option) }
-    })
+    button.menu = UIMenu(
+      options: .singleSelection,
+      children: options.map { option in
+        UIAction(
+          title: MyPagePreferences.text("\(key).\(option.rawValue)"),
+          state: option == selection ? .on : .off
+        ) { _ in onSelect(option) }
+      }
+    )
   }
 }
 
@@ -418,6 +439,7 @@ extension MyPageViewController {
 
       Task {
         await DebugReminder().cancel()
+
         button.isEnabled = true
       }
     }
@@ -492,12 +514,14 @@ extension MyPageViewController {
       permission = await DebugReminder.permissionText()
 
       guard let menu else { return }
+
       render(menu)
     }
     Task { [weak menu] in
       preview = await DebugReminder().preview(executionID: executionID)
 
       guard let menu else { return }
+
       render(menu)
     }
     Task { [weak self, weak menu, weak button] in

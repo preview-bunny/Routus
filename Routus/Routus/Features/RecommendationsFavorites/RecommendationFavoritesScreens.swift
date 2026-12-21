@@ -18,9 +18,11 @@ struct RecommendationFavoritesScreens {
   ) -> QuickSearchConditionsViewController {
     /// 추천 조건 입력 장면이 있는 스토리보드다.
     let storyboard = UIStoryboard(name: "QuickSearchConditions", bundle: nil)
+
     /// 조건 상태와 제출 동작을 연결할 화면이다.
     let controller = storyboard.instantiateViewController(identifier: "QuickSearchConditions")
       as QuickSearchConditionsViewController
+
     // 미리보기는 서버를 거치지 않고 샘플 검색에 분 단위 조건을 그대로 전달한다.
     controller.viewModel = QuickSearchConditionsViewModel(
       criteria: criteria,
@@ -43,13 +45,14 @@ struct RecommendationFavoritesScreens {
   ) -> RecommendationDetailViewController {
     /// 추천 상세 장면이 있는 스토리보드다.
     let storyboard = UIStoryboard(name: "RecommendationDetail", bundle: nil)
+
     /// 추천 정보와 경로 미리보기 출발점을 연결할 화면이다.
     let controller = storyboard.instantiateViewController(identifier: "RecommendationDetail")
       as RecommendationDetailViewController
+
     controller.viewModel = RecommendationDetailViewModel(place: place, store: self.store)
     controller.previewRouteOrigin = previewRouteOrigin
     controller.hidesBottomBarWhenPushed = true
     return controller
   }
-
 }

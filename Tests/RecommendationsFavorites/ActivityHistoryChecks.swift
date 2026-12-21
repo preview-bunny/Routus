@@ -65,10 +65,12 @@ extension FavoritesChecks {
     precondition(model.summary.freeCount == 0 && model.summary.expenseCount == 0)
     precondition(store.records().last == rows[0])
     precondition(store.monthlySummary(containing: nextMonth).firstVisitCount == 0)
+
     do {
       try store.deleteRecord(executionID: first.executionID)
       preconditionFailure("이미 삭제한 기록을 다시 삭제함")
     } catch FileActivityStore.StoreError.staleExecution {}
+
     try store.deleteRecord(executionID: rows[0].completion.executionID)
     precondition(model.summary.completedCount == 0 && model.summary.countsByActivityType.isEmpty)
     /// 다시 연 저장소에서도 다음 달 방문과 기존 설정만 남아야 한다.
@@ -84,12 +86,14 @@ extension FavoritesChecks {
     let failing = try FileActivityStore(fileURL: blocked)
     try FileManager.default.removeItem(at: blocked)
     try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: false)
+
     do {
       try failing.deleteRecord(executionID: later.executionID)
       preconditionFailure("쓰기 실패가 전달되지 않음")
     } catch {
       precondition(failing.records() == reopened.records())
     }
+
     try reopened.deleteRecord(executionID: later.executionID)
     precondition(reopened.monthlySummary(containing: nextMonth).totalCostKRW == 0)
     print("방문별 삭제·월간 통계 재계산·복원·저장 실패 검사 통과")

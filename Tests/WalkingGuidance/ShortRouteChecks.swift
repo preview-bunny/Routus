@@ -18,9 +18,11 @@ extension Checks {
         side: WalkingViewport.pinMargin,
         controlsWidth: 48
       )
+
       /// 화면의 가로 범위를 미터로 환산한다.
       let width = (viewport.bounds[1].longitude - viewport.bounds[0].longitude)
         * 111_320 * cos(self.start.latitude * .pi / 180)
+
       try check(abs(width - 60) < 0.01, "초근거리 최소 지도 폭")
       for pin in [self.start, end] {
         try check(viewport.bounds[0].latitude < pin.latitude, "하단 핀 잘림")
@@ -37,18 +39,25 @@ extension Checks {
     let origin = MapCamera.defaultCenter
     /// 성수 시연용 온기 산책마당 좌표다.
     let end = Coordinate(latitude: 37.544288, longitude: 127.056447)
+
     /// 양쪽 핀을 지나 더 길게 이어진 가상 보행로다.
     let points = [
       Coordinate(latitude: 37.544924, longitude: 127.055106),
       Coordinate(latitude: 37.544712, longitude: 127.055553),
       Coordinate(latitude: 37.544182, longitude: 127.0566705)
     ]
+
     /// 표시할 경로와 원본 좌표를 함께 확인한다.
     let path = MapRoutePath(origin: origin, destination: end, points: points)
     try check(path.distanceMeters <= 1_000 && path.points == points, "1km 이내 경로의 원본 보존")
-    guard let line = path.displayPoints, let first = line.first, let last = line.last else {
+    guard
+      let line = path.displayPoints,
+      let first = line.first,
+      let last = line.last
+    else {
       throw Failure(description: "표시 경로 누락")
     }
+
     try check(GeoMath.distanceMeters(from: first, to: origin) < 0.01, "출발 핀 뒤로 선이 남음")
     try check(GeoMath.distanceMeters(from: last, to: end) < 0.01, "도착 핀 뒤로 선이 남음")
     try check(path.connections.isEmpty, "잘라낸 구간에 점선이 다시 나타남")
@@ -81,39 +90,50 @@ extension Checks {
     let bookstore = Coordinate(latitude: 37.54395, longitude: 127.056207)
     /// 출발 핀 뒤로 연장된 가상 직선이다.
     let extended = Coordinate(latitude: 37.544775, longitude: 127.0558965)
+
     /// 이전 근거리 기준을 넘는 목적지의 표시 경로다.
     let pathToBookstore = MapRoutePath(
       origin: origin,
       destination: bookstore,
       points: [extended, bookstore]
     )
-    guard let start = pathToBookstore.displayPoints?.first else {
+
+    guard
+      let start = pathToBookstore.displayPoints?.first
+    else {
       throw Failure(description: "온기 책마루 표시 경로 누락")
     }
+
     try check(GeoMath.distanceMeters(from: start, to: origin) < 0.01, "책마루 출발 핀 뒤의 선")
     try check(viewport(bookstore, [extended, bookstore]).maximumLevel == 19, "책마루 자동 확대")
 
     /// 출발지 남쪽에서 시작해 북쪽으로 이어지는 직선의 시작점이다.
     let behind = Coordinate(latitude: origin.latitude - 0.0001, longitude: origin.longitude)
+
     /// 각 구간의 경계값과 경계를 1센티미터 넘긴 경우의 자동 확대 상한이다.
     let levels: [(Double, Int)] = [
       (100, 19), (100.01, 18), (200, 18), (200.01, 17),
       (500, 17), (500.01, 16), (750, 16), (1_000, 16), (1_000.01, 17)
     ]
+
     for (meters, level) in levels {
       /// 경계 양쪽에 놓인 목적지다.
       let pin = Coordinate(
         latitude: origin.latitude + meters / 6_371_000 * 180 / .pi,
         longitude: origin.longitude
       )
+
       /// 1킬로미터까지는 핀 뒤의 직선을 줄이고 더 먼 경로는 그대로 표시한다.
       let route = MapRoutePath(origin: origin, destination: pin, points: [behind, pin])
       /// 경계값을 포함한 근거리 여부다.
       let nearby = meters <= 1_000
       /// 실제 표시할 선의 시작점이다.
-      guard let first = route.displayPoints?.first else {
+      guard
+        let first = route.displayPoints?.first
+      else {
         throw Failure(description: "표시선 누락")
       }
+
       /// 거리에 따라 예상되는 시작점이다.
       let expected = nearby ? origin : behind
       try check(
@@ -192,12 +212,14 @@ extension Checks {
     let last = Coordinate(latitude: 37.544510, longitude: 127.054126)
     /// 서버에 등록된 가상 장소다.
     let destination = Coordinate(latitude: 37.544266, longitude: 127.054010)
+
     /// 실선과 보조선을 분리해 표시할 경로다.
     let path = MapRoutePath(
       origin: MapCamera.defaultCenter,
       destination: destination,
       points: [behind, turn, corner, last]
     )
+
     try check(path.displayPoints == [path.origin, turn, corner, last], "소담 디저트 바 첫 회전")
     try check(path.connections == [[last, destination]], "소담 디저트 바 도착 점선")
     try check(path.points?.first == behind, "안내용 출발 좌표 변경")
@@ -226,12 +248,14 @@ extension Checks {
     /// 50미터를 초과하는 핀 간격도 진입로와 구분해 표시한다.
     let gap = MapRoutePath(origin: west, destination: end, points: [joint, end])
     try check(gap.connections == [[west, joint]], "긴 보조선 누락")
+
     /// 보행로와 직각으로 만나는 출발 점선을 따라 이동하는 경우다.
     let route = WalkingRoute(
       coordinates: [joint, end],
       distanceMeters: 105,
       expectedTravelTimeSeconds: 70
     )
+
     /// 도로에서 50미터 넘게 떨어진 출발 핀도 점선 위에서는 정상이다.
     var progress = WalkingRouteProgress(route: route, destination: end, origin: west)
     progress.update(at: west, accuracy: 5, date: Date())
@@ -254,6 +278,7 @@ extension Checks {
     let origin = Coordinate(latitude: 37.54432, longitude: 127.05635)
     /// 성수 시연 데이터에 등록된 온기 쇼룸 좌표다.
     let destination = Coordinate(latitude: 37.544862, longitude: 127.056623)
+
     /// 서쪽으로 돌아가 길을 건넌 뒤 동쪽으로 이동하는 가상 응답이다.
     let json = """
       {"route":{"properties":{"totalDistance":294,"totalTime":230},"legs":[{"steps":[
@@ -262,6 +287,7 @@ extension Checks {
          "path":{"points":[[127.05495,37.54432],[127.05495,37.5447],[127.0565,37.5447]]}}
       ]}]}}
       """
+
     /// 중복된 단계 경계만 합친 서버 경로다.
     let route = try RecordedWalkingRoute.walkingRoute(
       from: JSONDecoder().decode(KakaoWalkingRouteResponse.self, from: Data(json.utf8))
@@ -271,6 +297,7 @@ extension Checks {
     let first = Coordinate(latitude: 37.54432, longitude: 127.0561)
     /// 마지막 보행로 좌표다.
     let last = Coordinate(latitude: 37.5447, longitude: 127.0565)
+
     /// 안내 경로와 비교할 원본 좌표다.
     let expected = [
       first,
@@ -278,6 +305,7 @@ extension Checks {
       Coordinate(latitude: 37.5447, longitude: 127.05495),
       last
     ]
+
     /// 지도 표시만 담당하는 경로다.
     let path = MapRoutePath(origin: origin, destination: destination, points: route.coordinates)
     try check(path.connections == [[last, destination]], "도착 점선 불일치")
@@ -297,6 +325,7 @@ extension Checks {
       side: WalkingViewport.pinMargin,
       controlsWidth: 48
     )
+
     for size in [CGSize(width: 320, height: 500), CGSize(width: 650, height: 320)] {
       /// 초기화 또는 회전 후 실제 지도 영역이다.
       let bounds = initial.resized(to: size).bounds
@@ -304,9 +333,11 @@ extension Checks {
         /// 화면 왼쪽에서부터의 거리(포인트)다.
         let x = size.width * (point.longitude - bounds[0].longitude)
           / (bounds[1].longitude - bounds[0].longitude)
+
         /// 화면 위쪽에서부터의 거리(포인트)다.
         let y = size.height * (bounds[1].latitude - point.latitude)
           / (bounds[1].latitude - bounds[0].latitude)
+
         try check(x >= 47.99 && x <= size.width - 95.99, "좌우 우회 경로나 핀 잘림")
         try check(y >= 63.99 && y <= size.height - 109.99, "상하단 패널과 경로 겹침")
       }

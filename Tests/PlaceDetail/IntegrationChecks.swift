@@ -20,10 +20,14 @@ extension IntegrationChecks {
         /// 실제 화면의 고정 크기 버튼이다.
         let button = screen.value(forKey: key) as! UIButton
         button.layoutIfNeeded()
-        guard let icon = button.imageView, let image = icon.image else {
+        guard
+          let icon = button.imageView,
+          let image = icon.image
+        else {
           self.record(false, "\(key) 아이콘 누락")
           continue
         }
+
         /// 아이콘이 잘리는지 버튼 내부 좌표로 검사한다.
         let frame = icon.convert(icon.bounds, to: button)
         self.record(
@@ -44,12 +48,14 @@ extension IntegrationChecks {
     let store = try CoreDataFavoritesStore()
     /// 일반 검색에서 선택한 장소다.
     let place = self.place(recommended: false)
+
     /// 지도 링크에 정확한 좌표를 포함한다.
     let share = PlaceShareContent(
       name: place.name,
       address: place.details?.address,
       coordinate: place.coordinate
     )
+
     self.record(
       share.text == "온기 전시실\n성수동\nhttps://map.kakao.com/link/map/37.54,127.05",
       "장소명·주소·위도·경도 순서"
@@ -62,13 +68,21 @@ extension IntegrationChecks {
     try await self.checkReminderMenu()
     #endif
     try await self.checkPlace(place, store: store)
+
     try await self.checkReopeningDirections(place)
+
     try await self.checkPreview(place, closeEarly: false)
+
     try await self.checkPreview(place, closeEarly: true)
+
     try await self.checkInterruptedPreview(place)
+
     try await self.checkModeLoading(place)
+
     try await self.checkSavedPlace(place, store: store)
+
     try await self.checkRecommendation(self.place(recommended: true), store: store)
+
     try await self.checkDecision(self.place(recommended: true, price: 9_000), store: store)
   }
 
@@ -78,19 +92,24 @@ extension IntegrationChecks {
   /// - Throws: 화면 전환이나 기기 조회가 제한 시간을 초과하면 실패한다.
   private func checkReminderMenu() async throws {
     self.write("마이페이지 · 테스트 메뉴 진입")
+
     /// 실제 마이페이지의 설정 목록을 사용한다.
     let page: MyPageViewController = UIStoryboard(name: "MyPage", bundle: nil)
       .instantiateViewController(identifier: "MyPageViewController")
+
     self.navigation.pushViewController(page, animated: false)
     try await self.wait { page.viewIfLoaded?.window != nil }
     self.write("마이페이지 · 테스트 버튼 확인")
     /// 개발 빌드에 추가된 버튼을 찾는다.
     let stack = page.value(forKey: "menuStack") as! UIStackView
-    guard let button = stack.arrangedSubviews.last as? UIButton,
-      button.accessibilityIdentifier == "debug.reminder" else {
+    guard
+      let button = stack.arrangedSubviews.last as? UIButton,
+      button.accessibilityIdentifier == "debug.reminder"
+    else {
       self.record(false, "개발용 알림 테스트 버튼")
       return
     }
+
     button.sendActions(for: .touchUpInside)
     self.write("마이페이지 · 알림 메뉴 표시 대기")
     try await self.wait { page.presentedViewController is UIAlertController }
@@ -99,7 +118,10 @@ extension IntegrationChecks {
     self.write("마이페이지 · 알림 권한 조회 대기")
     for _ in 0..<100 {
       if let message = menu.message, message.contains("알림 권한"),
-        message.contains("대기 중인 예약 없음") { break }
+        message.contains("대기 중인 예약 없음") {
+        break
+      }
+
       try await Task.sleep(for: .milliseconds(200))
     }
     self.write(menu.message ?? "알림 메뉴 설명 없음")
@@ -179,15 +201,19 @@ extension IntegrationChecks {
       store: try FileActivityStore.shared.get(),
       notifications: LocalActivityNotificationService()
     )
+
     /// 실제 추천 상세와 알림 설정 스토리보드를 연결한다.
     let screen: RecommendationDetailViewController = UIStoryboard(
       name: "RecommendationDetail",
       bundle: nil
-    ).instantiateViewController(identifier: "RecommendationDetail")
+    )
+      .instantiateViewController(identifier: "RecommendationDetail")
+
     /// 미니 지도 준비 후 길찾기 지도를 준비하는 실제 순서를 재현한다.
     let miniMap = DetailMap()
     screen.makeMapDisplay = { miniMap }
     screen.viewModel = RecommendationDetailViewModel(place: place, store: store)
+
     /// 같은 탐색에서 선택 가능한 무료 대안이다.
     let free = Place(
       id: "free",
@@ -203,6 +229,7 @@ extension IntegrationChecks {
         estimatedCostKRWPerPerson: 0
       )
     )
+
     screen.viewModel?.context = .init(
       candidates: [place, free],
       budget: nil,
@@ -237,6 +264,7 @@ extension IntegrationChecks {
     defer { walking.canRespond = true }
     /// 추천 시 사용한 기준점과 다른 실제 출발지다.
     let location = DecisionLocation()
+
     /// 추천 상세의 실제 길찾기 전환을 담당한다.
     let coordinator = MainMapCoordinator(
       navigationController: self.navigation,
@@ -246,6 +274,7 @@ extension IntegrationChecks {
         mapDisplayFactory: { DetailMap() }
       )
     )
+
     screen.walkingCoordinator = coordinator
     screen.originService = location
     self.navigation.pushViewController(screen, animated: false)
@@ -263,7 +292,9 @@ extension IntegrationChecks {
     /// - Returns: 하위 뷰에 절감 제안 버튼이 있으면 참이다.
     func hasSavingsButton(in view: UIView) -> Bool {
       if let button = view as? UIButton,
-        button.configuration?.title?.contains("절약") == true { return true }
+        button.configuration?.title?.contains("절약") == true {
+        return true
+      }
       return view.subviews.contains { hasSavingsButton(in: $0) }
     }
     self.record(!hasSavingsButton(in: screen.view), "무료 후보가 있어도 절감 버튼 생략")
@@ -304,6 +335,7 @@ extension IntegrationChecks {
     }
     self.close(screen)
     try await self.wait { screen.viewIfLoaded?.window == nil }
+
     try await self.checkProgressCard(place: place)
   }
 
@@ -315,6 +347,7 @@ extension IntegrationChecks {
     /// 홈 화면과 동일한 스토리보드를 사용한다.
     let map: MainMapViewController = UIStoryboard(name: "MainMap", bundle: nil)
       .instantiateViewController(identifier: "MainMapViewController")
+
     /// 지도 SDK와 위치 센서를 사용하지 않는 홈 환경이다.
     let coordinator = MainMapCoordinator(
       navigationController: self.navigation,
@@ -324,6 +357,7 @@ extension IntegrationChecks {
         mapDisplayFactory: { DetailMap() }
       )
     )
+
     coordinator.start(with: map)
     self.navigation.setViewControllers([map], animated: false)
     try await self.wait { map.viewIfLoaded?.window != nil }
@@ -351,11 +385,14 @@ extension IntegrationChecks {
       !host.subviews.contains { $0.accessibilityIdentifier == "map.retry" },
       "지도 준비 후 안내 제거와 이전 지도 오류 무시"
     )
-    guard let active = coordinator.activities?.model.store.activeExecution(),
-      let app = UIApplication.shared.delegate as? AppDelegate else {
+    guard
+      let active = coordinator.activities?.model.store.activeExecution(),
+      let app = UIApplication.shared.delegate as? AppDelegate
+    else {
       self.record(false, "저장한 활동 복원")
       return
     }
+
     /// 진행 카드는 조작 가능한 크기와 접근성 설명을 제공한다.
     let card = map.value(forKey: "activityCard") as! UIButton
     for style in [UIUserInterfaceStyle.light, .dark] {
@@ -369,11 +406,13 @@ extension IntegrationChecks {
     app.pendingActivityID = UUID()
     coordinator.openPendingActivity()
     self.record(app.pendingActivityID == nil && map.presentedViewController == nil, "이전 알림 무시")
+
     /// 진행 화면의 경로는 새로 요청하지 않고 같은 미리보기를 사용한다.
     let route = try await DecisionRoute().route(
       from: active.schedule.origin,
       to: place.coordinate
     )
+
     map.viewModel.beginWalkingRoute(
       origin: active.schedule.origin,
       destination: place,
@@ -396,6 +435,7 @@ extension IntegrationChecks {
       content: content,
       trigger: nil
     )
+
     app.receiveActivityTap(request: request, deliveredAt: delivered)
     self.record(
       app.pendingActivityID == active.executionID && map.presentedViewController == nil,
@@ -421,11 +461,15 @@ extension IntegrationChecks {
       "종료 정각에는 자동 완료 없이 확인 화면만 열기"
     )
     try await self.wait { map.presentedViewController?.isBeingPresented == false }
-    guard let review = map.presentedViewController as? ActivityReviewViewController else {
+    guard
+      let review = map.presentedViewController as? ActivityReviewViewController
+    else {
       self.record(false, "활동 완료 시트 열기")
       return
     }
+
     try await self.checkReview(review)
+
     self.record(self.bannerMessages() == ["내 활동 기록에 저장했어요"], "활동 완료 후 저장 안내")
     /// 실제 활동 기록과 카드 해제를 함께 확인한다.
     let completion = coordinator.activities?.model.store.records().first?.completion
@@ -461,6 +505,7 @@ extension IntegrationChecks {
 
     defer {
       // 임시 파일 삭제 실패는 활동 완료 검사 결과에 영향을 주지 않는다.
+      // 임시 파일 정리 실패가 검사 결과를 덮어쓰지 않게 한다.
       try? FileManager.default.removeItem(at: folder)
     }
 
@@ -482,12 +527,15 @@ extension IntegrationChecks {
 
     try await self.wait { map.presentedViewController?.isBeingPresented == false }
 
-    guard let review = map.presentedViewController as? ActivityReviewViewController else {
+    guard
+      let review = map.presentedViewController as? ActivityReviewViewController
+    else {
       self.record(false, "알림 취소 지연 검사 화면 열기")
       return
     }
 
     try await self.checkRetryInputs(review, storage: storage)
+
     self.record(
       store.activeExecution() == active && store.records().isEmpty
         && notifications.cancelledIDs.isEmpty,
@@ -633,10 +681,10 @@ extension IntegrationChecks {
     self.record(minutes.text == "30" && !save.isEnabled, "30분 선택 후 평가 대기")
     good.sendActions(for: .touchUpInside)
     self.record(
-      [halfHour, good].allSatisfy {
-        $0.configuration?.image == nil && $0.contentHorizontalAlignment == .center
-          && $0.configuration?.titleAlignment == .center
-          && $0.accessibilityTraits.contains(.selected)
+      [halfHour, good].allSatisfy { button in
+        button.configuration?.image == nil && button.contentHorizontalAlignment == .center
+          && button.configuration?.titleAlignment == .center
+          && button.accessibilityTraits.contains(.selected)
       },
       "시간과 평가 선택 시 체크 없이 제목 중앙 정렬과 선택 상태 유지"
     )
@@ -707,6 +755,7 @@ extension IntegrationChecks {
     /// 메인 지도에서 여는 실제 스토리보드다.
     let screen = UIStoryboard(name: "PlaceDetail", bundle: nil)
       .instantiateViewController(withIdentifier: "PlaceDetail") as! PlaceDetailViewController
+
     /// 지도 교체와 늦게 도착한 이벤트를 확인할 대역 목록이다.
     var maps: [DetailMap] = []
     screen.makeMapDisplay = {
@@ -738,7 +787,9 @@ extension IntegrationChecks {
     maps[0].delegate?.mapDisplay(maps[0], didFailWith: "offline")
     self.write("일반 상세 · 사진과 지도 오류 대기")
     try await self.wait { !map.isHidden && photo.configuration?.title == "사진 다시 불러오기" }
+
     try await self.checkControls(screen, store: store, place: place)
+
     self.record(destination == place, "일반 상세의 길찾기 목적지 일치")
 
     DetailProtocol.stopped.removeAll()
@@ -789,7 +840,9 @@ extension IntegrationChecks {
   /// - Throws: 저장소 조회나 화면 전환이 실패하면 오류를 전달한다.
   private func checkSavedPlace(_ place: Place, store: CoreDataFavoritesStore) async throws {
     try store.save(place, recommendation: nil)
-    guard let saved = try store.loadFavorites().first?.place else {
+    guard
+      let saved = try store.loadFavorites().first?.place
+    else {
       self.record(false, "저장한 장소 복원")
       return
     }
@@ -797,6 +850,7 @@ extension IntegrationChecks {
     /// 즐겨찾기에서 복원한 일반 상세다.
     let screen = UIStoryboard(name: "PlaceDetail", bundle: nil)
       .instantiateViewController(withIdentifier: "PlaceDetail") as! PlaceDetailViewController
+
     /// 저장 장소에서도 지도 준비가 지연되는 상황을 재현한다.
     let pending = DetailMap()
     screen.makeMapDisplay = { pending }
@@ -813,7 +867,9 @@ extension IntegrationChecks {
     try await self.wait { pending.active }
     /// 지도 준비가 지연될 때 표시할 재시도 버튼이다.
     let retry = screen.value(forKey: "mapRetryButton") as! UIButton
+
     try await Task.sleep(for: .seconds(16))
+
     self.record(!retry.isHidden && !pending.active, "일반 상세 15초 무응답 시 재시도")
     /// 저장된 장소의 하트 버튼이다.
     let heart = screen.value(forKey: "favoriteButton") as! UIButton
@@ -839,6 +895,7 @@ extension IntegrationChecks {
     let screen = UIStoryboard(name: "RecommendationDetail", bundle: nil)
       .instantiateViewController(withIdentifier: "RecommendationDetail")
       as! RecommendationDetailViewController
+
     /// 재시도 전후 지도 객체를 별도로 유지한다.
     var maps: [DetailMap] = []
     /// 길찾기 요청으로 전달된 원본 장소다.
@@ -872,29 +929,42 @@ extension IntegrationChecks {
     let retry = screen.value(forKey: "mapRetryButton") as! UIButton
     maps[0].delegate?.mapDisplay(maps[0], didFailWith: "offline")
     self.record(!retry.isHidden, "추천 지도 오류에서 재시도 표시")
+
     try await self.checkControls(screen, store: store, place: place)
+
     self.record(destination == place, "지도 오류 중에도 추천 목적지 전달")
     retry.sendActions(for: .touchUpInside)
     retry.sendActions(for: .touchUpInside)
-    guard maps.count == 2 else {
+    guard
+      maps.count == 2
+    else {
       self.record(false, "재시도 시 지도 한 번만 교체")
       return
     }
+
     screen.mapDisplay(maps[0], didFailWith: "late")
     self.record(maps[0].delegate == nil && !maps[0].active && retry.isHidden, "이전 지도 오류 무시")
     self.record(maps[1].content.markers.first?.id == place.id, "새 지도에 선택한 장소 복원")
     self.write("추천 상세 · 열린 화면의 15초 무응답 확인")
+
     try await Task.sleep(for: .seconds(16))
+
     self.record(!retry.isHidden && maps[1].active, "열린 화면에서는 제한 시간 후 재시도 표시")
     retry.sendActions(for: .touchUpInside)
-    guard maps.count == 3, maps[2].active, retry.isHidden else {
+    guard
+      maps.count == 3,
+      maps[2].active,
+      retry.isHidden
+    else {
       self.record(false, "제한 시간 경과 후 지도 재시도")
       return
     }
 
     self.close(screen)
     self.write("추천 상세 · 종료 후 15초 제한 시간 경과 확인")
+
     try await Task.sleep(for: .seconds(16))
+
     self.record(
       screen.viewIfLoaded?.window == nil && !maps[2].active && retry.isHidden,
       "지도 일시정지 및 종료 후 타임아웃 무시"
@@ -932,11 +1002,14 @@ extension IntegrationChecks {
     place: Place
   ) async throws {
     /// 접근성 이름이 설정된 상단 공유 버튼이다.
-    guard let share = screen.view.subviews.compactMap({ $0 as? UIButton })
-      .first(where: { $0.accessibilityLabel == "장소 공유" }) else {
+    guard
+      let share = screen.view.subviews.compactMap({ $0 as? UIButton })
+        .first(where: { $0.accessibilityLabel == "장소 공유" })
+    else {
       self.record(false, "공유 버튼 누락")
       return
     }
+
     /// 현재 장소의 저장 상태를 나타낸다.
     let heart = screen.value(forKey: "favoriteButton") as! UIButton
     /// 상세 유형에 맞는 길찾기 버튼이다.
@@ -1017,10 +1090,13 @@ extension IntegrationChecks {
     service: PendingPreviewService,
     coordinator: MainMapCoordinator
   ) async throws {
-    guard let map = screen.preparedWalkingMap as? DetailMap else {
+    guard
+      let map = screen.preparedWalkingMap as? DetailMap
+    else {
       self.record(false, "추천 길찾기 지도 준비")
       return
     }
+
     self.record(service.requests == 0, "추천 상세 진입만으로 경로를 요청하지 않음")
     screen.originButton.sendActions(for: .touchDown)
     try await self.wait { service.requests == 1 }
@@ -1073,6 +1149,7 @@ extension IntegrationChecks {
     service.canRespond = true
     /// 두 번 모두 같은 위치를 반환한다.
     let location = DecisionLocation()
+
     /// 실제 길찾기 세그웨이를 준비할 지도 코디네이터다.
     let coordinator = MainMapCoordinator(
       navigationController: self.navigation,
@@ -1082,9 +1159,11 @@ extension IntegrationChecks {
         mapDisplayFactory: { DetailMap() }
       )
     )
+
     /// 실제 하단 길찾기 버튼이 있는 장소 상세다.
     let screen: PlaceDetailViewController = UIStoryboard(name: "PlaceDetail", bundle: nil)
       .instantiateViewController(identifier: "PlaceDetail")
+
     screen.walkingCoordinator = coordinator
     screen.originService = location
     screen.makeMapDisplay = { DetailMap() }
@@ -1098,10 +1177,13 @@ extension IntegrationChecks {
     self.record(service.requests == 0, "상세만 열었을 때 도보 조회 없음")
     for attempt in 1...2 {
       /// 상세에서 준비한 길찾기 전용 지도다.
-      guard let map = screen.preparedWalkingMap as? DetailMap else {
+      guard
+        let map = screen.preparedWalkingMap as? DetailMap
+      else {
         self.record(false, "상세의 길찾기 지도 준비")
         return
       }
+
       screen.originButton.sendActions(for: .touchUpInside)
       try await self.wait {
         map.content.route?.points != nil && self.navigation.transitionCoordinator == nil
@@ -1135,12 +1217,16 @@ extension IntegrationChecks {
     let map = DetailMap()
     /// 고정된 출발 위치를 제공한다.
     let location = DecisionLocation()
+
     /// 이동 수단별 실제 버튼과 조회 흐름을 확인할 화면이다.
     let editor: WalkingDirectionsViewController = UIStoryboard(
       name: "WalkingDirections",
       bundle: nil
-    ).instantiateViewController(identifier: "WalkingDirections")
+    )
+      .instantiateViewController(identifier: "WalkingDirections")
+
     editor.initialOrigin = try await location.currentCoordinate()
+
     editor.configure(
       dependencies: AppDependencies(
         walkingRouteService: service,
@@ -1184,7 +1270,9 @@ extension IntegrationChecks {
           && host.alpha == 0 && !tabs.isHidden && empty.isHidden,
         "\(mode.title) 조회 중 이전 지도 숨김과 공통 진행 표시"
       )
-      if index == 1 { continue }
+      if index == 1 {
+        continue
+      }
       service.canRespond = true
       try await self.wait { !spinner.isAnimating }
       if mode == .transit {
@@ -1212,12 +1300,16 @@ extension IntegrationChecks {
     let map = DetailMap()
     /// 현재 위치를 고정하는 서비스다.
     let location = DecisionLocation()
+
     /// 다른 화면을 닫고 다시 표시할 도보 미리보기다.
     let editor: WalkingDirectionsViewController = UIStoryboard(
       name: "WalkingDirections",
       bundle: nil
-    ).instantiateViewController(identifier: "WalkingDirections")
+    )
+      .instantiateViewController(identifier: "WalkingDirections")
+
     editor.initialOrigin = try await location.currentCoordinate()
+
     editor.configure(
       dependencies: AppDependencies(walkingRouteService: service, locationService: location),
       destination: place,
@@ -1252,18 +1344,23 @@ extension IntegrationChecks {
     let display = DetailMap()
     /// 고정 좌표를 사용하는 위치 서비스다.
     let location = DecisionLocation()
+
     /// 앱과 같은 방식으로 미리보기와 안내가 서비스를 공유한다.
     let dependencies = AppDependencies(
       walkingRouteService: service,
       locationService: location,
       mapDisplayFactory: { DetailMap() }
     )
+
     /// 상세에서 전환할 길찾기 화면이다.
     let editor: WalkingDirectionsViewController = UIStoryboard(
       name: "WalkingDirections",
       bundle: nil
-    ).instantiateViewController(identifier: "WalkingDirections")
+    )
+      .instantiateViewController(identifier: "WalkingDirections")
+
     editor.initialOrigin = try await location.currentCoordinate()
+
     editor.configure(dependencies: dependencies, destination: place, map: display)
     /// 안내가 시작되면 전달받은 경로를 보관한다.
     var received: WalkingRoute?
@@ -1286,9 +1383,11 @@ extension IntegrationChecks {
     service.canRespond = true
     try await self.wait { received != nil }
     self.record(service.requests == 1 && !service.cancelled, "첫 경로를 재조회 없이 전달")
+
     /// 미리보기 전부터 표시하던 홈 지도 화면이다.
     let home: MainMapViewController = UIStoryboard(name: "MainMap", bundle: nil)
       .instantiateViewController(identifier: "MainMapViewController")
+
     home.viewModel = MainMapViewModel(
       placeSearchService: dependencies.placeSearchService,
       walkingRouteService: service

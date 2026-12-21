@@ -50,9 +50,12 @@ actor MapConfigurationService {
   /// - Returns: 개인 Scheme 또는 저장된 토큰을 사용할 서비스다.
   /// - Throws: 번들 식별자가 없거나 잘못된 토큰을 명시한 경우 발생한다.
   static func development() throws -> MapConfigurationService {
-    guard let bundleID = Bundle.main.bundleIdentifier else {
+    guard
+      let bundleID = Bundle.main.bundleIdentifier
+    else {
       throw MapConfigurationError.invalidCredentials
     }
+
     return try MapConfigurationService(
       bundleID: bundleID,
       schemeToken: ProcessInfo.processInfo.environment["ROUTUS_MAP_DEV_TOKEN"],
@@ -76,9 +79,12 @@ actor MapConfigurationService {
     client: MapConfigurationClient = MapConfigurationClient(),
     now: @escaping @Sendable () -> Date = { Date() }
   ) throws {
-    guard MapCredentials.isValidBundleID(bundleID) else {
+    guard
+      MapCredentials.isValidBundleID(bundleID)
+    else {
       throw MapConfigurationError.invalidCredentials
     }
+
     self.bundleID = bundleID
     self.supplied = try schemeToken.map { try MapCredentials(token: $0, bundleID: bundleID) }
     self.store = store
@@ -94,15 +100,21 @@ actor MapConfigurationService {
   /// - Throws: 취소, 인증, 통신, 응답 또는 저장소 오류가 발생한다.
   func nativeAppKey() async throws -> String {
     try Task.checkCancellation()
+
     /// 완료 시 대기 상태를 해제해 다음 호출이 재시도할 수 있도록 한다.
     let task = self.pending ?? Task {
       defer { self.pending = nil }
+
       return try await self.resolve()
     }
+
     self.pending = task
+
     /// 대기 중 취소된 호출자에게는 키를 전달하지 않는다.
     let key = try await task.value
+
     try Task.checkCancellation()
+
     return key
   }
 
@@ -113,13 +125,17 @@ actor MapConfigurationService {
   private func storedCredentials() async throws -> MapCredentials? {
     do {
       guard let data = try await self.store.data(forKey: self.tokenAccount) else { return nil }
-      guard let credentials = try? MapCredentials(
-        token: String(data: data, encoding: .utf8),
-        bundleID: self.bundleID
-      ) else {
+      guard
+        let credentials = try? MapCredentials(
+          token: String(data: data, encoding: .utf8),
+          bundleID: self.bundleID
+        )
+      else {
         try await self.clearCredentials()
+
         return nil
       }
+
       return credentials
     } catch {
       throw MapConfigurationError.storage
@@ -139,7 +155,9 @@ actor MapConfigurationService {
         failed = true
       }
     }
-    if failed { throw MapConfigurationError.storage }
+    if failed {
+      throw MapConfigurationError.storage
+    }
   }
 
   /// 다른 인증 정보나 손상된 항목은 제거하고 최초 조회로 복구한다.
@@ -151,11 +169,15 @@ actor MapConfigurationService {
   private func load(scope: Data) async throws -> StoredMapConfiguration? {
     do {
       guard let data = try await self.store.data(forKey: self.account) else { return nil }
-      guard let saved = try? JSONDecoder().decode(StoredMapConfiguration.self, from: data),
-        saved.matches(scope) else {
+      guard
+        let saved = try? JSONDecoder().decode(StoredMapConfiguration.self, from: data),
+        saved.matches(scope)
+      else {
         try await self.store.remove(forKey: self.account)
+
         return nil
       }
+
       return saved
     } catch {
       throw MapConfigurationError.storage
@@ -169,17 +191,24 @@ actor MapConfigurationService {
   private func resolve() async throws -> String {
     /// 환경 변수가 없는 직접 실행에서도 등록된 토큰을 사용할 수 있다.
     let stored = try await self.storedCredentials()
-    guard let credentials = self.supplied ?? stored else {
+
+    guard
+      let credentials = self.supplied ?? stored
+    else {
       throw MapConfigurationError.invalidCredentials
     }
+
     /// 등록과 교체는 캐시가 남아 있어도 서버에서 먼저 인증한다.
     let registering = stored?.token != credentials.token
+
     /// 설정 항목에는 토큰 대신 앱과 토큰 조합의 검증값만 넣는다.
     let scope = Data(SHA256.hash(data: Data(
       (credentials.bundleID + ":" + credentials.token).utf8
     )))
+
     /// 등록한 토큰이 일치할 때만 이전 버전을 활용한다.
     let saved = registering ? nil : try await self.load(scope: scope)
+
     if let saved {
       /// 마지막 성공 응답 이후 지난 초 단위 시간이다.
       let elapsed = self.now().timeIntervalSince(saved.checkedAt)
@@ -190,6 +219,7 @@ actor MapConfigurationService {
 
     /// 동일한 버전이라면 서버에서 키를 다시 보내지 않는다.
     let response: MapConfigurationResponse
+
     do {
       response = try await self.client.fetch(
         credentials: credentials,
@@ -197,12 +227,16 @@ actor MapConfigurationService {
       )
     } catch MapConfigurationError.accessDenied(let status) {
       try await self.clearCredentials()
+
       throw MapConfigurationError.accessDenied(status)
     }
 
-    guard let key = response.nativeAppKey ?? saved?.nativeAppKey else {
+    guard
+      let key = response.nativeAppKey ?? saved?.nativeAppKey
+    else {
       throw MapConfigurationError.invalidResponse
     }
+
     /// 서버 간격이 길어도 하루에 한 번은 다음 사용 시 재확인한다.
     let record = StoredMapConfiguration(
       scope: scope,
@@ -211,20 +245,24 @@ actor MapConfigurationService {
       checkedAt: self.now(),
       refreshAfterSeconds: min(response.refreshAfterSeconds, 86_400)
     )
+
     do {
       try await self.store.save(JSONEncoder().encode(record), forKey: self.account)
+
       if registering {
         do {
           try await self.store.save(Data(credentials.token.utf8), forKey: self.tokenAccount)
         } catch {
           // 등록이 끝나지 않은 토큰의 설정은 재실행 시 사용할 수 없다.
           try await self.store.remove(forKey: self.account)
+
           throw MapConfigurationError.storage
         }
       }
     } catch {
       throw MapConfigurationError.storage
     }
+
     return key
   }
 }

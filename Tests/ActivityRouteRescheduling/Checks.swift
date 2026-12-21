@@ -29,6 +29,7 @@ private enum Checks {
       latestArrivalAt: self.start.addingTimeInterval(600),
       deadline: self.deadline
     )
+
     /// 직접 지정은 오후 2시 6분이다.
     let reminder = ActivityReminder(
       executionID: UUID(),
@@ -37,6 +38,7 @@ private enum Checks {
       deadline: self.deadline,
       customFireAt: self.start.addingTimeInterval(60)
     )
+
     return Schedule(
       requestID: UUID(),
       destination: self.destination,
@@ -55,7 +57,10 @@ private enum Checks {
   static func plan(_ seconds: Int?) async throws -> ActivityRoutePlan {
     /// 위치 미확인 상태에서는 추정만 돌려준다.
     let location = LocationStub()
-    if seconds != nil { location.origin = self.origin }
+    if seconds != nil {
+      location.origin = self.origin
+    }
+
     /// 기존 검색 결과가 진행 중인 활동의 마감을 덮어쓰지 못하도록 더 긴 시간으로 설정한다.
     let activity = Recommendation(
       activityID: "coffee",
@@ -67,6 +72,7 @@ private enum Checks {
       hoursVerified: false,
       latestArrivalAt: self.deadline
     )
+
     /// 검증 대상인 장소다.
     let place = Place(
       id: "cafe",
@@ -77,11 +83,13 @@ private enum Checks {
       details: nil,
       recommendation: activity
     )
+
     /// 도보 재조회와 추정 구분은 기존 검증기를 사용한다.
     let validator = ActivityRouteValidator(
       locationService: location,
       walkingService: WalkingStub(seconds: seconds ?? 300)
     )
+
     switch try await validator.validate(
       place: place,
       searchCenter: self.origin,
@@ -114,31 +122,50 @@ private enum Checks {
     /// 팀원 저장소의 현재 실행을 대체한다.
     var saved = original
 
-    guard case .needsRoute = scheduler.review(
-      previous: original,
-      plan: try await self.plan(nil),
-      departureAt: self.start
-    ) else { preconditionFailure("추정으로 안내 시작") }
-    guard case .blocked(let timing) = scheduler.review(
-      previous: original,
-      plan: try await self.plan(720),
-      departureAt: self.start
-    ) else { preconditionFailure("마감 초과 허용") }
+    guard
+      case .needsRoute = scheduler.review(
+        previous: original,
+        plan: try await self.plan(nil),
+        departureAt: self.start
+      )
+    else {
+      preconditionFailure("추정으로 안내 시작")
+    }
+    guard
+      case .blocked(let timing) = scheduler.review(
+        previous: original,
+        plan: try await self.plan(720),
+        departureAt: self.start
+      )
+    else {
+      preconditionFailure("마감 초과 허용")
+    }
+
     precondition(timing.remainingSeconds == -120 && center.dates == oldDates)
-    guard case .ready(let proposal) = scheduler.review(
-      previous: original,
-      plan: try await self.plan(420),
-      departureAt: self.start
-    ) else { preconditionFailure("7분 도보 거절") }
+    guard
+      case .ready(let proposal) = scheduler.review(
+        previous: original,
+        plan: try await self.plan(420),
+        departureAt: self.start
+      )
+    else {
+      preconditionFailure("7분 도보 거절")
+    }
+
     precondition(proposal.requiresConfirmation)
     precondition(proposal.updated.timing.endAt == self.start.addingTimeInterval(2_220))
 
-    guard case .needsReconfirmation = try await scheduler.apply(
-      proposal,
-      approved: false,
-      current: { saved },
-      save: { saved = $0 }
-    ) else { preconditionFailure("거절 무시") }
+    guard
+      case .needsReconfirmation = try await scheduler.apply(
+        proposal,
+        approved: false,
+        current: { saved },
+        save: { saved = $0 }
+      )
+    else {
+      preconditionFailure("거절 무시")
+    }
+
     do {
       _ = try await scheduler.apply(
         proposal,
@@ -148,22 +175,32 @@ private enum Checks {
       )
       preconditionFailure("저장 오류 누락")
     } catch is TestCenter.Failure {}
+
     precondition(saved == original && center.dates == oldDates)
 
-    guard case .applied(let route, .scheduled) = try await scheduler.apply(
-      proposal,
-      approved: true,
-      current: { saved },
-      save: { saved = $0 }
-    ) else { preconditionFailure("예약 교체 실패") }
+    guard
+      case .applied(let route, .scheduled) = try await scheduler.apply(
+        proposal,
+        approved: true,
+        current: { saved },
+        save: { saved = $0 }
+      )
+    else {
+      preconditionFailure("예약 교체 실패")
+    }
+
     precondition(route.expectedTravelTimeSeconds == 420 && !saved.isEstimated)
     precondition(center.dates == [key: self.start.addingTimeInterval(2_220)])
-    guard case .superseded = try await scheduler.apply(
-      proposal,
-      approved: true,
-      current: { saved },
-      save: { _ in preconditionFailure() }
-    ) else { preconditionFailure("중복 적용") }
+    guard
+      case .superseded = try await scheduler.apply(
+        proposal,
+        approved: true,
+        current: { saved },
+        save: { _ in preconditionFailure() }
+      )
+    else {
+      preconditionFailure("중복 적용")
+    }
   }
 
   /// 고정 시각, 종료 기준 이동, 지난 시각과 저장 이후의 실패를 구분한다.
@@ -172,11 +209,13 @@ private enum Checks {
   static func checkReminders() async throws {
     /// 도보 7분에 종료 시각이 2분 늦춰지는 경로다.
     let plan = try await self.plan(420)
+
     /// 새 예약 시각을 최초 출발 후 초 단위로 표현한 기대값이다.
     let cases: [(ActivityReminder.Mode, Int?)] = [
       (.end, 2_220), (.tenBefore, 1_620), (.fiveBefore, 1_920),
       (.deadlineFiveBefore, 2_100), (.custom, 60), (.off, nil)
     ]
+
     for (mode, offset) in cases {
       /// 예약 교체가 실제로 반영되었는지 확인할 저장소다.
       let center = TestCenter()
@@ -186,17 +225,26 @@ private enum Checks {
       let scheduler = ActivityRouteRescheduler(notifications: service, now: { self.start })
       /// 모드별 기존 저장 일정이다.
       var saved = self.initial(mode)
-      guard case .ready(let change) = scheduler.review(
-        previous: saved,
-        plan: plan,
-        departureAt: self.start
-      ) else { preconditionFailure("일정 비교 누락") }
-      guard case .applied(_, let status) = try await scheduler.apply(
-        change,
-        approved: true,
-        current: { saved },
-        save: { saved = $0 }
-      ) else { preconditionFailure("일정 적용 실패") }
+      guard
+        case .ready(let change) = scheduler.review(
+          previous: saved,
+          plan: plan,
+          departureAt: self.start
+        )
+      else {
+        preconditionFailure("일정 비교 누락")
+      }
+      guard
+        case .applied(_, let status) = try await scheduler.apply(
+          change,
+          approved: true,
+          current: { saved },
+          save: { saved = $0 }
+        )
+      else {
+        preconditionFailure("일정 적용 실패")
+      }
+
       if let offset {
         precondition(status == .scheduled && center.dates.count == 1)
         precondition(center.dates.values.first == self.start.addingTimeInterval(Double(offset)))
@@ -212,6 +260,7 @@ private enum Checks {
   static func checkRecovery() async throws {
     /// 마감까지 3분의 여유가 있는 경로다.
     let plan = try await self.plan(420)
+
     for expected in [ReminderStatus.denied, .failed, .elapsed, .scheduled] {
       /// 권한 거부나 예약 오류를 재현하는 센터다.
       let center = TestCenter()
@@ -225,12 +274,21 @@ private enum Checks {
       let scheduler = ActivityRouteRescheduler(notifications: service, now: { now })
       /// 다른 실행으로 바뀌거나 완료될 수 있는 현재 일정이다.
       var saved: Schedule? = self.initial(expected == .elapsed ? .custom : .end)
-      guard let original = saved, case .ready(let change) = scheduler.review(
-        previous: original,
-        plan: plan,
-        departureAt: self.start
-      ) else { preconditionFailure("변경안 누락") }
-      if expected == .scheduled { center.onAdd = { saved = nil } }
+      guard
+        let original = saved,
+        case .ready(let change) = scheduler.review(
+          previous: original,
+          plan: plan,
+          departureAt: self.start
+        )
+      else {
+        preconditionFailure("변경안 누락")
+      }
+
+      if expected == .scheduled {
+        center.onAdd = { saved = nil }
+      }
+
       /// 알림 결과와 활동 저장 성공을 따로 확인한다.
       let result = try await scheduler.apply(
         change,
@@ -238,10 +296,20 @@ private enum Checks {
         current: { saved },
         save: { saved = $0 }
       )
+
       if expected == .scheduled {
-        guard case .superseded = result else { preconditionFailure("종료한 실행에 응답 적용") }
+        guard
+          case .superseded = result
+        else {
+          preconditionFailure("종료한 실행에 응답 적용")
+        }
       } else {
-        guard case .applied(_, let status) = result else { preconditionFailure("새 일정 누락") }
+        guard
+          case .applied(_, let status) = result
+        else {
+          preconditionFailure("새 일정 누락")
+        }
+
         precondition(status == expected && saved == change.updated && center.dates.isEmpty)
       }
     }
@@ -256,17 +324,26 @@ private enum Checks {
     let scheduler = ActivityRouteRescheduler(notifications: service, now: { late })
     /// 확인 중 유지되어야 하는 최초 일정이다.
     let original = self.initial()
-    guard case .ready(let change) = scheduler.review(
-      previous: original,
-      plan: plan,
-      departureAt: self.start
-    ) else { preconditionFailure("변경안 누락") }
-    guard case .blocked(let timing) = try await scheduler.apply(
-      change,
-      approved: true,
-      current: { original },
-      save: { _ in preconditionFailure("마감 초과 일정 저장") }
-    ) else { preconditionFailure("마감 재검증 누락") }
+    guard
+      case .ready(let change) = scheduler.review(
+        previous: original,
+        plan: plan,
+        departureAt: self.start
+      )
+    else {
+      preconditionFailure("변경안 누락")
+    }
+    guard
+      case .blocked(let timing) = try await scheduler.apply(
+        change,
+        approved: true,
+        current: { original },
+        save: { _ in preconditionFailure("마감 초과 일정 저장") }
+      )
+    else {
+      preconditionFailure("마감 재검증 누락")
+    }
+
     precondition(timing.remainingSeconds == -1)
   }
 
@@ -275,8 +352,11 @@ private enum Checks {
   /// - Throws: 테스트 중 발생한 예상 밖의 오류를 전달한다.
   static func main() async throws {
     try await self.checkChanges()
+
     try await self.checkReminders()
+
     try await self.checkRecovery()
+
     print("활동 경로 변경 통과 · 시간 초과, 기존 예약 유지, 동의 후 교체, 중복 차단")
   }
 }

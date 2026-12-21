@@ -6,7 +6,7 @@ import UIKit
 final class MainMapCoordinator: NSObject {
   /// 위치 권한 안내 확인 여부를 저장하는 키를 모아 둔다.
   private enum Constant {
-    /// 위치 권한 안내를 이미 보았는지 저장하는 UserDefaults 키.
+    /// 위치 권한 안내를 이미 보았는지 저장하는 UserDefaults 키다.
     static let hasSeenLocationIntroKey = "routus.hasSeenLocationIntro"
   }
 
@@ -34,20 +34,20 @@ final class MainMapCoordinator: NSObject {
   /// 같은 좌표로 길찾기를 다시 열 때만 재사용할 도보 경로다.
   private let recentWalk = WalkingRoutePreview.RecentWalk()
 
-  /// 홈 탭으로 전환을 요청하는 동작.
+  /// 홈 탭으로 전환을 요청하는 동작이다.
   var onShowHome: (() -> Void)?
 
-  /// 홈 탭의 내비게이션 컨트롤러.
+  /// 홈 탭의 내비게이션 컨트롤러다.
   private let navigationController: UINavigationController
-  /// 앱 전체에서 공유하는 서비스 묶음.
+  /// 앱 전체에서 공유하는 서비스 묶음이다.
   private let dependencies: AppDependencies
-  /// 첫 실행 여부 같은 간단한 값을 저장하는 UserDefaults.
+  /// 첫 실행 여부 같은 간단한 값을 저장하는 UserDefaults다.
   private let defaults: UserDefaults
-  /// 메인 지도의 검색과 길찾기 상태를 관리하는 ViewModel.
+  /// 메인 지도의 검색과 길찾기 상태를 관리하는 ViewModel이다.
   private let viewModel: MainMapViewModel
-  /// Coordinator가 연결한 메인 지도 화면.
+  /// Coordinator가 연결한 메인 지도 화면이다.
   private weak var mainMapViewController: MainMapViewController?
-  /// 진행 중인 현재 위치 확인 작업.
+  /// 진행 중인 현재 위치 확인 작업이다.
   private var locationTask: Task<Void, Never>?
   /// 제출한 검색어가 지역 이름인지 확인하는 작업이다.
   private var keywordLookupTask: Task<Void, Never>?
@@ -107,8 +107,14 @@ final class MainMapCoordinator: NSObject {
       self.viewModel.observeDetailPreferences(in: store)
     }
     self.viewModel.preferredTypes = { [weak self] date in
-      guard let favorites = self?.dependencies.favoritesStore as? CoreDataFavoritesStore,
-        let store = try? FileActivityStore.shared.get() else { return nil }
+      guard
+        let favorites = self?.dependencies.favoritesStore as? CoreDataFavoritesStore,
+        let store = try? FileActivityStore.shared.get()
+      else {
+        return nil
+      }
+
+      // 취향 기록이 없어도 일반 추천을 받을 수 있다.
       return try? store.preferredTypes(from: favorites, at: date)
     }
     self.viewModel.onActivitySearchExpired = { [weak self] ids in
@@ -128,13 +134,17 @@ final class MainMapCoordinator: NSObject {
       )
       self.activities?.onRoute = { [weak self] entry in
         guard let self, self.visibleMap != nil, !self.viewModel.isRouteActive else { return }
+
         /// 스토리보드를 읽는 동안에도 도보 조회를 진행한다.
         let preview = self.prepareWalkingPreview(entry)
+
         /// 복원한 실행의 좌표와 실제 위치로 도보 미리보기를 연다.
         let editor: WalkingDirectionsViewController = UIStoryboard(
           name: "WalkingDirections",
           bundle: nil
-        ).instantiateViewController(identifier: "WalkingDirections")
+        )
+          .instantiateViewController(identifier: "WalkingDirections")
+
         self.searchSurface = .pushed
         self.viewModel.prepareForDetailEntry()
         self.configureWalkingDirections(editor, preview: preview, map: nil, from: nil)
@@ -144,6 +154,7 @@ final class MainMapCoordinator: NSObject {
       self.activities?.location = self.dependencies.locationService
       self.activities?.onFindShorter = { [weak self] in
         guard let self else { return }
+
         self.viewModel.resetPlaceSearch()
         self.navigationController.popToRootViewController(animated: false)
         self.openRecommendationConditions(editing: false)
@@ -164,16 +175,24 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Parameter date: 종료 예정 시각과 비교할 알림 진입 시각이다.
   func openPendingActivity(at date: Date = Date()) {
-    guard let app = UIApplication.shared.delegate as? AppDelegate,
-      let id = app.pendingActivityID else { return }
-    guard let active = self.activities?.model.store.activeExecution(),
-      active.executionID == id else {
+    guard
+      let app = UIApplication.shared.delegate as? AppDelegate,
+      let id = app.pendingActivityID
+    else {
+      return
+    }
+    guard
+      let active = self.activities?.model.store.activeExecution(),
+      active.executionID == id
+    else {
       app.pendingActivityID = nil
       return
     }
     guard !self.viewModel.isRouteActive else { return }
+
     self.onShowHome?()
     guard let map = self.visibleMap, !self.isPresentingModal else { return }
+
     app.pendingActivityID = nil
     map.refreshActivity()
     if active.schedule.endAt <= date {
@@ -189,7 +208,7 @@ final class MainMapCoordinator: NSObject {
   func mapDidAppearFirstTime() {
     switch self.dependencies.locationService.authorizationStatus {
     case .notDetermined:
-      /// 위치 권한 안내를 이미 보았는지 여부.
+      /// 위치 권한 안내를 이미 보았는지 나타낸다.
       let hasSeenIntro = self.defaults.bool(forKey: Constant.hasSeenLocationIntroKey)
       if !hasSeenIntro {
         self.mainMapViewController?.setLocationIntroVisible(true)
@@ -226,18 +245,22 @@ final class MainMapCoordinator: NSObject {
     let selected = self.navigationController.tabBarController?.selectedViewController
     /// 즐겨찾기에서 진입한 상세도 현재 탭을 기준으로 확인한다.
     let active = (selected as? UINavigationController) ?? self.navigationController
-    guard !(active.topViewController is WalkingOriginPresenting),
-      self.locationTask == nil, !self.viewModel.isRouteActive,
+    guard
+      !(active.topViewController is WalkingOriginPresenting),
+      self.locationTask == nil,
+      !self.viewModel.isRouteActive,
       !(active.topViewController is WalkingDirectionsViewController)
-    else { return }
+    else {
+      return
+    }
+
     switch status {
     case .authorizedWhenInUse, .authorizedAlways:
       self.refreshCurrentLocation(moveCamera: true, showsErrors: true)
     case .denied, .restricted:
       // 처음 요청에서 거부한 경우에도 지도 탐색은 계속할 수 있다.
-      guard self.defaults.bool(forKey: Constant.hasSeenLocationIntroKey) else {
-        return
-      }
+      guard self.defaults.bool(forKey: Constant.hasSeenLocationIntroKey) else { return }
+
       self.presentLocationProblem(.denied)
     case .notDetermined:
       break
@@ -251,10 +274,14 @@ final class MainMapCoordinator: NSObject {
   /// 위치를 확인한 뒤 지도와 검색 기준을 내 위치로 돌린다.
   func returnToUserLocation() {
     guard !self.viewModel.isRouteActive else { return }
+
     self.cancelPendingInput()
-    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.returnToUserLocation()
-    }) { [weak self] coordinate in
+    self.requestCurrentCoordinate(
+      showsErrors: true,
+      retry: { [weak self] in
+        self?.returnToUserLocation()
+      }
+    ) { [weak self] coordinate in
       self?.viewModel.returnToUserLocation(at: coordinate)
     }
   }
@@ -262,6 +289,7 @@ final class MainMapCoordinator: NSObject {
   /// 선택 지역이나 현재 위치를 기준으로 가까운 곳을 검색한다.
   func searchNearby() {
     guard self.searchSurface == .map || self.searchSurface == .results else { return }
+
     self.cancelPendingInput()
     self.submitAtSearchCenter { .nearby(center: $0) }
   }
@@ -273,9 +301,8 @@ final class MainMapCoordinator: NSObject {
   ///   - showsErrors: 실패했을 때 오류 안내를 보여줄지 여부.
   private func refreshCurrentLocation(moveCamera: Bool, showsErrors: Bool) {
     self.requestCurrentCoordinate(showsErrors: showsErrors) { [weak self] coordinate in
-      guard let self = self else {
-        return
-      }
+      guard let self = self else { return }
+
       self.viewModel.updateUserCoordinate(coordinate)
       if moveCamera, self.viewModel.region == nil, self.searchSurface == .map {
         self.viewModel.moveCamera(to: coordinate, zoomLevel: MapCamera.defaultZoomLevel)
@@ -303,17 +330,19 @@ final class MainMapCoordinator: NSObject {
           self?.locationTask = nil
         }
       }
+
       do {
-        /// 확인한 현재 위치 좌표.
+        /// 확인한 현재 위치 좌표다.
         let coordinate = try await service.currentCoordinate()
-        guard !Task.isCancelled else {
-          return
-        }
+
+        guard !Task.isCancelled else { return }
+
         onSuccess(coordinate)
       } catch is CancellationError {
         return
       } catch {
         guard showsErrors, !Task.isCancelled else { return }
+
         self?.presentLocationProblem(error as? LocationError ?? .unavailable, retry: retry)
       }
     }
@@ -325,11 +354,18 @@ final class MainMapCoordinator: NSObject {
   ///
   /// - Returns: 모달 전환을 시작할 수 있는 지도 화면.
   private var visibleMap: MainMapViewController? {
-    guard let map = self.mainMapViewController,
+    guard
+      let map = self.mainMapViewController,
       self.navigationController.topViewController === map,
-      map.viewIfLoaded?.window != nil else { return nil }
+      map.viewIfLoaded?.window != nil
+    else {
+      return nil
+    }
+
     if let tabs = self.navigationController.tabBarController,
-      tabs.selectedViewController !== self.navigationController { return nil }
+      tabs.selectedViewController !== self.navigationController {
+      return nil
+    }
     return map
   }
 
@@ -345,23 +381,36 @@ final class MainMapCoordinator: NSObject {
   /// - Parameter next: 지도에서 실행할 다음 전환.
   private func leaveResults(then next: @escaping (MainMapViewController) -> Void) {
     guard let map = self.visibleMap else { return }
+
     switch self.searchSurface {
     case .map:
       guard !self.isPresentingModal else { return }
+
       self.searchSurface = .transitioning
       next(map)
     case .results:
-      guard let sheet = self.searchModal as? SearchResultsViewController,
-        sheet.presentedViewController == nil else { return }
+      guard
+        let sheet = self.searchModal as? SearchResultsViewController,
+        sheet.presentedViewController == nil
+      else {
+        return
+      }
+
       self.resultsHeight = self.resultsTransition.height
       self.dismissSearchModal { [weak self, weak map] in
         guard let self, let map, self.visibleMap === map, !self.isPresentingModal else { return }
+
         next(map)
       }
     case .transitioning:
-      guard self.searchModal is SearchResultsViewController,
+      guard
+        self.searchModal is SearchResultsViewController,
         self.searchModal?.isBeingPresented == true,
-        self.afterResultsPresentation == nil else { return }
+        self.afterResultsPresentation == nil
+      else {
+        return
+      }
+
       self.afterResultsPresentation = next
     default:
       break
@@ -377,13 +426,21 @@ final class MainMapCoordinator: NSObject {
     beforeDismiss: () -> Void = {},
     completion: @escaping () -> Void
   ) {
-    guard let modal = self.searchModal, !modal.isBeingPresented, !modal.isBeingDismissed,
-      let presenter = modal.presentingViewController else { return }
+    guard
+      let modal = self.searchModal,
+      !modal.isBeingPresented,
+      !modal.isBeingDismissed,
+      let presenter = modal.presentingViewController
+    else {
+      return
+    }
+
     self.searchSurface = .transitioning
     beforeDismiss()
     modal.viewIfLoaded?.endEditing(true)
     presenter.dismiss(animated: true) { [weak self] in
       guard let self, self.searchModal === modal else { return }
+
       self.searchModal = nil
       completion()
       if self.searchSurface == .transitioning {
@@ -415,11 +472,19 @@ final class MainMapCoordinator: NSObject {
     search.recentSearchStore = self.dependencies.recentSearchStore
     search.onSubmit = { [weak self, weak search] keyword in
       guard let self, let search, self.searchModal === search else { return }
+
       self.acceptKeyword(keyword, selectingRegion: selectingRegion)
     }
     search.onClose = { [weak self, weak search] in
-      guard let self, let search, self.searchModal === search,
-        self.searchSurface == .input else { return }
+      guard
+        let self,
+        let search,
+        self.searchModal === search,
+        self.searchSurface == .input
+      else {
+        return
+      }
+
       self.locatingActivity = nil
       self.dismissSearchModal {}
     }
@@ -433,8 +498,14 @@ final class MainMapCoordinator: NSObject {
   private func acceptKeyword(_ rawKeyword: String, selectingRegion: Bool) {
     /// 앞뒤 공백을 제거한 실제 검색어다.
     let keyword = rawKeyword.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !keyword.isEmpty, self.searchSurface == .input,
-      self.searchModal?.isBeingPresented == false else { return }
+    guard
+      !keyword.isEmpty,
+      self.searchSurface == .input,
+      self.searchModal?.isBeingPresented == false
+    else {
+      return
+    }
+
     self.dependencies.recentSearchStore.add(keyword)
     self.dismissSearchModal { [weak self] in
       self?.submitKeywordSearch(keyword, selectingRegion: selectingRegion)
@@ -446,6 +517,7 @@ final class MainMapCoordinator: NSObject {
   /// - Parameter ids: 저장한 장소 ID 목록이다.
   func openSavedRecommendations(_ ids: [String]) {
     guard !ids.isEmpty, !self.viewModel.isRouteActive else { return }
+
     self.onShowHome?()
     self.showConditions(includedIDs: ids)
   }
@@ -466,6 +538,10 @@ final class MainMapCoordinator: NSObject {
   }
 
   /// 추천 조건을 열기 전에 표시 중인 검색 결과 시트를 닫는다.
+  ///
+  /// - Parameters:
+  ///   - includedIDs: 추천 대상 장소의 식별자 목록이며 nil이면 전체를 대상으로 한다.
+  ///   - editing: 기존 조건을 수정하는 경우 참이다.
   private func showConditions(includedIDs: [String]?, editing: Bool = true) {
     self.leaveResults { [weak self] map in
       self?.savedScope = includedIDs
@@ -478,15 +554,23 @@ final class MainMapCoordinator: NSObject {
   func syncSearchResults() {
     switch self.searchSurface {
     case .map:
-      guard self.keywordLookupTask == nil, self.viewModel.isResultsSheetVisible,
+      guard
+        self.keywordLookupTask == nil,
+        self.viewModel.isResultsSheetVisible,
         let map = self.visibleMap,
-        !self.isPresentingModal else { return }
+        !self.isPresentingModal
+      else {
+        return
+      }
+
       /// 기존 셀과 시트 레이아웃을 정의한 스토리보드다.
       let storyboard = UIStoryboard(name: "SearchResults", bundle: nil)
+
       /// 검색 모드와 장소 목록을 공유하는 시트다.
       let results = storyboard.instantiateViewController(
         identifier: "SearchResults"
       ) as SearchResultsViewController
+
       self.resultsGeneration = self.viewModel.searchGeneration
       results.viewModel = self.viewModel
       results.coordinator = self
@@ -496,6 +580,7 @@ final class MainMapCoordinator: NSObject {
       self.searchModal = results
       map.present(results, animated: true) { [weak self, weak results] in
         guard let self, let results, self.searchModal === results else { return }
+
         self.searchSurface = .results
         if let next = self.afterResultsPresentation {
           self.afterResultsPresentation = nil
@@ -518,8 +603,13 @@ final class MainMapCoordinator: NSObject {
 
   /// 사용자가 닫기를 누르면 결과는 유지하고 시트의 표시 상태를 내린다.
   func closeSearchResults() {
-    guard self.searchModal is SearchResultsViewController,
-      self.searchSurface == .results || self.searchModal?.isBeingPresented == true else { return }
+    guard
+      self.searchModal is SearchResultsViewController,
+      self.searchSurface == .results || self.searchModal?.isBeingPresented == true
+    else {
+      return
+    }
+
     self.afterResultsPresentation = nil
     self.resultsHeight = .medium
     self.viewModel.closeSheet()
@@ -527,8 +617,13 @@ final class MainMapCoordinator: NSObject {
 
   /// 결과가 있는 지도에서 빈 곳을 탭하면 결과 시트를 열거나 닫는다.
   func handleBlankMapTap() {
-    guard self.keywordLookupTask == nil,
-      self.searchSurface == .map || self.searchSurface == .results else { return }
+    guard
+      self.keywordLookupTask == nil,
+      self.searchSurface == .map || self.searchSurface == .results
+    else {
+      return
+    }
+
     self.viewModel.handleBlankMapTap()
   }
 
@@ -542,9 +637,11 @@ final class MainMapCoordinator: NSObject {
     editing: Bool
   ) {
     self.cancelPendingInput()
+
     /// 새 탐색은 30분으로 시작하고 결과에서 다시 열면 적용한 조건을 사용한다.
     let criteria = editing && self.viewModel.recommendationCriteria.time != nil
       ? self.viewModel.recommendationCriteria : RecommendationCriteria()
+
     /// 일반 신규 추천에만 한 번 전달할 대기 화면 선택이다.
     let store = !editing && self.savedScope == nil ? try? FileActivityStore.shared.get() : nil
     viewController.viewModel = QuickSearchConditionsViewModel(
@@ -555,12 +652,23 @@ final class MainMapCoordinator: NSObject {
     store?.pendingActivity = nil
     viewController.hidesBottomBarWhenPushed = true
     viewController.onSubmit = { [weak self, weak viewController] criteria in
-      guard let self, let viewController, self.searchSurface == .pushed,
-        self.navigationController.topViewController === viewController else { return }
-      guard let input = ActivitySearchInput.submitted(
-        criteria: criteria,
-        includedIDs: self.savedScope
-      ) else { return }
+      guard
+        let self,
+        let viewController,
+        self.searchSurface == .pushed,
+        self.navigationController.topViewController === viewController
+      else {
+        return
+      }
+      guard
+        let input = ActivitySearchInput.submitted(
+          criteria: criteria,
+          includedIDs: self.savedScope
+        )
+      else {
+        return
+      }
+
       self.viewModel.beginRecommendationWait(for: input)
       self.resultsHeight = .medium
       self.searchAfterReturn = input
@@ -576,39 +684,58 @@ final class MainMapCoordinator: NSObject {
   private func openRegionSelection(_ regions: [SearchRegion], errorMessage: String?) {
     self.leaveResults { [weak self] map in
       guard let self else { return }
+
       /// 동네와 역을 표시할 지역 선택 스토리보드다.
       let storyboard = UIStoryboard(name: "RegionSelection", bundle: nil)
+
       /// 지역 선택을 표시하는 시트다.
       let regionSelection = storyboard.instantiateViewController(
         identifier: "RegionSelectionViewController"
       ) as RegionSelectionViewController
+
       regionSelection.modalPresentationStyle = .overFullScreen
       regionSelection.modalTransitionStyle = .crossDissolve
       regionSelection.regions = regions
       regionSelection.errorMessage = errorMessage
       regionSelection.onSelect = { [weak self, weak regionSelection] region in
-        guard let self, let regionSelection, self.searchSurface == .region,
-          self.searchModal === regionSelection else { return }
+        guard
+          let self,
+          let regionSelection,
+          self.searchSurface == .region,
+          self.searchModal === regionSelection
+        else {
+          return
+        }
+
         /// 이전 요청을 지우기 전에 최초 마감과 저장 범위를 보존한다.
         let input = self.locatingActivity ?? self.viewModel.currentActivitySearch
         self.dismissSearchModal(beforeDismiss: {
           self.resetSearchForRegionChange()
         }, completion: { [weak self] in
           guard let self else { return }
+
           self.locatingActivity = nil
           self.searchSurface = .map
           self.viewModel.selectRegion(region, resuming: input)
         })
       }
       regionSelection.onClose = { [weak self, weak regionSelection] in
-        guard let self, let regionSelection, self.searchSurface == .region,
-          self.searchModal === regionSelection else { return }
+        guard
+          let self,
+          let regionSelection,
+          self.searchSurface == .region,
+          self.searchModal === regionSelection
+        else {
+          return
+        }
+
         self.locatingActivity = nil
         self.dismissSearchModal {}
       }
       self.searchModal = regionSelection
       map.present(regionSelection, animated: true) { [weak self, weak regionSelection] in
         guard let self, let regionSelection, self.searchModal === regionSelection else { return }
+
         self.searchSurface = .region
       }
     }
@@ -631,16 +758,21 @@ final class MainMapCoordinator: NSObject {
     /// 현재 탭에서 장소 상세를 열 내비게이션이다.
     let activeNavigation = self.navigationController.tabBarController?.selectedViewController
       as? UINavigationController ?? self.navigationController
+
     if activeNavigation !== self.navigationController {
-      guard mode == .keyword,
-            let favorites = activeNavigation.topViewController as? FavoritesViewController else {
+      guard
+        mode == .keyword,
+        let favorites = activeNavigation.topViewController as? FavoritesViewController
+      else {
         return
       }
+
       favorites.showPlaceDetail(for: place)
       return
     }
 
     guard self.keywordLookupTask == nil else { return }
+
     self.leaveResults { [weak self] map in
       self?.searchSurface = .pushed
       self?.viewModel.highlightForDetail(place)
@@ -725,6 +857,7 @@ final class MainMapCoordinator: NSObject {
       }
       viewController.decisionCoordinator?.onSaved = { [weak self] in
         guard let self else { return }
+
         self.viewModel.resetPlaceSearch()
         self.navigationController.popToRootViewController(animated: true)
       }
@@ -767,11 +900,13 @@ final class MainMapCoordinator: NSObject {
     self.keywordLookupTask = Task { [weak self] in
       /// 지역 후보 또는 조회 오류를 보관한다.
       let lookup: Result<[SearchRegion], Error>
+
       do {
         lookup = .success(try await regionSearchService.searchRegions(matching: keyword))
       } catch {
         lookup = .failure(error)
       }
+
       guard let self, !Task.isCancelled else { return }
 
       self.keywordLookupTask = nil
@@ -827,10 +962,14 @@ final class MainMapCoordinator: NSObject {
       return
     }
 
-    self.requestCurrentCoordinate(showsErrors: true, retry: { [weak self] in
-      self?.resolveCenter(submit)
-    }) { [weak self] coordinate in
+    self.requestCurrentCoordinate(
+      showsErrors: true,
+      retry: { [weak self] in
+        self?.resolveCenter(submit)
+      }
+    ) { [weak self] coordinate in
       guard let self else { return }
+
       /// 지도를 기본 화면에서 현재 위치로 처음 옮겨야 하는지 나타낸다.
       let isFirstFix = self.viewModel.userCoordinate == nil
       self.viewModel.updateUserCoordinate(coordinate)
@@ -890,12 +1029,15 @@ final class MainMapCoordinator: NSObject {
     onStart: (() -> Void)?
   ) {
     /// 길찾기와 같은 스토리보드에서 불러온 상세 화면이다.
-    guard let sheet = presenter.storyboard?.instantiateViewController(
-      withIdentifier: "WalkingRouteDetails"
-    ) as? WalkingRouteDetailsViewController else {
+    guard
+      let sheet = presenter.storyboard?.instantiateViewController(
+        withIdentifier: "WalkingRouteDetails"
+      ) as? WalkingRouteDetailsViewController
+    else {
       assertionFailure("경로 상세 스토리보드 연결을 확인해 주세요.")
       return
     }
+
     sheet.details = details
     sheet.onStart = onStart
     sheet.modalPresentationStyle = .custom
@@ -922,11 +1064,14 @@ final class MainMapCoordinator: NSObject {
     editor.configure(dependencies: dependencies, destination: destination, map: map)
     editor.onStartGuidance = { [weak editor] origin, resolved, route in
       guard let editor, editor.presentedViewController == nil else { return }
+
       /// 지도 탭에서 쓰는 화면을 독립적인 안내 화면으로 사용한다.
       let storyboard = UIStoryboard(name: "MainMap", bundle: nil)
-      guard let map = storyboard.instantiateViewController(
-        withIdentifier: "MainMapViewController"
-      ) as? MainMapViewController else {
+      guard
+        let map = storyboard.instantiateViewController(
+          withIdentifier: "MainMapViewController"
+        ) as? MainMapViewController
+      else {
         assertionFailure("메인 지도 스토리보드 연결을 확인해 주세요.")
         return
       }
@@ -934,14 +1079,18 @@ final class MainMapCoordinator: NSObject {
       /// 출발·도착 교환으로 바뀐 목적지는 확인한 이름과 좌표를 그대로 사용한다.
       let place = editor.hasSelectedDestination
         ? resolved : detail.destination(at: resolved.coordinate)
+
       /// 기존 지도 탭이 없는 경우에만 안내용 지도 상태를 만든다.
       let model = MainMapViewModel(
         placeSearchService: dependencies.placeSearchService,
         walkingRouteService: dependencies.walkingRouteService
       )
+
       map.viewModel = model
       map.startGuidance(from: editor, currentLocation: origin, destination: place, route: route)
-      if map.mapDisplay == nil { map.mapDisplay = dependencies.makeMapDisplay() }
+      if map.mapDisplay == nil {
+        map.mapDisplay = dependencies.makeMapDisplay()
+      }
       map.onEndGuidance = { [weak editor] in
         editor?.dismiss(animated: true)
       }
@@ -959,8 +1108,10 @@ final class MainMapCoordinator: NSObject {
     /// 현재 상세가 속한 내비게이션이다.
     let navigation = (selected as? UINavigationController) ?? self.navigationController
     guard let detail = navigation.topViewController as? WalkingOriginPresenting else { return }
+
     detail.confirmWalkingOrigin { [weak self, weak detail] origin in
       guard let self, let detail else { return }
+
       /// 위치 확인을 마친 뒤에만 전달할 출발지와 목적지다.
       let entry = WalkingRouteEntry(origin: origin, destination: place)
       detail.performSegue(
@@ -1002,6 +1153,7 @@ final class MainMapCoordinator: NSObject {
     from source: UINavigationController?
   ) {
     guard let entry = preview.entry else { return }
+
     /// 길안내를 열었던 탭의 내비게이션이다.
     let navigation = source ?? self.navigationController
     viewController.activities = self.activities
@@ -1014,11 +1166,16 @@ final class MainMapCoordinator: NSObject {
     )
     viewController.onStartGuidance = { [weak self, weak navigation, weak viewController]
       origin, destination, route in
-      guard let self, let navigation, let viewController,
+      guard
+        let self,
+        let navigation,
+        let viewController,
         let mainMap = self.mainMapViewController,
-        navigation.topViewController === viewController else {
+        navigation.topViewController === viewController
+      else {
         return
       }
+
       self.cancelPendingInput()
       self.resultsHeight = .medium
       UIView.performWithoutAnimation {
@@ -1047,11 +1204,15 @@ final class MainMapCoordinator: NSObject {
   ///   - error: 알릴 위치 오류.
   ///   - retry: 위치 확인을 다시 시도할 동작.
   private func presentLocationProblem(_ error: LocationError, retry: (() -> Void)? = nil) {
-    guard self.searchSurface == .map || self.searchSurface == .results,
-      let presenter = self.topPresenter(), !(presenter is UIAlertController) else {
+    guard
+      self.searchSurface == .map || self.searchSurface == .results,
+      let presenter = self.topPresenter(),
+      !(presenter is UIAlertController)
+    else {
       return
     }
-    /// 위치 문제를 알리는 경고 창.
+
+    /// 위치 문제를 알리는 경고 창이다.
     let alert: UIAlertController
     switch error {
     case .denied, .restricted:
@@ -1127,23 +1288,22 @@ final class MainMapCoordinator: NSObject {
 
   /// 이 앱의 설정 화면을 연다.
   private func openSettings() {
-    guard let url = URL(string: UIApplication.openSettingsURLString) else {
-      return
-    }
+    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+
     UIApplication.shared.open(url)
   }
 
   /// 경고 창을 올릴 수 있는 가장 위의 화면을 찾는다.
+  ///
   /// - Returns: 화면에 올라와 있는 가장 위의 뷰 컨트롤러. 없으면 nil이다.
   private func topPresenter() -> UIViewController? {
-    /// 경고 창을 올릴 가장 위의 화면.
+    /// 경고 창을 올릴 가장 위의 화면이다.
     var presenter: UIViewController? = self.navigationController
     while let presented = presenter?.presentedViewController {
       presenter = presented
     }
     return presenter?.view.window == nil ? nil : presenter
   }
-
 }
 
 // MARK: - UINavigationControllerDelegate
@@ -1166,10 +1326,9 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
     self.viewModel.showDetailExplanation(detail?.viewModel?.explanation)
 
     // 상세·추천 조건에서 지도로 돌아오면 진입 직전의 탐색 상태를 복원한다.
-    guard viewController === self.mainMapViewController else {
-      return
-    }
+    guard viewController === self.mainMapViewController else { return }
     guard self.searchSurface == .pushed || self.searchSurface == .map else { return }
+
     self.searchSurface = .transitioning
     self.viewModel.restoreAfterDetail()
     /// 조건을 제출한 경우 지도가 표시된 후 새 요청을 보낸다.
@@ -1180,6 +1339,7 @@ extension MainMapCoordinator: UINavigationControllerDelegate {
       self.locatingActivity = request
       self.resolveCenter { [weak self] in
         guard let self, let center = self.viewModel.searchCenter else { return }
+
         self.locatingActivity = nil
         self.viewModel.submitActivitySearch(request, center: center)
       }
@@ -1220,10 +1380,12 @@ extension MainMapCoordinator {
       message: "현재 위치에서 도보 경로를 찾으려면 위치 접근이 필요해요.",
       preferredStyle: .alert
     )
+
     switch error {
     case .denied:
       alert.addAction(UIAlertAction(title: "설정 열기", style: .default) { _ in
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+
         UIApplication.shared.open(url)
       })
     case .unavailable:
@@ -1270,6 +1432,7 @@ extension MainMapCoordinator {
       message: "공유하지 않은 기록은 복원할 수 없습니다.",
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "취소", style: .cancel))
     alert.addAction(UIAlertAction(title: "삭제", style: .destructive) { _ in confirmed() })
     self.topPresenter()?.present(alert, animated: true)

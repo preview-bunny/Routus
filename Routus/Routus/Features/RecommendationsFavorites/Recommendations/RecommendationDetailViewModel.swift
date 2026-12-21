@@ -50,17 +50,29 @@ struct RecommendationDetailViewModel {
   /// - Parameter place: 예상 비용을 확인할 장소다.
   /// - Returns: 무료, 원 단위 예상 비용 또는 가격 미확인 안내다.
   static func cost(for place: Place) -> String {
-    guard let price = place.recommendation?.estimatedCostKRWPerPerson, price >= 0 else {
+    guard
+      let price = place.recommendation?.estimatedCostKRWPerPerson,
+      price >= 0
+    else {
       return "가격 미확인"
     }
+
     return price == 0 ? "무료" : "\(price.formatted())원"
   }
 
   /// 비용과 상한이 모두 있을 때만 잔액이나 초과액을 표시한다.
   var balance: String? {
-    guard let price = self.place.recommendation?.estimatedCostKRWPerPerson,
-      price >= 0, let budget = self.context?.budget else { return nil }
-    if price > budget { return "예산 \((price - budget).formatted())원 초과" }
+    guard
+      let price = self.place.recommendation?.estimatedCostKRWPerPerson,
+      price >= 0,
+      let budget = self.context?.budget
+    else {
+      return nil
+    }
+
+    if price > budget {
+      return "예산 \((price - budget).formatted())원 초과"
+    }
     return "남은 예산 \((budget - price).formatted())원"
   }
 
@@ -69,9 +81,8 @@ struct RecommendationDetailViewModel {
   /// - Parameter schedule: 현재 시각에 이용 가능한 일정이다.
   /// - Returns: 예상 시간 내역 또는 기존 응답의 현장 시간이다.
   func duration(for schedule: ActivityExecution.Schedule?) -> String? {
-    guard let schedule else {
-      return self.place.recommendation?.durationText.map { "현장 " + $0 }
-    }
+    guard let schedule else { return self.place.recommendation?.durationText.map { "현장 " + $0 } }
+
     /// 편도 도보와 현장 활동의 합계이며 단위는 초다.
     let total = schedule.walkingSeconds + schedule.activitySeconds
     return "약 \(Int(ceil(Double(total) / 60)))분"
@@ -123,18 +134,30 @@ struct RecommendationDetailViewModel {
   /// - Parameter date: 후보의 유효성을 다시 확인할 시각이다.
   /// - Returns: 대안 장소와 절약 금액(원)이며 비교할 수 없으면 nil이다.
   func alternative(at date: Date) -> (place: Place, savings: Int)? {
-    guard let context = self.context,
-      let price = self.place.recommendation?.estimatedCostKRWPerPerson, price > 0
-    else { return nil }
+    guard
+      let context = self.context,
+      let price = self.place.recommendation?.estimatedCostKRWPerPerson,
+      price > 0
+    else {
+      return nil
+    }
+
     /// 같은 가격이면 먼저 나온 장소를 유지한다.
     var best: Place?
     /// 현재 비교할 금액이며 단위는 원이다.
     var lowest = price
     for candidate in context.candidates {
-      guard candidate.id != self.place.id,
+      guard
+        candidate.id != self.place.id,
         let cost = candidate.recommendation?.estimatedCostKRWPerPerson,
-        cost >= 0, cost < lowest, cost <= (context.budget ?? Int.max),
-        context.schedule(candidate, date) != nil else { continue }
+        cost >= 0,
+        cost < lowest,
+        cost <= (context.budget ?? Int.max),
+        context.schedule(candidate, date) != nil
+      else {
+        continue
+      }
+
       best = candidate
       lowest = cost
     }
@@ -164,6 +187,7 @@ extension Recommendation {
   var durationText: String? {
     /// 서버에서 받은 예상 소요 시간이며 단위는 초다.
     guard let seconds = self.estimatedDurationSeconds else { return nil }
+
     return "약 \(Int((Double(seconds) / 60).rounded(.up)))분"
   }
 
@@ -171,6 +195,7 @@ extension Recommendation {
   var costText: String? {
     /// 서버에서 받은 1인 예상 비용이며 단위는 원이다.
     guard let cost = self.estimatedCostKRWPerPerson else { return nil }
+
     return "1인 \(cost.formatted())원"
   }
 }
@@ -197,19 +222,28 @@ extension RecommendationDetailViewModel {
     /// 이름이 확인되는 비교만 서버 순서대로 최대 두 곳까지 표시한다.
     let comparisons = detail.comparisons.compactMap { item
       -> (String, RecommendationDetail.Comparison)? in
-      guard let candidate = self.context?.candidates.first(where: { $0.id == item.placeID }),
-        candidate.id != self.place.id else { return nil }
+      guard
+        let candidate = self.context?.candidates.first(where: { $0.id == item.placeID }),
+        candidate.id != self.place.id
+      else {
+        return nil
+      }
+
       /// 화면에 표시할 비교 대상의 이름이다.
       let name = candidate.name.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !name.isEmpty else { return nil }
+
       return (name, item)
     }
+
     return ExplanationText(
       steps: detail.steps,
       taste: detail.personalization?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
       comparisons: Array(comparisons.prefix(2)),
-      keywords: detail.keywords.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-        .filter { !$0.isEmpty }.map { "#\($0)" }
+      keywords: detail.keywords
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
+        .map { "#\($0)" }
     )
   }
 }

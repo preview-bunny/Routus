@@ -22,6 +22,7 @@ nonisolated struct MonthlySummary: Equatable, Sendable {
   /// 분 단위로 반올림한 평균이며 기록이 없으면 0이다.
   var averageMinutes: Int {
     guard self.completedCount > 0 else { return 0 }
+
     return Int((Double(self.totalMinutes) / Double(self.completedCount)).rounded())
   }
 
@@ -39,12 +40,19 @@ nonisolated struct MonthlySummary: Equatable, Sendable {
     calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
     /// 다음 달 자정은 포함하지 않는 집계 범위다.
     let month = calendar.dateInterval(of: .month, for: date)!
+
     /// 이달보다 앞서 방문한 장소는 첫 방문에서 제외한다.
-    let previous = Set(history.lazy.filter { $0.completion.completedAt < month.start }.map(\.placeID))
+    let previous = Set(
+      history.lazy
+        .filter { $0.completion.completedAt < month.start }
+        .map(\.placeID)
+    )
+
     /// 이달에 완료한 기록만 집계한다.
-    let current = history.filter {
-      $0.completion.completedAt >= month.start && $0.completion.completedAt < month.end
+    let current = history.filter { record in
+      record.completion.completedAt >= month.start && record.completion.completedAt < month.end
     }
+
     /// 미입력을 제외하고 실제로 입력한 지출만 모은다.
     let expenses = current.compactMap { $0.completion.actualCostKRW }
     self.monthStart = month.start

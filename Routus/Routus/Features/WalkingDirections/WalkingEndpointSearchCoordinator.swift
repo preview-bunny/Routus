@@ -37,9 +37,14 @@ final class WalkingEndpointSearchCoordinator {
       self?.search?.dismiss(animated: true)
     }
     search.onSubmit = { [weak self] keyword in
-      guard let self, let search = self.search, search.presentedViewController == nil else {
+      guard
+        let self,
+        let search = self.search,
+        search.presentedViewController == nil
+      else {
         return
       }
+
       /// 공백을 제거한 최종 검색어다.
       let query = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !query.isEmpty else { return }
@@ -56,13 +61,17 @@ final class WalkingEndpointSearchCoordinator {
     self.locationTask?.cancel()
     self.locationTask = Task { [weak self] in
       guard let self, let search = self.search else { return }
+
       do {
         /// 현재 위치를 도착지로 고르면 선택 당시의 좌표를 유지한다.
         let point = try await self.model.locationService.currentCoordinate()
+
         try Task.checkCancellation()
+
         self.finish(.current(at: point))
       } catch {
         guard !Task.isCancelled else { return }
+
         MainMapCoordinator.showWalkingLocationProblem(
           error as? LocationError ?? .unavailable,
           from: search
@@ -89,9 +98,14 @@ final class WalkingEndpointSearchCoordinator {
   ///
   /// - Parameter endpoint: 원본 좌표를 유지한 출발지 또는 도착지다.
   private func finish(_ endpoint: WalkingEndpoint) {
-    guard let editor = self.editor, let search = self.search, !search.isBeingDismissed else {
+    guard
+      let editor = self.editor,
+      let search = self.search,
+      !search.isBeingDismissed
+    else {
       return
     }
+
     search.presentedViewController?.view.isUserInteractionEnabled = false
     editor.dismiss(animated: true) { [weak editor, field] in
       editor?.applyEndpoint(endpoint, to: field)

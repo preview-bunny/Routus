@@ -111,10 +111,14 @@ struct WalkingInstructions {
       let text = route.guidanceByIndex[i]?.trimmingCharacters(in: .whitespacesAndNewlines)
       /// 짧은 흔들림을 걸러내도록 앞뒤에서 최소 7미터 떨어진 점을 찾는다.
       var before = i
-      while before > roadStart && lengths[i] - lengths[before] < 7 { before -= 1 }
+      while before > roadStart && lengths[i] - lengths[before] < 7 {
+        before -= 1
+      }
       /// 진행 방향을 계산할 다음 좌표 순번이다.
       var after = i
-      while after < roadEnd && lengths[after] - lengths[i] < 7 { after += 1 }
+      while after < roadEnd && lengths[after] - lengths[i] < 7 {
+        after += 1
+      }
 
       /// 진입 방향에서 나가는 방향으로 도는 각도(라디안)다.
       let change = points[i].bearing(to: points[after]) - points[before].bearing(to: points[i])
@@ -136,7 +140,9 @@ struct WalkingInstructions {
       let distance = lengths[i] / measured * self.total
       if let previous = self.steps.last, distance - previous.distance < 9,
         previous.direction == direction {
-        if previous.detail != nil || text == nil { continue }
+        if previous.detail != nil || text == nil {
+          continue
+        }
         self.steps.removeLast()
       }
       if i == roadStart && direction == .straight {
@@ -157,12 +163,15 @@ struct WalkingInstructions {
   mutating func remaining(fraction: Double) -> [WalkingInstruction] {
     /// 현재 위치까지 경로를 따라온 거리(미터)다.
     let traveled = self.total * (1 - fraction)
-    if traveled < self.passed - 15 { self.passed = traveled }
+    if traveled < self.passed - 15 {
+      self.passed = traveled
+    }
     self.passed = max(self.passed, traveled)
     /// 각 구간 거리의 시작 위치다.
     var previous = traveled
     return self.steps.compactMap { step in
       guard step.direction == .destination || step.distance + 3 >= self.passed else { return nil }
+
       defer { previous = max(previous, step.distance) }
       return WalkingInstruction(
         index: step.index,

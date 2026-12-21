@@ -20,7 +20,9 @@ func check(
   file: String = #fileID,
   line: Int = #line
 ) throws {
-  guard condition else {
+  guard
+    condition
+  else {
     throw Failure(description: "\(file):\(line) \(message)")
   }
 }
@@ -169,8 +171,10 @@ struct Runner {
     for (name, run) in cases {
       /// 개별 검사의 시작 시각이다.
       let began = ContinuousClock.now
+
       do {
         try await run()
+
         print("✅ \(name) (\(self.elapsed(began)))")
       } catch {
         failed += 1
@@ -180,6 +184,8 @@ struct Runner {
 
     print("전체 \(cases.count) | 성공 \(cases.count - failed) | 실패 \(failed)")
     print("검사 시간 \(self.elapsed(start))")
-    if failed > 0 { exit(1) }
+    if failed > 0 {
+      exit(1)
+    }
   }
 }

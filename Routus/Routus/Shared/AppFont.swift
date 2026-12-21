@@ -60,16 +60,20 @@ enum AppFont {
     /// 글자 크기 조절과 제목 구분에 사용할 기존 텍스트 스타일이다.
     let style = (original.fontDescriptor.object(forKey: .textStyle) as? String)
       .map { UIFont.TextStyle(rawValue: $0) }
+
     /// 시스템 글꼴의 굵기를 읽는 데 사용할 속성이다.
     let fontTraits = original.fontDescriptor.object(forKey: .traits)
       as? [UIFontDescriptor.TraitKey: Any]
+
     /// 기존 글꼴에 기록된 굵기 값이다.
     let weight = fontTraits?[.weight] as? CGFloat ?? UIFont.Weight.regular.rawValue
     /// 큰 제목의 위계를 굵기 차이로도 표현할 타이틀 스타일이다.
     let titleStyles: [UIFont.TextStyle] = [.largeTitle, .title1, .title2, .title3, .headline]
+
     /// 본문과 강조 텍스트에 사용할 실제 메이플스토리체 굵기다.
     let emphasizesText = weight >= UIFont.Weight.medium.rawValue
       || style.map(titleStyles.contains) == true
+
     /// 호출자가 지정한 굵기를 우선 사용한다.
     let selectedFace = face ?? (emphasizesText ? .bold : .light)
 
@@ -79,6 +83,7 @@ enum AppFont {
       /// 시스템 설정으로 크기를 조절하기 전의 기준 글자 크기다.
       let size = UIFont.preferredFont(forTextStyle: style, compatibleWith: standard).pointSize
       guard let base = UIFont(name: selectedFace.rawValue, size: size) else { return original }
+
       return UIFontMetrics(forTextStyle: style).scaledFont(for: base, compatibleWith: traits)
     }
 
@@ -136,8 +141,12 @@ class RoutusButton: UIButton {
   /// 버튼 설정이 바뀔 때 제목과 부제의 색상 등 기존 속성을 유지하며 글꼴을 설정한다.
   override func updateConfiguration() {
     super.updateConfiguration()
-    guard var configuration = self.configuration,
-          configuration.titleTextAttributesTransformer == nil else { return }
+    guard
+      var configuration = self.configuration,
+      configuration.titleTextAttributesTransformer == nil
+    else {
+      return
+    }
 
     configuration.titleTextAttributesTransformer = Self.fontTransformer(
       face: .bold,
@@ -175,6 +184,7 @@ final class RoutusTextField: UITextField {
   override func awakeFromNib() {
     super.awakeFromNib()
     guard let original = self.font else { return }
+
     self.font = AppFont.matching(
       original,
       scales: self.adjustsFontForContentSizeCategory,
@@ -189,6 +199,7 @@ final class RoutusTextView: UITextView {
   override func awakeFromNib() {
     super.awakeFromNib()
     guard let original = self.font else { return }
+
     self.font = AppFont.matching(
       original,
       scales: self.adjustsFontForContentSizeCategory,
@@ -203,6 +214,7 @@ final class RoutusSearchBar: UISearchBar {
   override func awakeFromNib() {
     super.awakeFromNib()
     guard let original = self.searchTextField.font else { return }
+
     self.searchTextField.font = AppFont.matching(
       original,
       face: .light,
@@ -220,9 +232,11 @@ final class RoutusSegmentedControl: UISegmentedControl {
     for state in [UIControl.State.normal, .selected] {
       /// 현재 상태에서 사용 중인 글자 속성이다.
       var attributes = self.titleTextAttributes(for: state) ?? [:]
+
       /// UIKit이 제공하는 상태별 기본 글꼴이다.
       let original = attributes[.font] as? UIFont
         ?? .systemFont(ofSize: 13, weight: state == .selected ? .semibold : .medium)
+
       attributes[.font] = AppFont.matching(
         original,
         face: state == .selected ? .bold : .light

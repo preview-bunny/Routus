@@ -2,7 +2,7 @@ import Foundation
 
 /// 검색 교체, 시간 변화, 취소보다 늦게 도착하는 응답을 재현한다.
 @MainActor
-final class DetailProbe: RecommendationDetailService {
+final class DetailProbe {
   /// 검색 시각과 기기 시계를 분리한다.
   let start: Date
 
@@ -67,7 +67,10 @@ final class DetailProbe: RecommendationDetailService {
       allowPersonalization: true
     )
   }
+}
 
+/// 추천 상세 요청을 기록하고 테스트 응답을 제공한다.
+extension DetailProbe: RecommendationDetailService {
   /// 실제 요청을 기록하고 서버의 응답 지연과 오류를 재현한다.
   ///
   /// - Parameter request: 캐시를 통과한 요청이다.
@@ -75,7 +78,9 @@ final class DetailProbe: RecommendationDetailService {
   /// - Throws: 실패로 지정한 전송은 일시 오류를 반환한다.
   func detail(_ request: RecommendationDetailRequest) async throws -> RecommendationDetail {
     self.requests.append(request)
-    if self.fail { throw RecommendationDetailError.unavailable }
+    if self.fail {
+      throw RecommendationDetailError.unavailable
+    }
     if self.hold {
       self.hold = false
       await withCheckedContinuation { self.pause = $0 }
@@ -86,9 +91,11 @@ final class DetailProbe: RecommendationDetailService {
       reason: request.detailContext.summary,
       steps: [.init(minutes: self.minutes, text: "쉬어 보세요.")],
       personalization: request.allowPersonalization == true ? "선호한 활동" : nil,
-      comparisons: ["B", "D"].filter { $0 != request.placeID }.map {
-        .init(placeID: $0, activityID: $0 + "-rest", advantage: "가까워요", tradeoff: "비싸요")
-      },
+      comparisons: ["B", "D"]
+        .filter { $0 != request.placeID }
+        .map { id in
+          .init(placeID: id, activityID: id + "-rest", advantage: "가까워요", tradeoff: "비싸요")
+        },
       keywords: ["휴식"]
     )
   }
@@ -99,15 +106,19 @@ final class DetailProbe: RecommendationDetailService {
   /// - Throws: 전송이 시작되지 않으면 검사 실패를 알린다.
   func startPaused() async throws -> Task<RecommendationDetail, Error> {
     self.hold = true
+
     /// 완료 시점을 검사에서 직접 제어하는 첫 호출이다.
     let task = Task { try await self.cache.detail(for: self.place("A")) }
     /// 테스트가 무한 대기하지 않도록 제한한다.
     let limit = ContinuousClock.now.advanced(by: .seconds(3))
     while self.pause == nil {
-      guard ContinuousClock.now < limit else {
+      guard
+        ContinuousClock.now < limit
+      else {
         task.cancel()
         throw Failure(description: "상세 요청 대기 초과")
       }
+
       await Task.yield()
     }
     return task
@@ -134,14 +145,19 @@ extension Checks {
     }
     try check(probe.requests.map(\.placeID) == ["A", "B"], "검색 내 재사용 실패")
     probe.begin("next")
+
     /// 같은 장소의 새로운 검색 설명이다.
     let next = try await probe.cache.detail(for: probe.place("A"))
+
     try check(next.reason == "next" && probe.requests.count == 3, "새 검색에 이전 설명 사용")
     probe.cache.replaceSearch(.init(places: [probe.place("A")]), deadline: probe.start)
+
     do {
       _ = try await probe.cache.detail(for: probe.place("A"))
+
       throw Failure(description: "요약 없는 검색 허용")
     } catch RecommendationDetailError.invalidRequest {}
+
     try check(probe.requests.count == 3, "요약 없는 검색 전송")
   }
 
@@ -153,18 +169,26 @@ extension Checks {
     let probe = DetailProbe()
     probe.begin()
     probe.fail = true
+
     do {
       _ = try await probe.cache.detail(for: probe.place("A"))
+
       throw Failure(description: "일시 오류 무시")
     } catch RecommendationDetailError.unavailable {}
+
     probe.fail = false
     probe.minutes = Int.max
+
     do {
       _ = try await probe.cache.detail(for: probe.place("A"))
+
       throw Failure(description: "시간 합계 검증 누락")
     } catch RecommendationDetailError.invalidResponse {}
+
     probe.minutes = 20
+
     _ = try await probe.cache.detail(for: probe.place("A"))
+
     try check(probe.requests.count == 3, "실패 후 재시도 누락")
   }
 
@@ -177,28 +201,37 @@ extension Checks {
     probe.begin()
     /// 복귀할 때마다 같은 장소를 조회한다.
     let a = probe.place("A")
+
     _ = try await probe.cache.detail(for: a)
+
     probe.elapsed = 60
     try check(probe.cache.cachedDetail(for: a)?.comparisons.count == 2, "경계 시각 오류")
     probe.elapsed = 61
+
     /// 입장 가능한 4위 후보만 남는다.
     let valid = try await probe.cache.detail(for: a)
+
     try check(valid.comparisons.map(\.placeID) == ["D"], "만료된 비교 노출")
     probe.cache.update(hiddenPlaceIDs: ["D"], allowPersonalization: true)
     try check(probe.cache.cachedDetail(for: a)?.comparisons == [], "숨긴 비교 노출")
     try check(probe.requests.count == 1, "비교만 바뀌었는데 재전송")
     probe.cache.update(hiddenPlaceIDs: ["D"], allowPersonalization: false)
     try check(probe.cache.cachedDetail(for: a) == nil, "동의 철회 후 캐시 유지")
+
     /// 동의를 철회한 뒤 새로 받은 설명이다.
     let plain = try await probe.cache.detail(for: a)
+
     try check(plain.personalization == nil && probe.requests.count == 2, "개인화 재노출")
     try check(probe.requests.last?.hiddenPlaceIDs == ["D"], "숨김 미전송")
     probe.elapsed = 601
     try check(probe.cache.cachedDetail(for: a) == nil, "만료된 설명 유지")
+
     do {
       _ = try await probe.cache.detail(for: a)
+
       throw Failure(description: "만료 선택 허용")
     } catch RecommendationDetailError.expired {}
+
     try check(probe.requests.count == 2, "만료 후 재전송")
   }
 
@@ -209,26 +242,38 @@ extension Checks {
     /// 먼저 시작한 전송은 두 번째 호출을 취소한 뒤 재개한다.
     let probe = DetailProbe()
     probe.begin()
+
     /// 최초 전송을 기다리는 호출이다.
     let first = try await probe.startPaused()
+
     defer { probe.release() }
     /// 추가 호출이 시작됐음을 알리는 신호다.
     let (started, signal) = AsyncStream<Void>.makeStream()
+
     /// 동일 활동의 두 번째 호출이다.
     let second = Task {
       signal.yield()
+
       return try await probe.cache.detail(for: probe.place("A"))
     }
+
     /// 두 번째 호출을 등록한 다음 취소한다.
     var iterator = started.makeAsyncIterator()
+
     _ = await iterator.next()
+
     second.cancel()
+
     do {
       _ = try await second.value
+
       throw Failure(description: "개별 취소 실패")
     } catch is CancellationError {}
+
     probe.release()
+
     _ = try await first.value
+
     try check(probe.requests.count == 1, "공유 전송 중복")
   }
 
@@ -239,12 +284,15 @@ extension Checks {
     /// 두 호출 모두 응답을 기다리는 상황을 재현한다.
     let probe = DetailProbe()
     probe.begin()
+
     /// 먼저 등록한 호출이다.
     let first = try await probe.startPaused()
     /// 현재 호출이 캐시에 등록된 뒤 메인 실행 흐름에서 보류를 해제한다.
     Task { @MainActor in probe.release() }
+
     /// 첫 호출과 같은 전송에 합류한다.
     let second = try await probe.cache.detail(for: probe.place("A"))
+
     try check(try await first.value == second && probe.requests.count == 1, "공유 결과 불일치")
   }
 
@@ -255,17 +303,26 @@ extension Checks {
     /// 전송 계층이 취소 후에도 성공 응답을 돌려주는 경우다.
     let probe = DetailProbe()
     probe.begin()
+
     /// 유일한 호출이므로 이 호출을 취소하면 전송도 취소된다.
     let task = try await probe.startPaused()
+
     task.cancel()
+
     do {
       _ = try await task.value
+
       throw Failure(description: "취소한 상세 요청이 성공함")
     } catch is CancellationError {}
+
     probe.release()
+
     await Task.yield()
+
     try check(probe.cache.cachedDetail(for: probe.place("A")) == nil, "취소된 값 저장")
+
     _ = try await probe.cache.detail(for: probe.place("A"))
+
     try check(probe.requests.count == 2, "취소 후 재전송 누락")
   }
 
@@ -277,21 +334,28 @@ extension Checks {
       /// 이전 요청과 새 요청의 도착 순서를 바꾼다.
       let probe = DetailProbe()
       probe.begin()
+
       /// 교체 전에 시작한 요청이다.
       let old = try await probe.startPaused()
+
       defer { probe.release() }
       if replaced {
         probe.begin("replacement")
       } else {
         probe.cache.update(hiddenPlaceIDs: [], allowPersonalization: false)
       }
+
       /// 변경 직후 성공한 요청을 캐시에 저장한다.
       let latest = try await probe.cache.detail(for: probe.place("A"))
+
       probe.release()
+
       do {
         _ = try await old.value
+
         throw Failure(description: "이전 요청 결과 노출")
       } catch is CancellationError {}
+
       try check(probe.cache.cachedDetail(for: probe.place("A")) == latest, "늦은 응답 덮어씀")
       try check(probe.requests.count == 2, "무효화 후 재요청 누락")
     }
@@ -304,14 +368,19 @@ extension Checks {
     /// 응답을 기다리던 중 마감 시각을 넘긴다.
     let probe = DetailProbe()
     probe.begin()
+
     /// 활동이 가능할 때 시작한 요청이다.
     let task = try await probe.startPaused()
+
     probe.elapsed = 601
     probe.release()
+
     do {
       _ = try await task.value
+
       throw Failure(description: "생성 중 만료 무시")
     } catch RecommendationDetailError.expired {}
+
     try check(probe.cache.cachedDetail(for: probe.place("A")) == nil, "만료 캐시")
   }
 }

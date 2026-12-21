@@ -31,6 +31,7 @@ final class DetailProtocol: URLProtocol {
       let path = self.request.url?.path ?? ""
       Self.requests[path, default: 0] += 1
       guard Self.requests[path] != 2 else { return }
+
       self.client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
     }
   }
@@ -46,13 +47,15 @@ final class DetailProtocol: URLProtocol {
 }
 
 /// 두 상세 화면의 오류와 무응답을 직접 재현하는 지도 대역이다.
-final class DetailMap: MapDisplaying {
+final class DetailMap {
   /// 지도 이벤트를 받을 상세 화면이다.
   weak var delegate: MapDisplayingDelegate?
   /// 확대를 사용하지 않는 테스트 범위다.
   let zoomRange = 0...0
   /// 마지막으로 전달받은 지도 내용이다.
   var content = MapContent()
+  /// 일반 상세의 장소 중심을 검사할 카메라다.
+  private(set) var camera: MapCamera?
   /// 화면을 나갈 때 지도 일시정지를 확인한다.
   var active = false
 
@@ -60,7 +63,10 @@ final class DetailMap: MapDisplaying {
   private(set) var attachments = 0
   /// 지도 재연결 없이 표시 영역만 다시 그린 횟수다.
   private(set) var refreshCount = 0
+}
 
+/// 장소 상세 테스트에서 지도 표시 동작을 대신한다.
+extension DetailMap: MapDisplaying {
   /// 스크롤 후 지도 갱신 요청을 기록한다.
   func refreshVisibleMap() {
     self.refreshCount += 1
@@ -87,9 +93,6 @@ final class DetailMap: MapDisplaying {
     self.active = isActive
   }
 
-  /// 일반 상세의 장소 중심을 검사할 카메라다.
-  private(set) var camera: MapCamera?
-
   /// 마지막 위치를 기록한다.
   ///
   /// - Parameters:
@@ -106,7 +109,10 @@ final class DetailMap: MapDisplaying {
 }
 
 /// 현재 위치와 경로를 고정해 네트워크나 센서 없이 활동 결정을 검증한다.
-final class DecisionLocation: LocationService {
+final class DecisionLocation {}
+
+/// 센서 없이 고정 좌표를 반환한다.
+extension DecisionLocation: LocationService {
   /// 테스트용 기기 위치를 제공한다.
   ///
   /// - Returns: 추천 목적지와 구별되는 기기 출발 좌표다.
@@ -117,7 +123,10 @@ final class DecisionLocation: LocationService {
 }
 
 /// 검색 예상 시간과 다른 도보 시간을 반환한다.
-nonisolated struct DecisionRoute: WalkingRouteService {
+nonisolated struct DecisionRoute {}
+
+/// 실제 이동 시간을 대신할 고정 경로를 제공한다.
+nonisolated extension DecisionRoute: WalkingRouteService {
   /// 조회된 실제 도보 시간이 일정에 반영되는지 검사할 경로를 만든다.
   ///
   /// - Parameters:
@@ -216,7 +225,9 @@ final class PendingPreviewService {
     while !self.canRespond {
       try await Task.sleep(for: .milliseconds(10))
     }
-    if self.returnsNoRoute { throw ServiceError.noRoute }
+    if self.returnsNoRoute {
+      throw ServiceError.noRoute
+    }
   }
 }
 
@@ -231,6 +242,7 @@ extension PendingPreviewService: WalkingRouteService {
   /// - Throws: 화면 전환으로 조회가 취소되거나 경로가 없으면 오류를 전달한다.
   func route(from origin: Coordinate, to destination: Coordinate) async throws -> WalkingRoute {
     try await self.waitForResponse()
+
     return try await DecisionRoute().route(from: origin, to: destination)
   }
 }

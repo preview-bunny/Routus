@@ -57,15 +57,19 @@ extension FavoritesChecks {
     /// 테스트할 저장소다.
     let store = try FileActivityStore(fileURL: url)
     try store.replace(first, replacing: nil)
+
     do {
       try store.replace(next, replacing: nil)
       fatalError("교체 동의 누락")
     } catch FileActivityStore.StoreError.staleExecution {}
+
     try store.replace(next, replacing: first.executionID)
+
     do {
       try store.cancel(executionID: first.executionID)
       fatalError("이전 실행으로 취소")
     } catch FileActivityStore.StoreError.staleExecution {}
+
     do {
       try store.applyReminderStatus(
         "failed",
@@ -74,9 +78,11 @@ extension FavoritesChecks {
       )
       fatalError("이전 예약 응답 반영")
     } catch FileActivityStore.StoreError.staleReminder {}
+
     /// 재실행 시 복원한 저장소다.
     let restored = try FileActivityStore(fileURL: url)
     precondition(restored.activeExecution() == next)
+
     /// 무료로 완료한 활동이다.
     let completion = ActivityCompletion(
       executionID: next.executionID,
@@ -85,11 +91,14 @@ extension FavoritesChecks {
       actualCostKRW: 0,
       rating: .good
     )!
+
     try restored.complete(completion)
+
     do {
       try restored.complete(completion)
       fatalError("중복 완료")
     } catch FileActivityStore.StoreError.staleExecution {}
+
     /// 완료 이후 저장된 상태다.
     let finished = try FileActivityStore(fileURL: url)
     precondition(finished.activeExecution() == nil)
@@ -102,12 +111,14 @@ extension FavoritesChecks {
     /// 실패해도 현재 상태를 유지해야 하는 저장소다.
     let failing = try FileActivityStore(fileURL: blocked)
     try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: false)
+
     do {
       try failing.replace(first, replacing: nil)
       fatalError("저장 실패를 성공 처리")
     } catch {
       precondition(failing.activeExecution() == nil)
     }
+
     print("활동 저장·복원·교체·취소·완료 검증 통과")
   }
 }

@@ -87,7 +87,10 @@ extension Routes: WalkingRouteService {
     /// 테스트 실패 시 대기를 끝내는 시각이다.
     let deadline = ContinuousClock.now + .seconds(3)
     while .now < deadline {
-      if let result = self.results.removeValue(forKey: index) { return try result.get() }
+      if let result = self.results.removeValue(forKey: index) {
+        return try result.get()
+      }
+
       await Task.yield()
     }
     throw Failure(description: "모의 응답 대기 시간 초과")

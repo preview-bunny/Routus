@@ -12,7 +12,9 @@ final class ActivityDecisionViewController: UIViewController {
     let completion = self.viewModel?.saved == nil ? nil : self.onSaved
     self.dismiss(animated: true) {
       completion?()
-      if let window { banner?.show(in: window) }
+      if let window {
+        banner?.show(in: window)
+      }
     }
   }
 
@@ -21,8 +23,13 @@ final class ActivityDecisionViewController: UIViewController {
   /// - Parameter model: 저장과 예약이 끝난 활동 결정 상태다.
   /// - Returns: 예약 실패나 미확정 상태에서는 성공 안내를 생략한다.
   private func successBanner(for model: ActivityDecisionViewModel) -> ResultBanner? {
-    guard let reminder = model.saved?.reminder,
-      let choice = ReminderChoice(rawValue: reminder.mode) else { return nil }
+    guard
+      let reminder = model.saved?.reminder,
+      let choice = ReminderChoice(rawValue: reminder.mode)
+    else {
+      return nil
+    }
+
     if choice == .off {
       return ResultBanner(
         message: model.isEditing ? "알림을 껐어요" : "활동을 시작했어요",
@@ -31,6 +38,7 @@ final class ActivityDecisionViewController: UIViewController {
       )
     }
     guard reminder.status == "scheduled", let fire = reminder.fireAt else { return nil }
+
     /// 종료 기준과 자투리 시간 마감 기준을 구분한다.
     let timing: String
     switch choice {
@@ -77,10 +85,13 @@ final class ActivityDecisionViewController: UIViewController {
   /// 일정과 선택 가능한 알림 시각을 표시한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    guard let model = self.viewModel else {
+    guard
+      let model = self.viewModel
+    else {
       self.saveButton.isEnabled = false
       return
     }
+
     self.presentationController?.delegate = self
     self.clock.locale = Locale(identifier: "ko_KR")
     self.clock.timeZone = TimeZone(identifier: "Asia/Seoul")
@@ -92,14 +103,19 @@ final class ActivityDecisionViewController: UIViewController {
     let plan = model.draft.schedule
     self.timesLabel.text = "활동 종료 예정  ·  " + self.clock.string(from: plan.endAt)
     self.deadlineLabel.text = "자투리 시간 마감  ·  " + self.clock.string(from: plan.deadline)
-    if model.isEditing { self.saveButton.configuration?.title = "알림 변경" }
-    if model.isPreview { self.saveButton.configuration?.title = "미리보기 저장" }
+    if model.isEditing {
+      self.saveButton.configuration?.title = "알림 변경"
+    }
+    if model.isPreview {
+      self.saveButton.configuration?.title = "미리보기 저장"
+    }
     self.render()
   }
 
   /// 선택한 알림만 강조하고 이미 지난 선택지에는 예약을 허용하지 않는다.
   private func render() {
     guard let model = self.viewModel else { return }
+
     /// 화면에서 모든 선택지에 공통으로 적용할 현재 시각이다.
     let now = Date()
     /// 예약을 다시 시도할 때는 기존 활동을 교체하지 않는다.
@@ -134,8 +150,12 @@ final class ActivityDecisionViewController: UIViewController {
     } else {
       notes.append("알림 없이 활동을 저장해요.")
     }
-    if model.draft.schedule.isEstimated { notes.append("선택 지역 기준 예상 일정이에요.") }
-    if model.isPreview { notes.append("미리보기에서는 실제 알림이 울리지 않아요.") }
+    if model.draft.schedule.isEstimated {
+      notes.append("선택 지역 기준 예상 일정이에요.")
+    }
+    if model.isPreview {
+      notes.append("미리보기에서는 실제 알림이 울리지 않아요.")
+    }
     if !model.isPreview && !model.isEditing {
       notes.append("저장 후 지도에서 진행 카드를 눌러 길찾기를 시작하세요.")
     }
@@ -173,8 +193,12 @@ final class ActivityDecisionViewController: UIViewController {
     calendar.timeZone = self.clock.timeZone
     /// 선택한 시·분만 사용해 표시되지 않는 초와 날짜를 제외한다.
     let time = calendar.dateComponents([.hour, .minute], from: sender.date)
-    guard let custom = calendar.nextDate(after: now, matching: time, matchingPolicy: .strict)
-    else { return }
+    guard
+      let custom = calendar.nextDate(after: now, matching: time, matchingPolicy: .strict)
+    else {
+      return
+    }
+
     self.viewModel?.customDate = custom
     self.render()
   }
@@ -187,14 +211,18 @@ final class ActivityDecisionViewController: UIViewController {
   /// 기존 활동을 교체하거나 추정 기준을 사용할 때만 다시 확인한다.
   @IBAction private func save() {
     guard let model = self.viewModel, !model.isSaving else { return }
+
     if model.saved != nil || model.isEditing {
       self.submit(replacing: nil)
       return
     }
-    guard model.previous != nil || model.draft.schedule.isEstimated else {
+    guard
+      model.previous != nil || model.draft.schedule.isEstimated
+    else {
       self.submit(replacing: nil)
       return
     }
+
     /// 교체할 실행과 추정 여부를 함께 확인한다.
     let alert = UIAlertController(
       title: model.previous == nil ? "예상 일정으로 저장할까요?" : "진행 중인 활동을 바꿀까요?",
@@ -202,6 +230,7 @@ final class ActivityDecisionViewController: UIViewController {
         ?? "현재 위치 대신 선택한 지역을 기준으로 계산한 일정이에요.",
       preferredStyle: .alert
     )
+
     alert.addAction(UIAlertAction(title: "취소", style: .cancel))
     alert.addAction(UIAlertAction(
       title: model.previous == nil ? "저장" : "교체",
@@ -217,6 +246,7 @@ final class ActivityDecisionViewController: UIViewController {
   /// - Parameter id: 교체에 동의한 실행 ID이며 처음 저장할 때는 nil이다.
   private func submit(replacing id: UUID?) {
     guard let model = self.viewModel else { return }
+
     self.isModalInPresentation = true
     self.view.isUserInteractionEnabled = false
     Task {
@@ -224,9 +254,11 @@ final class ActivityDecisionViewController: UIViewController {
         self.view.isUserInteractionEnabled = true
         self.isModalInPresentation = false
       }
+
       do {
         /// 저장까지 성공한 활동의 알림 상태다.
         let status = try await model.save(at: Date(), replacing: id)
+
         switch status {
         case "failed": self.render()
         case "denied":

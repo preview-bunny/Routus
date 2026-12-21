@@ -1,15 +1,21 @@
 import Foundation
 
+/// 지도에서 한 지점의 위치를 나타낸다.
 nonisolated struct Coordinate: Codable, Equatable, Hashable, Sendable {
+  /// 적도 기준 위도이며 단위는 도다.
   let latitude: Double
+  /// 본초 자오선 기준 경도이며 단위는 도다.
   let longitude: Double
 }
 
+/// 장소 검색에 적용할 거리와 예산 제한이다.
 nonisolated struct SearchFilters: Encodable, Equatable, Hashable, Sendable {
   /// 앱에서 주변 장소를 검색할 때 쓰는 기본 반경으로, 단위는 미터다.
   static let defaultRadiusMeters = 500
 
+  /// 검색 기준점에서 허용할 최대 거리이며 단위는 미터다.
   var maxDistanceMeters: Int? = nil
+  /// 한 사람당 쓸 수 있는 최대 금액이며 단위는 원이다.
   var maxBudgetKRWPerPerson: Int? = nil
 }
 
@@ -33,13 +39,19 @@ nonisolated struct RecommendationPreferences: Encodable, Equatable, Hashable, Se
   var excludedPlaceIDs: [String]? = nil
 }
 
+/// 장소를 찾는 방식이다.
 nonisolated enum PlaceSearchMode: String, Encodable, Sendable {
+  /// 검색어와 일치하는 장소를 찾는다.
   case keyword
+  /// 선택한 조건에 맞는 활동을 추천받는다.
   case conditions
+  /// 기준 좌표 주변의 장소를 찾는다.
   case nearby
 }
 
+/// 검색 방식에 따라 필요한 입력을 모은 요청이다.
 nonisolated enum PlaceSearchRequest: Equatable, Hashable, Sendable {
+  /// 기준 좌표 주변에서 검색어와 필터에 맞는 장소를 찾는다.
   case keyword(center: Coordinate, keyword: String, filters: SearchFilters)
   /// 기준 좌표와 필터 및 선택한 추천 조건으로 장소를 찾는다.
   case conditions(
@@ -48,6 +60,7 @@ nonisolated enum PlaceSearchRequest: Equatable, Hashable, Sendable {
     filters: SearchFilters,
     preferences: RecommendationPreferences? = nil
   )
+  /// 지정한 좌표 주변을 검색한다.
   case nearby(center: Coordinate)
 }
 
@@ -71,27 +84,46 @@ nonisolated struct PlaceSearchResponse: Equatable, Sendable {
   var detailContext: RecommendationDetailContext? = nil
 }
 
+/// 검색 결과에 표시할 장소와 추천 활동 정보다.
 nonisolated struct Place: Equatable, Hashable, Sendable {
+  /// 장소의 고유 식별자다.
   let id: String
+  /// 화면에 표시할 장소 이름이다.
   let name: String
+  /// 장소의 업종 또는 분류다.
   let category: String
+  /// 지도에 표시할 장소의 좌표다.
   let coordinate: Coordinate
+  /// 검색 기준점에서 장소까지의 거리이며 단위는 미터다.
   let distanceMeters: Int?
+  /// 서버에서 제공한 장소의 상세 정보다.
   let details: PlaceDetails?
+  /// 이 장소에서 추천하는 활동이다.
   let recommendation: Recommendation?
 }
 
+/// 장소 상세 화면에 표시할 부가 정보다.
 nonisolated struct PlaceDetails: Decodable, Equatable, Hashable, Sendable {
+  /// 장소의 주소다.
   let address: String?
+  /// 장소를 소개하는 짧은 설명이다.
   let summary: String?
+  /// 대표 사진을 불러올 주소다.
   let imageURL: URL?
+  /// 방문자가 매긴 평점이다.
   let rating: Double?
+  /// 등록된 리뷰 수다.
   let reviewCount: Int?
+  /// 영업시간 안내 문구다.
   let openingHoursText: String?
+  /// 한 사람당 예상 비용이며 단위는 원이다.
   let priceKRWPerPerson: Int?
 
+  /// 장소 상세 응답의 필드 이름이다.
   private enum CodingKeys: String, CodingKey {
+    /// 서버와 앱이 같은 이름을 사용하는 상세 항목이다.
     case address, summary, rating, reviewCount, openingHoursText, priceKRWPerPerson
+    /// 서버의 사진 주소 필드에 대응한다.
     case imageURL = "imageUrl"
   }
 }

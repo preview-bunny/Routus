@@ -34,6 +34,7 @@ struct WalkingEndpoint {
       details: nil,
       recommendation: nil
     )
+
     return Self(place: place, isCurrentLocation: true)
   }
 }
