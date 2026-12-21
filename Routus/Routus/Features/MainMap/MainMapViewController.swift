@@ -528,11 +528,10 @@ final class MainMapViewController: UIViewController {
     /// 선택된 장소 ID.
     let selectedID = self.viewModel.selectedPlaceID
     /// 지도에 표시할 마커 목록.
-    let markers = self.viewModel.visiblePlaces.enumerated().map { index, place in
+    let markers = self.viewModel.visiblePlaces.map { place in
       MapMarker(
         place: place,
-        isSelected: place.id == selectedID,
-        number: self.viewModel.showsRecommendationPages ? index + 1 : nil
+        isSelected: place.id == selectedID
       )
     }
     return MapContent(

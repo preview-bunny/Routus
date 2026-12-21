@@ -52,10 +52,6 @@
 </constraints>
 <connections><action selector="conditionsDidTap:" destination="ResultsController" eventType="touchUpInside" id="SheetConditionsButtonAction"/></connections>
 </button>
-<label hidden="YES" opaque="NO" userInteractionEnabled="NO" text="편도 도보와 현장 활동 기준 · 대기 및 복귀 제외" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultScope" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
-<color key="textColor" systemColor="secondaryLabelColor"/>
-</label>
 <label hidden="YES"  opaque="NO" userInteractionEnabled="NO" contentMode="left" text="AI 추천을 불러오지 못했어요. 조건에 맞는 장소를 먼저 보여드려요." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RecommendationNoticeLabel" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <rect key="frame" x="0.0" y="0.0" width="353" height="0.0"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
@@ -156,7 +152,17 @@
 <color key="backgroundColor" name="CardLightGreen"/>
 <userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><integer key="value" value="14"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes>
 </view>
-<stackView axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ResultBody">
+<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="SwipeHint">
+<color key="backgroundColor" white="0.34" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+<state key="normal" title="관심 없음">
+<color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+</state>
+<connections>
+<action selector="hideHintDidTap:" destination="4Rm-kW-yX0" eventType="touchUpInside" id="HintTap"/>
+</connections>
+</button>
+                                        <stackView axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ResultBody">
 <subviews>
 <stackView alignment="center" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="ResultHeader">
 <subviews>
@@ -183,10 +189,6 @@
 <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="3" alignment="fill" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="YBe-Tv-Nxx">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <subviews>
-<label opaque="NO" userInteractionEnabled="NO" text="1 · 대표 추천" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultRank" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-<fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
-<color key="textColor" name="BrandGreen"/>
-</label>
 <label opaque="NO" userInteractionEnabled="NO" text="추천 활동" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultActivityLabel" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
 <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
 <color key="textColor" systemColor="labelColor"/>
@@ -209,6 +211,10 @@
 <color key="textColor" systemColor="secondaryLabelColor"/>
 <nil key="highlightedColor"/>
 </label>
+<label opaque="NO" userInteractionEnabled="NO" text="총 25분 · 1인 4,500원" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultPrice" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
+<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+<color key="textColor" name="BrandGreen"/>
+</label>
 </subviews>
 </stackView>
 <button opaque="NO" contentMode="scaleToFill" buttonType="system" hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultFavoriteButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
@@ -220,37 +226,6 @@
 </constraints>
 <connections>
 <action selector="favoriteDidTap:" destination="4Rm-kW-yX0" eventType="touchUpInside" id="ResultFavoriteAction"/>
-</connections>
-</button>
-</subviews>
-</stackView>
-<stackView axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ResultMetrics">
-<subviews>
-<label opaque="NO" userInteractionEnabled="NO" text="도보 5분 · 현장 20분 · 총 25분" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultRecommendationDetails" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<color key="textColor" systemColor="labelColor"/>
-</label>
-<label opaque="NO" userInteractionEnabled="NO" text="14시 25분 종료 예정 · 여유 5분" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultEnd" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<color key="textColor" systemColor="labelColor"/>
-</label>
-<label opaque="NO" userInteractionEnabled="NO" text="1인 4,500원 · 남은 예산 500원" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultPrice" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-<fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
-<color key="textColor" name="BrandGreen"/>
-</label>
-<label opaque="NO" userInteractionEnabled="NO" text="영업시간 미확인" numberOfLines="0" lineBreakMode="wordWrap" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ResultHours" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
-<fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
-<color key="textColor" systemColor="secondaryLabelColor"/>
-</label>
-<button hidden="YES" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="hidePlaceButton" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
-<constraints>
-<constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="hidePlaceHeight"/>
-</constraints>
-<buttonConfiguration key="configuration" style="plain" title="관심 없음" cornerStyle="capsule">
-<color key="baseForegroundColor" systemColor="secondaryLabelColor"/>
-</buttonConfiguration>
-<connections>
-<action selector="hidePlaceDidTap:" destination="4Rm-kW-yX0" eventType="touchUpInside" id="hidePlaceAction"/>
 </connections>
 </button>
 </subviews>
@@ -267,7 +242,11 @@
 <constraint firstItem="ResultCard" firstAttribute="leading" secondItem="XqU-LP-jmD" secondAttribute="leading" constant="8" id="CardEdge1"/>
 <constraint firstItem="ResultCard" firstAttribute="bottom" secondItem="XqU-LP-jmD" secondAttribute="bottom" constant="-4" id="CardEdge2"/>
 <constraint firstItem="ResultCard" firstAttribute="trailing" secondItem="XqU-LP-jmD" secondAttribute="trailing" constant="-8" id="CardEdge3"/>
-<constraint firstItem="ResultBody" firstAttribute="leading" secondItem="XqU-LP-jmD" secondAttribute="leading" constant="20" id="ResultBodyLeading"/>
+<constraint firstItem="SwipeHint" firstAttribute="trailing" secondItem="XqU-LP-jmD" secondAttribute="trailing" constant="-8" id="HintTrailing"/>
+                                        <constraint firstItem="SwipeHint" firstAttribute="centerY" secondItem="XqU-LP-jmD" secondAttribute="centerY" id="HintCenter"/>
+                                        <constraint firstItem="SwipeHint" firstAttribute="height" secondItem="XqU-LP-jmD" secondAttribute="height" constant="-8" id="HintHeight"/>
+                                        <constraint firstItem="SwipeHint" firstAttribute="width" constant="94" id="HintWidth"/>
+                                        <constraint firstItem="ResultBody" firstAttribute="leading" secondItem="XqU-LP-jmD" secondAttribute="leading" constant="20" id="ResultBodyLeading"/>
 <constraint firstItem="ResultBody" firstAttribute="trailing" secondItem="XqU-LP-jmD" secondAttribute="trailing" constant="-20" id="ResultBodyTrailing"/>
 <constraint firstItem="ResultBody" firstAttribute="top" secondItem="XqU-LP-jmD" secondAttribute="top" constant="16" id="ResultBodyTop"/>
 <constraint firstItem="ResultBody" firstAttribute="bottom" secondItem="XqU-LP-jmD" secondAttribute="bottom" constant="-16" id="ResultBodyBottom"/>
@@ -281,14 +260,10 @@
 <outlet property="metaLabel" destination="Sff-R8-EF2" id="r01-6N-uNl"/>
 <outlet property="addressLabel" destination="28N-nY-Ppd" id="L3y-xs-KHd"/>
 <outlet property="activityLabel" destination="ResultActivityLabel" id="ResultActivityOutlet"/>
-<outlet property="recommendationDetailsLabel" destination="ResultRecommendationDetails" id="ResultRecommendationDetailsOutlet"/>
 <outlet property="favoriteButton" destination="ResultFavoriteButton" id="ResultFavoriteOutlet"/>
-<outlet property="rankLabel" destination="ResultRank" id="ResultRankConnection"/>
-<outlet property="metricsStack" destination="ResultMetrics" id="ResultMetricsConnection"/>
-<outlet property="endLabel" destination="ResultEnd" id="ResultEndConnection"/>
-<outlet property="priceLabel" destination="ResultPrice" id="ResultPriceConnection"/>
-<outlet property="hidePlaceButton" destination="hidePlaceButton" id="hidePlaceOutlet"/>
-<outlet property="hoursLabel" destination="ResultHours" id="ResultHoursConnection"/>
+<outlet property="bodyStack" destination="ResultBody" id="BodyConnection"/>
+                                <outlet property="swipeHint" destination="SwipeHint" id="HintConnection"/>
+                                <outlet property="priceLabel" destination="ResultPrice" id="ResultPriceConnection"/>
 </connections>
 </tableViewCell>
 </prototypes>
@@ -322,7 +297,6 @@
 <outlet property="allPlacesButton" destination="allPlacesButton" id="allPlacesOutlet"/>
 <outlet property="retryButton" destination="retryButton" id="retryOutlet"/>
 <outlet property="moreRecommendationsButton" destination="MoreRecommendationsButton" id="MoreRecommendationsButtonConnection"/>
-<outlet property="scopeLabel" destination="ResultScope" id="ResultScopeConnection"/>
 <outlet property="moreRecommendationsFooter" destination="MoreRecommendationsFooter" id="ResultsMoreFooterOutlet"/>
 </connections>
 </viewController>

@@ -11,8 +11,6 @@ final class SearchResultsViewController: UIViewController {
   @IBOutlet private weak var resultsTableView: UITableView!
   /// 추천 응답과 남은 시간에 따라 장소 목록 위에 표시할 안내다.
   @IBOutlet private weak var recommendationNoticeLabel: UILabel!
-  /// 편도와 현장 시간만 합산한다는 안내다.
-  @IBOutlet private weak var scopeLabel: UILabel!
   /// 아직 공개하지 않은 추천 개수를 표시하는 더보기 버튼이다.
   @IBOutlet private weak var moreRecommendationsButton: UIButton!
   /// 아직 공개하지 않은 장소를 요청한다.
@@ -56,6 +54,11 @@ final class SearchResultsViewController: UIViewController {
   private var reportedPage: RecommendationResultsPage?
   /// 다음 만료 경계에서 목록을 다시 검사할 작업이다.
   private var refreshTask: Task<Void, Never>?
+
+  /// 앱 실행 중 첫 추천 시트에서만 안내한다.
+  private static var hasShownSwipeHint = false
+  /// 현재 안내가 진행 중인 셀이다.
+  private weak var hintCell: PlaceResultCell?
 
   /// 결과 목록에 현재 표시 중인 장소.
   private var renderedPlaces: [Place] = []
@@ -124,6 +127,19 @@ final class SearchResultsViewController: UIViewController {
     self.renderResults()
     self.restoreScrollOffset()
     self.recordsScrollOffset = true
+    guard
+      !Self.hasShownSwipeHint,
+      self.recommendationPage != nil,
+      !UIAccessibility.isReduceMotionEnabled,
+      !UIAccessibility.isVoiceOverRunning,
+      !self.traitCollection.preferredContentSizeCategory.isAccessibilityCategory,
+      !self.resultsTableView.isTracking,
+      let cell = self.resultsTableView.cellForRow(at: IndexPath(row: 0, section: 0))
+        as? PlaceResultCell
+    else { return }
+    Self.hasShownSwipeHint = true
+    self.hintCell = cell
+    cell.showSwipeHint()
   }
 
   /// 시트를 닫는 동안 일어나는 레이아웃 변경으로 스크롤 위치를 덮어쓰지 않는다.
@@ -131,6 +147,7 @@ final class SearchResultsViewController: UIViewController {
   /// - Parameter animated: 화면을 닫을 때 애니메이션을 사용할지 여부.
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
+    self.hintCell?.resetSwipeHint()
     self.refreshTask?.cancel()
     self.endpointTask?.cancel()
     self.recordsScrollOffset = false
@@ -238,7 +255,6 @@ final class SearchResultsViewController: UIViewController {
     self.sheetTitleLabel.text = self.viewModel.resultsTitle
     guard recommendations == nil else { return }
     self.recommendationNoticeLabel.isHidden = !self.viewModel.isShowingRecommendationFallback
-    self.scopeLabel.isHidden = !self.viewModel.showsRecommendationPages
     self.renderMoreRecommendations()
     self.sheetConditionsButton.isHidden = mode != .conditions
   }
@@ -365,7 +381,6 @@ final class SearchResultsViewController: UIViewController {
   ) {
     self.recommendationNoticeLabel.text = notice.message
     self.recommendationNoticeLabel.isHidden = notice.message == nil
-    self.scopeLabel.isHidden = page.eligiblePlaces.isEmpty || notice.requiresNewTime
     self.sheetConditionsButton.isHidden = false
     self.sheetConditionsButton.setTitle(
       notice.requiresNewTime ? "시간 다시 설정" : "조건 수정",
@@ -637,8 +652,7 @@ extension SearchResultsViewController: UITableViewDataSource {
     }
     cell.configure(
       with: place,
-      number: self.viewModel.showsRecommendationPages ? indexPath.row + 1 : nil,
-      context: self.viewModel.recommendationContext(for: place),
+      isRecommendation: self.viewModel.showsRecommendationPages,
       isSelected: place.id == self.viewModel.selectedPlaceID,
       isSaved: self.isFavorite(place),
       onHidePlace: self.recommendationPage == nil ? nil : { [weak self] in
@@ -679,9 +693,7 @@ extension SearchResultsViewController: UITableViewDelegate {
 
     cell.configureContent(
       with: place,
-      number: indexPath.row + 1,
-      context: self.viewModel.recommendationContext(for: place),
-      showsHide: self.recommendationPage != nil,
+      isRecommendation: true,
       showsFavorite: true
     )
     return cell.contentView.systemLayoutSizeFitting(
@@ -689,6 +701,43 @@ extension SearchResultsViewController: UITableViewDelegate {
       withHorizontalFittingPriority: .required,
       verticalFittingPriority: .fittingSizeLevel
     ).height
+  }
+
+  /// 사용자가 목록을 직접 움직이면 안내를 중단한다.
+  ///
+  /// - Parameter scrollView: 드래그 중인 결과 목록이다.
+  func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+    self.hintCell?.resetSwipeHint()
+  }
+
+  /// 추천 후보에만 이번 탐색에서 숨기는 동작을 제공한다.
+  ///
+  /// - Parameters:
+  ///   - tableView: 추천 결과를 표시하는 표다.
+  ///   - indexPath: 사용자가 민 행의 위치다.
+  /// - Returns: 직접 눌러야 실행되는 동작이며 일반 검색에서는 생략한다.
+  func tableView(
+    _ tableView: UITableView,
+    trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+  ) -> UISwipeActionsConfiguration? {
+    guard self.recommendationPage != nil, self.renderedPlaces.indices.contains(indexPath.row)
+    else { return nil }
+    self.hintCell?.resetSwipeHint()
+    /// 순서가 바뀌어도 원래 고른 장소만 숨긴다.
+    let place = self.renderedPlaces[indexPath.row]
+    /// 기존 관심 없음 처리로 목록과 지도 및 취향 기록을 함께 갱신한다.
+    let hide = UIContextualAction(style: .normal, title: "관심 없음") { [weak self] _, _, done in
+      guard let self, self.recommendationPage?.visiblePlaceIDs.contains(place.id) == true
+      else { return done(false) }
+      done(true)
+      self.hidePlace(place)
+    }
+    hide.image = UIImage(named: "recommendation-broken-heart")
+    hide.backgroundColor = UIColor(white: 0.34, alpha: 1)
+    /// 끝까지 밀어도 실수로 숨기지 않도록 한다.
+    let actions = UISwipeActionsConfiguration(actions: [hide])
+    actions.performsFirstActionWithFullSwipe = false
+    return actions
   }
 
   /// 선택한 장소의 상세 화면을 연다.
