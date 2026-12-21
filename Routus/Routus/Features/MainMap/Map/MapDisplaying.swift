@@ -174,9 +174,54 @@ extension MapDisplaying {
   func prepareEngine() {}
 }
 
+/// 메인 지도와 길찾기에서 지도 영역만 다시 연결하는 안내다.
+@MainActor
+enum MapRetryPrompt {
+  /// 같은 지도에 남은 오류 안내를 제거한다.
+  ///
+  /// - Parameter host: 지도 표시 영역이다.
+  static func dismiss(in host: UIView) {
+    host.subviews.filter { $0.accessibilityIdentifier == "map.retry" }
+      .forEach { $0.removeFromSuperview() }
+  }
+
+  /// 화면을 다시 열지 않고 실패한 지도만 복구한다.
+  ///
+  /// - Parameters:
+  ///   - message: 사용자에게 표시할 오류 안내다.
+  ///   - host: 지도 표시 영역이다.
+  ///   - retry: 사용자가 다시 시도할 때 실행할 동작이다.
+  static func show(_ message: String, in host: UIView, retry: @escaping () -> Void) {
+    self.dismiss(in: host)
+    /// 오류와 복구 동작을 함께 읽어 주는 버튼이다.
+    var configuration = UIButton.Configuration.tinted()
+    configuration.title = "지도 다시 시도"
+    configuration.subtitle = message
+    configuration.titleAlignment = .center
+    configuration.subtitleLineBreakMode = .byWordWrapping
+    configuration.image = UIImage(systemName: "arrow.clockwise")
+    configuration.imagePadding = 8
+    /// 요청을 시작하면 중복 탭을 막고 새 오류에만 안내를 다시 표시한다.
+    let button = UIButton(configuration: configuration)
+    button.accessibilityIdentifier = "map.retry"
+    button.translatesAutoresizingMaskIntoConstraints = false
+    button.addAction(UIAction { [weak button] _ in
+      guard let button, button.superview != nil else { return }
+      button.removeFromSuperview()
+      retry()
+    }, for: .touchUpInside)
+    host.addSubview(button)
+    NSLayoutConstraint.activate([
+      button.centerXAnchor.constraint(equalTo: host.centerXAnchor),
+      button.centerYAnchor.constraint(equalTo: host.centerYAnchor),
+      button.widthAnchor.constraint(lessThanOrEqualTo: host.widthAnchor, multiplier: 0.78)
+    ])
+  }
+}
+
 // MARK: - 지도를 쓸 수 없을 때
 
-/// 카카오맵 SDK를 연결하지 못했거나 앱 키가 없을 때 안내를 보여주는 대체 표시.
+/// 카카오맵 SDK를 연결하지 못했을 때 안내를 보여주는 대체 표시.
 final class UnavailableMapDisplay: MapDisplaying {
   /// 지도 이벤트를 전달받는 대상.
   weak var delegate: MapDisplayingDelegate?

@@ -131,8 +131,6 @@ final class MainMapViewController: UIViewController {
   private var activityObservers: [NSObjectProtocol] = []
   /// VoiceOver로 마지막에 안내한 상태 배너.
   private var lastAnnouncedBanner: StatusBanner?
-  /// 지도 오류를 알리는 문구.
-  private var mapMessageLabel: UILabel?
   // MARK: Lifecycle
 
   /// 화면이 메모리에 로드된 뒤 초기 설정을 한다.
@@ -570,7 +568,6 @@ final class MainMapViewController: UIViewController {
     self.mapDisplay = preview.display
     self.mapDisplay.delegate = self
     if self.isViewLoaded {
-      self.mapMessageLabel = nil
       self.mapContainerView.subviews.forEach { $0.removeFromSuperview() }
       self.mapDisplay.attach(to: self.mapContainerView)
     self.mapDisplay.moveCamera(to: self.viewModel.camera, animated: false)
@@ -939,38 +936,6 @@ final class MainMapViewController: UIViewController {
     }
   }
 
-  /// 지도 인증 실패처럼 지도 자체의 문제를 지도 영역 가운데에 안내한다.
-  private func showMapMessage(_ message: String) {
-    if let label = self.mapMessageLabel {
-      label.text = message
-      return
-    }
-    /// 지도 오류를 보여줄 문구.
-    let label = UILabel()
-    label.translatesAutoresizingMaskIntoConstraints = false
-    label.text = message
-    label.numberOfLines = 0
-    label.textAlignment = .center
-    label.textColor = .secondaryLabel
-    label.font = AppFont.preferred(.footnote)
-    label.adjustsFontForContentSizeCategory = true
-    self.mapContainerView.addSubview(label)
-    NSLayoutConstraint.activate(
-      [
-        label.centerYAnchor.constraint(equalTo: self.mapContainerView.centerYAnchor),
-        label.leadingAnchor.constraint(
-          equalTo: self.mapContainerView.leadingAnchor,
-          constant: 32
-        ),
-        label.trailingAnchor.constraint(
-          equalTo: self.mapContainerView.trailingAnchor,
-          constant: -32
-        )
-      ]
-    )
-    self.mapMessageLabel = label
-  }
-
   // MARK: App activity
 
   /// 앱 활성 상태가 바뀌면 지도 렌더링을 켜고 끄도록 구독한다.
@@ -1027,6 +992,8 @@ extension MainMapViewController: MapDisplayingDelegate {
   ///
   /// - Parameter map: 이벤트를 보낸 지도 표시 객체.
   func mapDisplayDidBecomeReady(_ map: MapDisplaying) {
+    guard self.mapDisplay === map else { return }
+    MapRetryPrompt.dismiss(in: self.mapContainerView)
     self.render()
   }
 
@@ -1067,6 +1034,10 @@ extension MainMapViewController: MapDisplayingDelegate {
   ///   - map: 이벤트를 보낸 지도 표시 객체.
   ///   - message: 사용자에게 보여줄 메시지.
   func mapDisplay(_ map: MapDisplaying, didFailWith message: String) {
-    self.showMapMessage(message)
+    guard self.mapDisplay === map else { return }
+    MapRetryPrompt.show(message, in: self.mapContainerView) { [weak self, weak map] in
+      guard let self, let map, self.mapDisplay === map else { return }
+      map.attach(to: self.mapContainerView)
+    }
   }
 }
