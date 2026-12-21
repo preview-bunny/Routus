@@ -49,6 +49,16 @@ enum FavoritesChecks {
       /// 일반 장소가 있어도 아직 첫 활동은 저장되지 않았다.
       let alreadySaved = try store.isFavorite(first)
       precondition(!alreadySaved)
+      /// 저장 장소 전용 추천은 일반 검색으로 저장한 경우에도 채운 하트다.
+      let savedDetail = RecommendationDetailViewModel(
+        place: first, store: store, isSavedPlaceSearch: true
+      )
+      /// 하트를 해제한 뒤에는 요청 ID에 남아 있어도 빈 하트로 표시한다.
+      let filled = try savedDetail.isSaved()
+      let removed = try savedDetail.toggleFavorite()
+      let empty = try savedDetail.isSaved()
+      precondition(filled && !removed && !empty)
+      try store.save(plain, recommendation: nil)
       /// 첫 추천을 누르면 같은 장소에 활동을 추가해야 한다.
       let added = try store.toggleFavorite(first)
       precondition(added)
@@ -65,6 +75,7 @@ enum FavoritesChecks {
     precondition(records == [FavoritePlace(place: plain, recommendation: latest.recommendation)])
     precondition(records[0].includes(plain))
     precondition(!records[0].includes(first))
+    precondition(records[0].includes(first, placeOnly: true))
     precondition(records[0].includes(self.place("책 읽기", reason: "비 오는 날")))
     /// 같은 활동을 다시 누르면 저장이 해제되어야 한다.
     let stillSaved = try reopened.toggleFavorite(latest)

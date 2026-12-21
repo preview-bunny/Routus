@@ -16,6 +16,77 @@ private struct FeedbackSearch: PlaceSearchService {
 
 /// 추천 목록에서 전달된 관심 없음 신호와 저장 상태를 함께 검사한다.
 extension IntegrationChecks {
+  /// 저장한 곳에서 다른 활동을 추천받아도 목록과 상세 하트를 일치시킨다.
+  ///
+  /// - Parameters:
+  ///   - place: 새 활동이 붙은 추천 장소다.
+  ///   - deadline: 추천이 유효한 마감 시각이다.
+  /// - Throws: 저장소나 화면 연결을 준비하지 못하면 발생한다.
+  private func checkSavedHeart(place: Place, deadline: Date) async throws {
+    /// 같은 장소에 과거 활동을 저장한 독립 저장소다.
+    let store = try CoreDataFavoritesStore(
+      storeURL: URL.temporaryDirectory.appending(path: "saved-heart.sqlite")
+    )
+    /// 추천 활동만 달라진 경우를 재현할 이전 기록이다.
+    let previous = Recommendation(
+      activityName: "책 읽기",
+      estimatedDurationSeconds: 900,
+      estimatedCostKRWPerPerson: 3000
+    )
+    try store.save(place, recommendation: previous)
+    /// 실제 결과 시트와 상세에 같은 검색 상태를 전달한다.
+    let coordinator = MainMapCoordinator(
+      navigationController: UINavigationController(),
+      dependencies: AppDependencies(
+        placeSearchService: FeedbackSearch(places: [place]),
+        favoritesStore: store,
+        walkingRouteService: DecisionRoute(),
+        locationService: DecisionLocation(),
+        mapDisplayFactory: { DetailMap() }
+      )
+    )
+    /// 저장 장소 범위를 지정해 새 추천을 요청한다.
+    let map = MainMapViewController()
+    coordinator.start(with: map)
+    map.viewModel.submitActivitySearch(
+      ActivitySearchInput(criteria: .init(), deadline: deadline, includedIDs: [place.id]),
+      center: SamplePlaceSearchService.center
+    )
+    try await self.wait { !map.viewModel.places.isEmpty }
+    /// 하트와 저장소를 연결한 결과 시트다.
+    let sheet = UIStoryboard(name: "SearchResults", bundle: nil)
+      .instantiateViewController(identifier: "SearchResults") as SearchResultsViewController
+    sheet.viewModel = map.viewModel
+    sheet.coordinator = coordinator
+    self.navigation.pushViewController(sheet, animated: false)
+    defer { self.navigation.popViewController(animated: false) }
+    try await self.wait { sheet.viewIfLoaded?.window != nil }
+    sheet.view.layoutIfNeeded()
+    /// 첫 행에 표시한 실제 하트다.
+    let table = sheet.value(forKey: "resultsTableView") as! UITableView
+    guard let cell = table.cellForRow(at: IndexPath(row: 0, section: 0)),
+      let heart = cell.value(forKey: "favoriteButton") as? UIButton
+    else { throw CocoaError(.fileReadUnknown) }
+    /// 같은 장소를 연 추천 상세다.
+    let detail = RecommendationDetailViewController()
+    coordinator.prepareRecommendationDetail(detail, place: place)
+    /// 상세에 전달된 최초 하트 상태다.
+    let filled = try detail.viewModel?.isSaved()
+    self.record(filled == true && heart.accessibilityLabel == "즐겨찾기 취소", "다른 활동도 채운 하트")
+    heart.sendActions(for: .touchUpInside)
+    /// 저장 장소 ID가 요청에 남아 있어도 삭제를 반영해야 한다.
+    let removed = try store.loadFavorites().isEmpty
+    self.record(removed && heart.accessibilityLabel == "즐겨찾기에 추가", "저장 장소 하트 해제")
+    heart.sendActions(for: .touchUpInside)
+    /// 다시 저장한 활동은 이번 추천 내용이다.
+    let latest = try store.loadFavorites()
+    self.record(
+      latest.count == 1 && latest.first?.includes(place) == true
+        && heart.accessibilityLabel == "즐겨찾기 취소",
+      "저장 장소 하트 재선택 시 최신 활동 한 건 저장"
+    )
+  }
+
   /// 별도 시뮬레이터의 실제 결과 시트에서 하트 저장과 관심 없음 처리를 구분한다.
   ///
   /// - Parameter store: 검사용 앱의 즐겨찾기 저장소다.
@@ -44,6 +115,7 @@ extension IntegrationChecks {
         )
       )
     }
+    try await self.checkSavedHeart(place: places[0], deadline: deadline)
     for height in [BottomSheetTransition.Height.medium, .large] {
       for rank in [2, 5] {
         try await self.checkScroll(

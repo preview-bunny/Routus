@@ -91,8 +91,17 @@ final class SearchResultsViewController: UIViewController {
       name: UIApplication.didBecomeActiveNotification,
       object: nil
     )
-    self.savedFavorites = (try? self.coordinator?.loadFavorites()) ?? []
     self.renderResults()
+  }
+
+  /// 상세에서 돌아올 때 해제하거나 다시 저장한 하트도 목록에 반영한다.
+  ///
+  /// - Parameter animated: 시트 전환 애니메이션 적용 여부다.
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    guard self.endpointQuery == nil else { return }
+    self.savedFavorites = (try? self.coordinator?.loadFavorites()) ?? []
+    self.refreshFavoriteButtons()
   }
 
   /// 시트가 보이기 전에 실제 너비와 높이에 맞춰 스크롤을 복원한다.
@@ -513,6 +522,26 @@ final class SearchResultsViewController: UIViewController {
     self.restoreScrollOffset()
   }
 
+  /// 요청에 보낸 과거 목록 대신 현재 저장 목록으로 하트 상태를 판정한다.
+  ///
+  /// - Parameter place: 결과 행에 표시한 장소다.
+  /// - Returns: 현재 추천 범위의 기준에 맞는 저장 항목이 있으면 참이다.
+  private func isFavorite(_ place: Place) -> Bool {
+    self.savedFavorites.contains {
+      $0.includes(place, placeOnly: self.viewModel.isSavedPlaceSearch)
+    }
+  }
+
+  /// 행 높이와 스크롤 위치를 유지하면서 보이는 하트만 갱신한다.
+  private func refreshFavoriteButtons() {
+    for indexPath in self.resultsTableView.indexPathsForVisibleRows ?? [] {
+      guard self.renderedPlaces.indices.contains(indexPath.row),
+        let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell
+      else { continue }
+      cell.showFavorite(isSaved: self.isFavorite(self.renderedPlaces[indexPath.row]))
+    }
+  }
+
   /// 선택한 장소의 즐겨찾기 상태를 바꾸고 결과를 안내한다.
   ///
   /// - Parameter place: 즐겨찾기에 추가하거나 삭제할 장소.
@@ -526,15 +555,7 @@ final class SearchResultsViewController: UIViewController {
         self.savedFavorites.append(favorite)
       }
 
-      // 목록을 다시 배치하면 자동으로 계산한 행 높이가 달라져 스크롤이 움직인다.
-      for indexPath in self.resultsTableView.indexPathsForVisibleRows ?? [] {
-        /// 같은 장소를 표시하는 행의 저장 상태만 갱신한다.
-        let candidate = self.renderedPlaces[indexPath.row]
-        guard candidate.id == place.id else { continue }
-        /// 현재 화면에 표시된 장소 행이다.
-        let cell = self.resultsTableView.cellForRow(at: indexPath) as? PlaceResultCell
-        cell?.showFavorite(isSaved: self.savedFavorites.contains { $0.includes(candidate) })
-      }
+      self.refreshFavoriteButtons()
       self.favoriteToast.show(saved: saved, in: self.view)
     } catch {
       /// 저장소에서 변경에 실패했을 때 표시하는 안내다.
@@ -619,7 +640,7 @@ extension SearchResultsViewController: UITableViewDataSource {
       number: self.viewModel.showsRecommendationPages ? indexPath.row + 1 : nil,
       context: self.viewModel.recommendationContext(for: place),
       isSelected: place.id == self.viewModel.selectedPlaceID,
-      isSaved: self.savedFavorites.contains { $0.includes(place) },
+      isSaved: self.isFavorite(place),
       onHidePlace: self.recommendationPage == nil ? nil : { [weak self] in
         self?.hidePlace(place)
       },

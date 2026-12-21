@@ -187,6 +187,15 @@ final class MainMapViewModel {
     }
   }
 
+  /// 현재 표시 중인 응답이 저장 장소로 제한된 추천인지 확인한다.
+  ///
+  /// 새 요청이 진행되는 중에도 기존 목록에 적용했던 기준을 유지한다.
+  var isSavedPlaceSearch: Bool {
+    guard self.resultMode == .conditions,
+      case let .conditions(_, _, _, preferences)? = self.lastSuccess?.request else { return false }
+    return preferences?.includedPlaceIDs != nil
+  }
+
   /// 현재 표시한 결과가 성공했을 때의 조건으로 상세 일정과 가격 비교를 준비한다.
   ///
   /// - Parameter place: 현재 추천 목록에서 선택한 장소다.
