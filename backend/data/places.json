@@ -1,6 +1,11 @@
 {
   "verifiedOn": "2026-12-15",
   "timeZone": "Asia/Seoul",
+  "demoFields": {
+    "rating": "전체 장소의 평점은 시연용으로 생성한 값입니다.",
+    "reviewCount": "전체 장소의 리뷰 수는 시연용으로 생성한 값입니다.",
+    "address": "isMock이 true인 장소의 주소는 실제 위치와 일치하지 않을 수 있는 가상 주소입니다."
+  },
   "places": [
     {
       "id": "seoul-forest-walking-paths",
@@ -12,6 +17,8 @@
       "longitude": 127.04214478,
       "coordinateReference": "서울숲 2번 출입구 안쪽 군마상",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 296,
         "address": "서울특별시 성동구 뚝섬로 273",
         "openingHoursText": "연중 24시간 개방. 일부 시설은 별도 운영.",
         "openingHoursByWeekday": {
@@ -59,6 +66,8 @@
       "longitude": 127.05204,
       "coordinateReference": "FAVY 공식 방문 안내 지도 핀에서 환산한 근삿값",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 69,
         "address": "서울특별시 성동구 연무장5길 9-29"
       },
       "hoursSource": "eventSchedule",
@@ -77,6 +86,8 @@
       "longitude": 127.04230775,
       "coordinateReference": "주최사 예약 페이지의 카카오맵 도보 길찾기 도착점",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 59,
         "address": "서울특별시 성동구 서울숲2길 32-14 갤러리아포레 지하 2층"
       },
       "hoursSource": "eventSchedule",
@@ -96,6 +107,9 @@
       "longitude": 127.055387,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 589,
+        "address": "서울특별시 성동구 연무장7길 46",
         "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
@@ -148,6 +162,9 @@
       "longitude": 127.055558,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 125,
+        "address": "서울특별시 성동구 성수이로 112",
         "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 산미가 다른 원두 두 종류를 작은 잔으로 함께 비교해 볼 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
@@ -203,6 +220,9 @@
       "longitude": 127.055328,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 250,
+        "address": "서울특별시 성동구 성수이로12길 39",
         "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
@@ -253,6 +273,9 @@
       "longitude": 127.056755,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 143,
+        "address": "서울특별시 성동구 아차산로 116",
         "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요. 카페에서 제공하는 2인 타일 보드게임을 매장 테이블에서 즐길 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 9000,
@@ -314,6 +337,9 @@
       "longitude": 127.055068,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 95,
+        "address": "서울특별시 성동구 연무장길 78",
         "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 12000,
@@ -366,6 +392,9 @@
       "longitude": 127.054978,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 404,
+        "address": "서울특별시 성동구 아차산로 131",
         "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 4500,
@@ -416,6 +445,9 @@
       "longitude": 127.054901,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 236,
+        "address": "서울특별시 성동구 연무장길 54",
         "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
@@ -468,6 +500,9 @@
       "longitude": 127.054868,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 676,
+        "address": "서울특별시 성동구 아차산로 77",
         "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요. 차 두 가지를 골라 둘이 나눠 시음할 수 있는 세트가 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 7500,
@@ -523,6 +558,9 @@
       "longitude": 127.055379,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 96,
+        "address": "서울특별시 성동구 성수일로 83",
         "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -573,6 +611,9 @@
       "longitude": 127.057222,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 290,
+        "address": "서울특별시 성동구 연무장5길 37",
         "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 계절 디저트 세 종류를 나눠 먹는 2인 플레이트가 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -628,6 +669,9 @@
       "longitude": 127.054566,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 496,
+        "address": "서울특별시 성동구 성수일로 53",
         "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 4500,
@@ -680,6 +724,9 @@
       "longitude": 127.054293,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 202,
+        "address": "서울특별시 성동구 성수이로12길 14",
         "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 5500,
@@ -730,6 +777,9 @@
       "longitude": 127.054954,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 366,
+        "address": "서울특별시 성동구 성수일로8길 66",
         "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 7500,
@@ -782,6 +832,9 @@
       "longitude": 127.057811,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 213,
+        "address": "서울특별시 성동구 연무장5길 22",
         "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에 협력형 추리 보드게임과 플레이 테이블이 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "openingHoursByWeekday": {
@@ -843,6 +896,9 @@
       "longitude": 127.05401,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 93,
+        "address": "서울특별시 성동구 성수일로8길 69",
         "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -893,6 +949,9 @@
       "longitude": 127.055685,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 62,
+        "address": "서울특별시 성동구 아차산로7길 31",
         "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
@@ -945,6 +1004,9 @@
       "longitude": 127.057401,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 577,
+        "address": "서울특별시 성동구 연무장7길 12",
         "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
@@ -997,6 +1059,9 @@
       "longitude": 127.058218,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 350,
+        "address": "서울특별시 성동구 연무장7길 49",
         "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
@@ -1047,6 +1112,9 @@
       "longitude": 127.057422,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 482,
+        "address": "서울특별시 성동구 성수이로12길 4",
         "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에서 짧은 카드 게임과 규칙 안내서를 제공해요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 9000,
@@ -1108,6 +1176,9 @@
       "longitude": 127.057928,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 387,
+        "address": "서울특별시 성동구 연무장7길 2",
         "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요. 디저트바에서 작은 타르트를 골라 둘이 나눠 먹을 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 12000,
@@ -1163,6 +1234,9 @@
       "longitude": 127.055846,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 414,
+        "address": "서울특별시 성동구 성수이로10길 46",
         "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "openingHoursByWeekday": {
@@ -1213,6 +1287,9 @@
       "longitude": 127.05857,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 362,
+        "address": "서울특별시 성동구 성수이로12길 50",
         "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 5500,
@@ -1265,6 +1342,9 @@
       "longitude": 127.05386,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 97,
+        "address": "서울특별시 성동구 성수이로10길 29",
         "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 7500,
@@ -1317,6 +1397,9 @@
       "longitude": 127.055445,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 233,
+        "address": "서울특별시 성동구 성수일로 97",
         "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -1367,6 +1450,9 @@
       "longitude": 127.055328,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 123,
+        "address": "서울특별시 성동구 성수이로10길 40",
         "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요. 작은 디저트 두 가지와 음료를 함께 고르는 세트가 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -1422,6 +1508,9 @@
       "longitude": 127.059021,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 61,
+        "address": "서울특별시 성동구 연무장5길 46",
         "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 4500,
@@ -1474,6 +1563,9 @@
       "longitude": 127.058491,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 177,
+        "address": "서울특별시 성동구 아차산로7길 50",
         "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 5500,
@@ -1524,6 +1616,9 @@
       "longitude": 127.052984,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 264,
+        "address": "서울특별시 성동구 성수이로10길 58",
         "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
@@ -1576,6 +1671,9 @@
       "longitude": 127.053705,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 279,
+        "address": "서울특별시 성동구 성수이로12길 22",
         "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요. 카페의 보드게임 선반에서 체스나 바둑을 골라 즐길 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 9000,
@@ -1637,6 +1735,9 @@
       "longitude": 127.059382,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 57,
+        "address": "서울특별시 성동구 아차산로 121",
         "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -1687,6 +1788,9 @@
       "longitude": 127.05439,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 149,
+        "address": "서울특별시 성동구 연무장7길 69",
         "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
@@ -1739,6 +1843,9 @@
       "longitude": 127.059584,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 242,
+        "address": "서울특별시 성동구 성수이로10길 20",
         "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
@@ -1791,6 +1898,9 @@
       "longitude": 127.056729,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 327,
+        "address": "서울특별시 성동구 연무장5길 77",
         "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
@@ -1841,6 +1951,9 @@
       "longitude": 127.052125,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 337,
+        "address": "서울특별시 성동구 아차산로 110",
         "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장에 퍼즐과 2인 카드 게임을 즐길 수 있는 테이블이 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 9000,
@@ -1902,6 +2015,9 @@
       "longitude": 127.053081,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 385,
+        "address": "서울특별시 성동구 성수일로 59",
         "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요. 제철 과일을 사용한 디저트를 나눠 먹는 2인 세트가 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "openingHoursByWeekday": {
@@ -1957,6 +2073,9 @@
       "longitude": 127.055711,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 48,
+        "address": "서울특별시 성동구 연무장7길 3",
         "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 4500,
@@ -2007,6 +2126,9 @@
       "longitude": 127.051942,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 237,
+        "address": "서울특별시 성동구 성수이로12길 46",
         "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 5500,
@@ -2059,6 +2181,9 @@
       "longitude": 127.053718,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 366,
+        "address": "서울특별시 성동구 아차산로7길 72",
         "summary": "대표 메뉴는 바닐라 크림 라테. 음료를 주문하고 잠시 쉬어갈 수 있어요. 창가 2인석에서 차를 우려 마시며 오후 햇살을 즐길 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 7500,
@@ -2114,6 +2239,9 @@
       "longitude": 127.057083,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 53,
+        "address": "서울특별시 성동구 연무장5길 34",
         "summary": "대표 메뉴는 녹차와 쌀 디저트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -2164,6 +2292,9 @@
       "longitude": 127.051623,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 133,
+        "address": "서울특별시 성동구 연무장5길 75",
         "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -2216,6 +2347,9 @@
       "longitude": 127.052276,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 29,
+        "address": "서울특별시 성동구 성수이로12길 20",
         "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 4500,
@@ -2268,6 +2402,9 @@
       "longitude": 127.058797,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 131,
+        "address": "서울특별시 성동구 연무장5길 76",
         "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "openingHoursByWeekday": {
@@ -2318,6 +2455,9 @@
       "longitude": 127.060607,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 162,
+        "address": "서울특별시 성동구 연무장7길 27",
         "summary": "대표 메뉴는 제철 과일 타르트. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 7500,
@@ -2370,6 +2510,9 @@
       "longitude": 127.056823,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 400,
+        "address": "서울특별시 성동구 성수이로 46",
         "summary": "대표 메뉴는 플랫 화이트와 호두 브라우니. 음료를 주문하고 잠시 쉬어갈 수 있어요. 실내 테이블에서 매장이 제공하는 단어 맞히기 보드게임을 즐길 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 9000,
@@ -2431,6 +2574,9 @@
       "longitude": 127.052702,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 224,
+        "address": "서울특별시 성동구 성수일로 95",
         "summary": "대표 메뉴는 고소한 블렌드 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -2481,6 +2627,9 @@
       "longitude": 127.052252,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 117,
+        "address": "서울특별시 성동구 아차산로7길 5",
         "summary": "대표 메뉴는 레몬 케이크와 커피. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 4500,
@@ -2533,6 +2682,9 @@
       "longitude": 127.051727,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 192,
+        "address": "서울특별시 성동구 아차산로7길 20",
         "summary": "대표 메뉴는 얼그레이와 버터 쿠키. 음료를 주문하고 잠시 쉬어갈 수 있어요. 매장이 준비한 원두 시음 세트를 둘이 비교해 볼 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 5500,
@@ -2588,6 +2740,9 @@
       "longitude": 127.054425,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 72,
+        "address": "서울특별시 성동구 성수이로12길 17",
         "summary": "대표 메뉴는 초콜릿 향 콜드브루. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "화~일 11:00~21:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
@@ -2638,6 +2793,9 @@
       "longitude": 127.060527,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 198,
+        "address": "서울특별시 성동구 연무장7길 22",
         "summary": "대표 메뉴는 계피 사과차. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
@@ -2690,6 +2848,9 @@
       "longitude": 127.061371,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 60,
+        "address": "서울특별시 성동구 연무장7길 78",
         "summary": "대표 메뉴는 시트러스 향 핸드드립. 음료를 주문하고 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 10:00~22:00",
         "priceKRWPerPerson": 12000,
@@ -2742,6 +2903,9 @@
       "longitude": 127.055552,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 255,
+        "address": "서울특별시 성동구 아차산로7길 67",
         "summary": "대표 메뉴는 된장찌개와 제철 나물로 구성한 한식 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
@@ -2795,6 +2959,9 @@
       "longitude": 127.056263,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 692,
+        "address": "서울특별시 성동구 성수이로12길 48",
         "summary": "대표 메뉴는 양파 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
@@ -2843,6 +3010,9 @@
       "longitude": 127.055546,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 156,
+        "address": "서울특별시 성동구 아차산로7길 44",
         "summary": "대표 메뉴는 들깨 솥밥과 수제 장아찌를 곁들인 정식. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -2898,6 +3068,9 @@
       "longitude": 127.05658,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 60,
+        "address": "서울특별시 성동구 연무장7길 29",
         "summary": "대표 메뉴는 매장에서 반죽한 생면 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 생면 파스타와 작은 접시 메뉴를 둘이 나눠 먹을 수 있어요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 25000,
@@ -2952,6 +3125,9 @@
       "longitude": 127.05679,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 259,
+        "address": "서울특별시 성동구 성수이로10길 31",
         "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 7500,
@@ -3000,6 +3176,9 @@
       "longitude": 127.055312,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 301,
+        "address": "서울특별시 성동구 성수일로8길 44",
         "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
@@ -3052,6 +3231,9 @@
       "longitude": 127.055344,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 260,
+        "address": "서울특별시 성동구 성수이로12길 52",
         "summary": "대표 메뉴는 직접 빚은 만두를 넣은 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 13000,
@@ -3105,6 +3287,9 @@
       "longitude": 127.057115,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 134,
+        "address": "서울특별시 성동구 연무장5길 58",
         "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 18000,
@@ -3153,6 +3338,9 @@
       "longitude": 127.057025,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 283,
+        "address": "서울특별시 성동구 성수이로 127",
         "summary": "대표 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 25000,
@@ -3205,6 +3393,9 @@
       "longitude": 127.056952,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 539,
+        "address": "서울특별시 성동구 연무장5길 32",
         "summary": "대표 메뉴는 매일 우린 육수로 만든 잔치국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
@@ -3258,6 +3449,9 @@
       "longitude": 127.056754,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 293,
+        "address": "서울특별시 성동구 연무장길 39",
         "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 10000,
@@ -3306,6 +3500,9 @@
       "longitude": 127.055832,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 56,
+        "address": "서울특별시 성동구 연무장길 74",
         "summary": "대표 메뉴는 제철 버섯을 넣어 주문마다 짓는 솥밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 13000,
@@ -3361,6 +3558,9 @@
       "longitude": 127.05426,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 616,
+        "address": "서울특별시 성동구 연무장7길 38",
         "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "openingHoursByWeekday": {
@@ -3411,6 +3611,9 @@
       "longitude": 127.054666,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 478,
+        "address": "서울특별시 성동구 성수이로12길 7",
         "summary": "대표 메뉴는 화덕에 구운 마르게리타 피자. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 화덕 피자 한 판을 같이 먹고 구운 채소를 곁들일 수 있어요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 25000,
@@ -3463,6 +3666,9 @@
       "longitude": 127.056415,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 460,
+        "address": "서울특별시 성동구 성수이로 64",
         "summary": "대표 메뉴는 구운 두부와 나물 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 7500,
@@ -3515,6 +3721,9 @@
       "longitude": 127.054482,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 332,
+        "address": "서울특별시 성동구 성수이로10길 38",
         "summary": "대표 메뉴는 오래 끓인 사골 육수의 곰탕. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
@@ -3568,6 +3777,9 @@
       "longitude": 127.056225,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 32,
+        "address": "서울특별시 성동구 아차산로 144",
         "summary": "대표 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
@@ -3616,6 +3828,9 @@
       "longitude": 127.053729,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 130,
+        "address": "서울특별시 성동구 성수이로 36",
         "summary": "대표 메뉴는 숯불에 구운 떡갈비와 곁들임 채소. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 떡갈비와 제철 반찬을 한 상에 받아 둘이 나눠 먹을 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -3672,6 +3887,9 @@
       "longitude": 127.056749,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 169,
+        "address": "서울특별시 성동구 성수일로8길 58",
         "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 25000,
@@ -3722,6 +3940,9 @@
       "longitude": 127.05511,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 576,
+        "address": "서울특별시 성동구 연무장7길 33",
         "summary": "대표 메뉴는 들깨 수제비. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "openingHoursByWeekday": {
@@ -3770,6 +3991,9 @@
       "longitude": 127.056719,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 438,
+        "address": "서울특별시 성동구 아차산로 72",
         "summary": "대표 메뉴는 된장 소스를 곁들인 제철 생선구이 정식. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 10000,
@@ -3825,6 +4049,9 @@
       "longitude": 127.0533,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 115,
+        "address": "서울특별시 성동구 연무장7길 18",
         "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 13000,
@@ -3875,6 +4102,9 @@
       "longitude": 127.054906,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 173,
+        "address": "서울특별시 성동구 성수이로 86",
         "summary": "대표 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 18000,
@@ -3923,6 +4153,9 @@
       "longitude": 127.05448,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 111,
+        "address": "서울특별시 성동구 성수일로8길 8",
         "summary": "대표 메뉴는 레몬과 허브를 넣은 수제 뇨키. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 뇨키와 구운 채소를 함께 먹는 2인 메뉴가 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 25000,
@@ -3979,6 +4212,9 @@
       "longitude": 127.05609,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 91,
+        "address": "서울특별시 성동구 성수이로 88",
         "summary": "대표 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
@@ -4029,6 +4265,9 @@
       "longitude": 127.054667,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 244,
+        "address": "서울특별시 성동구 연무장5길 24",
         "summary": "대표 메뉴는 들깨 수제비. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 10000,
@@ -4077,6 +4316,9 @@
       "longitude": 127.054909,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 379,
+        "address": "서울특별시 성동구 성수일로8길 41",
         "summary": "대표 메뉴는 매일 손질한 채소를 넣은 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
@@ -4132,6 +4374,9 @@
       "longitude": 127.052802,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 159,
+        "address": "서울특별시 성동구 아차산로7길 53",
         "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 18000,
@@ -4182,6 +4427,9 @@
       "longitude": 127.052751,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 83,
+        "address": "서울특별시 성동구 성수이로12길 42",
         "summary": "대표 메뉴는 구운 두부와 나물 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 25000,
@@ -4230,6 +4478,9 @@
       "longitude": 127.05356,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 596,
+        "address": "서울특별시 성동구 성수이로12길 2",
         "summary": "대표 메뉴는 통깨를 갈아 만든 소스를 곁들인 들기름 막국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 7500,
@@ -4285,6 +4536,9 @@
       "longitude": 127.059517,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 35,
+        "address": "서울특별시 성동구 연무장길 65",
         "summary": "대표 메뉴는 제철 채소전. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
@@ -4335,6 +4589,9 @@
       "longitude": 127.056807,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 297,
+        "address": "서울특별시 성동구 연무장5길 55",
         "summary": "대표 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
@@ -4383,6 +4640,9 @@
       "longitude": 127.05232,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 310,
+        "address": "서울특별시 성동구 성수이로12길 62",
         "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -4435,6 +4695,9 @@
       "longitude": 127.057045,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 254,
+        "address": "서울특별시 성동구 성수이로12길 12",
         "summary": "대표 메뉴는 직접 숙성한 반죽으로 만든 포카치아 샌드위치. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 포카치아를 나눠 먹을 수 있는 2인 테이블이 있어요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "openingHoursByWeekday": {
@@ -4489,6 +4752,9 @@
       "longitude": 127.059905,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 147,
+        "address": "서울특별시 성동구 성수일로8길 27",
         "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 7500,
@@ -4537,6 +4803,9 @@
       "longitude": 127.052865,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 194,
+        "address": "서울특별시 성동구 성수이로 58",
         "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 10000,
@@ -4589,6 +4858,9 @@
       "longitude": 127.056213,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 345,
+        "address": "서울특별시 성동구 성수일로 66",
         "summary": "대표 메뉴는 제철 단호박과 버섯으로 만든 채소 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 13000,
@@ -4642,6 +4914,9 @@
       "longitude": 127.057462,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 53,
+        "address": "서울특별시 성동구 성수일로 115",
         "summary": "대표 메뉴는 양파 카레. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 18000,
@@ -4690,6 +4965,9 @@
       "longitude": 127.051841,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 256,
+        "address": "서울특별시 성동구 연무장7길 77",
         "summary": "대표 메뉴는 소량씩 굽는 매콤한 닭구이와 구운 채소. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 마주 앉는 창가 2인석에서 닭구이와 채소를 나눠 먹을 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 25000,
@@ -4746,6 +5024,9 @@
       "longitude": 127.052395,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 568,
+        "address": "서울특별시 성동구 아차산로7길 68",
         "summary": "대표 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 7500,
@@ -4796,6 +5077,9 @@
       "longitude": 127.054961,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 123,
+        "address": "서울특별시 성동구 성수이로 79",
         "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "openingHoursByWeekday": {
@@ -4844,6 +5128,9 @@
       "longitude": 127.059528,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 128,
+        "address": "서울특별시 성동구 아차산로 115",
         "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 13000,
@@ -4896,6 +5183,9 @@
       "longitude": 127.060627,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 228,
+        "address": "서울특별시 성동구 성수이로12길 76",
         "summary": "대표 메뉴는 직접 담근 김치를 곁들인 수육 한상. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 둘이 먹기 좋은 작은 수육 한상 메뉴가 있어요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 18000,
@@ -4950,6 +5240,9 @@
       "longitude": 127.060216,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 232,
+        "address": "서울특별시 성동구 성수이로10길 63",
         "summary": "대표 메뉴는 수제 만둣국. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 25000,
@@ -4998,6 +5291,9 @@
       "longitude": 127.052619,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 454,
+        "address": "서울특별시 성동구 아차산로7길 49",
         "summary": "대표 메뉴는 들기름 메밀국수. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 7500,
@@ -5050,6 +5346,9 @@
       "longitude": 127.051616,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 525,
+        "address": "서울특별시 성동구 성수일로 75",
         "summary": "대표 메뉴는 닭고기 달걀 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 10000,
@@ -5100,6 +5399,9 @@
       "longitude": 127.0517,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 83,
+        "address": "서울특별시 성동구 성수일로8길 72",
         "summary": "대표 메뉴는 구운 버섯 덮밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 13000,
@@ -5148,6 +5450,9 @@
       "longitude": 127.058763,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 89,
+        "address": "서울특별시 성동구 연무장길 72",
         "summary": "대표 메뉴는 제철 해산물로 만든 솥밥과 맑은 국물. 자리에 앉아 한 끼 식사하기 좋은 식당이에요. 두 사람이 다른 솥밥을 골라 함께 맛볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
@@ -5204,6 +5509,9 @@
       "longitude": 127.052597,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 288,
+        "address": "서울특별시 성동구 아차산로7길 38",
         "summary": "대표 메뉴는 토마토 채소 파스타. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "화~일 11:30~22:00 · 월요일 휴무",
         "priceKRWPerPerson": 25000,
@@ -5254,6 +5562,9 @@
       "longitude": 127.060542,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 356,
+        "address": "서울특별시 성동구 성수일로8길 61",
         "summary": "대표 메뉴는 제철 채소 비빔밥. 자리에 앉아 한 끼 식사하기 좋은 식당이에요.",
         "openingHoursText": "월~금 11:00~15:00 · 주말 휴무",
         "priceKRWPerPerson": 7500,
@@ -5302,6 +5613,9 @@
       "longitude": 127.05547,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 305,
+        "address": "서울특별시 성동구 연무장5길 74",
         "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
@@ -5354,6 +5668,9 @@
       "longitude": 127.055325,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 58,
+        "address": "서울특별시 성동구 아차산로 49",
         "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 나만의 작은 책을 접어 만드는 실내 체험을 진행해요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 15000,
@@ -5415,6 +5732,9 @@
       "longitude": 127.055459,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 284,
+        "address": "서울특별시 성동구 성수일로8길 51",
         "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 18000,
@@ -5463,6 +5783,9 @@
       "longitude": 127.056207,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 115,
+        "address": "서울특별시 성동구 연무장5길 26",
         "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 0,
@@ -5515,6 +5838,9 @@
       "longitude": 127.05664,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 133,
+        "address": "서울특별시 성동구 성수이로12길 28",
         "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "openingHoursByWeekday": {
@@ -5567,6 +5893,9 @@
       "longitude": 127.056753,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 285,
+        "address": "서울특별시 성동구 연무장길 62",
         "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -5615,6 +5944,9 @@
       "longitude": 127.054926,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 314,
+        "address": "서울특별시 성동구 성수일로8길 33",
         "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 15000,
@@ -5667,6 +5999,9 @@
       "longitude": 127.054961,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 419,
+        "address": "서울특별시 성동구 성수일로8길 46",
         "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 책갈피를 함께 꾸밀 수 있는 재료와 실내 체험 테이블이 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 18000,
@@ -5728,6 +6063,9 @@
       "longitude": 127.056512,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 311,
+        "address": "서울특별시 성동구 연무장5길 44",
         "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
@@ -5776,6 +6114,9 @@
       "longitude": 127.057027,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 512,
+        "address": "서울특별시 성동구 성수이로 105",
         "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 8000,
@@ -5828,6 +6169,9 @@
       "longitude": 127.057154,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 292,
+        "address": "서울특별시 성동구 연무장길 55",
         "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -5880,6 +6224,9 @@
       "longitude": 127.056065,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 258,
+        "address": "서울특별시 성동구 성수이로10길 15",
         "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
@@ -5928,6 +6275,9 @@
       "longitude": 127.057431,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 98,
+        "address": "서울특별시 성동구 성수이로12길 68",
         "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 짧은 문장을 골라 엽서를 꾸미는 실내 체험이 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -5989,6 +6339,9 @@
       "longitude": 127.057389,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 519,
+        "address": "서울특별시 성동구 연무장5길 39",
         "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
@@ -6041,6 +6394,9 @@
       "longitude": 127.05766,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 151,
+        "address": "서울특별시 성동구 아차산로7길 58",
         "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 8000,
@@ -6089,6 +6445,9 @@
       "longitude": 127.057549,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 576,
+        "address": "서울특별시 성동구 아차산로 125",
         "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
@@ -6141,6 +6500,9 @@
       "longitude": 127.057005,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 813,
+        "address": "서울특별시 성동구 연무장5길 12",
         "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 15000,
@@ -6193,6 +6555,9 @@
       "longitude": 127.057439,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 560,
+        "address": "서울특별시 성동구 연무장7길 7",
         "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 18000,
@@ -6241,6 +6606,9 @@
       "longitude": 127.054318,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 138,
+        "address": "서울특별시 성동구 성수이로10길 23",
         "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "openingHoursByWeekday": {
@@ -6293,6 +6661,9 @@
       "longitude": 127.05781,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 386,
+        "address": "서울특별시 성동구 연무장5길 25",
         "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 8000,
@@ -6345,6 +6716,9 @@
       "longitude": 127.058425,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 570,
+        "address": "서울특별시 성동구 연무장길 47",
         "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -6393,6 +6767,9 @@
       "longitude": 127.053497,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 282,
+        "address": "서울특별시 성동구 연무장7길 76",
         "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 서점에서 제공하는 책 표지 그림 퍼즐을 실내에서 맞출 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 15000,
@@ -6454,6 +6831,9 @@
       "longitude": 127.053356,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 301,
+        "address": "서울특별시 성동구 성수이로12길 55",
         "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 18000,
@@ -6506,6 +6886,9 @@
       "longitude": 127.055115,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 207,
+        "address": "서울특별시 성동구 연무장5길 61",
         "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
@@ -6554,6 +6937,9 @@
       "longitude": 127.058565,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 150,
+        "address": "서울특별시 성동구 연무장길 13",
         "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 8000,
@@ -6606,6 +6992,9 @@
       "longitude": 127.058419,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 223,
+        "address": "서울특별시 성동구 아차산로 55",
         "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "openingHoursByWeekday": {
@@ -6658,6 +7047,9 @@
       "longitude": 127.054616,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 665,
+        "address": "서울특별시 성동구 연무장5길 50",
         "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 15000,
@@ -6706,6 +7098,9 @@
       "longitude": 127.05771,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 320,
+        "address": "서울특별시 성동구 연무장5길 10",
         "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -6758,6 +7153,9 @@
       "longitude": 127.058989,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 509,
+        "address": "서울특별시 성동구 성수일로 64",
         "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
@@ -6810,6 +7208,9 @@
       "longitude": 127.059367,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 143,
+        "address": "서울특별시 성동구 성수이로12길 6",
         "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 8000,
@@ -6858,6 +7259,9 @@
       "longitude": 127.0554,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 179,
+        "address": "서울특별시 성동구 아차산로 134",
         "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
@@ -6910,6 +7314,9 @@
       "longitude": 127.059639,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 65,
+        "address": "서울특별시 성동구 연무장5길 20",
         "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 15000,
@@ -6962,6 +7369,9 @@
       "longitude": 127.054857,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 639,
+        "address": "서울특별시 성동구 성수이로 121",
         "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
@@ -7010,6 +7420,9 @@
       "longitude": 127.058851,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 154,
+        "address": "서울특별시 성동구 연무장길 48",
         "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 0,
@@ -7062,6 +7475,9 @@
       "longitude": 127.052075,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 455,
+        "address": "서울특별시 성동구 성수일로 148",
         "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 8000,
@@ -7114,6 +7530,9 @@
       "longitude": 127.052224,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 337,
+        "address": "서울특별시 성동구 연무장5길 17",
         "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -7162,6 +7581,9 @@
       "longitude": 127.055476,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 717,
+        "address": "서울특별시 성동구 성수일로 100",
         "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 15000,
@@ -7214,6 +7636,9 @@
       "longitude": 127.058767,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 147,
+        "address": "서울특별시 성동구 성수이로10길 9",
         "summary": "주제는 사진집과 디자인 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 마음에 드는 구절로 작은 문장 카드를 만드는 실내 체험이 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 18000,
@@ -7275,6 +7700,9 @@
       "longitude": 127.060213,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 114,
+        "address": "서울특별시 성동구 연무장7길 51",
         "summary": "주제는 현대 시집과 산문. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
@@ -7323,6 +7751,9 @@
       "longitude": 127.051507,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 75,
+        "address": "서울특별시 성동구 성수일로8길 22",
         "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "openingHoursByWeekday": {
@@ -7375,6 +7806,9 @@
       "longitude": 127.059589,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 511,
+        "address": "서울특별시 성동구 아차산로 51",
         "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -7427,6 +7861,9 @@
       "longitude": 127.053079,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 316,
+        "address": "서울특별시 성동구 성수일로 132",
         "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 15000,
@@ -7475,6 +7912,9 @@
       "longitude": 127.056183,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 711,
+        "address": "서울특별시 성동구 성수일로 105",
         "summary": "주제는 음식 에세이와 요리책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -7527,6 +7967,9 @@
       "longitude": 127.053865,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 337,
+        "address": "서울특별시 성동구 아차산로 74",
         "summary": "주제는 도시 건축 서적. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
@@ -7579,6 +8022,9 @@
       "longitude": 127.060816,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 657,
+        "address": "서울특별시 성동구 성수이로12길 63",
         "summary": "주제는 동네 산책 에세이. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 8000,
@@ -7627,6 +8073,9 @@
       "longitude": 127.05177,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 202,
+        "address": "서울특별시 성동구 연무장5길 42",
         "summary": "주제는 음악가 에세이와 공연 기록. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 12000,
@@ -7679,6 +8128,9 @@
       "longitude": 127.059316,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 542,
+        "address": "서울특별시 성동구 연무장7길 41",
         "summary": "주제는 그림책과 일러스트. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요. 실내 체험 테이블에서 책갈피에 직접 도장을 찍어 꾸밀 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "openingHoursByWeekday": {
@@ -7740,6 +8192,9 @@
       "longitude": 127.056081,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 248,
+        "address": "서울특별시 성동구 아차산로 145",
         "summary": "주제는 식물과 정원 책. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "수~일 12:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 18000,
@@ -7788,6 +8243,9 @@
       "longitude": 127.050816,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 74,
+        "address": "서울특별시 성동구 아차산로 146",
         "summary": "주제는 공예 안내서. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~21:00",
         "priceKRWPerPerson": 0,
@@ -7840,6 +8298,9 @@
       "longitude": 127.051457,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 415,
+        "address": "서울특별시 성동구 아차산로7길 69",
         "summary": "주제는 독립 출판 소설. 서가에서 관심 있는 책을 골라 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 8000,
@@ -7892,6 +8353,9 @@
       "longitude": 127.056447,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 298,
+        "address": "서울특별시 성동구 성수이로 53",
         "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -7944,6 +8408,9 @@
       "longitude": 127.055268,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 767,
+        "address": "서울특별시 성동구 연무장5길 2",
         "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -7999,6 +8466,9 @@
       "longitude": 127.055244,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 158,
+        "address": "서울특별시 성동구 연무장7길 65",
         "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -8051,6 +8521,9 @@
       "longitude": 127.05558,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 382,
+        "address": "서울특별시 성동구 성수이로10길 48",
         "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "openingHoursByWeekday": {
@@ -8103,6 +8576,9 @@
       "longitude": 127.057009,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 172,
+        "address": "서울특별시 성동구 성수이로 75",
         "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -8155,6 +8631,9 @@
       "longitude": 127.056425,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 291,
+        "address": "서울특별시 성동구 성수이로10길 64",
         "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -8207,6 +8686,9 @@
       "longitude": 127.05545,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 390,
+        "address": "서울특별시 성동구 성수일로 136",
         "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -8262,6 +8744,9 @@
       "longitude": 127.054772,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 164,
+        "address": "서울특별시 성동구 연무장5길 30",
         "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -8314,6 +8799,9 @@
       "longitude": 127.0563,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 419,
+        "address": "서울특별시 성동구 연무장7길 5",
         "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -8366,6 +8854,9 @@
       "longitude": 127.055243,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 358,
+        "address": "서울특별시 성동구 연무장7길 68",
         "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -8418,6 +8909,9 @@
       "longitude": 127.055829,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 668,
+        "address": "서울특별시 성동구 성수일로 70",
         "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
@@ -8470,6 +8964,9 @@
       "longitude": 127.056544,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 395,
+        "address": "서울특별시 성동구 아차산로7길 7",
         "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -8525,6 +9022,9 @@
       "longitude": 127.057485,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 62,
+        "address": "서울특별시 성동구 연무장5길 78",
         "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -8577,6 +9077,9 @@
       "longitude": 127.054495,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 224,
+        "address": "서울특별시 성동구 아차산로 68",
         "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -8629,6 +9132,9 @@
       "longitude": 127.054475,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 146,
+        "address": "서울특별시 성동구 성수일로8길 21",
         "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -8681,6 +9187,9 @@
       "longitude": 127.057723,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 113,
+        "address": "서울특별시 성동구 연무장5길 16",
         "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -8733,6 +9242,9 @@
       "longitude": 127.054523,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 100,
+        "address": "서울특별시 성동구 성수이로12길 45",
         "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -8788,6 +9300,9 @@
       "longitude": 127.053927,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 99,
+        "address": "서울특별시 성동구 성수이로 119",
         "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "openingHoursByWeekday": {
@@ -8840,6 +9355,9 @@
       "longitude": 127.057299,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 68,
+        "address": "서울특별시 성동구 성수이로 145",
         "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -8892,6 +9410,9 @@
       "longitude": 127.053616,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 305,
+        "address": "서울특별시 성동구 연무장길 3",
         "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -8944,6 +9465,9 @@
       "longitude": 127.053996,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 260,
+        "address": "서울특별시 성동구 성수일로8길 73",
         "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -8996,6 +9520,9 @@
       "longitude": 127.05347,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 279,
+        "address": "서울특별시 성동구 연무장길 29",
         "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -9051,6 +9578,9 @@
       "longitude": 127.058531,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 537,
+        "address": "서울특별시 성동구 연무장길 15",
         "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -9103,6 +9633,9 @@
       "longitude": 127.056236,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 257,
+        "address": "서울특별시 성동구 아차산로 118",
         "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -9155,6 +9688,9 @@
       "longitude": 127.053067,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 389,
+        "address": "서울특별시 성동구 연무장7길 53",
         "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "openingHoursByWeekday": {
@@ -9207,6 +9743,9 @@
       "longitude": 127.058757,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 252,
+        "address": "서울특별시 성동구 성수이로10길 22",
         "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -9259,6 +9798,9 @@
       "longitude": 127.058883,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 51,
+        "address": "서울특별시 성동구 성수이로10길 5",
         "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -9314,6 +9856,9 @@
       "longitude": 127.055653,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 213,
+        "address": "서울특별시 성동구 연무장7길 58",
         "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -9366,6 +9911,9 @@
       "longitude": 127.056375,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 572,
+        "address": "서울특별시 성동구 연무장길 36",
         "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -9418,6 +9966,9 @@
       "longitude": 127.052508,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 344,
+        "address": "서울특별시 성동구 아차산로 133",
         "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -9470,6 +10021,9 @@
       "longitude": 127.05366,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 383,
+        "address": "서울특별시 성동구 연무장길 79",
         "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -9522,6 +10076,9 @@
       "longitude": 127.058915,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 308,
+        "address": "서울특별시 성동구 성수이로 126",
         "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "openingHoursByWeekday": {
@@ -9577,6 +10134,9 @@
       "longitude": 127.052293,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 569,
+        "address": "서울특별시 성동구 아차산로7길 74",
         "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -9629,6 +10189,9 @@
       "longitude": 127.052176,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 196,
+        "address": "서울특별시 성동구 아차산로7길 36",
         "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -9681,6 +10244,9 @@
       "longitude": 127.059177,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 67,
+        "address": "서울특별시 성동구 성수이로 131",
         "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -9733,6 +10299,9 @@
       "longitude": 127.059749,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 627,
+        "address": "서울특별시 성동구 아차산로7길 25",
         "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -9785,6 +10354,9 @@
       "longitude": 127.054768,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 125,
+        "address": "서울특별시 성동구 성수이로 93",
         "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -9840,6 +10412,9 @@
       "longitude": 127.056861,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 536,
+        "address": "서울특별시 성동구 아차산로 56",
         "summary": "산책길의 볼거리는 나무 그늘길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -9892,6 +10467,9 @@
       "longitude": 127.054456,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 297,
+        "address": "서울특별시 성동구 성수일로 81",
         "summary": "산책길의 볼거리는 나무가 둘러싼 쉼터. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "openingHoursByWeekday": {
@@ -9944,6 +10522,9 @@
       "longitude": 127.054153,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 48,
+        "address": "서울특별시 성동구 연무장5길 52",
         "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -9996,6 +10577,9 @@
       "longitude": 127.058306,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 117,
+        "address": "서울특별시 성동구 성수이로 70",
         "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -10048,6 +10632,9 @@
       "longitude": 127.05324,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 508,
+        "address": "서울특별시 성동구 성수이로12길 57",
         "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -10103,6 +10690,9 @@
       "longitude": 127.054296,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 229,
+        "address": "서울특별시 성동구 아차산로 88",
         "summary": "산책길의 볼거리는 잔디 가장자리. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -10155,6 +10745,9 @@
       "longitude": 127.05856,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 605,
+        "address": "서울특별시 성동구 아차산로 84",
         "summary": "산책길의 볼거리는 낮은 돌담길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -10207,6 +10800,9 @@
       "longitude": 127.051782,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 61,
+        "address": "서울특별시 성동구 연무장길 53",
         "summary": "산책길의 볼거리는 낮은 화단. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -10259,6 +10855,9 @@
       "longitude": 127.057308,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 196,
+        "address": "서울특별시 성동구 아차산로7길 40",
         "summary": "산책길의 볼거리는 벤치가 있는 녹지길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "openingHoursByWeekday": {
@@ -10311,6 +10910,9 @@
       "longitude": 127.060994,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 432,
+        "address": "서울특별시 성동구 성수이로12길 24",
         "summary": "산책길의 볼거리는 돌길 옆 관목. 걷다가 야외에서 잠시 쉬어갈 수 있어요. 정원길을 따라 함께 산책할 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -10366,6 +10968,9 @@
       "longitude": 127.060221,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 100,
+        "address": "서울특별시 성동구 성수일로 110",
         "summary": "산책길의 볼거리는 넓은 산책마당. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "연중 24시간 개방",
         "priceKRWPerPerson": 0,
@@ -10418,6 +11023,9 @@
       "longitude": 127.059863,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 228,
+        "address": "서울특별시 성동구 성수일로 108",
         "summary": "산책길의 볼거리는 계절 식물이 있는 산책길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 06:00~22:00",
         "priceKRWPerPerson": 0,
@@ -10470,6 +11078,9 @@
       "longitude": 127.061379,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 87,
+        "address": "서울특별시 성동구 성수이로12길 18",
         "summary": "산책길의 볼거리는 작은 정원길. 걷다가 야외에서 잠시 쉬어갈 수 있어요.",
         "openingHoursText": "매일 08:00~20:00",
         "priceKRWPerPerson": 0,
@@ -10522,6 +11133,9 @@
       "longitude": 127.056387,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 132,
+        "address": "서울특별시 성동구 성수이로12길 16",
         "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 22000,
@@ -10578,6 +11192,9 @@
       "longitude": 127.05649,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 170,
+        "address": "서울특별시 성동구 아차산로 45",
         "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
@@ -10629,6 +11246,9 @@
       "longitude": 127.056635,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 78,
+        "address": "서울특별시 성동구 연무장5길 62",
         "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "openingHoursByWeekday": {
@@ -10683,6 +11303,9 @@
       "longitude": 127.056614,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 200,
+        "address": "서울특별시 성동구 성수이로 101",
         "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
@@ -10739,6 +11362,9 @@
       "longitude": 127.054955,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 381,
+        "address": "서울특별시 성동구 아차산로7길 56",
         "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
@@ -10790,6 +11416,9 @@
       "longitude": 127.056638,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 283,
+        "address": "서울특별시 성동구 성수일로 99",
         "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 22000,
@@ -10844,6 +11473,9 @@
       "longitude": 127.055011,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 317,
+        "address": "서울특별시 성동구 성수이로 80",
         "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
@@ -10900,6 +11532,9 @@
       "longitude": 127.057243,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 163,
+        "address": "서울특별시 성동구 성수이로10길 8",
         "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 5000,
@@ -10951,6 +11586,9 @@
       "longitude": 127.056816,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 196,
+        "address": "서울특별시 성동구 성수일로8길 60",
         "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -11005,6 +11643,9 @@
       "longitude": 127.057467,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 98,
+        "address": "서울특별시 성동구 아차산로7길 71",
         "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "openingHoursByWeekday": {
@@ -11061,6 +11702,9 @@
       "longitude": 127.055055,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 668,
+        "address": "서울특별시 성동구 아차산로7길 22",
         "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 22000,
@@ -11112,6 +11756,9 @@
       "longitude": 127.054287,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 94,
+        "address": "서울특별시 성동구 성수이로 100",
         "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 0,
@@ -11166,6 +11813,9 @@
       "longitude": 127.054716,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 166,
+        "address": "서울특별시 성동구 성수이로12길 23",
         "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 5000,
@@ -11222,6 +11872,9 @@
       "longitude": 127.05753,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 639,
+        "address": "서울특별시 성동구 아차산로7길 62",
         "summary": "식물 접사 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -11273,6 +11926,9 @@
       "longitude": 127.054182,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 341,
+        "address": "서울특별시 성동구 성수이로10길 60",
         "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 14000,
@@ -11327,6 +11983,9 @@
       "longitude": 127.054216,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 375,
+        "address": "서울특별시 성동구 성수일로 134",
         "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 22000,
@@ -11383,6 +12042,9 @@
       "longitude": 127.057852,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 471,
+        "address": "서울특별시 성동구 성수이로12길 35",
         "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
@@ -11434,6 +12096,9 @@
       "longitude": 127.056195,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 191,
+        "address": "서울특별시 성동구 성수일로8길 48",
         "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 5000,
@@ -11488,6 +12153,9 @@
       "longitude": 127.057467,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 45,
+        "address": "서울특별시 성동구 아차산로 62",
         "summary": "야간 조명 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
@@ -11544,6 +12212,9 @@
       "longitude": 127.056655,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 276,
+        "address": "서울특별시 성동구 연무장5길 70",
         "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
@@ -11595,6 +12266,9 @@
       "longitude": 127.056486,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 277,
+        "address": "서울특별시 성동구 연무장길 66",
         "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 22000,
@@ -11649,6 +12323,9 @@
       "longitude": 127.055526,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 244,
+        "address": "서울특별시 성동구 아차산로7길 24",
         "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
@@ -11705,6 +12382,9 @@
       "longitude": 127.055859,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 169,
+        "address": "서울특별시 성동구 성수일로 88",
         "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 5000,
@@ -11756,6 +12436,9 @@
       "longitude": 127.053138,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 315,
+        "address": "서울특별시 성동구 성수이로12길 73",
         "summary": "계절 기록 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "openingHoursByWeekday": {
@@ -11810,6 +12493,9 @@
       "longitude": 127.055964,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 465,
+        "address": "서울특별시 성동구 성수일로 68",
         "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 14000,
@@ -11866,6 +12552,9 @@
       "longitude": 127.056595,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 453,
+        "address": "서울특별시 성동구 성수이로 59",
         "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 22000,
@@ -11917,6 +12606,9 @@
       "longitude": 127.058013,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 167,
+        "address": "서울특별시 성동구 연무장길 28",
         "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 0,
@@ -11971,6 +12663,9 @@
       "longitude": 127.058108,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 202,
+        "address": "서울특별시 성동구 연무장7길 48",
         "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 5000,
@@ -12027,6 +12722,9 @@
       "longitude": 127.054108,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 702,
+        "address": "서울특별시 성동구 연무장길 32",
         "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -12078,6 +12776,9 @@
       "longitude": 127.057295,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 617,
+        "address": "서울특별시 성동구 아차산로7길 8",
         "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 14000,
@@ -12132,6 +12833,9 @@
       "longitude": 127.058482,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 268,
+        "address": "서울특별시 성동구 성수이로 41",
         "summary": "기하학 판화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "openingHoursByWeekday": {
@@ -12188,6 +12892,9 @@
       "longitude": 127.053291,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 187,
+        "address": "서울특별시 성동구 연무장5길 41",
         "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
@@ -12239,6 +12946,9 @@
       "longitude": 127.05332,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 156,
+        "address": "서울특별시 성동구 아차산로 65",
         "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 5000,
@@ -12293,6 +13003,9 @@
       "longitude": 127.052256,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 560,
+        "address": "서울특별시 성동구 아차산로7길 9",
         "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
@@ -12349,6 +13062,9 @@
       "longitude": 127.052959,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 184,
+        "address": "서울특별시 성동구 성수이로10길 53",
         "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
@@ -12400,6 +13116,9 @@
       "longitude": 127.05999,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 177,
+        "address": "서울특별시 성동구 성수일로8길 47",
         "summary": "나무와 흙 조형 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 22000,
@@ -12454,6 +13173,9 @@
       "longitude": 127.059732,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 638,
+        "address": "서울특별시 성동구 성수일로8길 77",
         "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
@@ -12510,6 +13232,9 @@
       "longitude": 127.057584,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 262,
+        "address": "서울특별시 성동구 연무장5길 33",
         "summary": "빛과 그림자 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "openingHoursByWeekday": {
@@ -12561,6 +13286,9 @@
       "longitude": 127.053329,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 297,
+        "address": "서울특별시 성동구 연무장5길 43",
         "summary": "식물 접사 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -12615,6 +13343,9 @@
       "longitude": 127.058952,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 544,
+        "address": "서울특별시 성동구 연무장7길 64",
         "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 14000,
@@ -12671,6 +13402,9 @@
       "longitude": 127.05989,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 469,
+        "address": "서울특별시 성동구 성수일로 118",
         "summary": "일상 사물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 22000,
@@ -12722,6 +13456,9 @@
       "longitude": 127.057046,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 379,
+        "address": "서울특별시 성동구 아차산로 92",
         "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 0,
@@ -12776,6 +13513,9 @@
       "longitude": 127.051308,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 660,
+        "address": "서울특별시 성동구 성수일로8길 4",
         "summary": "정물 드로잉 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 5000,
@@ -12832,6 +13572,9 @@
       "longitude": 127.0598,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 112,
+        "address": "서울특별시 성동구 성수이로 136",
         "summary": "야간 조명 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 9000,
@@ -12883,6 +13626,9 @@
       "longitude": 127.054115,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 239,
+        "address": "서울특별시 성동구 성수이로 137",
         "summary": "도시 풍경 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "openingHoursByWeekday": {
@@ -12937,6 +13683,9 @@
       "longitude": 127.060939,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 155,
+        "address": "서울특별시 성동구 아차산로 149",
         "summary": "사계절 풍경화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 22000,
@@ -12993,6 +13742,9 @@
       "longitude": 127.058497,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 176,
+        "address": "서울특별시 성동구 아차산로 66",
         "summary": "재활용 소재 설치 작품 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 0,
@@ -13044,6 +13796,9 @@
       "longitude": 127.053617,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 285,
+        "address": "서울특별시 성동구 아차산로7길 57",
         "summary": "골목 흑백 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "화~일 10:00~18:00 · 월요일 휴무",
         "priceKRWPerPerson": 5000,
@@ -13098,6 +13853,9 @@
       "longitude": 127.05696,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 248,
+        "address": "서울특별시 성동구 연무장5길 11",
         "summary": "계절 기록 사진 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요. 작품 감상 공간은 실내에 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 9000,
@@ -13154,6 +13912,9 @@
       "longitude": 127.050614,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 131,
+        "address": "서울특별시 성동구 성수일로8길 30",
         "summary": "채색 회화 주제로 꾸민 전시예요. 대표 작품을 보고 관심 있는 작품을 더 살펴볼 수 있어요.",
         "openingHoursText": "수~일 11:00~19:00 · 월·화요일 휴무",
         "priceKRWPerPerson": 14000,
@@ -13205,6 +13966,9 @@
       "longitude": 127.055937,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 83,
+        "address": "서울특별시 성동구 성수일로 135",
         "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 0,
@@ -13257,6 +14021,9 @@
       "longitude": 127.056623,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 25,
+        "address": "서울특별시 성동구 성수이로 77",
         "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
@@ -13309,6 +14076,9 @@
       "longitude": 127.055787,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 311,
+        "address": "서울특별시 성동구 성수이로 74",
         "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -13353,6 +14123,9 @@
       "longitude": 127.056889,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 90,
+        "address": "서울특별시 성동구 아차산로7길 2",
         "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 테이블에서 배지를 만들어 볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
@@ -13408,6 +14181,9 @@
       "longitude": 127.055184,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 593,
+        "address": "서울특별시 성동구 아차산로 109",
         "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
@@ -13460,6 +14236,9 @@
       "longitude": 127.055764,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 370,
+        "address": "서울특별시 성동구 연무장길 52",
         "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 0,
@@ -13504,6 +14283,9 @@
       "longitude": 127.054778,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 548,
+        "address": "서울특별시 성동구 성수일로 138",
         "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 8000,
@@ -13556,6 +14338,9 @@
       "longitude": 127.056979,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 94,
+        "address": "서울특별시 성동구 성수이로 89",
         "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 12000,
@@ -13608,6 +14393,9 @@
       "longitude": 127.056418,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 278,
+        "address": "서울특별시 성동구 연무장5길 71",
         "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 둘이 고른 색으로 키링을 꾸밀 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "openingHoursByWeekday": {
@@ -13655,6 +14443,9 @@
       "longitude": 127.054822,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 223,
+        "address": "서울특별시 성동구 아차산로 126",
         "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 26000,
@@ -13707,6 +14498,9 @@
       "longitude": 127.05541,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 138,
+        "address": "서울특별시 성동구 성수이로 97",
         "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 0,
@@ -13759,6 +14553,9 @@
       "longitude": 127.054834,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 577,
+        "address": "서울특별시 성동구 연무장5길 7",
         "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 8000,
@@ -13803,6 +14600,9 @@
       "longitude": 127.056029,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 148,
+        "address": "서울특별시 성동구 성수이로 106",
         "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -13855,6 +14655,9 @@
       "longitude": 127.055123,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 766,
+        "address": "서울특별시 성동구 성수일로8길 29",
         "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내 체험 테이블에서 스탬프 엽서를 만들 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -13911,6 +14714,9 @@
       "longitude": 127.057846,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 273,
+        "address": "서울특별시 성동구 성수일로 37",
         "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 26000,
@@ -13955,6 +14761,9 @@
       "longitude": 127.055483,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 151,
+        "address": "서울특별시 성동구 연무장길 68",
         "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "openingHoursByWeekday": {
@@ -14007,6 +14816,9 @@
       "longitude": 127.058086,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 315,
+        "address": "서울특별시 성동구 성수일로 44",
         "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 8000,
@@ -14059,6 +14871,9 @@
       "longitude": 127.056547,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 184,
+        "address": "서울특별시 성동구 성수일로 51",
         "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -14103,6 +14918,9 @@
       "longitude": 127.053685,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 424,
+        "address": "서울특별시 성동구 연무장길 44",
         "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 체험대에서 작은 장식품을 색칠할 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
@@ -14158,6 +14976,9 @@
       "longitude": 127.057868,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 301,
+        "address": "서울특별시 성동구 성수일로8길 39",
         "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
@@ -14210,6 +15031,9 @@
       "longitude": 127.057696,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 176,
+        "address": "서울특별시 성동구 연무장7길 35",
         "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 0,
@@ -14254,6 +15078,9 @@
       "longitude": 127.055795,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 138,
+        "address": "서울특별시 성동구 성수일로8길 57",
         "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 8000,
@@ -14306,6 +15133,9 @@
       "longitude": 127.057896,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 18,
+        "address": "서울특별시 성동구 연무장7길 17",
         "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
@@ -14358,6 +15188,9 @@
       "longitude": 127.058661,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 71,
+        "address": "서울특별시 성동구 성수이로 82",
         "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 종이 모형을 조립하는 체험을 제공해요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 18000,
@@ -14405,6 +15238,9 @@
       "longitude": 127.053829,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 305,
+        "address": "서울특별시 성동구 성수이로12길 32",
         "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 26000,
@@ -14457,6 +15293,9 @@
       "longitude": 127.055239,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 347,
+        "address": "서울특별시 성동구 연무장7길 19",
         "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 0,
@@ -14509,6 +15348,9 @@
       "longitude": 127.057054,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 636,
+        "address": "서울특별시 성동구 성수일로 101",
         "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 8000,
@@ -14553,6 +15395,9 @@
       "longitude": 127.052887,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 47,
+        "address": "서울특별시 성동구 연무장5길 68",
         "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -14605,6 +15450,9 @@
       "longitude": 127.053047,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 261,
+        "address": "서울특별시 성동구 성수이로10길 4",
         "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내 체험대에서 둘이 작은 키링을 만들 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 18000,
@@ -14661,6 +15509,9 @@
       "longitude": 127.054113,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 51,
+        "address": "서울특별시 성동구 성수이로 92",
         "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "openingHoursByWeekday": {
@@ -14705,6 +15556,9 @@
       "longitude": 127.056604,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 155,
+        "address": "서울특별시 성동구 아차산로7길 19",
         "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 0,
@@ -14757,6 +15611,9 @@
       "longitude": 127.054074,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 56,
+        "address": "서울특별시 성동구 연무장5길 21",
         "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 8000,
@@ -14809,6 +15666,9 @@
       "longitude": 127.059039,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 485,
+        "address": "서울특별시 성동구 연무장7길 40",
         "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -14853,6 +15713,9 @@
       "longitude": 127.059796,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 512,
+        "address": "서울특별시 성동구 성수일로 35",
         "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외에서 그림 스티커로 엽서를 꾸미는 체험이 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
@@ -14908,6 +15771,9 @@
       "longitude": 127.054702,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 117,
+        "address": "서울특별시 성동구 연무장길 67",
         "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
@@ -14960,6 +15826,9 @@
       "longitude": 127.053972,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 457,
+        "address": "서울특별시 성동구 아차산로7길 33",
         "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 0,
@@ -15004,6 +15873,9 @@
       "longitude": 127.052539,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 77,
+        "address": "서울특별시 성동구 성수이로10길 6",
         "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "openingHoursByWeekday": {
@@ -15056,6 +15928,9 @@
       "longitude": 127.058027,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 496,
+        "address": "서울특별시 성동구 성수이로 117",
         "summary": "동물 모양 장식품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 12000,
@@ -15108,6 +15983,9 @@
       "longitude": 127.059891,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 121,
+        "address": "서울특별시 성동구 연무장길 75",
         "summary": "종이 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 작은 종이 조명을 함께 조립하는 체험을 제공해요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 18000,
@@ -15155,6 +16033,9 @@
       "longitude": 127.055661,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 152,
+        "address": "서울특별시 성동구 성수이로10길 77",
         "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 26000,
@@ -15207,6 +16088,9 @@
       "longitude": 127.053615,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 539,
+        "address": "서울특별시 성동구 연무장길 9",
         "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 0,
@@ -15259,6 +16143,9 @@
       "longitude": 127.05722,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 376,
+        "address": "서울특별시 성동구 성수이로10길 45",
         "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 8000,
@@ -15303,6 +16190,9 @@
       "longitude": 127.06007,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 331,
+        "address": "서울특별시 성동구 아차산로7길 78",
         "summary": "패브릭 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -15355,6 +16245,9 @@
       "longitude": 127.051647,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 119,
+        "address": "서울특별시 성동구 성수일로8길 56",
         "summary": "도시 풍경 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 실내에서 원하는 도장으로 천 가방을 꾸밀 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "openingHoursByWeekday": {
@@ -15411,6 +16304,9 @@
       "longitude": 127.055585,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 482,
+        "address": "서울특별시 성동구 아차산로7길 59",
         "summary": "문구와 소형 노트 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 26000,
@@ -15455,6 +16351,9 @@
       "longitude": 127.061,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 63,
+        "address": "서울특별시 성동구 성수이로12길 51",
         "summary": "책상 정리용 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 0,
@@ -15507,6 +16406,9 @@
       "longitude": 127.056128,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 605,
+        "address": "서울특별시 성동구 성수일로8길 5",
         "summary": "재생 소재 소품 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 8000,
@@ -15559,6 +16461,9 @@
       "longitude": 127.051432,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 380,
+        "address": "서울특별시 성동구 성수이로 50",
         "summary": "계절 테마 스티커 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "금~일 12:00~20:00 · 월~목요일 휴무",
         "priceKRWPerPerson": 12000,
@@ -15603,6 +16508,9 @@
       "longitude": 127.055542,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 669,
+        "address": "서울특별시 성동구 아차산로 50",
         "summary": "색종이와 만들기 표본 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요. 야외 테이블에서 두 사람이 그림 엽서를 만들어 교환할 수 있어요.",
         "openingHoursText": "매일 13:00~20:00",
         "priceKRWPerPerson": 18000,
@@ -15658,6 +16566,9 @@
       "longitude": 127.061381,
       "coordinateReference": "성수역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 833,
+        "address": "서울특별시 성동구 성수일로8길 35",
         "summary": "일러스트 엽서와 포스터 주제로 꾸민 팝업이에요. 진열된 소품을 가까이에서 살펴볼 수 있어요.",
         "openingHoursText": "매일 11:00~21:00",
         "priceKRWPerPerson": 26000,
@@ -15710,6 +16621,9 @@
       "longitude": 127.02762,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 678,
+        "address": "서울특별시 강남구 강남대로 398",
         "summary": "고소한 블렌드 커피와 바나나 브레드를 내는 작은 커피바예요.",
         "openingHoursText": "매일 09:00~21:00",
         "priceKRWPerPerson": 5500,
@@ -15756,6 +16670,9 @@
       "longitude": 127.02787,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 174,
+        "address": "서울특별시 강남구 테헤란로1길 54",
         "summary": "허브차를 마시면서 작은 다과를 곁들일 수 있어요.",
         "openingHoursText": "매일 09:00~21:00",
         "priceKRWPerPerson": 7500,
@@ -15802,6 +16719,9 @@
       "longitude": 127.028392,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 134,
+        "address": "서울특별시 강남구 테헤란로 129",
         "summary": "테이블마다 두 사람이 즐길 수 있는 카드 게임이 준비돼 있어요.",
         "openingHoursText": "매일 09:00~21:00",
         "priceKRWPerPerson": 8500,
@@ -15852,6 +16772,9 @@
       "longitude": 127.029156,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 5.0,
+        "reviewCount": 22,
+        "address": "서울특별시 강남구 테헤란로1길 31",
         "summary": "바닐라 크림 라테와 구운 쿠키를 맛볼 수 있어요.",
         "openingHoursText": "매일 09:00~21:00",
         "priceKRWPerPerson": 6500,
@@ -15898,6 +16821,9 @@
       "longitude": 127.030119,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 125,
+        "address": "서울특별시 강남구 강남대로 378",
         "summary": "둘이 앉아 서로 다른 드립 커피를 비교해 볼 수 있어요.",
         "openingHoursText": "매일 09:00~21:00",
         "priceKRWPerPerson": 9500,
@@ -15947,6 +16873,9 @@
       "longitude": 127.028209,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 295,
+        "address": "서울특별시 강남구 테헤란로 51",
         "summary": "간장 닭고기 덮밥과 따뜻한 국을 함께 내는 식당이에요.",
         "openingHoursText": "매일 11:00~22:00",
         "priceKRWPerPerson": 10500,
@@ -15996,6 +16925,9 @@
       "longitude": 127.029026,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 96,
+        "address": "서울특별시 강남구 강남대로 382",
         "summary": "멸치 육수 잔치국수를 한 그릇씩 주문할 수 있어요.",
         "openingHoursText": "매일 11:00~22:00",
         "priceKRWPerPerson": 7500,
@@ -16042,6 +16974,9 @@
       "longitude": 127.029897,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 629,
+        "address": "서울특별시 강남구 테헤란로1길 28",
         "summary": "구운 채소와 제철 반찬을 곁들인 한 상을 차려요.",
         "openingHoursText": "매일 11:00~22:00",
         "priceKRWPerPerson": 14500,
@@ -16091,6 +17026,9 @@
       "longitude": 127.030749,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 202,
+        "address": "서울특별시 강남구 테헤란로 110",
         "summary": "토마토 수프에 구운 빵을 곁들이는 가벼운 식당이에요.",
         "openingHoursText": "매일 11:00~22:00",
         "priceKRWPerPerson": 9000,
@@ -16137,6 +17075,9 @@
       "longitude": 127.031505,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 92,
+        "address": "서울특별시 강남구 테헤란로 45",
         "summary": "버섯 크림 파스타를 작은 접시 메뉴와 함께 나눠 먹을 수 있어요.",
         "openingHoursText": "매일 11:00~22:00",
         "priceKRWPerPerson": 18500,
@@ -16187,6 +17128,9 @@
       "longitude": 127.028258,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 446,
+        "address": "서울특별시 강남구 강남대로94길 48",
         "summary": "짧은 여행 에세이와 동네 산책 기록을 모은 서가가 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
@@ -16233,6 +17177,9 @@
       "longitude": 127.02881,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 152,
+        "address": "서울특별시 강남구 강남대로94길 50",
         "summary": "시집과 엽서를 천천히 둘러볼 수 있는 책방이에요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
@@ -16279,6 +17226,9 @@
       "longitude": 127.029143,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 663,
+        "address": "서울특별시 강남구 테헤란로 146",
         "summary": "독립 출판 그림책과 소책자를 찾아볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
@@ -16325,6 +17275,9 @@
       "longitude": 127.029213,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 779,
+        "address": "서울특별시 강남구 테헤란로1길 9",
         "summary": "짧은 만화책을 골라 앉아서 읽는 공간이에요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 7000,
@@ -16371,6 +17324,9 @@
       "longitude": 127.028989,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 66,
+        "address": "서울특별시 강남구 테헤란로1길 30",
         "summary": "짧은 글을 적고 종이를 골라 작은 책갈피를 만드는 공간이에요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 12000,
@@ -16420,6 +17376,9 @@
       "longitude": 127.02762,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 123,
+        "address": "서울특별시 강남구 역삼로 89",
         "summary": "오가는 사람과 거리 풍경을 담은 흑백사진을 전시해요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 5000,
@@ -16466,6 +17425,9 @@
       "longitude": 127.02734,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 155,
+        "address": "서울특별시 강남구 역삼로 84",
         "summary": "일상의 물건을 그린 소형 일러스트를 둘러볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 0,
@@ -16512,6 +17474,9 @@
       "longitude": 127.02679,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 523,
+        "address": "서울특별시 강남구 테헤란로 76",
         "summary": "서로 다른 종이에 찍은 판화의 질감을 비교해 볼 수 있어요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 6500,
@@ -16558,6 +17523,9 @@
       "longitude": 127.025999,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 236,
+        "address": "서울특별시 강남구 테헤란로 112",
         "summary": "빛의 방향에 따라 색이 달라지는 작은 설치 작품을 전시해요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 9500,
@@ -16607,6 +17575,9 @@
       "longitude": 127.025012,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 118,
+        "address": "서울특별시 강남구 테헤란로 107",
         "summary": "컵과 접시의 형태를 비교하며 볼 수 있는 전시 공간이에요.",
         "openingHoursText": "매일 11:00~20:00",
         "priceKRWPerPerson": 8000,
@@ -16656,6 +17627,9 @@
       "longitude": 127.026884,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 714,
+        "address": "서울특별시 강남구 테헤란로1길 56",
         "summary": "종이와 스티커를 골라 작은 노트를 꾸미는 공간이에요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 7000,
@@ -16705,6 +17679,9 @@
       "longitude": 127.026054,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 600,
+        "address": "서울특별시 강남구 강남대로 372",
         "summary": "거리 풍경이 담긴 엽서를 고르고 짧은 메시지를 적을 수 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
@@ -16751,6 +17728,9 @@
       "longitude": 127.025175,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 593,
+        "address": "서울특별시 강남구 역삼로 132",
         "summary": "책상에 놓는 작은 소품과 펜을 둘러볼 수 있어요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 0,
@@ -16797,6 +17777,9 @@
       "longitude": 127.024321,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.5,
+        "reviewCount": 159,
+        "address": "서울특별시 강남구 테헤란로1길 13",
         "summary": "색과 도안을 골라 금속 배지를 두 개 만드는 체험 공간이에요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 16000,
@@ -16847,6 +17830,9 @@
       "longitude": 127.023568,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.9,
+        "reviewCount": 107,
+        "address": "서울특별시 강남구 테헤란로 81",
         "summary": "종이와 끈을 고르고 작은 상자를 포장하는 체험을 운영해요.",
         "openingHoursText": "매일 12:00~20:00",
         "priceKRWPerPerson": 10000,
@@ -16893,6 +17879,9 @@
       "longitude": 127.026835,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 26,
+        "address": "서울특별시 강남구 테헤란로1길 27",
         "summary": "낮은 화단을 따라 한 바퀴 걷고 벤치에서 쉬어갈 수 있어요.",
         "openingHoursText": "매일 07:00~22:00",
         "priceKRWPerPerson": 0,
@@ -16939,6 +17928,9 @@
       "longitude": 127.0263,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.8,
+        "reviewCount": 543,
+        "address": "서울특별시 강남구 테헤란로 54",
         "summary": "키 큰 나무 아래 이어진 짧은 산책로와 벤치가 있어요.",
         "openingHoursText": "매일 07:00~22:00",
         "priceKRWPerPerson": 0,
@@ -16985,6 +17977,9 @@
       "longitude": 127.025988,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.6,
+        "reviewCount": 437,
+        "address": "서울특별시 강남구 강남대로94길 10",
         "summary": "허브 화분과 작은 풀이 이어진 산책길이 있어요.",
         "openingHoursText": "매일 07:00~22:00",
         "priceKRWPerPerson": 0,
@@ -17031,6 +18026,9 @@
       "longitude": 127.025942,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 517,
+        "address": "서울특별시 강남구 테헤란로1길 39",
         "summary": "낮은 계단을 따라 걸으며 광장 가장자리에서 쉴 수 있어요.",
         "openingHoursText": "매일 07:00~22:00",
         "priceKRWPerPerson": 0,
@@ -17077,6 +18075,9 @@
       "longitude": 127.026193,
       "coordinateReference": "강남역 기준 500m 이내 시연용 가상 좌표",
       "details": {
+        "rating": 4.7,
+        "reviewCount": 204,
+        "address": "서울특별시 강남구 테헤란로1길 18",
         "summary": "짧은 골목을 따라 여러 색의 벽화를 둘러볼 수 있어요.",
         "openingHoursText": "매일 07:00~22:00",
         "priceKRWPerPerson": 0,
