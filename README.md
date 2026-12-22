@@ -1,4 +1,4 @@
-<img src="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="88" alt="Routus 앱 아이콘">
+<img src="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-light-cream-1024@1x.png" width="88" alt="Routus 앱 아이콘">
 
 # Routus
 
