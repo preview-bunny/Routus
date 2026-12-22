@@ -109,6 +109,8 @@ open Routus/Routus.xcodeproj
 3. **Product → Scheme → Edit Scheme… → Run → Arguments**를 엽니다.
 4. **Environment Variables**에서 `+`를 누르고 이름에 `ROUTUS_MAP_DEV_TOKEN`, 값에 전달받은 토큰을 입력합니다. 왼쪽 체크박스를 켭니다.
 
+   자세한 설정 방법은 [Xcode 스킴 환경 변수 설정 안내(Notion)](https://app.notion.com/p/oreumi/2-_-431ebaa8982b8042a44ee59930f249f4?p=e9eebaa8982b83a0b1a28141d5fbe5e4&pm=c)를 참고하세요.
+
 최초 인증에 성공하면 앱은 토큰과 지도 설정을 기기의 보안 저장소인 Keychain에 저장합니다.
 이후 환경 변수가 없으면 저장된 토큰을 사용합니다. 값이 비어 있거나 잘못된 변수를 활성화하면 저장값보다 우선하므로 주의하세요.
 
