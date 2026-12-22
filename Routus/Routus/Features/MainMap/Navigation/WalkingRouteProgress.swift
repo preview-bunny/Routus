@@ -5,6 +5,11 @@ struct WalkingRouteProgress {
   /// 위경도를 미터로 변환할 때 경계값에 생기는 부동소수점 오차 허용치(미터)다.
   private static let distanceTolerance = 0.000001
 
+  /// 도착 판정에 허용하는 GPS 수평 오차(미터)다.
+  static let arrivalAccuracyLimit = 10.0
+  /// 실제 목적지까지의 최대 도착 인정 거리(미터)다.
+  static let arrivalRadius = 10.0
+
   /// 도보 경로와 도착 판정에 쓰는 실제 목적지다.
   private let route: WalkingRoute
   /// 경로 끝점과 다를 수 있는 장소의 좌표다.
@@ -191,8 +196,8 @@ struct WalkingRouteProgress {
 
     /// 현재 위치에서 목적지까지의 변위다.
     let end = offset(self.destination)
-    if accuracy <= 20, !self.isOffRoute,
-      hypot(end.x, end.y) <= 30 + Self.distanceTolerance,
+    if accuracy <= Self.arrivalAccuracyLimit, !self.isOffRoute,
+      hypot(end.x, end.y) <= Self.arrivalRadius + Self.distanceTolerance,
       self.remainingMeters <= 40, self.upcoming.first?.direction == .destination {
       /// 직전까지 목적지 근처에서 연속으로 측정한 시간(초)이다.
       let elapsed = date.timeIntervalSince(self.nearSince ?? date)

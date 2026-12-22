@@ -153,6 +153,9 @@ extension Checks {
     /// 늦게 도착한 실제 측정값을 재현할 수신 함수다.
     let late = tracker.send
     model.controlSimulation(.play)
+    let summary = model.walkingDebug.summary
+    try check(summary.contains("속도 5.0m/s"), "모의 이동 속도 표시")
+    try check(summary.contains("≤10m 오차 · 직선 ≤10m"), "도착 기준 표시")
     late?(.success(WalkingFix(coordinate: self.end, accuracy: 5, date: Date())))
     try check(tracker.send == nil && model.userCoordinate == self.start, "위치 입력 분리")
 
