@@ -1,4 +1,7 @@
-<img src="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-light-cream-1024@1x.png" width="88" alt="Routus 앱 아이콘">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-dark-charcoal-1024@1x.png">
+  <img src="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-light-cream-1024@1x.png" width="88" alt="Routus 앱 아이콘">
+</picture>
 
 # Routus
 
@@ -13,7 +16,65 @@ Routus는 목적지까지 **걸어가는 시간과 현장에서 보낼 시간**�
 [시작하기](#시작하기)를 따라 주세요. 로그인은 필요 없습니다.
 이미 지도가 보인다면 [성수에서 첫 추천 받기](#성수에서-첫-추천-받기)부터 시작하세요.
 
-[시작하기](#시작하기) · [기능 평가 가이드](#기능-평가-가이드) · [기술과 구현](#기술과-구현) · [테스트와 검증](#테스트와-검증) · [팀과 프로젝트 관리](#팀과-프로젝트-관리)
+[주요 화면](#주요-화면) · [시작하기](#시작하기) · [기능 평가 가이드](#기능-평가-가이드) · [기술과 구현](#기술과-구현) · [테스트와 검증](#테스트와-검증) · [팀과 프로젝트 관리](#팀과-프로젝트-관리)
+
+## 주요 화면
+
+성수역에서 다음 약속까지 30분이 남았다면 **AI 추천**으로 갈 만한 곳을 찾아보세요.
+장소를 선택하면 편도 도보 시간과 현장 활동 시간, 예상 비용을 함께 확인할 수 있습니다.
+
+| 메인 지도 | 추천 조건 | 추천 결과 | 장소와 예상 비용 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/map.jpg" width="200" alt="라이트 모드에서 본 메인 지도"> | <img src="docs/screenshots/light/conditions.jpg" width="200" alt="라이트 모드에서 본 추천 조건"> | <img src="docs/screenshots/light/recommendations.jpg" width="200" alt="라이트 모드에서 본 추천 결과"> | <img src="docs/screenshots/light/detail.jpg" width="200" alt="라이트 모드에서 본 장소와 예상 비용"> |
+
+**이 활동으로 결정하기**를 누르면 종료 알림을 설정할 수 있습니다.
+활동을 마친 뒤에는 실제로 쓴 시간과 비용, 평가를 기록합니다.
+
+| 도보 길찾기 | 종료 알림 설정 | 시간·평가·지출 | 내 활동 기록 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/directions.jpg" width="200" alt="라이트 모드에서 본 도보 길찾기"> | <img src="docs/screenshots/light/reminder.jpg" width="200" alt="라이트 모드에서 본 종료 알림 설정"> | <img src="docs/screenshots/light/review.jpg" width="200" alt="라이트 모드에서 본 시간·평가·지출"> | <img src="docs/screenshots/light/history.jpg" width="200" alt="라이트 모드에서 본 내 활동 기록"> |
+
+<details>
+<summary>추천 대기, 활동 관리, 알림, 월간 요약과 즐겨찾기 보기</summary>
+
+| 추천 대기 | 진행 중인 활동 | 활동 관리 | 종료 알림 수신 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/waiting.jpg" width="200" alt="라이트 모드에서 본 추천 대기"> | <img src="docs/screenshots/light/active.jpg" width="200" alt="라이트 모드에서 본 진행 중인 활동"> | <img src="docs/screenshots/light/activity-menu.jpg" width="200" alt="라이트 모드에서 본 활동 관리"> | <img src="docs/screenshots/light/notification.jpg" width="200" alt="라이트 모드에서 본 종료 알림 수신"> |
+
+| 종료 5분 전 | 알림 시각 지정 | 완료 입력 화면 | 월간 요약 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/five-minutes.jpg" width="200" alt="라이트 모드에서 본 종료 5분 전"> | <img src="docs/screenshots/light/custom-time.jpg" width="200" alt="라이트 모드에서 본 알림 시각 지정"> | <img src="docs/screenshots/light/completion.jpg" width="200" alt="라이트 모드에서 본 완료 입력 화면"> | <img src="docs/screenshots/light/monthly.jpg" width="200" alt="라이트 모드에서 본 월간 요약"> |
+
+| 즐겨찾기 | 즐겨찾기 편집 | 저장 전 빈 목록 |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/light/favorites.jpg" width="200" alt="라이트 모드에서 본 즐겨찾기"> | <img src="docs/screenshots/light/edit-favorites.jpg" width="200" alt="라이트 모드에서 본 즐겨찾기 편집"> | <img src="docs/screenshots/light/empty-favorites.jpg" width="200" alt="라이트 모드에서 본 저장 전 빈 목록"> |
+
+</details>
+
+<details>
+<summary>다크 모드 전체 화면 보기</summary>
+
+| 메인 지도 | 추천 조건 | 추천 결과 | 장소와 예상 비용 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/map.jpg" width="200" alt="다크 모드에서 본 메인 지도"> | <img src="docs/screenshots/dark/conditions.jpg" width="200" alt="다크 모드에서 본 추천 조건"> | <img src="docs/screenshots/dark/recommendations.jpg" width="200" alt="다크 모드에서 본 추천 결과"> | <img src="docs/screenshots/dark/detail.jpg" width="200" alt="다크 모드에서 본 장소와 예상 비용"> |
+
+| 도보 길찾기 | 종료 알림 설정 | 시간·평가·지출 | 내 활동 기록 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/directions.jpg" width="200" alt="다크 모드에서 본 도보 길찾기"> | <img src="docs/screenshots/dark/reminder.jpg" width="200" alt="다크 모드에서 본 종료 알림 설정"> | <img src="docs/screenshots/dark/review.jpg" width="200" alt="다크 모드에서 본 시간·평가·지출"> | <img src="docs/screenshots/dark/history.jpg" width="200" alt="다크 모드에서 본 내 활동 기록"> |
+
+| 추천 대기 | 진행 중인 활동 | 활동 관리 | 종료 알림 수신 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/waiting.jpg" width="200" alt="다크 모드에서 본 추천 대기"> | <img src="docs/screenshots/dark/active.jpg" width="200" alt="다크 모드에서 본 진행 중인 활동"> | <img src="docs/screenshots/dark/activity-menu.jpg" width="200" alt="다크 모드에서 본 활동 관리"> | <img src="docs/screenshots/dark/notification.jpg" width="200" alt="다크 모드에서 본 종료 알림 수신"> |
+
+| 종료 5분 전 | 알림 시각 지정 | 완료 입력 화면 | 월간 요약 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/five-minutes.jpg" width="200" alt="다크 모드에서 본 종료 5분 전"> | <img src="docs/screenshots/dark/custom-time.jpg" width="200" alt="다크 모드에서 본 알림 시각 지정"> | <img src="docs/screenshots/dark/completion.jpg" width="200" alt="다크 모드에서 본 완료 입력 화면"> | <img src="docs/screenshots/dark/monthly.jpg" width="200" alt="다크 모드에서 본 월간 요약"> |
+
+| 즐겨찾기 | 즐겨찾기 편집 | 저장 전 빈 목록 |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/favorites.jpg" width="200" alt="다크 모드에서 본 즐겨찾기"> | <img src="docs/screenshots/dark/edit-favorites.jpg" width="200" alt="다크 모드에서 본 즐겨찾기 편집"> | <img src="docs/screenshots/dark/empty-favorites.jpg" width="200" alt="다크 모드에서 본 저장 전 빈 목록"> |
+
+</details>
 
 ## 시작하기
 
@@ -47,6 +108,8 @@ open Routus/Routus.xcodeproj
 2. Xcode의 **Product → Scheme → Manage Schemes…**에서 `Routus-Demo`를 복제합니다. 복제본 이름을 `Routus-Demo-Local`로 지정하고 **Shared**를 해제한 뒤 이 개인 스킴을 선택합니다.
 3. **Product → Scheme → Edit Scheme… → Run → Arguments**를 엽니다.
 4. **Environment Variables**에서 `+`를 누르고 이름에 `ROUTUS_MAP_DEV_TOKEN`, 값에 전달받은 토큰을 입력합니다. 왼쪽 체크박스를 켭니다.
+
+   자세한 설정 방법은 [Xcode 스킴 환경 변수 설정 안내(Notion)](https://app.notion.com/p/oreumi/2-_-431ebaa8982b8042a44ee59930f249f4?p=e9eebaa8982b83a0b1a28141d5fbe5e4&pm=c)를 참고하세요.
 
 최초 인증에 성공하면 앱은 토큰과 지도 설정을 기기의 보안 저장소인 Keychain에 저장합니다.
 이후 환경 변수가 없으면 저장된 토큰을 사용합니다. 값이 비어 있거나 잘못된 변수를 활성화하면 저장값보다 우선하므로 주의하세요.
@@ -91,19 +154,43 @@ open Routus/Routus.xcodeproj
 3. **이 조건으로 추천받기**를 누릅니다. 목록에서 한 곳을 열고 편도 도보 시간과 현장 활동 시간의 합이 30분 이내인지, 필수 비용이 5천 원 이하인지 확인합니다.
 4. 후보가 없다면 **60분 · 제한 없음**으로 다시 시도합니다. 영업시간과 조회 시각에 따라 가능한 활동이 달라집니다.
 
+### 추천 조건이 적용되는 기준
+
+[통합 검증표](docs/specs/integration.md#통합-검증표)의 **30분 · 1인 5천 원** 사례입니다. 다른 조건이 같을 때 다음과 같이 판단합니다.
+
+| 확인 항목 | 추천에 포함 | 추천에서 제외 |
+| --- | --- | --- |
+| 남은 시간 | 편도 도보 5분 + 현장 활동 25분 | 도보가 5분 1초로 늘어나 마감을 1초 초과 |
+| 1인 예산 | 무료 또는 필수 비용 5,000원 이하 | 5,001원 이상 또는 비용을 알 수 없는 활동 |
+| 영업시간을 확인한 장소 | 마지막 입장 시각에 도착하고 영업 종료 시각까지 활동을 마침 | 입장 마감 후 도착하거나 영업 종료 후에 활동이 끝남 |
+
+추천 상세의 **예상 절약액**은 지금 선택할 수 있는 두 활동의 1인 예상 비용 차이입니다.
+예를 들어 4,500원인 카페와 무료 산책이 모두 가능하면 산책을 선택해 4,500원을 아낄 수 있습니다. 실제 결제 할인은 제공하지 않습니다.
+
 ### 기능별 확인 순서
 
 | 기능 | 해볼 일 | 기대 결과 |
 | --- | --- | --- |
 | 지역과 장소 검색 | 기준 지역을 강남으로 바꿨다가 성수로 돌아와 카페를 검색합니다. | 선택한 지역에 맞춰 지도 중심이 바뀌고 검색 결과를 목록과 지도에서 확인할 수 있습니다. |
 | 장소 상세 | 검색 결과에서 장소를 선택합니다. | 이름과 주소, 별점 등 장소 정보를 확인할 수 있습니다. |
-| 즐겨찾기 | 장소를 저장하고 앱을 다시 연 뒤 즐겨찾기에서 삭제합니다. | 재실행 후에도 저장한 장소가 남아 있고 삭제하면 목록에서 사라집니다. |
+| 즐겨찾기 | 장소를 두 곳 이상 저장하고 앱을 다시 연 뒤 **즐겨찾기 → 저장한 곳에서 추천받기**를 누릅니다. | 저장한 장소 중 조건에 맞는 곳만 추천합니다. **편집**에서 해제한 장소는 저장 목록에서 사라집니다. |
+| 취향 반영 | **마이페이지 → AI 추천 설정**에서 취향 반영을 켜고 다시 끕니다. | 기본값은 꺼짐입니다. 켜면 최근 90일의 즐겨찾기, 완료, 평가, 관심 없음 이력을 기기에서 분석하고 맞춤 추천에 선호 활동 유형을 최대 2개까지 전달합니다. |
 | 추가 추천 | 추천이 4곳 이상이면 **더보기**를 누르고, 후보를 모두 본 뒤 새로운 곳을 요청합니다. | 더보기는 받은 후보를 펼칩니다. 새 요청은 이미 본 장소를 제외합니다. |
 | 활동 결정 | 추천 상세에서 **이 활동으로 결정하기**를 누르고 종료 알림을 선택합니다. | 출발지와 시간을 다시 확인한 뒤 지도에 진행 중인 활동과 종료 예정 시각이 표시됩니다. |
+| 이동 수단 비교 | 장소 상세에서 **길찾기**를 열고 도보·자전거·자동차·대중교통을 전환합니다. | 수단별 경로를 비교할 수 있습니다. 실시간 안내는 도보에서 지원합니다. |
 | 도보 길찾기 | 위치 권한을 허용하고 진행 중인 활동의 경로 안내를 시작한 뒤 안내를 종료합니다. | 지도에 경로가 표시됩니다. 안내를 종료해도 활동은 진행 중으로 남습니다. |
-| 활동 완료 | **활동 완료**에서 실제 시간과 평가를 입력하고 **활동 완료하고 저장**을 누릅니다. | 진행 카드가 사라지고 완료 기록이 한 건 생깁니다. |
+| 종료 알림 | **종료 5분 전**으로 설정하고 경로 안내를 종료한 상태에서 알림을 엽니다. | 알림을 연 시각이 종료 예정 시각보다 이르면 활동 관리 메뉴가, 정각부터는 완료 입력 화면이 열립니다. |
+| 활동 완료 | 진행 카드에서 **활동 완료 또는 취소**를 선택하고 실제 활동 시간(1~180분)과 평가를 입력한 뒤 **활동 완료하고 저장**을 누릅니다. | 진행 카드가 사라지고 완료 기록이 한 건 생깁니다. 지출을 비워 두면 지출 집계에서 제외하고, 0원은 무료 활동으로 집계합니다. |
 | 기록과 통계 | 마이페이지에서 **내 활동 기록**과 **월간 요약**을 엽니다. | 방금 완료한 활동과 해당 월의 집계를 확인할 수 있습니다. |
-| 다크 모드 | 기기 화면 스타일을 어둡게 전환하고 지도, 결과 목록, 상세 화면을 엽니다. | 배경과 글자, 선택 상태를 구분할 수 있습니다. |
+| 다크 모드 | **마이페이지 → 테마 → 다크**를 선택하고 지도, 결과 목록, 상세 화면을 엽니다. | 배경과 글자, 선택 상태를 구분할 수 있습니다. |
+
+### 추천 결과가 예상과 다를 때
+
+- **조건 기준 추천**이 표시되면 AI가 순위를 정하지 못한 경우입니다. 시간과 예산을 통과한 후보에서 계속 선택할 수 있습니다.
+- **조건에 맞는 장소가 없어요**가 표시되면 시간을 늘리거나 예산을 조정합니다. 남은 시간이 7분 이상이면 이동 없이 할 수 있는 활동도 안내합니다.
+- **도보 시간 확인을 마치지 못했어요**가 표시되면 검사가 끝나지 않은 상태입니다. 마감 전에 다시 시도하세요. 일부 경로만 확인한 경우에는 확인된 후보와 안내 문구가 함께 표시됩니다.
+
+[추천 응답 예시 10종](docs/specs/recommendation-cases.json)과 [상황별 기대 동작](docs/specs/integration.md)을 대조하면 같은 조건에서 응답에 따라 화면이 어떻게 달라지는지 확인할 수 있습니다.
 
 ### 데모 데이터와 제약 사항
 
@@ -200,6 +287,9 @@ Routus/
 
 ```bash
 python3 -m backend.validate_demo_data
+bash Tests/ActivityTiming/run.sh
+bash Tests/RecommendationsFavorites/run.sh
+bash Tests/MonthlySummary/run.sh
 bash Tests/ActivityIntegration/run.sh
 bash Tests/WalkingGuidance/run.sh
 ```
@@ -207,8 +297,16 @@ bash Tests/WalkingGuidance/run.sh
 | 검사 | 2026년 12월 22일 로컬 실행 결과 |
 | --- | --- |
 | 데모 데이터 | 장소 333곳과 행사 13건 검증 통과 |
+| [추천 후보](backend/tests/test_activity_candidates.py) | 16건 통과. 예산 상한, 비용 미상, 입장·종료 마감과 저장 장소 범위 확인 |
+| [활동 시간](Tests/ActivityTiming/Checks.swift) | 도보 시간 변경, 입장 마감, 정확히 30분인 일정과 마감 초과 판정 통과 |
+| [추천과 즐겨찾기](Tests/RecommendationsFavorites/) | 취향 반영 동의, 필터 유지, 완료 중복 방지와 저장 실패 복구 통과 |
+| [월간 요약](Tests/MonthlySummary/Checks.swift) | 서울 기준 월 구분, 첫 방문, 지출 합계와 빈 기록 검사 통과 |
 | [활동 일정 통합](Tests/ActivityIntegration/README.md) | 마감 경계, 일정 변경과 복원, 알림 재시도, 직접 완료 및 예약 해제 통과 |
 | [도보 안내](Tests/WalkingGuidance/README.md) | 115건 중 115건 통과 |
+
+추천 후보 16건은 [백엔드 테스트 환경](docs/specs/backend-demo.md#6-aws-없이-백엔드-자동-테스트-실행)에서
+`boto3`를 설치한 뒤 해당 환경의 Python으로 `python3 -m unittest backend.tests.test_activity_candidates`를 별도 실행했습니다.
+고정된 시각과 예시 데이터로 판정 기준을 검사하며, 운영 중인 서버에 요청을 보내지 않습니다.
 
 활동 일정 검사는 도보 응답과 기기 알림 센터를 테스트용으로 대체합니다.
 실제 지도 인증과 알림 수신은 위의 기기별 절차로 별도 확인해야 합니다.
@@ -221,15 +319,17 @@ bash Tests/WalkingGuidance/run.sh
 
 ## 팀과 프로젝트 관리
 
-### 5인 팀 역할
+### 팀원 소개 및 개인별 회고
 
-| 담당 | 주요 작업 |
-| --- | --- |
-| [백엔드와 iOS 네트워크](docs/specs/backend-ios-network.md) | 검색과 추천 API, 데모 데이터 검증, 앱 통신 |
-| [메인 지도와 앱 통합](docs/specs/main-map-integration.md) | 지도 상태, 화면 전환, 기능 연결 |
-| [검색과 결과](docs/specs/search-region-results.md) | 장소 검색, 지역 선택, 결과 목록, 월간 요약 화면 |
-| [추천과 즐겨찾기](docs/specs/recommendations-favorites.md) | 추천 조건과 상세, 즐겨찾기, 활동 기록과 통계 집계 |
-| [장소 상세와 도보](docs/specs/place-detail-walking-route.md) | 장소 상세, 경로 안내, 활동 시간과 종료 알림 |
+팀원 사진과 이름을 누르면 GitHub 프로필로, 담당 역할을 누르면 해당 기능의 작업 명세로 이동합니다.
+
+| 팀원 | 담당 역할 | 👍 잘한 점 | 💭 아쉬운 점 | 🚀 다음에 시도할 점 |
+| :---: | :--- | :--- | :--- | :--- |
+| <a href="https://github.com/Hoon94"><img src="https://avatars.githubusercontent.com/u/43189761?v=4" width="80" alt="이대훈 프로필"><br><strong>이대훈</strong></a> | [백엔드](docs/specs/backend-ios-network.md) | AWS Lambda와 S3로 백엔드를 구축하고 AI 추천을 iOS 앱에 연결했다. 실제 테스트를 바탕으로 응답 속도와 추천 품질을 개선했고, 자동 테스트와 위키로 협업을 도왔다. | 초기에 API 명세와 데이터 구조를 충분히 설계하지 못해 수정이 반복됐다. 백엔드 구현에 집중하다 보니 앱과 통합하는 데 예상보다 오래 걸렸다. | 팀원들과 데이터 구조와 API 명세를 먼저 정하겠다. S3 기반 데이터 관리를 PostgreSQL로 옮겨 검색 효율을 높이겠다. 배포 자동화와 예외 상황 테스트도 강화하겠다. |
+| <a href="https://github.com/j7j5j3-lab"><img src="https://avatars.githubusercontent.com/u/356027492?v=4" width="80" alt="구진성 프로필"><br><strong>구진성</strong></a> | [메인 지도와 앱 통합](docs/specs/main-map-integration.md) | 카카오맵 SDK로 현재 위치, 장소 검색, 카테고리별 마커를 구현했다. 지도에 AI 추천, 장소 상세, 즐겨찾기를 연결하고 화면 전환과 하단 시트 동작을 반복 점검했다. | 화면 전환과 상태 관리 설계가 부족해 수정이 반복됐다. 기능을 합칠 때 코드 충돌과 화면 간 데이터 전달 문제를 해결하는 데 시간이 많이 들었다. | 화면 전환과 데이터 전달 방식을 팀과 먼저 정하겠다. 화면 이동을 Coordinator에 맡겨 화면 간 의존성을 줄이고, 통합 테스트로 다양한 예외 상황을 점검하겠다. |
+| <a href="https://github.com/yangstudio95-beep"><img src="https://avatars.githubusercontent.com/u/371758525?v=4" width="80" alt="양전관 프로필"><br><strong>양전관</strong></a><br>(팀장) | [장소 검색·지역 선택·결과 목록·월간 요약](docs/specs/search-region-results.md) | 팀원별 역할과 공통 구현 규칙을 정리했다. MVVM-C 구조를 적용해 화면 표시, 상태 관리, 화면 전환의 책임을 분리했다. | 초기 기획과 설계에 시간이 많이 들어 실제 구현 시간이 부족했다. 기능을 연결하면서 미처 고려하지 못한 예외 상황도 발견했다. | 핵심 기능을 먼저 구현하고 점진적으로 완성도를 높이겠다. 개발 중에도 기능을 자주 합쳐 테스트하고 문제를 일찍 발견하겠다. |
+| <a href="https://github.com/preview-bunny"><img src="https://avatars.githubusercontent.com/u/349170971?v=4" width="80" alt="김지혜 프로필"><br><strong>김지혜</strong></a> | [추천과 즐겨찾기](docs/specs/recommendations-favorites.md) | 추천부터 즐겨찾기, 활동 완료, 기록과 통계까지 연결했다. 샘플 데이터로 선행 작업을 기다리지 않고 개발했다. 팀 피드백으로 로딩 애니메이션, 미니 지도, 알림 메시지를 개선했고 작업별 PR에 전후 화면과 영상을 남겼다. | 화면 간 데이터 연동과 예외 처리를 뒤늦게 수정했다. 미리보기에서는 놓친 문제가 통합 후 드러났다. 다크 모드와 큰 글씨 대응, 공통 화면의 작업 범위와 병합 순서 조율도 늦었다. | 개발 전에 무엇을 같은 항목으로 볼지, 변경 결과를 어느 화면까지 반영할지, 실패하면 어떤 상태를 유지할지 먼저 정하겠다. |
+| <a href="https://github.com/imtaeminjeon"><img src="https://avatars.githubusercontent.com/u/73812199?v=4" width="80" alt="전태민 프로필"><br><strong>전태민</strong></a> | [장소 상세와 길찾기](docs/specs/place-detail-walking-route.md) | 장소 상세부터 길찾기, 도보 내비게이션, 활동 종료 알림까지 사용자 흐름을 연결했다. GPS 오차와 경로 이탈을 고려해 자동 테스트를 마련했고, GitHub 접근 장애 때 팀과 누락된 작업을 복구했다. | 초기에 사용자 시나리오를 구체화하지 못해 수정이 반복됐다. 시뮬레이터 중심으로 테스트해 실제 도보 환경에서 GPS와 알림을 충분히 검증하지 못했다. | 사용자 흐름과 예외 상황을 먼저 설계하고 실기기 현장 테스트와 성능 개선 시간을 확보하겠다. AI 개발 도구를 쓸 때도 구현 원리를 이해하고 검증 기준을 미리 정하겠다. |
 
 ### 협업 방식과 관련 문서
 
