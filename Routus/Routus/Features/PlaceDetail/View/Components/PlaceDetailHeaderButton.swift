@@ -17,7 +17,7 @@ final class PlaceDetailHeaderButton: GlassButton {
     /// 저장한 장소는 채운 하트로 구별한다.
     let symbol = isSaved ? "heart.fill" : "heart"
     self.configuration?.image = UIImage(systemName: symbol)?
-      .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+      .withTintColor(.routusFavorite, renderingMode: .alwaysOriginal)
     self.accessibilityLabel = isSaved ? "즐겨찾기 취소" : "즐겨찾기에 저장"
   }
 }

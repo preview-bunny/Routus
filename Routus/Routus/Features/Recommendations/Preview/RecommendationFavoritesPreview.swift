@@ -49,7 +49,7 @@ final class RecommendationFavoritesPreview: UITabBarController {
       self.configureTabs(screens)
       self.prepareSampleFavorites(in: store)
     } catch {
-      self.view.backgroundColor = .systemBackground
+      self.view.backgroundColor = .routusFloating
     }
   }
 

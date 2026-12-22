@@ -329,7 +329,7 @@ final class RecommendationDetailViewController: UIViewController {
     self.balanceLabel.isHidden = self.balanceLabel.text == nil
       || (!expanded && !self.scheduleButton.isHidden)
     self.scheduleButton.configuration?.background.backgroundColor =
-      expanded ? UIColor(named: "CardLightGreen") : .clear
+      expanded ? .routusHighlight : .clear
     self.scheduleButton.configuration?.image = UIImage(
       systemName: expanded ? "chevron.up" : "chevron.down"
     )
@@ -1017,7 +1017,7 @@ private extension RecommendationDetailViewController {
       card.spacing = 10
       card.isLayoutMarginsRelativeArrangement = true
       card.directionalLayoutMargins = .init(top: 14, leading: 16, bottom: 14, trailing: 16)
-      card.backgroundColor = UIColor(named: "RoutusCanvas")
+      card.backgroundColor = .routusCanvas
       card.layer.cornerRadius = 16
       card.layer.cornerCurve = .continuous
       card.shouldGroupAccessibilityChildren = true
@@ -1045,7 +1045,7 @@ private extension RecommendationDetailViewController {
       bold ? .headline : .subheadline,
       compatibleWith: self.traitCollection
     )
-    label.textColor = UIColor(named: "RoutusText")
+    label.textColor = .routusText
     label.numberOfLines = 0
     label.lineBreakStrategy = .hangulWordPriority
     label.text = text
@@ -1060,7 +1060,7 @@ private extension RecommendationDetailViewController {
   func addStep(_ step: RecommendationDetail.Step, last: Bool) {
     /// 선택한 단계의 소요 시간이다.
     let time = self.bodyLabel("\(step.minutes)분", bold: true)
-    time.textColor = UIColor(named: "RoutusTint")
+    time.textColor = .routusTint
     time.setContentCompressionResistancePriority(.required, for: .horizontal)
     /// 글자 크기에 맞게 시간과 내용을 배치한다.
     let row = UIStackView(arrangedSubviews: [time, self.bodyLabel(step.text)])
@@ -1116,7 +1116,7 @@ private extension RecommendationDetailViewController {
   func comparisonRow(_ text: String, positive: Bool) -> UIStackView {
     /// 색상 없이도 비교 방향을 구별하는 기호다.
     let icon = UIImageView(image: UIImage(systemName: positive ? "plus.circle" : "minus.circle"))
-    icon.tintColor = UIColor(named: positive ? "RoutusTint" : "RoutusSecondaryText")
+    icon.tintColor = positive ? .routusTint : .routusSecondaryText
     icon.setContentCompressionResistancePriority(.required, for: .horizontal)
     icon.setContentHuggingPriority(.required, for: .horizontal)
     /// 음성 안내에서는 기호 대신 장단점을 읽는다.
@@ -1145,7 +1145,7 @@ private extension RecommendationDetailViewController {
     for tag in self.tags {
       /// 키워드는 누르는 버튼이 아닌 읽기 전용 본문이다.
       let label = self.bodyLabel(tag)
-      label.textColor = UIColor(named: "RoutusTint")
+      label.textColor = .routusTint
       label.lineBreakMode = .byCharWrapping
       /// 좌우 여백을 포함한 한 줄 너비다.
       let size = ceil((tag as NSString).size(withAttributes: [.font: font]).width) + 24

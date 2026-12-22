@@ -82,26 +82,26 @@
 <subviews>
 <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="sparkles" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="hLX-DY-fto">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
-<color key="tintColor" name="BrandGreen"/>
+<color key="tintColor" name="RoutusBrand"/>
 <accessibility key="accessibilityConfiguration" isElement="NO"/>
 </imageView>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="AI 루트" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8VL-Wv-LPo">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
-<color key="textColor" systemColor="labelColor"/>
+<color key="textColor" name="RoutusLabel"/>
 <nil key="highlightedColor"/>
 </label>
 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="맞춤 활동 추천 기능을 준비하고 있어요." textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pST-Mc-dWh">
 <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
 <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
-<color key="textColor" systemColor="secondaryLabelColor"/>
+<color key="textColor" name="RoutusCaption"/>
 <nil key="highlightedColor"/>
 </label>
 </subviews>
 </stackView>
 </subviews>
 <viewLayoutGuide key="safeArea" id="HeH-IM-xmg"/>
-<color key="backgroundColor" name="BackgroundCream"/>
+<color key="backgroundColor" name="RoutusBackground"/>
 <constraints>
 <constraint firstItem="Zj0-h7-bCa" firstAttribute="centerY" secondItem="K2s-dR-Jvg" secondAttribute="centerY" id="d9P-EF-rvu"/>
 <constraint firstItem="Zj0-h7-bCa" firstAttribute="leading" secondItem="HeH-IM-xmg" secondAttribute="leading" constant="32" id="L7h-vk-FnA"/>
@@ -137,7 +137,13 @@
 </scenes>
 <resources>
 <image name="sparkles" catalog="system" width="128" height="128"/>
-<namedColor name="BackgroundCream"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
-<namedColor name="BrandGreen"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
-</resources>
+<namedColor name="RoutusBackground"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="RoutusBrand"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+        <namedColor name="RoutusLabel">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusCaption">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.600" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
 </document>

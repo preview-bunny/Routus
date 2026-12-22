@@ -17,12 +17,12 @@ final class WalkingRouteDetailsViewController: UIViewController {
   /// 요약과 목록을 설정하고 안내 시작 가능 여부를 반영한다.
   override func viewDidLoad() {
     super.viewDidLoad()
-    self.view.backgroundColor = DirectionsPalette.surface
+    self.view.backgroundColor = UIColor.routusTravelCard
     self.view.layer.cornerRadius = 22
     self.view.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     self.view.clipsToBounds = true
     self.summaryLabel.text = self.details.summary
-    self.summaryLabel.textColor = DirectionsPalette.textGreen
+    self.summaryLabel.textColor = UIColor.routusTravelAccent
     self.tableView.backgroundColor = .clear
     self.tableView.register(UITableViewCell.self, forCellReuseIdentifier: "Step")
     self.tableView.rowHeight = UITableView.automaticDimension
@@ -93,7 +93,7 @@ extension WalkingRouteDetailsViewController: UITableViewDataSource {
     )
     content.secondaryTextProperties.numberOfLines = 0
     content.secondaryTextProperties.color = .secondaryLabel
-    content.imageProperties.tintColor = DirectionsPalette.textGreen
+    content.imageProperties.tintColor = UIColor.routusTravelAccent
     content.imageProperties.reservedLayoutSize = CGSize(width: 28, height: 28)
     content.directionalLayoutMargins = .init(top: 14, leading: 20, bottom: 14, trailing: 20)
 

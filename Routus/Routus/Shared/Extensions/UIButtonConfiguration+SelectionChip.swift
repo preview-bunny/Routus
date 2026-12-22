@@ -15,7 +15,7 @@ extension UIButton.Configuration {
     configuration.titleAlignment = .center
     configuration.cornerStyle = .medium
     configuration.contentInsets = .init(top: 4, leading: 6, bottom: 4, trailing: 6)
-    configuration.baseForegroundColor = isSelected ? .white : .routusText
+    configuration.baseForegroundColor = isSelected ? .routusOnAccent : .routusText
     configuration.baseBackgroundColor = isSelected ? .routusAccent : .routusPill
     return configuration
   }

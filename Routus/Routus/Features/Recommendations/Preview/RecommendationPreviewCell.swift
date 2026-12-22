@@ -93,7 +93,7 @@ final class RecommendationPreviewCell: UITableViewCell {
   ///
   /// - Parameter saved: 현재 장소가 즐겨찾기에 저장되었는지 여부.
   func displayFavorite(_ saved: Bool) {
-    self.favoriteButton.tintColor = .systemRed
+    self.favoriteButton.tintColor = .routusFavorite
     self.favoriteButton.setImage(UIImage(systemName: saved ? "heart.fill" : "heart"), for: .normal)
     self.favoriteButton.accessibilityLabel = saved ? "즐겨찾기 취소" : "즐겨찾기 저장"
   }

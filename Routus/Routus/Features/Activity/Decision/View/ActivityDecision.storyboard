@@ -133,7 +133,7 @@
                             <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="save" customClass="ProminentGlassButton" customModule="Routus">
                                 <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="save-h"/></constraints>
                                 <buttonConfiguration key="configuration" style="plain" title="활동 저장하고 지도 보기" cornerStyle="capsule">
-                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <color key="baseForegroundColor" name="RoutusOnAccent"/>
                                     <color key="baseBackgroundColor" name="RoutusAccent"/>
                                 </buttonConfiguration>
                                 <connections><action selector="save" destination="decision-vc" eventType="touchUpInside" id="save-action"/></connections>
@@ -197,5 +197,8 @@
         <systemColor name="secondaryLabelColor">
             <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </systemColor>
+        <namedColor name="RoutusOnAccent">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
 </document>

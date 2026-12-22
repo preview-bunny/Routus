@@ -132,6 +132,8 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   private let sheet: BottomSheetTransition
   /// 펼쳤을 때 지도 조작을 막는 어두운 배경이다.
   private let dimmingView = UIView()
+  /// 시트의 둥근 모서리에 잘리지 않도록 바깥에 그릴 상단 그림자다.
+  private let shadowView = UIView()
   /// 탭 또는 드래그로 높이를 바꾸는 손잡이다.
   private let grabber = UIButton(type: .custom)
   /// 전환이 끝난 뒤에만 배경 화면이 터치를 받을 수 있다.
@@ -179,6 +181,7 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
     panel.layer.cornerRadius = BottomSheetTransition.cornerRadius
     panel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     panel.clipsToBounds = true
+    panel.applyRoutusBorder(lightShadow: nil)
 
     self.dimmingView.backgroundColor = UIColor.black.withAlphaComponent(0.24)
     self.dimmingView.translatesAutoresizingMaskIntoConstraints = false
@@ -190,6 +193,16 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
       self.dimmingView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
     ])
 
+    self.shadowView.isUserInteractionEnabled = false
+    self.shadowView.layer.cornerRadius = BottomSheetTransition.cornerRadius
+    self.shadowView.layer.shadowRadius = 14
+    self.shadowView.layer.shadowOffset = CGSize(width: 0, height: -5)
+    self.shadowView.layer.shadowOpacity = 0.2
+    self.shadowView.backgroundColor = UIColor { traits in
+      traits.userInterfaceStyle == .dark ? .routusBackground : .clear
+    }
+    container.insertSubview(self.shadowView, aboveSubview: self.dimmingView)
+    self.shadowView.isHidden = true
     self.installGrabber(in: panel)
     self.updateDimming()
   }
@@ -201,6 +214,8 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
     guard completed, let window = self.containerView?.window as? BottomSheetWindow else { return }
 
     self.allowsBackgroundTouches = true
+    self.shadowView.frame = self.frameOfPresentedViewInContainerView
+    self.shadowView.isHidden = false
     window.activeSheet = self
   }
 
@@ -210,12 +225,14 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
     guard self.presentedView?.transform.isIdentity == true else { return }
 
     self.presentedView?.frame = self.frameOfPresentedViewInContainerView
+    self.shadowView.frame = self.frameOfPresentedViewInContainerView
   }
 
   /// 시트가 닫힐 때 어두운 배경도 함께 사라지게 한다.
   override func dismissalTransitionWillBegin() {
     self.allowsBackgroundTouches = false
     self.presentedViewController.transitionCoordinator?.animate(alongsideTransition: { _ in
+      self.shadowView.alpha = 0
       self.dimmingView.alpha = 0
     })
   }
@@ -225,9 +242,11 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
   /// - Parameter completed: 시트 닫기가 끝났으면 참이다.
   override func dismissalTransitionDidEnd(_ completed: Bool) {
     if completed {
+      self.shadowView.removeFromSuperview()
       self.grabber.removeFromSuperview()
       self.dimmingView.removeFromSuperview()
     } else {
+      self.shadowView.alpha = 1
       self.allowsBackgroundTouches = true
       self.updateDimming()
     }
@@ -316,6 +335,7 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
         width: frame.width,
         height: height
       )
+      self.shadowView.frame = self.presentedView?.frame ?? frame
     case .ended:
       if movement < -Self.dragThreshold {
         self.resize(to: .large)
@@ -338,6 +358,7 @@ fileprivate final class BottomSheetPresentationController: UIPresentationControl
     self.sheet.setHeight(height)
     UIView.animate(withDuration: 0.25, delay: 0, options: [.beginFromCurrentState]) {
       self.presentedView?.frame = self.frameOfPresentedViewInContainerView
+      self.shadowView.frame = self.frameOfPresentedViewInContainerView
       self.updateDimming()
     }
   }

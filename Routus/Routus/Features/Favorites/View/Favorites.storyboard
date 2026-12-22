@@ -151,7 +151,7 @@
                                                                     <subviews>
                                                                         <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="favorite-photo">
                                                                             <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
-                                                                            <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                                                            <color key="backgroundColor" name="RoutusImagePlaceholder"/>
                                                                             <constraints>
                                                                                 <constraint firstAttribute="height" constant="62" id="rts-023-id"/>
                                                                                 <constraint firstAttribute="width" constant="71" id="rts-024-id"/>
@@ -173,7 +173,7 @@
                                                                                             <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
                                                                                             <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                                             <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
-                                                                                            <color key="textColor" red="0.60999999999999999" green="0.34999999999999998" blue="0.080000000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                                                            <color key="textColor" name="RoutusRating"/>
                                                                                         </label>
                                                                                         <label opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" text="300m" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="favorite-distance" customClass="RoutusLabel" customModule="Routus" customModuleProvider="target">
                                                                                             <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
@@ -365,5 +365,11 @@
             <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     <systemColor name="systemRedColor"><color red="1" green="0.231372549" blue="0.188235294" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></systemColor>
-</resources>
+        <namedColor name="RoutusRating">
+            <color red="0.61" green="0.35" blue="0.08" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusImagePlaceholder">
+            <color red="0.9490196078431372" green="0.9490196078431372" blue="0.9686274509803922" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
 </document>

@@ -339,13 +339,13 @@
                                 <viewLayoutGuide key="contentLayoutGuide" id="scroll-content" />
                                 <viewLayoutGuide key="frameLayoutGuide" id="scroll-frame" />
                             </scrollView>
-                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="submit-button" customClass="RoutusButton" customModule="Routus" customModuleProvider="target">
+                            <button translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" buttonType="system" id="submit-button" customClass="ProminentGlassButton" customModule="Routus" customModuleProvider="target">
                                 <constraints>
                                     <constraint firstAttribute="height" id="rts-009-id" constant="52" />
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" title="이 조건으로 추천받기" cornerStyle="large">
+                                <buttonConfiguration key="configuration" style="filled" title="이 조건으로 추천받기" cornerStyle="capsule">
                                     <color key="baseBackgroundColor" name="RoutusAccent" />
-                                    <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                    <color key="baseForegroundColor" name="RoutusOnAccent"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="submitButtonDidTap:" destination="screen-vc" eventType="touchUpInside" id="rts-010-id" />
@@ -414,5 +414,8 @@
         <systemColor name="secondaryLabelColor">
             <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </systemColor>
+        <namedColor name="RoutusOnAccent">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
 </document>

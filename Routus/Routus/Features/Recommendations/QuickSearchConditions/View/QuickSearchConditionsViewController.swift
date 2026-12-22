@@ -34,17 +34,13 @@ final class QuickSearchConditionsViewController: UIViewController {
     /// 선택 상태에 따라 글자색을 지정할 시간과 예산 컨트롤이다.
     for control in [self.timeControl, self.budgetControl].compactMap({ $0 }) {
       control.setTitleColor(.routusText, for: .normal)
-      control.setTitleColor(.white, for: .selected)
+      control.setTitleColor(.routusOnAccent, for: .selected)
     }
     for button in self.activityButtons {
       button.titleLabel?.adjustsFontSizeToFitWidth = true
       button.titleLabel?.minimumScaleFactor = 0.75
     }
-    /// 추천 제출 버튼의 글래스 스타일 설정이다.
-    var submit = UIButton.Configuration.prominentGlass()
-    submit.title = "이 조건으로 추천받기"
-    submit.baseBackgroundColor = .routusAccent
-    self.submitButton.configuration = submit
+
     if !self.viewModel.supportsMinutePreferences {
       // 뒤에서부터 제거해 스토리보드의 원래 항목 번호를 유지한다.
       for (index, minutes) in QuickSearchConditionsViewModel.minutes.enumerated().reversed() {
@@ -197,7 +193,10 @@ final class QuickSearchConditionsViewController: UIViewController {
     }
     self.budgetControl.isEnabled = !self.viewModel.isBudgetLocked
     self.unlimitedButton.backgroundColor = cost == nil ? .routusAccent : .routusPill
-    self.unlimitedButton.setTitleColor(cost == nil ? .white : .routusText, for: .normal)
+    self.unlimitedButton.setTitleColor(
+      cost == nil ? .routusOnAccent : .routusText,
+      for: .normal
+    )
     if cost == nil {
       self.unlimitedButton.accessibilityTraits.insert(.selected)
     } else {
@@ -213,7 +212,7 @@ final class QuickSearchConditionsViewController: UIViewController {
       /// 해당 활동을 현재 조건에서 선택했는지 나타낸다.
       let isSelected = self.viewModel.criteria.activities.contains(activity)
       button.backgroundColor = isSelected ? .routusAccent : .routusPill
-      button.setTitleColor(isSelected ? .white : .routusText, for: .normal)
+      button.setTitleColor(isSelected ? .routusOnAccent : .routusText, for: .normal)
       if isSelected {
         button.accessibilityTraits.insert(.selected)
       } else {

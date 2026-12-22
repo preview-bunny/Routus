@@ -383,6 +383,28 @@ enum MapMarkerImageFactory {
     return (image, CGPoint(x: 0.5, y: self.pinTipRatio))
   }
 
+  /// 밝은 지도 위에서 선택한 핀이 보이도록 세이지 테두리와 짙은 윤곽을 더한다.
+  ///
+  /// - Parameters:
+  ///   - image: 카테고리 또는 번호가 담긴 원본 핀이다.
+  ///   - traits: 지도가 표시되는 화면의 환경이다.
+  /// - Returns: 기존 중심과 크기를 유지한 선택 이미지다.
+  static func highlight(_ image: UIImage, traits: UITraitCollection) -> UIImage {
+    /// 원본 비율과 중심을 유지하는 바탕 영역이다.
+    let bounds = CGRect(origin: .zero, size: image.size)
+    /// 밝은 지도와 구분되는 외곽선 색이다.
+    let outline = UIColor.routusOnAccent.resolvedColor(with: traits)
+    /// 핀과 외곽선 사이의 강조색이다.
+    let accent = UIColor.routusAccent.resolvedColor(with: traits)
+
+    return UIGraphicsImageRenderer(size: image.size).image { _ in
+      image.withTintColor(outline, renderingMode: .alwaysOriginal).draw(in: bounds)
+      image.withTintColor(accent, renderingMode: .alwaysOriginal)
+        .draw(in: bounds.insetBy(dx: 1, dy: 1))
+      image.draw(in: bounds.insetBy(dx: 3, dy: 3))
+    }
+  }
+
   /// 장소 마커로 쓰는 핀 이미지를 만든다.
   ///
   /// - Parameters:

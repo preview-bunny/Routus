@@ -153,8 +153,8 @@ final class WalkingDirectionsViewController: UIViewController {
     self.transitList.onSelect = { [weak self] index in
       self?.selectTransitRoute(at: index)
     }
-    self.loadingSpinner.color = DirectionsPalette.textGreen
-    self.transitPicker.tintColor = DirectionsPalette.textGreen
+    self.loadingSpinner.color = UIColor.routusTravelAccent
+    self.transitPicker.tintColor = UIColor.routusTravelAccent
     self.transitPicker.configuration?.titleLineBreakMode = .byWordWrapping
     self.transitPicker.configuration?.titleAlignment = .center
     self.transportControl.backgroundColor = .tertiarySystemFill
@@ -306,7 +306,7 @@ final class WalkingDirectionsViewController: UIViewController {
 
   /// 주소 카드와 경로 패널, 지도 조작 버튼의 모양을 설정합니다.
   private func styleScreen() {
-    self.view.backgroundColor = DirectionsPalette.surface
+    self.view.backgroundColor = UIColor.routusTravelCard
 
     /// 미리보기와 목록에서 동일하게 사용하는 원형 뒤로가기 버튼 설정이다.
     var back = self.previewBackButton.configuration ?? .glass()
@@ -321,12 +321,12 @@ final class WalkingDirectionsViewController: UIViewController {
     self.previewBackButton.configuration = back
     self.transitBackButton.configuration = back
 
-    self.swapButton.configuration?.baseForegroundColor = DirectionsPalette.textGreen
-    self.addressCard.backgroundColor = DirectionsPalette.surface
+    self.swapButton.configuration?.baseForegroundColor = UIColor.routusTravelAccent
+    self.addressCard.backgroundColor = UIColor.routusTravelCard
     self.addressCard.layer.cornerRadius = 14
     self.addressCard.layer.borderWidth = 1
-    self.addressCard.layer.borderColor = UIColor.separator.cgColor
-    self.routePanel.backgroundColor = DirectionsPalette.paper
+    self.addressCard.applyRoutusBorder(light: .separator)
+    self.routePanel.backgroundColor = UIColor.routusTravelBackground
     self.routePanel.layer.cornerRadius = 24
     self.routePanel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
 
@@ -343,8 +343,8 @@ final class WalkingDirectionsViewController: UIViewController {
     details.title = "경로 상세"
     details.titleLineBreakMode = .byTruncatingTail
     details.cornerStyle = .large
-    details.baseForegroundColor = DirectionsPalette.textGreen
-    details.background.strokeColor = DirectionsPalette.textGreen
+    details.baseForegroundColor = UIColor.routusTravelAccent
+    details.background.strokeColor = UIColor.routusTravelAccent
     details.background.strokeWidth = 1
     self.detailsButton.configuration = details
     self.detailsButton.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -393,7 +393,7 @@ final class WalkingDirectionsViewController: UIViewController {
   private func renderTransportButtons() {
     for case let button as UIButton in self.transportControl.arrangedSubviews {
       button.isSelected = button.tag == self.viewModel.preview.mode.rawValue
-      button.backgroundColor = button.isSelected ? DirectionsPalette.buttonGreen : .clear
+      button.backgroundColor = button.isSelected ? UIColor.routusTravelAccent : .clear
       button.layer.cornerRadius = 16
     }
   }
@@ -1189,30 +1189,5 @@ extension WalkingDirectionsViewController: MapDisplayingDelegate {
       }
       map.attach(to: self.mapView)
     }
-  }
-}
-
-/// 길찾기 화면에서 사용하는 색상 모음입니다.
-enum DirectionsPalette {
-  /// 안내 시작 버튼과 경로에 사용하는 녹색입니다.
-  static let buttonGreen = UIColor(red: 0.29, green: 0.45, blue: 0.14, alpha: 1)
-  /// 화면 모드에 맞춰 조정하는 경로 상세 글자와 테두리 색상입니다.
-  static let textGreen = UIColor { traits in
-    traits.userInterfaceStyle == .dark
-      ? UIColor(red: 0.73, green: 0.84, blue: 0.59, alpha: 1)
-      : DirectionsPalette.buttonGreen
-  }
-
-  /// 주소 카드와 지도 조작 버튼의 배경색입니다.
-  static let surface = UIColor { traits in
-    traits.userInterfaceStyle == .dark
-      ? UIColor(red: 0.19, green: 0.21, blue: 0.17, alpha: 1)
-      : UIColor(red: 1, green: 0.99, blue: 0.96, alpha: 1)
-  }
-  /// 화면과 하단 경로 패널의 배경색입니다.
-  static let paper = UIColor { traits in
-    traits.userInterfaceStyle == .dark
-      ? UIColor(red: 0.13, green: 0.15, blue: 0.12, alpha: 1)
-      : UIColor(red: 0.98, green: 0.96, blue: 0.91, alpha: 1)
   }
 }

@@ -220,12 +220,7 @@ final class PlaceDetailViewController: UIViewController {
     self.scrollView.contentInsetAdjustmentBehavior = .never
     self.mapContainer.layer.cornerRadius = 15
     self.mapContainer.clipsToBounds = true
-    self.mapContainer.backgroundColor = UIColor { traits in
-      if traits.userInterfaceStyle == .dark {
-        return UIColor(red: 0.18, green: 0.22, blue: 0.17, alpha: 1)
-      }
-      return UIColor(red: 0.91, green: 0.93, blue: 0.85, alpha: 1)
-    }
+    self.mapContainer.backgroundColor = .routusMapPlaceholder
 
     self.heroFade.colors = [UIColor.black.withAlphaComponent(0.55).cgColor, UIColor.clear.cgColor]
     self.heroFade.locations = [0, 0.49]

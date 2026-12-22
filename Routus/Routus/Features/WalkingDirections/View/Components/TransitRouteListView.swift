@@ -23,11 +23,11 @@ final class TransitRouteListView: UIView {
   /// 스토리보드에서 연결한 목록의 스타일과 접근성을 설정한다.
   override func awakeFromNib() {
     super.awakeFromNib()
-    self.backgroundColor = DirectionsPalette.surface
-    self.tintColor = DirectionsPalette.textGreen
+    self.backgroundColor = UIColor.routusTravelCard
+    self.tintColor = UIColor.routusTravelAccent
     self.accessibilityViewIsModal = true
-    self.tabs.selectedSegmentTintColor = DirectionsPalette.buttonGreen
-    self.tabs.setTitleColor(.white, for: .selected)
+    self.tabs.selectedSegmentTintColor = UIColor.routusTravelAccent
+    self.tabs.setTitleColor(.routusOnAccent, for: .selected)
     self.table.backgroundColor = .clear
     self.table.dataSource = self
     self.table.delegate = self
@@ -127,7 +127,7 @@ extension TransitRouteListView: UITableViewDataSource {
     var content = cell.defaultContentConfiguration()
     content.text = duration + "  ·  " + transit.costSummary
     content.textProperties.font = AppFont.preferred(.headline)
-    content.textProperties.color = DirectionsPalette.textGreen
+    content.textProperties.color = UIColor.routusTravelAccent
     content.textProperties.numberOfLines = 0
     content.secondaryText = lines.joined(separator: "\n")
     content.secondaryTextProperties.color = .label

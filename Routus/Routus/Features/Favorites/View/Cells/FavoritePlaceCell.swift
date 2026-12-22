@@ -22,7 +22,7 @@ final class FavoritePlaceCell: UITableViewCell {
   override func awakeFromNib() {
     super.awakeFromNib()
     self.photoView.layer.cornerRadius = 9
-    self.ratingLabel.textColor = .recommendationRating
+    self.ratingLabel.textColor = .routusRating
   }
 
   /// 이전 장소의 사진 요청을 취소하고 기본 이미지를 복원한다.

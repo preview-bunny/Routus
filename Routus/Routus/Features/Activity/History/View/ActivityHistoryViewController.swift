@@ -116,7 +116,7 @@ final class ActivityHistoryViewController: UITableViewController {
       let month = model.summary
       /// 이달에 기록이 없으면 전체 이력 여부에 맞춰 안내한다.
       let empty = month.completedCount == 0
-      cell.backgroundColor = UIColor(named: "CardLightGreen")
+      cell.backgroundColor = .routusHighlight
       cell.titleLabel.text = empty ? "이번 달 완료한 활동이 없어요"
         : "\(month.completedCount)회 완료 · 총 \(month.totalMinutes)분"
       cell.subtitleLabel.text = empty ? "활동을 마치고 직접 완료하면 여기에 기록돼요."
@@ -130,7 +130,7 @@ final class ActivityHistoryViewController: UITableViewController {
       let row = self.records[indexPath.row]
       /// 사용자가 선택한 평가다.
       let rating = row.completion.rating == .good ? "좋았어요" : "보통"
-      cell.backgroundColor = UIColor(named: "RoutusCard")
+      cell.backgroundColor = .routusCard
       cell.titleLabel.text = row.activityName
       cell.subtitleLabel.text = row.placeName + " · "
         + self.clock.string(from: row.completion.completedAt)
