@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="review-vc">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="Named colors" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+    </dependencies>
+
+    <scenes>
+        <scene sceneID="review-scene">
+            <objects>
+                <viewController storyboardIdentifier="ActivityReview" id="review-vc" customClass="ActivityReviewViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="root">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="header">
+                                <subviews>
+                                    <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="cancel" customClass="GlassButton" customModule="Routus">
+                                        <accessibility key="accessibilityConfiguration" label="닫기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="cancel-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="cancel-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" image="xmark" catalog="system">
+                                            <color key="baseForegroundColor" name="RoutusText"/>
+                                        </buttonConfiguration>
+                                        <connections><action selector="close" destination="review-vc" eventType="touchUpInside" id="cancel-action"/></connections>
+                                    </button>
+                                    <label opaque="NO" text="활동 완료" textAlignment="center" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="title" customClass="RoutusLabel" customModule="Routus">
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <color key="textColor" name="RoutusText"/>
+                                    </label>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" id="balance"/>
+                                </subviews>
+                                <constraints><constraint firstItem="balance" firstAttribute="width" secondItem="cancel" secondAttribute="width" id="balance-w"/></constraints>
+                            </stackView>
+                            <scrollView keyboardDismissMode="interactive" translatesAutoresizingMaskIntoConstraints="NO" id="scroll">
+                                <subviews>
+                                    <stackView axis="vertical" spacing="18" translatesAutoresizingMaskIntoConstraints="NO" id="choices">
+                                        <subviews>
+                                            <stackView axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="info">
+                                                <subviews>
+                                                    <label opaque="NO" text="활동명" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="activity" customClass="RoutusLabel" customModule="Routus">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                                        <color key="textColor" name="RoutusText"/>
+                                                    </label>
+                                                    <label opaque="NO" text="장소" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="place" customClass="RoutusLabel" customModule="Routus">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="how-long">
+                                                <subviews>
+                                                    <label opaque="NO" text="얼마나 활동했나요?" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="minutes-title" customClass="RoutusLabel" customModule="Routus">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                        <color key="textColor" name="RoutusText"/>
+                                                    </label>
+                                                    <stackView distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="durations">
+                                                        <subviews>
+                                                            <button tag="15" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="duration-15" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="duration-15-height"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="15분" cornerStyle="medium"/>
+                                                                <connections><action selector="pickDuration:" destination="review-vc" eventType="touchUpInside" id="duration-15-tap"/></connections>
+                                                            </button>
+                                                            <button tag="30" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="duration-30" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="duration-30-height"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="30분" cornerStyle="medium"/>
+                                                                <connections><action selector="pickDuration:" destination="review-vc" eventType="touchUpInside" id="duration-30-tap"/></connections>
+                                                            </button>
+                                                            <button tag="60" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="duration-60" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="duration-60-height"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="60분" cornerStyle="medium"/>
+                                                                <connections><action selector="pickDuration:" destination="review-vc" eventType="touchUpInside" id="duration-60-tap"/></connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <stackView spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="adjust">
+                                                        <subviews>
+                                                            <button tag="-5" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="less" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="less-h"/><constraint firstAttribute="width" constant="60" id="less-w"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="−5" cornerStyle="medium"/>
+                                                                <connections><action selector="adjustMinutes:" destination="review-vc" eventType="touchUpInside" id="less-tap"/></connections>
+                                                            </button>
+                                                            <textField opaque="NO" clipsSubviews="YES" borderStyle="none" textAlignment="center" placeholder="1~180" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="minutes">
+                                                                <color key="backgroundColor" name="RoutusPill"/>
+                                                                <accessibility key="accessibilityConfiguration" label="실제 활동 시간, 분"/>
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="minutes-height"/></constraints>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                <textInputTraits key="textInputTraits" keyboardType="numberPad"/>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <integer key="value" value="10"/>
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
+                                                            </textField>
+                                                            <button tag="5" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="more" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="more-h"/><constraint firstAttribute="width" constant="60" id="more-w"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="+5" cornerStyle="medium"/>
+                                                                <connections><action selector="adjustMinutes:" destination="review-vc" eventType="touchUpInside" id="more-tap"/></connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <label opaque="NO" text="이동 시간을 제외한 현장 시간만 기록해요." adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="minutes-help" customClass="RoutusLabel" customModule="Routus">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="feedback">
+                                                <subviews>
+                                                    <label opaque="NO" text="활동은 어땠나요?" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="rating-title" customClass="RoutusLabel" customModule="Routus">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                        <color key="textColor" name="RoutusText"/>
+                                                    </label>
+                                                    <stackView distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ratings">
+                                                        <subviews>
+                                                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="good" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="good-height"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="좋았어요" cornerStyle="medium">
+                                                                    <color key="baseForegroundColor" name="RoutusText"/>
+                                                                </buttonConfiguration>
+                                                                <connections><action selector="rate:" destination="review-vc" eventType="touchUpInside" id="good-tap"/></connections>
+                                                            </button>
+                                                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="normal" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="normal-height"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="보통" cornerStyle="medium">
+                                                                    <color key="baseForegroundColor" name="RoutusText"/>
+                                                                </buttonConfiguration>
+                                                                <connections><action selector="rate:" destination="review-vc" eventType="touchUpInside" id="normal-tap"/></connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="spending">
+                                                <subviews>
+                                                    <label opaque="NO" text="지출 금액 (선택)" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="cost-title" customClass="RoutusLabel" customModule="Routus">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                        <color key="textColor" name="RoutusText"/>
+                                                    </label>
+                                                    <stackView distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="amounts">
+                                                        <subviews>
+                                                            <button tag="0" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="amount-0" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="amount-0-h"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="무료" cornerStyle="medium"/>
+                                                                <connections><action selector="changeCost:" destination="review-vc" eventType="touchUpInside" id="amount-0-tap"/></connections>
+                                                            </button>
+                                                            <button tag="1000" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="amount-1000" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="amount-1000-h"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="+1천" cornerStyle="medium"/>
+                                                                <connections><action selector="changeCost:" destination="review-vc" eventType="touchUpInside" id="amount-1000-tap"/></connections>
+                                                            </button>
+                                                            <button tag="5000" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="amount-5000" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="amount-5000-h"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="+5천" cornerStyle="medium"/>
+                                                                <connections><action selector="changeCost:" destination="review-vc" eventType="touchUpInside" id="amount-5000-tap"/></connections>
+                                                            </button>
+                                                            <button tag="10000" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="amount-10000" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="amount-10000-h"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="+1만" cornerStyle="medium"/>
+                                                                <connections><action selector="changeCost:" destination="review-vc" eventType="touchUpInside" id="amount-10000-tap"/></connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <stackView spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="entry">
+                                                        <subviews>
+                                                            <textField opaque="NO" clipsSubviews="YES" borderStyle="none" placeholder="금액 입력" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cost">
+                                                                <color key="backgroundColor" name="RoutusPill"/>
+                                                                <accessibility key="accessibilityConfiguration" label="실제 지출, 원, 선택 사항"/>
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="cost-height"/></constraints>
+                                                                <color key="textColor" name="RoutusText"/>
+                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                <textInputTraits key="textInputTraits" keyboardType="numberPad"/>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <integer key="value" value="10"/>
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
+                                                            </textField>
+                                                            <button tag="-1" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="erase" customClass="RoutusButton" customModule="Routus">
+                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="erase-h"/><constraint firstAttribute="width" constant="78" id="erase-w"/></constraints>
+                                                                <buttonConfiguration key="configuration" style="filled" title="지우기" cornerStyle="medium"/>
+                                                                <connections><action selector="changeCost:" destination="review-vc" eventType="touchUpInside" id="erase-tap"/></connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <label opaque="NO" text="무료는 0원, 비워 두면 지출을 기록하지 않아요." adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="cost-help" customClass="RoutusLabel" customModule="Routus">
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                        <color key="textColor" name="RoutusSecondaryText"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="discard" customClass="RoutusButton" customModule="Routus">
+                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="discard-height"/></constraints>
+                                                <buttonConfiguration key="configuration" style="plain" title="기록 없이 활동 취소" cornerStyle="medium">
+                                                    <color key="baseForegroundColor" systemColor="systemRedColor"/>
+                                                </buttonConfiguration>
+                                                <connections><action selector="confirmCancellation" destination="review-vc" eventType="touchUpInside" id="discard-tap"/></connections>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="choices" firstAttribute="top" secondItem="content" secondAttribute="top" id="choices-top"/>
+                                    <constraint firstItem="choices" firstAttribute="bottom" secondItem="content" secondAttribute="bottom" id="choices-bottom"/>
+                                    <constraint firstItem="choices" firstAttribute="leading" secondItem="content" secondAttribute="leading" id="choices-leading"/>
+                                    <constraint firstItem="choices" firstAttribute="trailing" secondItem="content" secondAttribute="trailing" id="choices-trailing"/>
+                                    <constraint firstItem="choices" firstAttribute="width" secondItem="frame" secondAttribute="width" id="choices-width"/>
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="content"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="frame"/>
+                            </scrollView>
+                            <label opaque="NO" text="시간과 평가를 선택해 주세요." textAlignment="center" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="hint" customClass="RoutusLabel" customModule="Routus">
+                                <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                <color key="textColor" name="RoutusSecondaryText"/>
+                            </label>
+                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="save" customClass="ProminentGlassButton" customModule="Routus">
+                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="save-h"/></constraints>
+                                <buttonConfiguration key="configuration" style="plain" title="활동 완료하고 저장" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" name="RoutusOnAccent"/>
+                                    <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                </buttonConfiguration>
+                                <connections><action selector="save" destination="review-vc" eventType="touchUpInside" id="save-action"/></connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="safe"/>
+                        <color key="backgroundColor" name="RoutusCanvas"/>
+                        <constraints>
+                            <constraint firstItem="header" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="20" id="header-leading"/>
+                            <constraint firstItem="header" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" constant="-20" id="header-trailing"/>
+                            <constraint firstItem="scroll" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="20" id="scroll-leading"/>
+                            <constraint firstItem="scroll" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" constant="-20" id="scroll-trailing"/>
+                            <constraint firstItem="save" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="20" id="save-leading"/>
+                            <constraint firstItem="save" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" constant="-20" id="save-trailing"/>
+                            <constraint firstItem="header" firstAttribute="top" secondItem="safe" secondAttribute="top" constant="18" id="header-top"/>
+                            <constraint firstItem="scroll" firstAttribute="top" secondItem="header" secondAttribute="bottom" constant="16" id="scroll-top"/>
+                            <constraint firstItem="hint" firstAttribute="top" secondItem="scroll" secondAttribute="bottom" constant="8" id="hint-top"/>
+                            <constraint firstItem="hint" firstAttribute="leading" secondItem="save" secondAttribute="leading" id="hint-leading"/>
+                            <constraint firstItem="hint" firstAttribute="trailing" secondItem="save" secondAttribute="trailing" id="hint-trailing"/>
+                            <constraint firstItem="save" firstAttribute="top" secondItem="hint" secondAttribute="bottom" constant="8" id="save-top"/>
+                            <constraint firstItem="safe" firstAttribute="bottom" secondItem="save" secondAttribute="bottom" priority="999" constant="12" id="save-bottom"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="durationStack" destination="durations" id="durations-outlet"/>
+                        <outlet property="ratingStack" destination="ratings" id="ratings-outlet"/>
+                        <outlet property="hintLabel" destination="hint" id="hint-outlet"/>
+                        <outlet property="scrollView" destination="scroll" id="scroll-outlet"/>
+                        <outlet property="timeHelp" destination="minutes-help" id="minutes-help-outlet"/>
+                        <outlet property="lessButton" destination="less" id="less-outlet"/>
+                        <outlet property="moreButton" destination="more" id="more-outlet"/>
+                        <outlet property="amountStack" destination="amounts" id="amounts-outlet"/>
+                        <outlet property="clearCostButton" destination="erase" id="erase-outlet"/>
+                        <outlet property="costHelp" destination="cost-help" id="cost-help-outlet"/>
+                        <outlet property="activityLabel" destination="activity" id="activity-outlet"/>
+                        <outlet property="placeLabel" destination="place" id="place-outlet"/>
+                        <outlet property="minutesField" destination="minutes" id="minutes-outlet"/>
+                        <outlet property="costField" destination="cost" id="cost-outlet"/>
+                        <outlet property="goodButton" destination="good" id="good-outlet"/>
+                        <outlet property="normalButton" destination="normal" id="normal-outlet"/>
+                        <outlet property="saveButton" destination="save" id="save-outlet"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="xmark" catalog="system" width="128" height="128"/>
+        <namedColor name="RoutusAccent">
+            <color red="0.2901961" green="0.4627451" blue="0.1176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusCanvas">
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusPill">
+            <color red="1" green="0.99215686274509807" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.3725490" green="0.3803922" blue="0.3176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.1490196" green="0.1607843" blue="0.1137255" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <systemColor name="labelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="systemRedColor">
+            <color red="1" green="0.23" blue="0.19" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <namedColor name="RoutusOnAccent">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>

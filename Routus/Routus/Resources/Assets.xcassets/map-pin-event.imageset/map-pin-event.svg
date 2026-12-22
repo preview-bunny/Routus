@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <title>행사 지도 핀</title>
+  <g transform="translate(5 2.5)">
+    <path fill="#A2476F" stroke="#FFFDF6" stroke-width="2" d="M17 2a15 15 0 0 1 11 25l-11 9L6 27A15 15 0 0 1 17 2Z"/>
+    <g transform="translate(8.16 8) scale(.736666667)" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m4 16 5-5 4 4 2-2 5 5"/><circle cx="15" cy="8" r="1"/></g>
+  </g>
+</svg>

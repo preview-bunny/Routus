@@ -72,3 +72,4 @@ build/
 # Secrets
 Secrets.xcconfig
 .env
+/Routus/Routus/Key/

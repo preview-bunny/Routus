@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21701" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="LpD-Hf-gXn">
+<device id="retina6_12" orientation="portrait" appearance="light"/>
+<dependencies>
+<deployment identifier="iOS"/>
+<plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21679"/>
+<capability name="Safe area layout guides" minToolsVersion="9.0"/>
+<capability name="System colors in document resources" minToolsVersion="11.0"/>
+<capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+</dependencies>
+<scenes>
+<scene sceneID="wId-E0-huk">
+<objects>
+<tabBarController id="LpD-Hf-gXn" sceneMemberID="viewController">
+<tabBar key="tabBar" contentMode="scaleToFill" id="vq7-nM-3ys">
+<autoresizingMask key="autoresizingMask"/>
+</tabBar>
+<connections>
+<segue destination="hxs-sK-O6u" kind="relationship" relationship="viewControllers" id="bDX-vb-opo"/>
+<segue destination="d5q-71-iH2" kind="relationship" relationship="viewControllers" id="cFd-Sz-MAH"/>
+<segue destination="U6T-ws-MtZ" kind="relationship" relationship="viewControllers" id="3oD-rM-nTX"/>
+</connections>
+</tabBarController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="zgk-72-dqJ" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="0" y="0"/>
+</scene>
+<scene sceneID="iQh-R2-xzl">
+<objects>
+<navigationController id="hxs-sK-O6u" sceneMemberID="viewController">
+<tabBarItem key="tabBarItem" title="지도" id="ALe-9h-c7p"/>
+<navigationBar key="navigationBar" contentMode="scaleToFill" id="uBl-ua-yDU">
+<autoresizingMask key="autoresizingMask"/>
+</navigationBar>
+<connections>
+<segue destination="MainMapStoryboardReference" kind="relationship" relationship="rootViewController" id="CRK-tm-EuM"/>
+</connections>
+</navigationController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="lBe-8N-YUE" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="600" y="0"/>
+</scene>
+<scene sceneID="2BI-dC-GYQ">
+<objects>
+<navigationController id="d5q-71-iH2" sceneMemberID="viewController">
+<tabBarItem key="tabBarItem" title="즐겨찾기" id="ncQ-3V-hgb"/>
+<navigationBar key="navigationBar" contentMode="scaleToFill" id="4Ih-jh-eCp">
+<autoresizingMask key="autoresizingMask"/>
+</navigationBar>
+<connections>
+<segue destination="FavoritesStoryboardReference" kind="relationship" relationship="rootViewController" id="4EV-Ub-VM1"/>
+</connections>
+</navigationController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="a9t-dc-4xa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="600" y="0"/>
+</scene>
+<scene sceneID="us9-uN-av9">
+<objects>
+<navigationController id="U6T-ws-MtZ" sceneMemberID="viewController">
+<tabBarItem key="tabBarItem" title="마이페이지" id="J5v-Th-hzl"/>
+<navigationBar key="navigationBar" contentMode="scaleToFill" id="xef-DV-1Td">
+<autoresizingMask key="autoresizingMask"/>
+</navigationBar>
+<connections>
+<segue destination="MyPageStoryboardReference" kind="relationship" relationship="rootViewController" id="PGA-sP-uAc"/>
+</connections>
+</navigationController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="J2J-Cd-5K4" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="600" y="0"/>
+</scene>
+<scene sceneID="SOI-YC-SME">
+<objects>
+<viewController storyboardIdentifier="AIRouteViewController" id="Dk0-eZ-81n" customClass="AIRouteViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+<view key="view" contentMode="scaleToFill" id="K2s-dR-Jvg">
+<rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+<autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+<subviews>
+<stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="12" alignment="center" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="Zj0-h7-bCa">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<subviews>
+<imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="sparkles" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="hLX-DY-fto">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<color key="tintColor" name="RoutusBrand"/>
+<accessibility key="accessibilityConfiguration" isElement="NO"/>
+</imageView>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="AI 루트" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8VL-Wv-LPo">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+<color key="textColor" name="RoutusLabel"/>
+<nil key="highlightedColor"/>
+</label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="맞춤 활동 추천 기능을 준비하고 있어요." textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pST-Mc-dWh">
+<rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+<fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+<color key="textColor" name="RoutusCaption"/>
+<nil key="highlightedColor"/>
+</label>
+</subviews>
+</stackView>
+</subviews>
+<viewLayoutGuide key="safeArea" id="HeH-IM-xmg"/>
+<color key="backgroundColor" name="RoutusBackground"/>
+<constraints>
+<constraint firstItem="Zj0-h7-bCa" firstAttribute="centerY" secondItem="K2s-dR-Jvg" secondAttribute="centerY" id="d9P-EF-rvu"/>
+<constraint firstItem="Zj0-h7-bCa" firstAttribute="leading" secondItem="HeH-IM-xmg" secondAttribute="leading" constant="32" id="L7h-vk-FnA"/>
+<constraint firstItem="Zj0-h7-bCa" firstAttribute="trailing" secondItem="HeH-IM-xmg" secondAttribute="trailing" constant="-32" id="YWd-bu-F36"/>
+</constraints>
+</view>
+<navigationItem key="navigationItem" id="n2z-UW-khx"/>
+<connections>
+</connections>
+</viewController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="E5A-RC-WTv" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+</objects>
+<point key="canvasLocation" x="1200" y="1000"/>
+</scene>
+<scene sceneID="MyPageStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="MyPage" referencedIdentifier="MyPageViewController" id="MyPageStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="MyPageStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+<scene sceneID="FavoritesStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="Favorites" referencedIdentifier="Favorites" id="FavoritesStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="FavoritesStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+<scene sceneID="MainMapStoryboardReferenceScene">
+<objects>
+<viewControllerPlaceholder storyboardName="MainMap" referencedIdentifier="MainMapViewController" id="MainMapStoryboardReference" sceneMemberID="viewController"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="MainMapStoryboardReferenceResponder" sceneMemberID="firstResponder"/>
+</objects>
+</scene>
+</scenes>
+<resources>
+<image name="sparkles" catalog="system" width="128" height="128"/>
+<namedColor name="RoutusBackground"><color red="0.98" green="0.969" blue="0.918" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+<namedColor name="RoutusBrand"><color red="0.29" green="0.498" blue="0.22" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+        <namedColor name="RoutusLabel">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1.000" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusCaption">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.600" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24729" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="decision-vc">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24705" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="Named colors" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+    </dependencies>
+
+    <scenes>
+        <scene sceneID="decision-scene">
+            <objects>
+                <viewController storyboardIdentifier="ActivityDecision" id="decision-vc" customClass="ActivityDecisionViewController" customModule="Routus" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="root">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="header">
+                                <subviews>
+                                    <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="cancel" customClass="GlassButton" customModule="Routus">
+                                        <accessibility key="accessibilityConfiguration" label="취소"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="cancel-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="cancel-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain" cornerStyle="capsule" image="xmark" catalog="system">
+                                            <color key="baseForegroundColor" name="RoutusText"/>
+                                        </buttonConfiguration>
+                                        <connections><action selector="cancel" destination="decision-vc" eventType="touchUpInside" id="cancel-action"/></connections>
+                                    </button>
+                                    <label opaque="NO" text="종료 알림 설정" textAlignment="center" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="title" customClass="RoutusLabel" customModule="Routus">
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <color key="textColor" name="RoutusText"/>
+                                    </label>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" id="balance"/>
+                                </subviews>
+                                <constraints><constraint firstItem="balance" firstAttribute="width" secondItem="cancel" secondAttribute="width" id="balance-w"/></constraints>
+                            </stackView>
+                            <scrollView translatesAutoresizingMaskIntoConstraints="NO" id="scroll">
+                                <subviews>
+                                    <stackView axis="vertical" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="choices">
+                                        <subviews>
+                                            <label opaque="NO" text="활동명" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="activity" customClass="RoutusLabel" customModule="Routus">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                                <color key="textColor" name="RoutusText"/>
+                                            </label>
+                                            <label opaque="NO" text="활동 종료 예정" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="times" customClass="RoutusLabel" customModule="Routus">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <color key="textColor" name="RoutusSecondaryText"/>
+                                            </label>
+                                            <button tag="0" buttonType="system" contentHorizontalAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="option-0" customClass="RoutusButton" customModule="Routus">
+                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="48" id="height-0"/></constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="활동 종료 시" cornerStyle="medium">
+                                                    <color key="baseForegroundColor" name="RoutusText"/>
+                                                    <color key="baseBackgroundColor" name="RoutusPill"/>
+                                                </buttonConfiguration>
+                                                <connections><action selector="selectChoice:" destination="decision-vc" eventType="touchUpInside" id="tap-0"/></connections>
+                                            </button>
+                                            <button tag="2" buttonType="system" contentHorizontalAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="option-2" customClass="RoutusButton" customModule="Routus">
+                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="48" id="height-2"/></constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="종료 5분 전" cornerStyle="medium">
+                                                    <color key="baseForegroundColor" name="RoutusText"/>
+                                                    <color key="baseBackgroundColor" name="RoutusPill"/>
+                                                </buttonConfiguration>
+                                                <connections><action selector="selectChoice:" destination="decision-vc" eventType="touchUpInside" id="tap-2"/></connections>
+                                            </button>
+                                            <button tag="1" buttonType="system" contentHorizontalAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="option-1" customClass="RoutusButton" customModule="Routus">
+                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="48" id="height-1"/></constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="종료 10분 전" cornerStyle="medium">
+                                                    <color key="baseForegroundColor" name="RoutusText"/>
+                                                    <color key="baseBackgroundColor" name="RoutusPill"/>
+                                                </buttonConfiguration>
+                                                <connections><action selector="selectChoice:" destination="decision-vc" eventType="touchUpInside" id="tap-1"/></connections>
+                                            </button>
+                                            <label opaque="NO" text="자투리 시간 마감" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="deadline" customClass="RoutusLabel" customModule="Routus">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <color key="textColor" name="RoutusSecondaryText"/>
+                                            </label>
+                                            <button tag="3" buttonType="system" contentHorizontalAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="option-3" customClass="RoutusButton" customModule="Routus">
+                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="48" id="height-3"/></constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="마감 5분 전" cornerStyle="medium">
+                                                    <color key="baseForegroundColor" name="RoutusText"/>
+                                                    <color key="baseBackgroundColor" name="RoutusPill"/>
+                                                </buttonConfiguration>
+                                                <connections><action selector="selectChoice:" destination="decision-vc" eventType="touchUpInside" id="tap-3"/></connections>
+                                            </button>
+                                            <label opaque="NO" text="기타 설정" adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="other-options" customClass="RoutusLabel" customModule="Routus">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <color key="textColor" name="RoutusSecondaryText"/>
+                                            </label>
+                                            <stackView distribution="fillEqually" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="other-row">
+                                                <subviews>
+                                                    <button tag="4" buttonType="system" contentHorizontalAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="option-4" customClass="RoutusButton" customModule="Routus">
+                                                        <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="48" id="height-4"/></constraints>
+                                                        <buttonConfiguration key="configuration" style="filled" title="직접 지정" cornerStyle="medium">
+                                                            <color key="baseForegroundColor" name="RoutusText"/>
+                                                            <color key="baseBackgroundColor" name="RoutusPill"/>
+                                                        </buttonConfiguration>
+                                                        <connections><action selector="selectChoice:" destination="decision-vc" eventType="touchUpInside" id="tap-4"/></connections>
+                                                    </button>
+                                                    <button tag="5" buttonType="system" contentHorizontalAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="option-5" customClass="RoutusButton" customModule="Routus">
+                                                        <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="48" id="height-5"/></constraints>
+                                                        <buttonConfiguration key="configuration" style="filled" title="알림 끄기" cornerStyle="medium">
+                                                            <color key="baseForegroundColor" name="RoutusText"/>
+                                                            <color key="baseBackgroundColor" name="RoutusPill"/>
+                                                        </buttonConfiguration>
+                                                        <connections><action selector="selectChoice:" destination="decision-vc" eventType="touchUpInside" id="tap-5"/></connections>
+                                                    </button>
+                                                </subviews>
+                                            </stackView>
+                                            <datePicker contentMode="scaleToFill" datePickerMode="time" style="compact" translatesAutoresizingMaskIntoConstraints="NO" id="picker">
+                                                <accessibility key="accessibilityConfiguration" label="직접 지정한 알림 시각"/>
+                                                <connections><action selector="changeTime:" destination="decision-vc" eventType="valueChanged" id="pick-time"/></connections>
+                                            </datePicker>
+                                            <label opaque="NO" text="선택한 시각에 한 번 알려드려요." adjustsFontForContentSizeCategory="YES" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="notice" customClass="RoutusLabel" customModule="Routus">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                <color key="textColor" name="RoutusSecondaryText"/>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="choices" firstAttribute="top" secondItem="content" secondAttribute="top" id="choices-top"/>
+                                    <constraint firstItem="choices" firstAttribute="bottom" secondItem="content" secondAttribute="bottom" id="choices-bottom"/>
+                                    <constraint firstItem="choices" firstAttribute="leading" secondItem="content" secondAttribute="leading" id="choices-leading"/>
+                                    <constraint firstItem="choices" firstAttribute="trailing" secondItem="content" secondAttribute="trailing" id="choices-trailing"/>
+                                    <constraint firstItem="choices" firstAttribute="width" secondItem="frame" secondAttribute="width" id="choices-width"/>
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="content"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="frame"/>
+                            </scrollView>
+                            <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="save" customClass="ProminentGlassButton" customModule="Routus">
+                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="save-h"/></constraints>
+                                <buttonConfiguration key="configuration" style="plain" title="활동 저장하고 지도 보기" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" name="RoutusOnAccent"/>
+                                    <color key="baseBackgroundColor" name="RoutusAccent"/>
+                                </buttonConfiguration>
+                                <connections><action selector="save" destination="decision-vc" eventType="touchUpInside" id="save-action"/></connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="safe"/>
+                        <color key="backgroundColor" name="RoutusCanvas"/>
+                        <constraints>
+                            <constraint firstItem="header" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="20" id="header-leading"/>
+                            <constraint firstItem="header" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" constant="-20" id="header-trailing"/>
+                            <constraint firstItem="scroll" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="20" id="scroll-leading"/>
+                            <constraint firstItem="scroll" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" constant="-20" id="scroll-trailing"/>
+                            <constraint firstItem="save" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="20" id="save-leading"/>
+                            <constraint firstItem="save" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" constant="-20" id="save-trailing"/>
+                            <constraint firstItem="header" firstAttribute="top" secondItem="safe" secondAttribute="top" constant="18" id="header-top"/>
+                            <constraint firstItem="scroll" firstAttribute="top" secondItem="header" secondAttribute="bottom" constant="16" id="scroll-top"/>
+                            <constraint firstItem="save" firstAttribute="top" secondItem="scroll" secondAttribute="bottom" constant="16" id="save-top"/>
+                            <constraint firstItem="safe" firstAttribute="bottom" secondItem="save" secondAttribute="bottom" constant="12" id="save-bottom"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="activityLabel" destination="activity" id="activity-outlet"/>
+                        <outlet property="deadlineLabel" destination="deadline" id="deadline-outlet"/>
+                        <outlet property="timesLabel" destination="times" id="times-outlet"/>
+                        <outlet property="noticeLabel" destination="notice" id="notice-outlet"/>
+                        <outlet property="picker" destination="picker" id="picker-outlet"/>
+                        <outlet property="saveButton" destination="save" id="save-outlet"/>
+                        <outlet property="cancelButton" destination="cancel" id="cancel-outlet"/>
+                        <outletCollection property="buttons" destination="option-0" id="button-outlet-0"/>
+                        <outletCollection property="buttons" destination="option-1" id="button-outlet-1"/>
+                        <outletCollection property="buttons" destination="option-2" id="button-outlet-2"/>
+                        <outletCollection property="buttons" destination="option-3" id="button-outlet-3"/>
+                        <outletCollection property="buttons" destination="option-4" id="button-outlet-4"/>
+                        <outletCollection property="buttons" destination="option-5" id="button-outlet-5"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="xmark" catalog="system" width="128" height="128"/>
+        <namedColor name="RoutusAccent">
+            <color red="0.2901961" green="0.4627451" blue="0.1176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusCanvas">
+            <color red="0.9803922" green="0.9686275" blue="0.9254902" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusPill">
+            <color red="1" green="0.99215686274509807" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="RoutusSecondaryText">
+            <color red="0.3725490" green="0.3803922" blue="0.3176471" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <namedColor name="RoutusText">
+            <color red="0.1490196" green="0.1607843" blue="0.1137255" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </namedColor>
+        <systemColor name="labelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+        <namedColor name="RoutusOnAccent">
+            <color red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>

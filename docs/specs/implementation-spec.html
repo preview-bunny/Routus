@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routus · 발표 버전 구현 설계</title>
+<style>
+  :root {
+    color-scheme: light;
+    --canvas:#f8f6ee;
+    --surface:#fffdf7;
+    --ink:#242c20;
+    --muted:#525d4f;
+    --green:#2a5135;
+    --green-light:#edf3e7;
+    --line:#d9dfd0;
+    --amber:#76501b;
+    --amber-light:#f9edd7;
+    --mono:ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  html { scroll-padding-top:24px; }
+  body {
+    margin:0;
+    background:var(--canvas);
+    color:var(--ink);
+    font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  a { color:var(--green); text-underline-offset:3px; }
+  a:focus-visible { outline:2px solid var(--green); outline-offset:4px; }
+  .skip { position:absolute; top:8px; left:8px; padding:8px 14px; background:var(--surface); z-index:2; transform:translateY(-200%); }
+  .skip:focus { transform:translateY(0); }
+  .layout { display:grid; grid-template-columns:184px minmax(0,1fr); gap:54px; max-width:1270px; padding:52px clamp(22px,5vw,80px) 72px; margin:0 auto; }
+  nav { position:sticky; top:26px; align-self:start; border-top:3px solid var(--green); padding-top:12px; }
+  nav strong { display:block; margin:0 0 9px; font-size:1rem; }
+  nav a { display:block; padding:5px 0; text-decoration:none; color:var(--muted); font-size:.94rem; }
+  nav a:hover { text-decoration:underline; }
+  main { min-width:0; }
+  header { padding:0 0 24px; border-bottom:3px solid var(--green); }
+  h1 { margin:0; font-size:clamp(2.15rem,5vw,3.65rem); letter-spacing:-.045em; line-height:1.19; }
+  .lead { margin:14px 0 10px; max-width:67ch; font-size:1.13rem; color:var(--muted); }
+  .source { margin:10px 0 0; font-size:.91rem; color:var(--muted); }
+  .source a + a { margin-inline-start:12px; }
+  section { margin-top:40px; }
+  section + section { padding-top:22px; border-top:1px solid var(--line); }
+  h2 { font-size:clamp(1.53rem,3.2vw,2rem); margin:0 0 12px; line-height:1.27; letter-spacing:-.035em; }
+  h3 { margin:22px 0 7px; font-size:1.13rem; line-height:1.3; }
+  p { margin:7px 0 12px; }
+  ul { padding-left:1.24em; margin:7px 0 12px; }
+  li + li { margin-top:.3em; }
+  .notice { background:var(--amber-light); color:#4d3518; padding:12px 16px; margin:16px 0 0; border-radius:8px; }
+  .muted { color:var(--muted); }
+  .table-wrap { max-width:100%; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.955rem; }
+  caption { text-align:left; font-weight:650; padding:0 0 6px; }
+  th, td { text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid var(--line); }
+  thead th { background:var(--green-light); color:var(--green); }
+  tbody th { font-weight:650; }
+  tbody tr:nth-child(even) { background:rgba(255,253,247,.48); }
+  .compact { white-space:nowrap; }
+  .flows { display:grid; gap:10px; list-style:none; padding:0; }
+  .flows > li { display:grid; grid-template-columns:minmax(108px,1fr) minmax(0,5fr); align-items:start; column-gap:14px; padding:10px 0; border-bottom:1px solid var(--line); margin:0; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
+  .node { display:inline-block; padding:4px 10px; background:var(--surface); border:1px solid var(--line); border-radius:7px; font-size:.89rem; }
+  .push { background:#f3eddf; border-color:#e2d7bd; }
+  .map { background:var(--green-light); color:var(--green); }
+  .arrow { color:var(--green); font-weight:700; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  code { font-family:var(--mono); font-size:.89em; background:rgba(224,231,215,.55); border-radius:4px; padding:.09em .25em; }
+  pre { background:#232e24; color:#eef3e9; padding:14px; margin:0; border-radius:8px; overflow-x:auto; line-height:1.5; }
+  pre code { font-size:13px; background:transparent; padding:0; }
+  .example { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:10px 0 14px; }
+  figure { min-width:0; margin:0; }
+  figcaption { font-size:.91rem; font-weight:650; margin:0 0 5px; }
+  footer { margin-top:36px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:.89rem; }
+  .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media(max-width:900px) {
+    .layout { grid-template-columns:142px minmax(0,1fr); gap:28px; padding-top:34px; }
+  }
+  @media(max-width:700px) {
+    .layout { display:block; padding:22px 18px 42px; }
+    nav { position:static; display:flex; flex-wrap:wrap; align-items:center; gap:2px 16px; border-top:2px solid var(--green); margin-bottom:23px; padding-top:7px; }
+    nav strong { flex-basis:100%; margin:0; }
+    nav a { font-size:.89rem; padding:3px 0; }
+    .flows > li { grid-template-columns:1fr; gap:6px; }
+    .example { grid-template-columns:1fr; }
+    th, td { padding:7px; }
+  }
+  @media print {
+    html { scroll-padding:0; }
+    body { color:#111; background:white; font-size:11pt; }
+    .layout { display:block; margin:0; padding:0; }
+    nav, .skip { display:none; }
+    header { break-after:avoid; padding-bottom:9px; }
+    section { margin-top:20px; }
+    h2, h3, caption, figcaption { break-after:avoid; }
+    tr, .flows > li, .notice { break-inside:avoid; }
+    pre { color:#111; background:#f3f3f3; white-space:pre-wrap; }
+    .table-wrap { overflow:visible; }
+    .source { font-size:10pt; }
+  }
+  pre {white-space:pre-wrap; overflow-wrap:anywhere}
+  table {table-layout:fixed}
+  thead th:first-child {width:23%}
+  .source a {display:inline-block}
+  @media(max-width:800px){
+    table,tbody,tr,tbody th,td {display:block;width:100%}
+    thead {position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+    tbody th {background:var(--green-light)}
+    td[data-label]::before {content:attr(data-label) " · ";color:var(--green);font-weight:650}
+    .source a + a {margin:0 12px 0 0}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 이동</a>
+<div class="layout">
+  <nav aria-label="문서 목차">
+    <strong>구현 명세</strong>
+    <a href="#scope">발표 범위</a>
+    <a href="#flows">화면과 전환</a>
+    <a href="#state">상태와 복귀</a>
+    <a href="#architecture">iOS 구조</a>
+    <a href="#api">서버 연동</a>
+    <a href="#detail-api">추천 상세 계획</a>
+    <a href="#delivery">담당과 일정</a>
+    <a href="#verification">완료 기준</a>
+    <a href="#decisions">범위와 참고 자료</a>
+  </nav>
+
+  <main id="main">
+<header><strong>ROUTUS　/　2026.12.19　·　5인 개발</strong>
+<h1>Routus 구현 설계</h1>
+<p class="lead">30분과 5천 원으로 지금 가능한 활동을 고른다. 5분을 걷고 20분 쉬면 남는 시간은 5분이다. 결정까지 쓴 시간도 반영해 예상 종료를 알려준다.</p>
+<p class="source"><a href="../planning/routus-integrated-plan.html">통합 기획과 체험</a><a href="screens.md">화면 기준</a><a href="shared-contract.md">공통 계약</a><a href="integration.md">팀 검증표</a></p></header><section id="scope" aria-labelledby="scope-title"><h2 id="scope-title">발표 범위</h2>
+<p>기존 iPhone 앱의 지도·검색·즐겨찾기와 길찾기를 유지한다. 가상 장소 330곳을 사용하고 로그인 없이 시작한다. 아래는 12월 22일 발표를 위한 개발 목표다.</p>
+<ul class="flows">
+<li><strong>가능한 시간</strong><div class="flow"><span class="node map">편도 도보 5분</span>＋<span class="node map">현장 20분</span>＝<span class="node push">총 25분</span></div></li>
+<li><strong>1인 지출</strong><div class="flow"><span class="node map">예산 5,000원</span>−<span class="node map">필수 4,500원</span>＝<span class="node push">잔액 500원</span></div></li>
+<li><strong>AI 추천</strong><div class="flow"><span class="node map">검증 최대 20곳</span>→<span class="node map">선정 최대 10곳</span>→<span class="node push">먼저 3곳</span></div></li>
+</ul><p class="notice">14:00에 30분을 제출하고 14:05에 결정하면 14:30 종료다. 14:06에는 같은 활동을 확정할 수 없다. 현장 대기·복귀는 포함하지 않는다.</p>
+</section>
+<section id="flows" aria-labelledby="flows-title"><h2 id="flows-title">화면과 전환</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">시점</th><th scope="col">화면과 입력</th><th scope="col">다음 동작</th></tr></thead><tbody>
+<tr><th scope="row">첫 실행</th><td data-label="화면과 입력">성수역 중심 지도, 위치 안내, 지도·즐겨찾기·마이페이지 탭</td><td data-label="다음 동작">내 위치 확인 또는 직접 선택 후 검색한다. 초기 지도 이동만으로 검색하지 않는다.</td></tr>
+<tr><th scope="row">일반 검색</th><td data-label="화면과 입력">검색창·최근 5개·추천 키워드 또는 가까운 곳</td><td data-label="다음 동작">지도 목록과 마커에서 일반 상세로 연결한다.</td></tr>
+<tr><th scope="row">추천 조건</th><td data-label="화면과 입력">기본 30분·500m·제한 없음. 5~180분을 5분 단위로 입력하고 무료와 상한 생략을 구분한다.</td><td data-label="다음 동작">활동 복수 선택과 실내 선호를 적용하고 제출 순간 마감을 고정한다.</td></tr>
+<tr><th scope="row">대기</th><td data-label="화면과 입력">1초부터 지도와 조건, 3초부터 카드 한 장, 10초부터 지연 안내와 취소 버튼</td><td data-label="다음 동작">답변을 기다리지 않고 즉시 결과를 연다. 취소하면 직전 상태를 복원한다.</td></tr>
+<tr><th scope="row">결과와 상세</th><td data-label="화면과 입력">최초 3개, 나머지 최대 7개는 추가 요청 없이 펼친다. 같은 번호의 마커와 목록을 쓴다.</td><td data-label="다음 동작">예상 일정·추천 근거·필수 비용과 유효한 절약 대안을 비교한다.</td></tr>
+<tr><th scope="row">활동 결정</th><td data-label="화면과 입력">실제 출발지 재검사 → 결정 시각 고정 → 종료 알림 선택</td><td data-label="다음 동작">길찾기를 사용하지 않아도 진행 가능하다. 알림 거부 시 종료 시각은 남는다.</td></tr>
+<tr><th scope="row">완료와 기록</th><td data-label="화면과 입력">실제 활동 분·평가·선택 지출을 직접 저장한다.</td><td data-label="다음 동작">월간 통계를 표시한다. 동의한 경우에만 최근 90일 상위 양수 유형 2개까지 반영한다.</td></tr>
+</tbody></table></div><p class="source"><a href="screens.md#4-화면-이동-단계-점검">전체 전환과 탭 바</a><a href="../planning/user-flow.md">사용자 흐름</a></p>
+</section>
+<section id="state" aria-labelledby="state-title"><h2 id="state-title">상태와 복귀</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">상황</th><th scope="col">처리</th></tr></thead><tbody>
+<tr><th scope="row">지역 변경</th><td data-label="처리">요청을 무효화한다. 진행 중 추천만 같은 마감으로 다시 조회하고 제외 목록을 비운다.</td></tr>
+<tr><th scope="row">목록 복귀</th><td data-label="처리">시트·지도·스크롤을 복원한다. 만료 항목은 빼고 공개된 장소는 기억한다. 새 묶음에서 본 장소와 관심 없음을 제외한다.</td></tr>
+<tr><th scope="row">즐겨찾기</th><td data-label="처리">최근 저장 활동을 유지한다. 저장한 장소 ID를 후보 제한 전에 적용한다. 빈 포함 목록은 0건이다.</td></tr>
+<tr><th scope="row">경로 변경</th><td data-label="처리">종료 전후를 확인받는다. 마감 초과·거절 시 기존 예약을 유지한다. 안내 종료는 초기 지도로 돌아가고 활동 카드는 남긴다.</td></tr>
+<tr><th scope="row">기기 예약</th><td data-label="처리">종료 시점 기본, 종료 10분·5분 전, 마감 5분 전, 직접 지정 또는 끄기. 한 실행에 예약 한 건만 허용한다.</td></tr>
+<tr><th scope="row">알림 진입</th><td data-label="처리">앱 종료 후에도 실행 ID를 확인한다. 종료 전에는 카드, 종료 이후에는 완료 확인을 연다. 지난 예약 재발송·자동 완료는 없다.</td></tr>
+<tr><th scope="row">기록 삭제</th><td data-label="처리">통계·평가·지출·선호 점수를 지우고 개인화를 끈다. 즐겨찾기·현재 실행·예약은 남긴다.</td></tr>
+</tbody></table></div>
+</section>
+    <section id="architecture" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">iOS 구조</h2>
+      <p><strong>UIKit · 기능별 스토리보드 · MVVM-C.</strong> 같은 기능의 스토리보드와 Swift 파일을 함께 두고, 메인 지도 탐색을 담당하는 Coordinator 하나로 시작한다.</p>
+      <div class="table-wrap">
+        <table aria-label="MVVM-C 구성요소별 담당">
+          <thead><tr><th scope="col">구성 요소</th><th scope="col">책임</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ViewController</th><td>스토리보드의 UIKit 화면에 상태를 표시하고 버튼·지도·목록 입력을 전달한다. 마커·지도 SDK 뷰와 제스처를 화면에서 다룬다.</td></tr>
+            <tr><th scope="row">ViewModel</th><td>지도 표시 모드, 검색과 재시도 입력, 최신 결과, 경로 조회 상태, 복귀에 필요한 값과 스크롤 정보를 관리한다. 상태 표현에는 Swift 값 타입을 사용한다.</td></tr>
+            <tr><th scope="row">Coordinator</th><td>필요한 데이터를 전달해 조건 입력·상세를 열고, 지역 선택 시트를 표시하며, 길찾기 시작 시 기존 메인 지도로 복귀시킨다.</td></tr>
+            <tr><th scope="row">서비스</th><td>현재 위치, 지역 검색, 장소 검색, 도보 경로 조회를 담당한다. 팀원이 화면을 먼저 붙일 수 있게 같은 서비스 인터페이스로 샘플 데이터와 실제 연동을 교체한다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>전환 실행은 한 곳에서.</strong> 고정된 스토리보드 간 연결에는 Storyboard Reference를 사용하고, 선택한 장소 전달이나 복귀 순서가 필요한 전환은 Coordinator가 담당한다. 결과 시트 열기와 지도만 보기, 길찾기 모드 전환은 지도 화면의 상태로 처리한다.</p>
+      <p class="source"><a href="../../AGENTS.md#앱-아키텍처--mvvm-c">구현 에이전트 규칙</a></p>
+    </section><section id="api" aria-labelledby="api-title"><h2 id="api-title">서버 연동</h2>
+<p><code>POST /places/search</code>에서 keyword와 nearby는 유지한다. 신규 conditions는 시간과 마감, 선택·포함·제외 정보를 받는다. 서버가 활동 조합을 검증하고 AI는 ID와 이유를 반환한다. 서버가 수치와 최종 순서를 확정한다.</p>
+<div class="example"><figure><figcaption>저장 장소 요청 · 고정 시각 14:00</figcaption><pre>{
+  &quot;mode&quot;: &quot;conditions&quot;,
+  &quot;center&quot;: {
+    &quot;latitude&quot;: 37.544628,
+    &quot;longitude&quot;: 127.055983
+  },
+  &quot;filters&quot;: {
+    &quot;maxDistanceMeters&quot;: 500,
+    &quot;maxBudgetKRWPerPerson&quot;: 5000
+  },
+  &quot;recommendationPreferences&quot;: {
+    &quot;availableMinutes&quot;: 30,
+    &quot;deadline&quot;: &quot;2026-12-22T14:30:00+09:00&quot;,
+    &quot;activityTypes&quot;: [
+      &quot;rest&quot;
+    ],
+    &quot;preferIndoor&quot;: true,
+    &quot;preferredActivityTypes&quot;: [
+      &quot;culture&quot;
+    ],
+    &quot;excludedPlaceIDs&quot;: [],
+    &quot;includedPlaceIDs&quot;: [
+      &quot;mock-seongsu-cafe-001&quot;
+    ]
+  }
+}</pre></figure><figure><figcaption>장소별 추천 객체</figcaption><pre>{
+  &quot;activityID&quot;: &quot;mock-seongsu-cafe-001:rest:0&quot;,
+  &quot;activityType&quot;: &quot;rest&quot;,
+  &quot;activityName&quot;: &quot;음료 마시며 쉬기&quot;,
+  &quot;rank&quot;: 1,
+  &quot;reason&quot;: &quot;실내에서 음료와 함께 쉴 수 있어요.&quot;,
+  &quot;walkingDurationSeconds&quot;: 300,
+  &quot;estimatedDurationSeconds&quot;: 1200,
+  &quot;totalDurationSeconds&quot;: 1500,
+  &quot;estimatedCostKRWPerPerson&quot;: 4500,
+  &quot;calculatedAt&quot;: &quot;2026-12-22T14:00:00+09:00&quot;,
+  &quot;hoursVerified&quot;: true,
+  &quot;earliestArrivalAt&quot;: &quot;2026-12-22T08:00:00+09:00&quot;,
+  &quot;latestArrivalAt&quot;: &quot;2026-12-22T14:10:00+09:00&quot;
+}</pre></figure></div>
+<p class="source"><a href="shared-contract.md#http-요청과-응답">전송 규칙과 이전 요청 호환</a><a href="recommendation-cases.json">응답 10종 JSON</a><a href="backend-demo.md">데모 검증</a></p><div class="table-wrap"><table><thead><tr><th scope="col">응답</th><th scope="col">기대 동작</th></tr></thead><tbody>
+<tr><th scope="row">200 · 저장한 곳 1건</th><td data-label="기대 동작">위 요청과 짝을 이루는 응답이다. 온기 커피룸을 열면 25분·4,500원·여유 5분이 표시된다.</td></tr>
+<tr><th scope="row">200 · 일반 추천 10건</th><td data-label="기대 동작">60분·1만 원, 포함 목록 생략. 첫 3개를 표시하고 나머지 7개를 추가 요청 없이 펼친다.</td></tr>
+<tr><th scope="row">200 · 정상 0건</th><td data-label="기대 동작">조건 수정과 제자리 활동을 보여준다. 빈 포함 목록도 같은 결과다.</td></tr>
+<tr><th scope="row">200 · AI 실패</th><td data-label="기대 동작">조건 기준 추천으로 연다. 이유가 없어도 활동을 선택할 수 있다.</td></tr>
+<tr><th scope="row">200 · 일부 경로 미확인</th><td data-label="기대 동작">통과한 한 곳을 표시하고 일부 후보의 이동 시간을 확인하지 못했다고 안내한다.</td></tr>
+<tr><th scope="row">200 · 평가 미완료 0건</th><td data-label="기대 동작">시간 내 검사를 마치지 못했다. 정상 0건 안내 대신 같은 마감으로 재시도한다.</td></tr>
+<tr><th scope="row">200 · 경로 일부 누락과 AI 실패</th><td data-label="기대 동작">일부 미확인과 조건 기준 추천을 함께 표시한다. 활동과 금액은 유지한다.</td></tr>
+<tr><th scope="row">503 · 도보 검증 실패</th><td data-label="기대 동작">남은 마감 안에서 경로 조회를 다시 시도한다.</td></tr>
+<tr><th scope="row">400 · 잘못된 입력</th><td data-label="기대 동작">예를 들어 마감을 누락했다면 자동 재시도하지 않고 조건 입력을 연다.</td></tr>
+<tr><th scope="row">503 · 장소 데이터 조회 실패</th><td data-label="기대 동작">조건을 유지하고 다시 시도한다. 도보 오류와 문구를 구분한다.</td></tr>
+</tbody></table></div>
+</section>
+<section id="detail-api" aria-labelledby="detail-api-title">
+<h2 id="detail-api-title">추천 상세 설명 · 구현 예정</h2>
+<p>목록은 기존 <code>POST /places/search</code>로 받는다. 보정 도보 시간과 선택 활동·카테고리로 조회 순서 결정 → 최초 12곳 경로 확인 → 유효 후보 12곳 미만이면 6곳씩 추가 확인(최대 24곳) → 검증된 후보 최대 20곳 → 장소당 활동 하나씩 최대 10곳 → 최종 AI 추천이 1~4곳이면 검증된 미선정 장소로 5곳까지 보충 → 첫 3곳의 카테고리 조정 → 더보기 순이다. 보충 항목의 이유는 서버가 도보와 활동 시간의 합계로 작성한다. 추가 외부 호출은 없다. 목록 이유는 40자 이내 한 문장으로 요청한다. 상세를 처음 열 때 선택한 활동 하나만 설명한다.</p>
+<ol class="flows">
+  <li><strong>1　검색 완료</strong><span>서버가 최종 결과와 시간·비용, 검색 때의 강우 여부와 동의한 선호를 요약해 서명한다. 정상·대체 목록 모두 지원한다. 별도 DB 없이 앱이 현재 결과와 함께 보관한다.</span></li>
+  <li><strong>2　상세 진입</strong><span>앱은 기본 정보와 버튼을 먼저 표시한다. 설명을 저장해 뒀다면 재검사 후 표시한다. 없으면 <code>POST /recommendations/detail</code>로 원본 요약·서명과 장소·활동 ID, 숨김 목록과 현재 동의 여부를 보낸다.</span></li>
+  <li><strong>3　서버 검증</strong><span>서명은 위변조를 검사한다. 정확한 좌표와 기록 원본은 제외하고 비밀키는 서버에만 둔다. 변조·목록 밖 조합·숨김·선택 만료는 생성 전에 거른다. 상세 요청과 재시도에서 도보·날씨를 다시 조회하지 않는다.</span></li>
+  <li><strong>4　설명 생성</strong><span>Gemini는 확정된 활동의 이유, 단계, 선택적 개인화와 비교, 키워드를 제안한다. 서버는 현장 시간 합계와 대상 ID, 도착 가능 시각을 다시 확인한다. 순위와 수치는 유지한다.</span></li>
+  <li><strong>5　화면 복귀</strong><span>앱은 마감까지 남은 시간과 여유를 갱신한다. 더보기 전 후보도 비교할 수 있다. 의미 있는 다른 후보 최대 두 곳을 각각 분리해 숨김·만료 시 해당 비교만 제거한다.</span></li>
+</ol>
+<div class="example">
+  <figure><figcaption>목록의 AI 선정이 실패하면</figcaption><p>서버가 검증한 활동과 순위를 유지한다. 짧은 이유가 없어도 서명된 요약이 있으면 상세 설명을 자동 요청한다. 도보 일부 미확인 안내도 유지한다.</p></figure>
+  <figure><figcaption>상세 설명만 실패하면</figcaption><p>설명 영역의 회색 표시를 안내와 재시도 버튼으로 교체한다. 기존 이유와 유효한 활동 결정·길찾기는 유지한다. 요약 없는 이전 응답은 기본 상세만 연다.</p></figure>
+</div>
+<h3>같은 검색에서만 성공한 설명 재사용</h3>
+<p>검색·장소·활동 ID가 같으면 진행 중 호출을 합친다. A → B → A는 두 번만 호출한다. 새 검색은 같은 조건이라도 초기화한다. 실패는 저장하지 않으며 이전 요청의 늦은 결과와 동의 철회 전 개인화는 표시하지 않는다.</p>
+<p>기존 검색 통신 검증 → 공통 모델·샘플 → 서버 서명과 생성, iOS 통신 → 통합 검증 순으로 진행한다. 네트워크 담당이 서버·공통 모델·통신을 맡고 ①은 검색 상태, ②는 결과와 숨김, ③은 추천 화면, ④는 실제 출발지 검증을 맡는다.</p>
+<p><a href="../planning/routus-integrated-plan.html#detail-story">온기 쉼터 상세 예시</a> · <a href="shared-contract.md#detail-contract">공통 계약</a> · <a href="backend-ios-network.md#detail-work">PR별 검증 기준</a></p>
+</section>
+
+<section id="delivery" aria-labelledby="delivery-title"><h2 id="delivery-title">파일 담당과 통합 일정</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">담당별 명세</th><th scope="col">담당 파일과 영역</th><th scope="col">연결 책임</th></tr></thead><tbody>
+<tr><th scope="row"><a href="backend-ios-network.md">백엔드·iOS 네트워크</a></th><td data-label="담당 파일과 영역"><code>backend/</code>의 검색·검증·테스트, <code>PlaceSearchModels.swift</code>, <code>URLSessionPlaceSearchService.swift</code>, <code>SamplePlaceSearchService.swift</code>, 공통 응답 10종</td><td data-label="연결 책임">세 검색 모드와 응답 모델, 오류·순서·시간 값을 ①에 전달한다.</td></tr>
+<tr><th scope="row"><a href="main-map-integration.md">① 메인 지도·앱 통합</a></th><td data-label="담당 파일과 영역"><code>AppDelegate.swift</code>, <code>SceneDelegate.swift</code>, <code>MainMap.storyboard</code>, <code>MainMapViewController</code>, <code>MainMapViewModel</code>, <code>MainMapCoordinator</code>, <code>MainMapState</code>, 지도·탭·대기 화면과 Xcode 프로젝트 설정</td><td data-label="연결 책임">메인 연결과 요청 번호·마감·진행 카드, 알림 진입을 관리한다.</td></tr>
+<tr><th scope="row"><a href="search-region-results.md">② 검색·지역·결과</a></th><td data-label="담당 파일과 영역"><code>PlaceSearch</code>, <code>RegionSelection</code>, <code>SearchResults</code>, <code>PlaceResultCell.swift</code>, <code>MainMap/SearchResults/Model/RecommendationResultsPage.swift</code>, 신규 <code>MonthlySummary</code> 화면</td><td data-label="연결 책임">공개된 결과·ID와 선택을 ①에 전달한다. ③이 제공하는 월간 집계를 표시한다.</td></tr>
+<tr><th scope="row"><a href="recommendations-favorites.md">③ 추천·즐겨찾기·활동 기록</a></th><td data-label="담당 파일과 영역"><code>QuickSearchConditions</code>, <code>RecommendationDetail</code>, <code>Favorites</code>, <code>MyPage</code> 화면 묶음, <code>CoreDataFavoritesStore.swift</code>, 신규 <code>ActivityStore</code>·<code>ActivityReview</code>와 취향 계산</td><td data-label="연결 책임">조건·진행 정보를 ①에, 통계 데이터를 ②에 제공한다. ④의 시간을 검증하고 기기 저장과 선택 UI를 담당한다.</td></tr>
+<tr><th scope="row"><a href="place-detail-walking-route.md">④ 상세·도보·알림</a></th><td data-label="담당 파일과 영역"><code>PlaceDetail</code>, <code>KakaoWalkingRouteService.swift</code>, 경로 상태 로직, 신규 <code>ActivityTiming</code>·<code>ActivityNotificationService</code></td><td data-label="연결 책임">도보·종료 판정과 예약 결과를 제공한다. 지도 표시는 ①, 추천 상세와 영구 저장은 ③이 맡는다.</td></tr>
+</tbody></table></div><p>백엔드와 ①이 공통 선언·샘플을 먼저 공유한다. 합친 develop에서 분기하고 서버의 이전·신규 요청을 검증한 후 앱을 전환한다.</p><div class="table-wrap"><table><thead><tr><th scope="col">날짜</th><th scope="col">목표</th><th scope="col">확인할 결과</th></tr></thead><tbody>
+<tr><th scope="row">12.18 금</th><td data-label="목표">공통 계약과 예시 검토</td><td data-label="확인할 결과">기존 요청 기준 응답 시간·버전 기록, 담당별 입력과 출력 대조</td></tr>
+<tr><th scope="row">12.19 토</th><td data-label="목표">담당별 병렬 구현, 저녁 1차 통합</td><td data-label="확인할 결과">공통 사례로 제출 → 결과 → 상세 → 활동 저장 → 예약 상태 연결</td></tr>
+<tr><th scope="row">12.20 일</th><td data-label="목표">정오 서버 연결, 저녁 기능 동결</td><td data-label="확인할 결과">정오까지 추천·결정·완료, 저녁까지 재추천·개인화·통계 확인</td></tr>
+<tr><th scope="row">12.21 월</th><td data-label="목표">오류 수정과 통합본 고정</td><td data-label="확인할 결과">실기기·시연 리허설, 앱·서버·데이터 버전과 백업 영상 기록</td></tr>
+<tr><th scope="row">12.22 화</th><td data-label="목표">발표</td><td data-label="확인할 결과">연결을 확인하고 실측·녹화·HTML 시안을 구분해 소개</td></tr>
+</tbody></table></div>
+</section>
+<section id="verification" aria-labelledby="verification-title"><h2 id="verification-title">통합 완료 기준</h2>
+<p>실제 기기·모의 응답·과거 측정 결과를 구분해 기록한다. 통과하지 않은 항목은 발표에서 완료로 소개하지 않는다.</p><div class="table-wrap"><table><thead><tr><th scope="col">참여</th><th scope="col">검증 상황</th><th scope="col">통과 조건</th></tr></thead><tbody>
+<tr><th scope="row">백엔드 + ①</th><td data-label="검증 상황">기존 요청·신규 조건·자료형 오류</td><td data-label="통과 조건">기존 세 모드 호환, 신규 필드 누락·혼용 400, 만료 시 AI 생략</td></tr>
+<tr><th scope="row">백엔드 + ②</th><td data-label="검증 상황">공통 응답 10종을 고정 시각으로 읽기</td><td data-label="통과 조건">미완료와 AI 실패 중첩에도 시간·가격 유지, 정상 0건·503 구별</td></tr>
+<tr><th scope="row">백엔드 + ④</th><td data-label="검증 상황">도보 300초 + 현장 1,500초, 성수 30분·5천 원</td><td data-label="통과 조건">1초 초과·5,001원 제외. 영업 종료와 마지막 입장 일치 허용. 가격 미상·무료 구분</td></tr>
+<tr><th scope="row">① + ②</th><td data-label="검증 상황">대기 중 취소 → 다른 지역 → 이전 응답 도착</td><td data-label="통과 조건">이전 표시 작업·응답 무시, 마감 보존, 시트·마커 ID 일치</td></tr>
+<tr><th scope="row">① + ②</th><td data-label="검증 상황">10개 중 하나 숨김 → 더보기 → 새 추천 → 이전 후보 복원</td><td data-label="통과 조건">공개 ID만 누적, 더보기 추가 호출 없음, 새 묶음에 중복 없음, 복원 시 마감 유지</td></tr>
+<tr><th scope="row">② + ③ + 서버</th><td data-label="검증 상황">저장 12곳 중 일반 상위 10개 밖 두 곳만 통과</td><td data-label="통과 조건">두 곳 표시. 빈 포함은 0건, 포함과 제외가 겹치면 제외 우선</td></tr>
+<tr><th scope="row">① + ③ + ④</th><td data-label="검증 상황">14:05 출발·현장 30분·14:45 마감, 도보 5 → 12 → 7분</td><td data-label="통과 조건">14:40 기존 예약 유지 → 초과 거절 → 승인 후 14:42 한 건</td></tr>
+<tr><th scope="row">③ + ④</th><td data-label="검증 상황">교체 저장 실패, 예약만 실패, 거부, 변경, 중복 완료</td><td data-label="통과 조건">원래 계획 보존과 새 활동 유지 구분, 완료 기록 한 건, 남은 예약 없음</td></tr>
+<tr><th scope="row">① + ③</th><td data-label="검증 상황">재실행·알림 탭·완료·재동의</td><td data-label="통과 조건">종료 전 카드와 종료 후 확인 구분, 미입력과 무료 구분, 삭제 후 즐겨찾기 유지</td></tr>
+<tr><th scope="row">전원</th><td data-label="검증 상황">일반 검색·도보와 접근성 회귀</td><td data-label="통과 조건">위치 거부·작은 화면·큰 글자·다크 모드·화면 읽기·동작 줄이기에서 핵심 행동 가능</td></tr>
+</tbody></table></div>
+</section>
+<section id="decisions" aria-labelledby="decisions-title"><h2 id="decisions-title">범위와 참고 자료</h2>
+<p>로그인·계정 연동, 복귀·일행 단위 계산, 저장 핀 전체 표시, 자동 도착 처리, 실시간 할인·잠금화면 실시간 활동은 후속 범위다. 일반 예약 알림은 포함한다.</p><p class="source"><a href="../README.md">문서 목차</a><a href="../planning/routus-integrated-plan.html#c20">체크리스트</a><a href="../design/app-preview.html">기존 디자인 참고</a></p>
+</section>
+<footer>Routus · 12월 발표 기준　<a href="#main">처음으로</a></footer></main></div></body></html>

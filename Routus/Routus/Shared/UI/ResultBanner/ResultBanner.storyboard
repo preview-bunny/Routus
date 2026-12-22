@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21701" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="banner-controller">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21679"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="banner-scene">
+            <objects>
+                <viewController id="banner-controller" userLabel="Result Banner" sceneMemberID="viewController">
+                    <view key="view" userInteractionEnabled="NO" contentMode="scaleToFill" id="overlay" customClass="ResultBannerView" customModule="Routus" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view translatesAutoresizingMaskIntoConstraints="NO" id="card" userLabel="Result Card">
+                                <rect key="frame" x="68" y="127" width="257" height="92"/>
+                                <subviews>
+                                    <visualEffectView clipsSubviews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="glass">
+                                        <rect key="frame" x="0" y="0" width="257" height="92"/>
+                                        <view key="contentView" id="glass-content">
+                                            <rect key="frame" x="0" y="0" width="257" height="92"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                        </view>
+                                        <blurEffect style="systemMaterial"/>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="22"/></userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </visualEffectView>
+                                    <stackView alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="content">
+                                        <rect key="frame" x="16" y="10" width="223" height="72"/>
+                                        <subviews>
+                                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="explorer-activity-complete" translatesAutoresizingMaskIntoConstraints="NO" id="explorer" userLabel="Activity Complete">
+                                                <rect key="frame" x="0" y="0" width="72" height="72"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="72" priority="999" id="explorer-width"/>
+                                                    <constraint firstAttribute="height" constant="72" id="explorer-height"/>
+                                                </constraints>
+                                            </imageView>
+                                            <imageView hidden="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" translatesAutoresizingMaskIntoConstraints="NO" id="icon" userLabel="Result Icon">
+                                                <rect key="frame" x="76" y="24" width="0" height="24"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="24" priority="999" id="icon-width"/>
+                                                    <constraint firstAttribute="height" constant="24" id="icon-height"/>
+                                                </constraints>
+                                            </imageView>
+                                            <label opaque="NO" userInteractionEnabled="NO" text="내 활동 기록에 저장했어요" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="message">
+                                                <rect key="frame" x="80" y="27" width="143" height="18"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="glass" firstAttribute="top" secondItem="card" secondAttribute="top" id="glass-top"/>
+                                    <constraint firstItem="glass" firstAttribute="leading" secondItem="card" secondAttribute="leading" id="glass-left"/>
+                                    <constraint firstAttribute="bottom" secondItem="glass" secondAttribute="bottom" id="glass-bottom"/>
+                                    <constraint firstAttribute="trailing" secondItem="glass" secondAttribute="trailing" id="glass-right"/>
+                                    <constraint firstItem="content" firstAttribute="top" secondItem="card" secondAttribute="top" constant="10" id="content-top"/>
+                                    <constraint firstItem="content" firstAttribute="leading" secondItem="card" secondAttribute="leading" constant="16" id="content-left"/>
+                                    <constraint firstAttribute="bottom" secondItem="content" secondAttribute="bottom" constant="10" id="content-bottom"/>
+                                    <constraint firstAttribute="trailing" secondItem="content" secondAttribute="trailing" constant="18" id="content-right"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="22"/></userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                            </view>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="safe"/>
+                        <constraints>
+                            <constraint firstItem="card" firstAttribute="top" secondItem="safe" secondAttribute="top" constant="68" id="top-spacing"/>
+                            <constraint firstItem="card" firstAttribute="centerX" secondItem="safe" secondAttribute="centerX" id="center"/>
+                            <constraint firstItem="card" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="safe" secondAttribute="leading" constant="16" id="margin"/>
+                        </constraints>
+                        <connections>
+                            <outlet property="card" destination="card" id="out-card"/>
+                            <outlet property="glass" destination="glass" id="out-glass"/>
+                            <outlet property="explorer" destination="explorer" id="out-explorer"/>
+                            <outlet property="icon" destination="icon" id="out-icon"/>
+                            <outlet property="messageLabel" destination="message" id="out-message"/>
+                            <outlet property="topSpacing" destination="top-spacing" id="out-top"/>
+                        </connections>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="first" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="explorer-activity-complete" width="144" height="144"/>
+    </resources>
+</document>
