@@ -1,4 +1,7 @@
-<img src="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-light-cream-1024@1x.png" width="88" alt="Routus 앱 아이콘">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-dark-charcoal-1024@1x.png">
+  <img src="Routus/Routus/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-light-cream-1024@1x.png" width="88" alt="Routus 앱 아이콘">
+</picture>
 
 # Routus
 
@@ -13,7 +16,65 @@ Routus는 목적지까지 **걸어가는 시간과 현장에서 보낼 시간**�
 [시작하기](#시작하기)를 따라 주세요. 로그인은 필요 없습니다.
 이미 지도가 보인다면 [성수에서 첫 추천 받기](#성수에서-첫-추천-받기)부터 시작하세요.
 
-[시작하기](#시작하기) · [기능 평가 가이드](#기능-평가-가이드) · [기술과 구현](#기술과-구현) · [테스트와 검증](#테스트와-검증) · [팀과 프로젝트 관리](#팀과-프로젝트-관리)
+[주요 화면](#주요-화면) · [시작하기](#시작하기) · [기능 평가 가이드](#기능-평가-가이드) · [기술과 구현](#기술과-구현) · [테스트와 검증](#테스트와-검증) · [팀과 프로젝트 관리](#팀과-프로젝트-관리)
+
+## 주요 화면
+
+성수역에서 다음 약속까지 30분이 남았다면 **AI 추천**으로 갈 만한 곳을 찾아보세요.
+장소를 선택하면 편도 도보 시간과 현장 활동 시간, 예상 비용을 함께 확인할 수 있습니다.
+
+| 메인 지도 | 추천 조건 | 추천 결과 | 장소와 예상 비용 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/map.jpg" width="200" alt="라이트 모드에서 본 메인 지도"> | <img src="docs/screenshots/light/conditions.jpg" width="200" alt="라이트 모드에서 본 추천 조건"> | <img src="docs/screenshots/light/recommendations.jpg" width="200" alt="라이트 모드에서 본 추천 결과"> | <img src="docs/screenshots/light/detail.jpg" width="200" alt="라이트 모드에서 본 장소와 예상 비용"> |
+
+**이 활동으로 결정하기**를 누르면 종료 알림을 설정할 수 있습니다.
+활동을 마친 뒤에는 실제로 쓴 시간과 비용, 평가를 기록합니다.
+
+| 도보 길찾기 | 종료 알림 설정 | 시간·평가·지출 | 내 활동 기록 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/directions.jpg" width="200" alt="라이트 모드에서 본 도보 길찾기"> | <img src="docs/screenshots/light/reminder.jpg" width="200" alt="라이트 모드에서 본 종료 알림 설정"> | <img src="docs/screenshots/light/review.jpg" width="200" alt="라이트 모드에서 본 시간·평가·지출"> | <img src="docs/screenshots/light/history.jpg" width="200" alt="라이트 모드에서 본 내 활동 기록"> |
+
+<details>
+<summary>추천 대기, 활동 관리, 알림, 월간 요약과 즐겨찾기 보기</summary>
+
+| 추천 대기 | 진행 중인 활동 | 활동 관리 | 종료 알림 수신 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/waiting.jpg" width="200" alt="라이트 모드에서 본 추천 대기"> | <img src="docs/screenshots/light/active.jpg" width="200" alt="라이트 모드에서 본 진행 중인 활동"> | <img src="docs/screenshots/light/activity-menu.jpg" width="200" alt="라이트 모드에서 본 활동 관리"> | <img src="docs/screenshots/light/notification.jpg" width="200" alt="라이트 모드에서 본 종료 알림 수신"> |
+
+| 종료 5분 전 | 알림 시각 지정 | 완료 입력 화면 | 월간 요약 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/light/five-minutes.jpg" width="200" alt="라이트 모드에서 본 종료 5분 전"> | <img src="docs/screenshots/light/custom-time.jpg" width="200" alt="라이트 모드에서 본 알림 시각 지정"> | <img src="docs/screenshots/light/completion.jpg" width="200" alt="라이트 모드에서 본 완료 입력 화면"> | <img src="docs/screenshots/light/monthly.jpg" width="200" alt="라이트 모드에서 본 월간 요약"> |
+
+| 즐겨찾기 | 즐겨찾기 편집 | 저장 전 빈 목록 |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/light/favorites.jpg" width="200" alt="라이트 모드에서 본 즐겨찾기"> | <img src="docs/screenshots/light/edit-favorites.jpg" width="200" alt="라이트 모드에서 본 즐겨찾기 편집"> | <img src="docs/screenshots/light/empty-favorites.jpg" width="200" alt="라이트 모드에서 본 저장 전 빈 목록"> |
+
+</details>
+
+<details>
+<summary>다크 모드 전체 화면 보기</summary>
+
+| 메인 지도 | 추천 조건 | 추천 결과 | 장소와 예상 비용 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/map.jpg" width="200" alt="다크 모드에서 본 메인 지도"> | <img src="docs/screenshots/dark/conditions.jpg" width="200" alt="다크 모드에서 본 추천 조건"> | <img src="docs/screenshots/dark/recommendations.jpg" width="200" alt="다크 모드에서 본 추천 결과"> | <img src="docs/screenshots/dark/detail.jpg" width="200" alt="다크 모드에서 본 장소와 예상 비용"> |
+
+| 도보 길찾기 | 종료 알림 설정 | 시간·평가·지출 | 내 활동 기록 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/directions.jpg" width="200" alt="다크 모드에서 본 도보 길찾기"> | <img src="docs/screenshots/dark/reminder.jpg" width="200" alt="다크 모드에서 본 종료 알림 설정"> | <img src="docs/screenshots/dark/review.jpg" width="200" alt="다크 모드에서 본 시간·평가·지출"> | <img src="docs/screenshots/dark/history.jpg" width="200" alt="다크 모드에서 본 내 활동 기록"> |
+
+| 추천 대기 | 진행 중인 활동 | 활동 관리 | 종료 알림 수신 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/waiting.jpg" width="200" alt="다크 모드에서 본 추천 대기"> | <img src="docs/screenshots/dark/active.jpg" width="200" alt="다크 모드에서 본 진행 중인 활동"> | <img src="docs/screenshots/dark/activity-menu.jpg" width="200" alt="다크 모드에서 본 활동 관리"> | <img src="docs/screenshots/dark/notification.jpg" width="200" alt="다크 모드에서 본 종료 알림 수신"> |
+
+| 종료 5분 전 | 알림 시각 지정 | 완료 입력 화면 | 월간 요약 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/five-minutes.jpg" width="200" alt="다크 모드에서 본 종료 5분 전"> | <img src="docs/screenshots/dark/custom-time.jpg" width="200" alt="다크 모드에서 본 알림 시각 지정"> | <img src="docs/screenshots/dark/completion.jpg" width="200" alt="다크 모드에서 본 완료 입력 화면"> | <img src="docs/screenshots/dark/monthly.jpg" width="200" alt="다크 모드에서 본 월간 요약"> |
+
+| 즐겨찾기 | 즐겨찾기 편집 | 저장 전 빈 목록 |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/dark/favorites.jpg" width="200" alt="다크 모드에서 본 즐겨찾기"> | <img src="docs/screenshots/dark/edit-favorites.jpg" width="200" alt="다크 모드에서 본 즐겨찾기 편집"> | <img src="docs/screenshots/dark/empty-favorites.jpg" width="200" alt="다크 모드에서 본 저장 전 빈 목록"> |
+
+</details>
 
 ## 시작하기
 
