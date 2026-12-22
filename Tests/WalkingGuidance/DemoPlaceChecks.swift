@@ -252,7 +252,7 @@ extension Checks {
       if progress.hasArrived || (simulation.atEnd && !progress.isConfirmingArrival) {
         break
       }
-      simulation.advance(1.5)
+      simulation.advance(WalkingSimulation.speed)
       time.addTimeInterval(1)
       progress.update(at: simulation.position, accuracy: 5, date: time)
     }

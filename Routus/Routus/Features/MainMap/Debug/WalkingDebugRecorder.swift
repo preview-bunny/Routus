@@ -159,7 +159,8 @@ final class WalkingDebugRecorder {
         "경로 이격 \(offset)m  ·  직선 \(distance)m",
         "잔여 \(remaining[0])m  ·  \(remaining[1])초" + (progress.isOffRoute ? " (이전)" : ""),
         "GPS 수신  ·  \(state)  ·  \(arrival)  \(next)",
-        "도착 기준 ≤20m 오차 · 직선 ≤30m",
+        "도착 기준 ≤\(Int(WalkingRouteProgress.arrivalAccuracyLimit))m 오차"
+          + " · 직선 ≤\(Int(WalkingRouteProgress.arrivalRadius))m",
         "잔여 ≤40m · 마지막 구간 · 2~15초"
       ].joined(separator: "\n")
       self.write(

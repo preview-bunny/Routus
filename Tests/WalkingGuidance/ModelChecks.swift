@@ -42,7 +42,7 @@ extension Checks {
     for seconds in [0.0, 16, 17, 18] {
       /// 첫 측정 기준 경과 시간으로 만든 시각이다.
       let date = Date(timeIntervalSince1970: seconds)
-      progress.update(at: self.end, accuracy: 20, date: date)
+      progress.update(at: self.end, accuracy: 10, date: date)
       try check(progress.hasArrived == (seconds == 18), "\(seconds)초 도착 판정 오류")
     }
     progress.update(at: self.start, accuracy: 5, date: Date())

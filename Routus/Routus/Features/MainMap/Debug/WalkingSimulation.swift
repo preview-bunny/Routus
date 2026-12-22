@@ -3,6 +3,9 @@ import Foundation
 
 /// 안내에 쓰는 보행선과 도착 연결선을 따라 테스트 좌표를 만든다.
 struct WalkingSimulation {
+  /// 1초마다 이동할 거리와 모의 GPS에 표시할 속도(m/s)다.
+  static let speed = 5.0
+
   /// 재생할 경로의 좌표다.
   private let points: [Coordinate]
 

@@ -1600,7 +1600,7 @@ extension MainMapViewModel {
 
         guard let self, !Task.isCancelled, self.simulation?.isPlaying == true else { return }
 
-        self.simulation?.advance(1.5)
+        self.simulation?.advance(WalkingSimulation.speed)
         self.publishSimulation()
       }
     }
@@ -1618,7 +1618,7 @@ extension MainMapViewModel {
       coordinate: simulation.deviation ?? simulation.position,
       accuracy: 5,
       date: Date(),
-      speed: moving ? 1.5 : 0
+      speed: moving ? WalkingSimulation.speed : 0
     )
 
     self.applyWalkingLocation(.success(fix))

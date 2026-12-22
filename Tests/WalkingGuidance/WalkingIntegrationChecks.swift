@@ -29,7 +29,7 @@ extension Checks {
   ///
   /// - Throws: 오차에 따른 진행률과 도착 여부가 다르면 실패한다.
   static func checkFixAccuracy() throws {
-    for accuracy in [5.0, 10, 19, 20, 21, 30, 31, 50, 100] {
+    for accuracy in [5.0, 10, 10.1, 19, 20, 21, 30, 31, 50, 100] {
       /// 각 오차를 독립적으로 검사할 진행 상태다.
       var progress = self.straightPath()
       for seconds in [0.0, 2] {
@@ -39,7 +39,7 @@ extension Checks {
           date: Date(timeIntervalSince1970: seconds)
         )
       }
-      try check(progress.hasArrived == (accuracy <= 20), "오차 \(accuracy)m 도착")
+      try check(progress.hasArrived == (accuracy <= 10), "오차 \(accuracy)m 도착")
       try check((progress.remainingMeters < 100) == (accuracy <= 30), "오차 \(accuracy)m 진행")
     }
   }
@@ -68,8 +68,8 @@ extension Checks {
   static func checkArrivalLimits() throws {
     /// 직선거리(미터), 전체 도보 거리(미터), 경과 시간(초), 도착 여부다.
     let cases: [(Double, Int, Double, Bool)] = [
-      (29, 100, 1, false), (29, 100, 2, true), (29, 100, 15, true), (29, 100, 16, false),
-      (30, 100, 2, true), (31, 100, 2, false), (20, 200, 2, true), (20, 205, 2, false)
+      (9, 100, 1, false), (9, 100, 2, true), (9, 100, 15, true), (9, 100, 16, false),
+      (10, 100, 2, true), (10.1, 100, 2, false), (10, 400, 2, true), (10, 410, 2, false)
     ]
 
     for (meters, distance, elapsed, expected) in cases {
